@@ -1,0 +1,39 @@
+/* Apenas apresentação do wizard existente; ações e estado pertencem aos owners. */
+[data-ui="analytic-onboarding"] {
+  color: var(--color-text);
+
+  & .text-destructive {
+    color: var(--color-error);
+  }
+
+  & main {
+    min-width: 0;
+  }
+
+  & a, & summary {
+    color: var(--color-link);
+    border-radius: var(--radius-sm);
+    &:focus-visible {
+      outline: var(--focus-width) solid var(--color-focus);
+      outline-offset: var(--focus-offset);
+    }
+  }
+
+  & a:not(:has([data-ui="button"])), & summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-height-large);
+  }
+
+  & label:has(input[type="radio"], input[type="checkbox"]) {
+    min-height: var(--control-height-large);
+    &:focus-within {
+      outline: var(--focus-width) solid var(--color-focus);
+      outline-offset: var(--focus-offset);
+    }
+  }
+
+  & input:is([type="radio"], [type="checkbox"]) {
+    accent-color: var(--color-accent);
+  }
+}

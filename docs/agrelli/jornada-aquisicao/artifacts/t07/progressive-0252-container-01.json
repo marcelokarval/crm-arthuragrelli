@@ -1,0 +1,22 @@
+{
+    "Id": "710acccf4f0118bf7f2ef4041c1bbdbb1ad063cd3ffe47cebaa4bd1bef9a43e8",
+    "Name": "/deskcomm-test-db-361307",
+    "Image": "sha256:f115a941954a11bc65040aa0295a4b1849c5ff553df0bb5c7be5e01c6271338a",
+    "Created": "2026-10-03T02:27:58.766130955Z",
+    "Mounts": [
+        {
+            "Type": "volume",
+            "Name": "d743868ead04c95ec0965bc97d64da6a3931338a96d7d02717a689720119251b",
+            "Source": "/home/usuario-local/docker-data/volumes/d743868ead04c95ec0965bc97d64da6a3931338a96d7d02717a689720119251b/_data",
+            "Destination": "/var/lib/postgresql/data",
+            "Driver": "local",
+            "Mode": "",
+            "RW": true,
+            "Propagation": ""
+        }
+    ],
+    "resources": {
+        "Memory": 0,
+        "NanoCpus": 0
+    }
+}

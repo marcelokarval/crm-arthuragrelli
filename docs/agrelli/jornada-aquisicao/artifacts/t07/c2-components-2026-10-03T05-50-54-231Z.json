@@ -1,0 +1,86 @@
+{
+    "experiment": "C2-finite-retained-semantics",
+    "arrivals_per_fixture": 24,
+    "no_performance_claim": true,
+    "source_hashes_before": {
+        "supabase/migrations/20261002200000_0246_agrelli_journey_source_facts.sql": "e35ff79c9fa61a2b7b8ce15ff89473e7cb331c863037d87c5eace6653317d6f8",
+        "supabase/migrations/20261003010000_0251_agrelli_journey_capture_observations.sql": "44b420d10e846fe4f342fb5035b85276fcc2f0254926fa0e43dbef49c6e8b6f9",
+        "tests/fixtures/agrelli-journey-components-experiment.ts": "289733b683e7b5dd2e98b8be0171bfd114f01c287f346e93aefdf3a3111d4f24",
+        "tests/fixtures/agrelli-journey-components-experiment.test.ts": "a214b2e4684339c10ae48dbfa4f81cc962129772b214f1582aa21cf3f366b3c8",
+        "tests/invariants/agrelli-journey-components-experiment.test.ts": "02d909079b7119710a77077dc257e741dcb10b37505c3e5cd28f8b3658a0321d",
+        "docs/agrelli/jornada-aquisicao/T07-COMPONENTES-EXPERIMENTO.md": "c23c33bd73c0b7f9eeb77f2da98e4c82e0cf05a6e708ff4341d5be89a39919e0",
+        "vitest.config.ts": "6fc37b08e246bd2f34e37b1b7c55c3da01446083263ceeade9c8837b462d3aa1",
+        "vitest.db.config.ts": "60301b9bdbd53d1c436ab51b6ac96b690ed0675df1dcad49e0e9b2655cc1bc57",
+        "scripts/check-test-env-isolation.mjs": "d6f84b19a0044bd0985920fc32c8263910dcd3c54b1caffb177fa4dc456cec4a"
+    },
+    "source_hashes_after": {
+        "supabase/migrations/20261002200000_0246_agrelli_journey_source_facts.sql": "e35ff79c9fa61a2b7b8ce15ff89473e7cb331c863037d87c5eace6653317d6f8",
+        "supabase/migrations/20261003010000_0251_agrelli_journey_capture_observations.sql": "44b420d10e846fe4f342fb5035b85276fcc2f0254926fa0e43dbef49c6e8b6f9",
+        "tests/fixtures/agrelli-journey-components-experiment.ts": "289733b683e7b5dd2e98b8be0171bfd114f01c287f346e93aefdf3a3111d4f24",
+        "tests/fixtures/agrelli-journey-components-experiment.test.ts": "a214b2e4684339c10ae48dbfa4f81cc962129772b214f1582aa21cf3f366b3c8",
+        "tests/invariants/agrelli-journey-components-experiment.test.ts": "02d909079b7119710a77077dc257e741dcb10b37505c3e5cd28f8b3658a0321d",
+        "docs/agrelli/jornada-aquisicao/T07-COMPONENTES-EXPERIMENTO.md": "c23c33bd73c0b7f9eeb77f2da98e4c82e0cf05a6e708ff4341d5be89a39919e0",
+        "vitest.config.ts": "6fc37b08e246bd2f34e37b1b7c55c3da01446083263ceeade9c8837b462d3aa1",
+        "vitest.db.config.ts": "60301b9bdbd53d1c436ab51b6ac96b690ed0675df1dcad49e0e9b2655cc1bc57",
+        "scripts/check-test-env-isolation.mjs": "d6f84b19a0044bd0985920fc32c8263910dcd3c54b1caffb177fa4dc456cec4a"
+    },
+    "stable": true,
+    "cases": [
+        {
+            "case": "committed_revisions_and_catalog_configuration",
+            "state": "passed",
+            "arrivals": 24,
+            "later_revisions": 8,
+            "initialOracle": {
+                "missing": "0",
+                "extra": "0",
+                "ordered_missing": "0",
+                "ordered_extra": "0",
+                "expected_count": "298",
+                "actual_count": "298"
+            },
+            "currentOracle": {
+                "missing": "0",
+                "extra": "0",
+                "ordered_missing": "0",
+                "ordered_extra": "0",
+                "expected_count": "394",
+                "actual_count": "394"
+            },
+            "latestOracle": {
+                "missing": "0",
+                "extra": "0",
+                "ordered_missing": "0",
+                "ordered_extra": "0",
+                "expected_count": "394",
+                "actual_count": "394"
+            },
+            "sharing": {
+                "a_members": 298,
+                "b_members": 394,
+                "shared_members": 297,
+                "shared_components": 297,
+                "union_components": 395,
+                "physical_rows": 395,
+                "all_org_components": 395,
+                "unreferenced_components": 0
+            },
+            "old_retained_unchanged": true
+        },
+        {
+            "case": "competing_rr",
+            "state": "passed",
+            "conflict_code": "40001",
+            "explicit_new_transaction": true,
+            "original_ttl_preserved": true
+        },
+        {
+            "case": "natural_expiry",
+            "state": "passed",
+            "fixture_ttl_ms": 5000,
+            "no_expiry_update": true,
+            "no_ttl_renewal": true
+        }
+    ],
+    "cleanup": "official harness teardown and individual resource readback belong to root execution receipt"
+}

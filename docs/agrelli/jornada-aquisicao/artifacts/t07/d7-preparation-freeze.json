@@ -1,0 +1,10 @@
+{
+    "state": "helper_pure_tests_prepared_no_database_execution",
+    "unit_tests": 9,
+    "pg_invariant": "not yet implemented; proof protocol specified in T07 document",
+    "files": {
+        "tests/fixtures/agrelli-journey-walk-experiment.ts": "87cbaf8717ad551f7dca809b225821748c9fdd5640be49ef5bfaef46a508005c",
+        "tests/fixtures/agrelli-journey-walk-experiment.test.ts": "44d8786974d307708888821ee991d34a285e9df6ef036e3fb6bb3ccde6439431",
+        "docs/agrelli/jornada-aquisicao/T07-PERFORMANCE.md": "7f2817495fff8e4258226ffd15a6c45300279010f1e694fc850ccc03d1c89947"
+    }
+}

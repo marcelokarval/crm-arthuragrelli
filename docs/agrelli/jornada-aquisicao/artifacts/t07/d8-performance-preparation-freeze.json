@@ -1,0 +1,13 @@
+{
+    "state": "prepared_no_pg_execution",
+    "command": "T07_ARRAY_WALK_PERFORMANCE=1 T07_PERFORMANCE_PILOT=1 T07_PROGRESSIVE_STAGES=1000 TEST_LOAD_LOCAL_ENV=false pnpm test:db tests/invariants/agrelli-journey-performance.test.ts --reporter=verbose",
+    "scope": "single long_chain1000 candidate only, no plans in primary latency",
+    "files": {
+        "tests/invariants/agrelli-journey-performance.test.ts": "039c2b318b8014ed151258b4a3b1b084b8ab9bcda41c74df1f9ae3d588093afd",
+        "tests/fixtures/agrelli-journey-array-walk-experiment.ts": "51bed251201421bc1bdb3ef82f9f73bfb37491572dbb59bd96af438f2ef367f3",
+        "tests/fixtures/agrelli-journey-walk-experiment.ts": "67201ba1285b4b663656262fbc48d1060419ba0c82427c97e6bb3d79997f1a1d",
+        "tests/fixtures/agrelli-journey-performance.ts": "f6ed5570968ca27d96b5ba2d6daf19f0099c1865a62111dd85d369ab4ebf0f9d",
+        "lib/agrelli/journey/analytics/episodes-query.ts": "0ea854f1c3ed704143bfd6e1cf8bddd4ed7ecaf20a2bd94b61fbefa106f17533",
+        "docs/agrelli/jornada-aquisicao/T07-PERFORMANCE.md": "a4bdf16fe4f9fb6f0d917184423b2b644c0de3421e33c791c1f6d1299fcdf24c"
+    }
+}

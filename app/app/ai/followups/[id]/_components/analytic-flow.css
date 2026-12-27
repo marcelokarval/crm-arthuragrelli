@@ -1,0 +1,35 @@
+/* React Flow tem sua própria paleta literal. A ponte mantém seleção, handles,
+ * arrasto e zoom e só se aplica ao canvas dentro do shell Analítico. */
+[data-visual-mode="analytic"] [data-testid="flow-canvas"] .react-flow {
+  --xy-background-color: var(--color-bg);
+  --xy-background-pattern-dots-color: var(--color-border-strong);
+  --xy-background-pattern-lines-color: var(--color-border);
+  --xy-background-pattern-cross-color: var(--color-border);
+  --xy-edge-stroke: var(--color-text-muted);
+  --xy-edge-stroke-selected: var(--color-link);
+  --xy-connectionline-stroke: var(--color-link);
+  --xy-edge-label-background-color: var(--color-surface);
+  --xy-edge-label-color: var(--color-text);
+  --xy-handle-background-color: var(--color-link);
+  --xy-handle-border-color: var(--color-surface);
+  --xy-controls-button-background-color: var(--color-surface);
+  --xy-controls-button-background-color-hover: var(--color-surface-elevated);
+  --xy-controls-button-color: var(--color-text);
+  --xy-controls-button-color-hover: var(--color-link);
+  --xy-controls-button-border-color: var(--color-border-strong);
+  --xy-controls-box-shadow: none;
+}
+
+[data-visual-mode="analytic"] [data-testid="flow-canvas"] .react-flow__controls-button {
+  width: var(--control-height);
+  height: var(--control-height);
+}
+
+[data-visual-mode="analytic"] [data-testid="flow-canvas"] .react-flow__controls-button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+[data-visual-mode="analytic"] [data-testid="flow-canvas"] .react-flow__edge-text {
+  font-size: 12px;
+}

@@ -1,0 +1,14 @@
+{
+    "state": "instrumentation_P2_corrected_no_pg",
+    "pure_tests": 4,
+    "files": {
+        "tests/fixtures/agrelli-journey-array-walk-experiment.ts": "51bed251201421bc1bdb3ef82f9f73bfb37491572dbb59bd96af438f2ef367f3",
+        "tests/fixtures/agrelli-journey-array-walk-experiment.test.ts": "2f3d1c5ae4ca8b8b64cb9a4fa48abc4aaa8801bd085ce101da9a20f656556fe2",
+        "tests/invariants/agrelli-journey-array-walk-experiment.test.ts": "73516d121b4e0ea0e76afe58ce387b18ea9f450aed712d2b4e1310e095a7b281",
+        "tests/fixtures/agrelli-journey-walk-experiment.ts": "67201ba1285b4b663656262fbc48d1060419ba0c82427c97e6bb3d79997f1a1d",
+        "lib/agrelli/journey/analytics/episodes-query.ts": "0ea854f1c3ed704143bfd6e1cf8bddd4ed7ecaf20a2bd94b61fbefa106f17533",
+        "docs/agrelli/jornada-aquisicao/T07-PERFORMANCE.md": "a7ca5d67ddfc9a01845b022c13962a0190ce34646542b8ae434a3c3a016a6558"
+    },
+    "explain_timing": "on diagnostic only; inclusive nested costs not additive",
+    "coordination": "all invariants frozen during any PG harness"
+}

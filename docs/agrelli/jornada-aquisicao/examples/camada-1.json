@@ -1,0 +1,41 @@
+{
+    "schema_version": "1.0",
+    "artifact_id": "demo.camada1.comparacao",
+    "artifact_type": "canvas_template",
+    "state": "candidate",
+    "origin": "ai",
+    "question": "Compare o avanço das páginas A e B até a página do formulário.",
+    "query": {
+        "catalog_version": "proposed.camada1.v1",
+        "metric_ids": [
+            "entry_to_form.rate"
+        ],
+        "grain": "technical_trajectory",
+        "time_basis": "entry_cohort",
+        "timezone": "America/Bahia",
+        "conversion_window_hours": 24,
+        "identity_mode": "technical_only",
+        "filters": [],
+        "period": {
+            "from": "2026-09-20T03:00:00Z",
+            "to_exclusive": "2026-09-27T03:00:00Z"
+        },
+        "sequence_policy": "eventual",
+        "attribution_model": "entry_page"
+    },
+    "canvas": {
+        "mode": "comparison",
+        "node_refs": [
+            "page.a",
+            "page.b",
+            "page.form"
+        ],
+        "edge_refs": [
+            "transition.a_form",
+            "transition.b_form"
+        ]
+    },
+    "evidence_refs": [
+        "synthetic.visual.camada1"
+    ]
+}

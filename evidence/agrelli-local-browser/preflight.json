@@ -1,0 +1,19 @@
+{
+  "tenant": "3388ae94-50bd-4aaa-b17d-87d4b52d9fbf",
+  "mode": "preflight",
+  "checks": {
+    "local_api_identity": true,
+    "local_admin_key_available": true,
+    "gotrue_healthy": true,
+    "login_available": true,
+    "target_tenant_exists": true,
+    "chromium_available": true
+  },
+  "blockedRequests": 0,
+  "blockedSockets": 0,
+  "consoleErrors": 0,
+  "pageErrors": 0,
+  "failedLocalResponses": [],
+  "cleanup": {},
+  "outcome": "passed"
+}

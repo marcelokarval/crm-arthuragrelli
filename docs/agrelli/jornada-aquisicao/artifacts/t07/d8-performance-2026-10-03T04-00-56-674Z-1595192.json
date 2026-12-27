@@ -1,0 +1,1643 @@
+{
+    "fixture_scope": "synthetic_only",
+    "state": "finished",
+    "started_at": "2026-10-03T04:00:56.698Z",
+    "source_hashes_before": {
+        "supabase/migrations/20261002210000_0247_agrelli_journey_retained_runs.sql": "ddc4c61a29ca08966f8693028dfdd10f87bbbfd9d3bb6cdacdd01c8388b968bb",
+        "supabase/migrations/20261003010000_0251_agrelli_journey_capture_observations.sql": "44b420d10e846fe4f342fb5035b85276fcc2f0254926fa0e43dbef49c6e8b6f9",
+        "supabase/migrations/20261003020000_0252_agrelli_journey_validation_gates.sql": "f159e18d29ddd9727ad740efde3632dd04cda29ed91bd4708f93a1f1b7353dcc",
+        "lib/agrelli/journey/analytics/transaction.ts": "252cedff25a7a563583b1362293b2325d49b954e9387bfe9bf6c54a8dd98ea89",
+        "lib/agrelli/journey/analytics/transaction-retention.ts": "2c7a4a0c73fc377d17aec36b119c0378f259485d73b51ff664abfe5806d97203",
+        "tests/fixtures/agrelli-journey-capture-experiment.ts": "c6f5db7a0f3bb3e1a980ef0f085664181db3e4a716f102c5de1d30559b45de8c",
+        "tests/fixtures/agrelli-journey-array-walk-experiment.ts": "51bed251201421bc1bdb3ef82f9f73bfb37491572dbb59bd96af438f2ef367f3",
+        "tests/fixtures/agrelli-journey-walk-experiment.ts": "67201ba1285b4b663656262fbc48d1060419ba0c82427c97e6bb3d79997f1a1d",
+        "supabase/baseline.sql": "b0efb217210785342e7c891a8e4ea84d74790c641ca013b3e25c0726eba3c99d",
+        "scripts/test-db.sh": "cef916649d1b80bcdc57a6f1d88e201bdce99082ce6ec2f5f51ac0683f2c7532",
+        "vitest.db.config.ts": "8e2ac38b5908758e6e1085fe3e76f9262ae939d340aa946e6a5d55675ee02eac",
+        "tests/db/banco-limpo-por-arquivo.ts": "1bbd153db80f4710854a89a5a426185731beb12d02e5d18bf13d69fe2c787589",
+        "tests/invariants/agrelli-journey-performance.test.ts": "039c2b318b8014ed151258b4a3b1b084b8ab9bcda41c74df1f9ae3d588093afd",
+        "tests/fixtures/agrelli-journey-performance.ts": "f6ed5570968ca27d96b5ba2d6daf19f0099c1865a62111dd85d369ab4ebf0f9d",
+        "supabase/migrations/20261002230000_0249_agrelli_analytics_conversations.sql": "d8610d4b3e011cf197b1e23de483a353387b1951d5eb2c521d5a30befbd2cbf0",
+        "lib/agrelli/journey/analytics/contract.ts": "5c0f41a4ab245781f8471cb739e41ebae329dc03d27be108fb6923e0d20ba184",
+        "lib/agrelli/journey/analytics/time.ts": "2835f06ec6963e19b7a0cfc46b3bbc64a0f04a7be010843ee036b1d24f4281d0",
+        "lib/agrelli/journey/analytics/policy.ts": "fc8d1292b17ecfecb3d47f7d3c96e0bbb11eed17228274d2fbba4aa8086dbccd",
+        "lib/agrelli/journey/analytics/source.ts": "be09c17e42e03d8088abb09a1b5b5cdd320773bc192922e98d05628248e2a9c2",
+        "lib/agrelli/journey/analytics/episodes.ts": "5fdd02b033eb0a5fa559200546d9e85f76ab3853ade78a82306ed917345a18a7",
+        "lib/agrelli/journey/analytics/episodes-query.ts": "0ea854f1c3ed704143bfd6e1cf8bddd4ed7ecaf20a2bd94b61fbefa106f17533",
+        "lib/agrelli/journey/analytics/outcomes.ts": "955d6e0a37c9c51c02b5d5882165757d860f46ed2259e9403d3910ba3e3d9b2c",
+        "lib/agrelli/journey/analytics/outcomes-query.ts": "74b13c05c7b582b523d2dd566a60e9735eac8a45dd8b4ffae79fd7ac4cdddb55",
+        "lib/agrelli/journey/analytics/filters.ts": "5bb450bb0c3508dac9144adf52a97ac784a77392ad5e1463dc65d7e2a2ee51a8",
+        "lib/agrelli/journey/analytics/aggregation-query.ts": "ff8fae48a5b9a767e3b0b249c23ff471a2cf576cf9eb04a99650821780b40519",
+        "lib/agrelli/journey/analytics/configuration.ts": "4f603e147c97beb4cde7263b63da655dd5c6aca341afa7c5ec956968818a3f23",
+        "lib/agrelli/journey/analytics/configuration-contract.ts": "30132d947043f4c61dd65fdec0cad51197b176eb61709774a0ecf4c3fd3ddfc2",
+        "lib/agrelli/journey/analytics/fact-set-store.ts": "dedaa6e149f5a359fd942ed7dee5087cbc3283071a036a032b3edf40aee0b935",
+        "lib/agrelli/journey/analytics/run-store.ts": "09142ce362b9e34a108699736ec0d517336a66c03dd6945b5f6f60fa0315ea5c",
+        "lib/agrelli/journey/analytics/storage-query.ts": "77be9f9fd378da5d14826df8bbe6ddaba665243f6879257fc9c1445d206b30fa",
+        "lib/agrelli/journey/analytics/evidence-query.ts": "fde6c9182138432178437f137931e63f2c61ee06d80dfa768be10d83cf18c836",
+        "lib/agrelli/journey/analytics/evidence-store.ts": "ae2344fd65ae7aadeb6757b2d0b76c4aa7ce57775e5bbd2f7bed51461531e1cc",
+        "lib/agrelli/journey/analytics/cursor-store.ts": "70fd0a5b2d42bafc948b14e5f0803718d8f55eeca5c79d4097b6c9aeb1c3d21b",
+        "lib/agrelli/journey/analytics/investigator-contract.ts": "77af7e18c7495a3e0e39a8504f5772a1d76f60c9a7882c76885b6eb1bf1a983e",
+        "lib/agrelli/journey/analytics/transport.ts": "7b95ff5e9264aff47f706a2dbf2ac0420b6cdde183966feed6b3a3cdb174c4fb",
+        "lib/agrelli/fingerprint/360/ingest.ts": "a6e5eacafc669df5897f3f2cb438b825d147978612b5f1a8190cd5d1da9f7cd8",
+        "lib/agrelli/fingerprint/360/postgres.ts": "6f6e5a95f1e5d409688109df98dbcbcc72000112a909e995d4415af1dfe4885e",
+        "lib/agrelli/fingerprint/360/extract.ts": "2ae6137ab9af5f187272dbac7250f424e4dd086f7100ebee9e8f3781d6f735f1",
+        "lib/agrelli/fingerprint/360/catalog.ts": "022ae25f5c067dde3fa8be47c96ec368ad6cb5bd36d75ced8aaaf27648ca9212",
+        "lib/agrelli/fingerprint/360/artifact.ts": "f65c10ccd85b64b9e3ede42b9fdd4ebf894358b2a94aa4976610cdb3f41ca5ce"
+    },
+    "experiment": "D8-test-only-chain1000",
+    "requested_stages": [
+        1000
+    ],
+    "runtime_statement_guard_ms": 10000,
+    "runtime_helper_guard_ms": 15000,
+    "escalation_limits": {
+        "query_ms": 2000,
+        "evidence_ms": 1000,
+        "database_bytes": 536870912,
+        "node_rss_bytes": 1073741824,
+        "host_free_ram_bytes_min": 1073741824,
+        "retained_document_bytes": 33554432
+    },
+    "query_timeout_ms": 30000,
+    "ingestion_budget_ms_per_case": 120000,
+    "total_budget_ms": 480000,
+    "samples_per_operation": 1,
+    "percentile_claim": "none",
+    "cache_state": "first_operation_after_ingestion; OS cache not cold",
+    "authority": "synthetic trusted dependencies through dispatchAnalytics; no real session/browser/HTTP",
+    "machine": {
+        "cpu_model": "Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz",
+        "logical_cpus": 64,
+        "ram_bytes": 134917246976,
+        "free_ram_bytes": 37152989184,
+        "platform": "linux",
+        "kernel": "7.0.0-34-generic",
+        "node": "v24.20.0"
+    },
+    "container": "deskcomm-test-db-1587481",
+    "synchronous_flush_methodology": "measured separately per external operation; external duration includes controls/flush/notice parsing and is not SLA",
+    "escalation_blocks": [
+        "query_gate:long_chain:1000:create_run_end_to_end",
+        "query_gate:long_chain:1000:evidence_first_end_to_end",
+        "query_gate:long_chain:1000:evidence_cursor_end_to_end",
+        "query_gate:long_chain:1000:episode_facts_end_to_end"
+    ],
+    "production_functions_before": [
+        {
+            "proname": "analytics_claim_turn_attempt_v1",
+            "signature": "p_org uuid, p_actor uuid, p_session uuid, p_context uuid, p_turn uuid, p_question text",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "0937ddd15cc41478ac0757ddcc82767d949c8f677e20ef20b91eb8b1fda641cb",
+            "body_sha256": "6b54b24820a60d71efa457c0b294689154497d3ef78e92d3f27efa22a450d2cf"
+        },
+        {
+            "proname": "analytics_issue_tool_call_v1",
+            "signature": "p_org uuid, p_actor uuid, p_session uuid, p_context uuid, p_turn uuid, p_attempt uuid, p_continuation text, p_slot integer, p_tool text, p_input jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "794abf89f0a09925d623312b889dfcf8d4443c83ced73bfc89ceee10f542699e",
+            "body_sha256": "6f5a75ec94f50cd22a1023117d5fff6fe6cce115c957380f5c447f0716e2e558"
+        },
+        {
+            "proname": "analytics_recover_turn_attempt_final_v1",
+            "signature": "p_org uuid, p_actor uuid, p_context uuid, p_turn uuid, p_expected jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "4e8f6d1ee6cf6173fad7b7ce711caf6d0e92e410447854919cbeebbb272a4754",
+            "body_sha256": "afae544b93c5aef09c382c119c2fc1312fbfa60b1c2f384d4118acacdefb9401"
+        },
+        {
+            "proname": "analytics_recover_turn_attempt_v1",
+            "signature": "p_org uuid, p_actor uuid, p_context uuid, p_turn uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "4d576875a1d30db4d42183d060a95f4b6fad3e9df4a140305999328e2955b8d8",
+            "body_sha256": "b79ec8018759105d16ac45ae6d93a719ee2c9d0382500104436397f5312aefa3"
+        },
+        {
+            "proname": "append_conversation_turn_v1",
+            "signature": "p_org uuid, p_actor uuid, p_context uuid, p_turn jsonb, p_revision bigint",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "cb615dd9456ba9226f4f81a89eb6beffb0e021d3c9b2beb186da4932faffbfe1",
+            "body_sha256": "d7f30fbe0281e87b055e93460557e94e6f9f72b0bc2022c712489f98db5c2918"
+        },
+        {
+            "proname": "capture_inputs_v1",
+            "signature": "p_org uuid, p_configuration uuid, p_query jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions",
+                "TimeZone=UTC"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "d6f8f5cf11d1f2d842f423024adf7c1780f5a6476d59964695db63e959315b1a",
+            "body_sha256": "391d1635975229cf4eb24b107e5a3f68c0488152e4a32f425037f120a08d77d0"
+        },
+        {
+            "proname": "check_conversation_live_v1",
+            "signature": "p_org uuid, p_actor uuid, p_context uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "09dac36aa04f35dc9dfde08bf81a79ea1fa5e64bcf557fdcbd05178a72e1157c",
+            "body_sha256": "e296b3a3873786c63ab809df024ab5a857fbd9490170e782ceb21f3292dfc48a"
+        },
+        {
+            "proname": "check_cursor_live_v1",
+            "signature": "p_org uuid, p_hash text, p_binding jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "87171602e642bbd8c13f00201ee816c4ba84519ae64f8a17ecccfd9a5b01c055",
+            "body_sha256": "141779597eb6be545cab2ce9b0122376b7516b013517fd77646d049d35c06971"
+        },
+        {
+            "proname": "check_run_live_v1",
+            "signature": "p_org uuid, p_run uuid, p_fact uuid, p_fact_digest text, p_result_digest text",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "effbd84105803c2b7dc55bf83b71e273ddc7843c2aa9ea2deb35008b7a8dd780",
+            "body_sha256": "0926a5473482be941b6528fe94bdbb4f32d58a6329cc6c180d34d40834cd836f"
+        },
+        {
+            "proname": "check_tool_call_live_v1",
+            "signature": "p_org uuid, p_actor uuid, p_session uuid, p_context uuid, p_turn uuid, p_attempt uuid, p_call uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "e14b4da404bed71aadf1df3df2814fc67f4d90c97147a785ca654ee83ee70ff3",
+            "body_sha256": "f0c3bef683be0bdca15edb03c6ba9eb3d7b59f3647c51b5b74b16c778f02cfcf"
+        },
+        {
+            "proname": "check_turn_attempt_live_v1",
+            "signature": "p_org uuid, p_actor uuid, p_context uuid, p_turn uuid, p_attempt uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "4b4636bd21b8a0c0305c27fcb2a97f714316767303fe1127b2a1bb01d9e4e205",
+            "body_sha256": "de454997c3a9cb945b78e0fc3d0b5313edeb1f6d359ac01e59f1ecb5076103ef"
+        },
+        {
+            "proname": "create_cursor_v1",
+            "signature": "p_org uuid, p_hash text, p_binding jsonb, p_last_key jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "f30490fe75969bf266595bdd905707fa64ec06ba3313e31cc999a911b872af2c",
+            "body_sha256": "dec1ad5382888987a7dc3a8a243c16539a9ee7070000c70f3724b7a080872243"
+        },
+        {
+            "proname": "finalize_run_v1",
+            "signature": "p_org uuid, p_id uuid, p_digest text, p_input jsonb, p_aggregate jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "41c33998429d4e5eeb24807ed5a971b9db0c7b1dff05d6f3028460645ad41144",
+            "body_sha256": "9060a81b5767bfa6e55f2382684652a0c001db7171b35e3d2d215db3e9a5ccdc"
+        },
+        {
+            "proname": "issue_conversation_turn_v1",
+            "signature": "p_org uuid, p_actor uuid, p_context uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "2680232ac36afa211c53ea75026803ae6b46092fdf9a7f95ff8bda11f3aa9e02",
+            "body_sha256": "d5633b708e20365e3b42b129ae90cd83fbf3620d1d6e14c6abfc51c2678fc696"
+        },
+        {
+            "proname": "list_configurations_v1",
+            "signature": "p_org uuid, p_limit integer, p_after uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "dc57b152494c96f96f0c1119992deffdf3e8d31dfdc9df01079d48edaceebce0",
+            "body_sha256": "5d6478cdc2dd0c3500904943d0fc12651daf30eeb2b4c290dfa9405060489d41"
+        },
+        {
+            "proname": "load_conversation_v1",
+            "signature": "p_org uuid, p_actor uuid, p_context uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "be3ac7263b371ee835c409675b74859f1e832d170bf6398d41d6fd0bfc08767e",
+            "body_sha256": "5e3eecef18c9fe5c38328aa8cc3cf1054cc3976eb9622bf5f3573bc997bda7e0"
+        },
+        {
+            "proname": "lock_conversation_runs_v1",
+            "signature": "p_org uuid, p_actor uuid, p_context uuid, p_extra uuid[]",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "d48ec73d197f02f8c672b8d4e0f2193d7cf722ca61ced3052cc68b93f14b89bf",
+            "body_sha256": "466885bedc589c1fc4e379ddcd8919d91044a0427d73c41bbb3b592f7a1f7186"
+        },
+        {
+            "proname": "publish_source_v1",
+            "signature": "p_org uuid, p_connection uuid, p_payload jsonb, p_sources jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "1704fc80bbc36d594b979fd97a36b801a8e2317a88ccd71c7b21bfaa3dead3c3",
+            "body_sha256": "857d1fea419e3a0f23017c14e536ee144f2d1b2fc8d7c386ee39c529b60cf451"
+        },
+        {
+            "proname": "purge_retained_v1",
+            "signature": "",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "b7e4914435d3b7a530362329ad3f0b8879b574d61c050945f874dfff74f4002f",
+            "body_sha256": "3ec5976f2a311e6d644304307af02ea3ec98f2b91638cb25c3a5997ab60a4a94"
+        },
+        {
+            "proname": "purge_tool_calls_on_expiry_v1",
+            "signature": "",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "9a4e10dfa6c46b6d17912a59da06b4d59e65641da7d2b109f6d8bd21635fb7e3",
+            "body_sha256": "736ed332416656ce9955fc00feb686a8f6888e87a29f4a9036e2bb8bd32d5a96"
+        },
+        {
+            "proname": "read_configuration_v1",
+            "signature": "p_org uuid, p_id uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "16c2bc4c321410c7f87c820958688b4225ab08eaf5eabdba271ad88c15e39c62",
+            "body_sha256": "47d5ce1d7f4ee4681fe448a3c4f4e83ce4d1b70bb697df75b1940488fc900b72"
+        },
+        {
+            "proname": "read_conversation_issuance_v1",
+            "signature": "p_org uuid, p_actor uuid, p_context uuid, p_turn uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "f706425d12e3f738e0b5ae8361cbc4f53da5e0c795b3871c478e92c3ddb0f482",
+            "body_sha256": "12f82cfbb0703717487a813c3fb7ab1375fdfb02c5e071927de3d117c0be4d9c"
+        },
+        {
+            "proname": "read_cursor_v1",
+            "signature": "p_org uuid, p_hash text, p_binding jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "6cac4ca9c0cf39740bcad94294ed283bb96c7489364aa9e7f85aeb5dca11bb20",
+            "body_sha256": "43525d275856142c346d2eb30ed7cd18cbb2688925d21ec511ec5c087d2f79da"
+        },
+        {
+            "proname": "read_retained_inputs_v1",
+            "signature": "p_org uuid, p_id uuid, p_digest text",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "930cf341f90bbc45c9ecc7006a828fc3478d13157c4b3e7159a6bc92fd7730e4",
+            "body_sha256": "81fa4690f346cdef12931a4145f217403026e0484be05355ac7060da588216d1"
+        },
+        {
+            "proname": "read_run_context_v1",
+            "signature": "p_org uuid, p_id uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "aaddee52b4570c19a254ac9f5b282f62c71d8fd65f74b1e57f1e2e5d99a9a2f5",
+            "body_sha256": "b51bef3c5f91d8272c72680a7f0111507589f539d5c3d7b55efded921dc9baf0"
+        },
+        {
+            "proname": "read_run_v1",
+            "signature": "p_org uuid, p_id uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "d9b766cf16603b3f8cd1d7b44c7bb13b3d7fb14707c259132f1f5282278dcbe1",
+            "body_sha256": "597037b8ff104f0a9f2ef62d5f8412912a5ff2e9313e1acbb8bd62e19d5711b3"
+        },
+        {
+            "proname": "record_page_version_v1",
+            "signature": "",
+            "owner": "postgres",
+            "prosecdef": false,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog"
+            ],
+            "acl": "{postgres=X/postgres}",
+            "definition_sha256": "f10d0384e26661545e7e1f8c02ab78a78abdb84301654f8ba0e735441074bfb2",
+            "body_sha256": "54cef1e288ab5ff3f9d02f87b47957b28afaf166985ca9b816fc5475b7b02cdd"
+        },
+        {
+            "proname": "reject_source_rewrite_v1",
+            "signature": "",
+            "owner": "postgres",
+            "prosecdef": false,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog"
+            ],
+            "acl": "{postgres=X/postgres}",
+            "definition_sha256": "61b5edc9595b1703471b50d4a2b31dcc54207ccaa12ee567d35527f1b32857e9",
+            "body_sha256": "febcc5be4efdc489422ce4ded3651ccd02006a2c8c9f60279ab4c7847f0374c6"
+        },
+        {
+            "proname": "retained_time_v1",
+            "signature": "t timestamp with time zone",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": false,
+            "provolatile": "i",
+            "proconfig": [
+                "search_path=pg_catalog"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "6795c5de24f20836c45d2d95cb03cf82d2aeda16e7944df064046ef4968e69c7",
+            "body_sha256": "d60e979df97243a1c582ca4fe3d73b3e36426bbfc7a5a25cf61b3074a1ae3715"
+        },
+        {
+            "proname": "saved_view_ai_lookup_by_call_v1",
+            "signature": "p_org uuid, p_actor uuid, p_call uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "c5c2a86f2053ec718f4e4b080b51289f685b48d0e5338e8234a31990e366783f",
+            "body_sha256": "8e136670f7c6824b59fd46f48c5d9769cc542d825ad3d3355793af58df277cf8"
+        },
+        {
+            "proname": "saved_view_ai_lookup_final_v1",
+            "signature": "p_org uuid, p_actor uuid, p_call uuid, p_expected jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "f224d376313c2617bff41b4670fff05e82adba45e4b7c900b74da3767bc07551",
+            "body_sha256": "942e03bd267dafac20bb85f5677edf4a72550eb5b55d275f3487c251e0b6dfae"
+        },
+        {
+            "proname": "saved_view_ai_receipt_read_v1",
+            "signature": "p_org uuid, p_actor uuid, p_op uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "5be0764115a114817150c55e1a57e394d632db886082862d7ecf96546aa4b117",
+            "body_sha256": "01e411eb0fc8834e8d3b1aea7b4d4f2c086b61e42044a265eb517629075516d7"
+        },
+        {
+            "proname": "saved_view_commit_v1",
+            "signature": "p_org uuid, p_actor uuid, p_session uuid, p_op uuid, p_content jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "bd29fe9bbbdbd852bb4fb14f31fcf04f6d9185e04c812f0fcf72780effb55bf2",
+            "body_sha256": "039794640843f689e07ca32491456529bfb800e67fca3c3865c4ddbf429f356d"
+        },
+        {
+            "proname": "saved_view_discard_v1",
+            "signature": "p_org uuid, p_actor uuid, p_op uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "34d08eddfcb761b86296ad29be6806009c87ab3544524ee24e340e7d54b9f577",
+            "body_sha256": "e9b44583490863bcaee579680b00e516ab29ddee41e8094b57e1b5af816ed96b"
+        },
+        {
+            "proname": "saved_view_final_v1",
+            "signature": "p_org uuid, p_actor uuid, p_mode text, p_id uuid, p_expected jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "bd99269a7d62bd20e6b4dd7a49d88180774b644fd8ab497b329c57fe77cd568c",
+            "body_sha256": "83d11f2b92b6733be994367101311d53f7b786296b3d0c126dbf4d7393dd6215"
+        },
+        {
+            "proname": "saved_view_issue_v1",
+            "signature": "p_org uuid, p_actor uuid, p_session uuid, p_content jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "877bd5cae18b6eea4362a6359847161758a9f561c79a4536898f761f76aaca14",
+            "body_sha256": "60196007fb014d319627100e072c4581427cbe4942a5c240b982e5fcc6c56ec5"
+        },
+        {
+            "proname": "saved_view_lock_v1",
+            "signature": "p_org uuid, p_actor uuid, p_object uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "5f96e652b32e2bfe799175a06134752457da57a136fdb59b3724d1f2b7aef280",
+            "body_sha256": "380d0d373762aede3774fd25a4eb3deacef80c18b25bcbbc7d9134ad7195bc25"
+        },
+        {
+            "proname": "saved_view_read_v1",
+            "signature": "p_org uuid, p_actor uuid, p_mode text, p_id uuid, p_limit integer, p_after uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "afd2930061e8fc57dcc0900cdbee2e4c047951625da58d6f0e0fbe7134985eb2",
+            "body_sha256": "ae734a27d68de68d2d6ae66d7749c27a53625baeb383937fa77466afbcaf0ecd"
+        },
+        {
+            "proname": "saved_view_validate_v1",
+            "signature": "p_org uuid, p_content jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "0521ba817a404ec2f22e054948b783e550c3382dde2edadd934b2277570c67cf",
+            "body_sha256": "479170760c164cb625dc51b203b2f114497ac46110bff048fda0f7ee97e02aa0"
+        },
+        {
+            "proname": "saved_view_version_final_v1",
+            "signature": "p_org uuid, p_actor uuid, p_object uuid, p_revision bigint, p_expected jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "db76238b56e2d563c6af3b4cb8984b5b52e279cb48888d672508a24bad784627",
+            "body_sha256": "b93196fe6d792a88b877bca325f9576a5869d59439eae65c08b91aa7a3e5c8a6"
+        },
+        {
+            "proname": "saved_view_version_read_v1",
+            "signature": "p_org uuid, p_actor uuid, p_object uuid, p_revision bigint",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "2f3d4c35118681c92dad1e576a842264b4ba0c09f85d722c294dfda3e45c42a5",
+            "body_sha256": "ab6ea92d56f53fa354c0f66f745172ed809094b6936121f7c219649dc637e593"
+        },
+        {
+            "proname": "source_facts_v1",
+            "signature": "p_org uuid, p_connection uuid, p_known_at timestamp with time zone",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "s",
+            "proconfig": [
+                "search_path=pg_catalog"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "3c34b6966fc9eb6b485642a953995acd043db26a7129fcfa287e2fa1c70ccb7c",
+            "body_sha256": "7edbabe319fddf8e56ab10d2c5f26237d52c4fd55a744aaed5ec6be9f3aa382f"
+        },
+        {
+            "proname": "validate_run_record_v1",
+            "signature": "p_org uuid, p_id uuid, p_fact_id uuid, p_fact_digest text, facts jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "d89ca84cb26b6253d4e1697a31c92c6ade4ef11e347f61112f31208b3c4a9b86",
+            "body_sha256": "d1cd5f0ed66245cd0edbffa93963e90af91e3073f5827f91fa399f47d6269ef7"
+        },
+        {
+            "proname": "validate_tool_call_input_v1",
+            "signature": "p_org uuid, p_tool text, p_input jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "92a9314795c39bfcdaf7ee1e4361c4d3372eca73b0357e29146c3ed789b2c927",
+            "body_sha256": "c5888997c888ce6777e5e7a1c0439fbede6f4c83a6249f89607ede5d2a7b23ef"
+        }
+    ],
+    "d8_function_before": [
+        {
+            "proname": "walk_arrays",
+            "signature": "p_ordinals bigint[], p_times timestamp with time zone[], p_anchors text[], p_cards bigint[], p_window_ms bigint",
+            "owner": "postgres",
+            "prosecdef": false,
+            "provolatile": "i",
+            "proconfig": [
+                "search_path=pg_catalog"
+            ],
+            "acl": "{postgres=X/postgres,agrelli_worker=X/postgres}",
+            "definition_sha256": "8da68d25d3990afd5a6fba60014c53250947642cf752e5da73da1fab14a6ebd5",
+            "body_sha256": "309e3d3af143672d2706f28e2eb74e3885d2dbbf2833ce3e9930af363117e065"
+        }
+    ],
+    "d8_acl": {
+        "schema_owner": "postgres",
+        "schema_public": "0",
+        "function_public": "0"
+    },
+    "d8_substitutions": {
+        "finalize_sql": 2,
+        "evidence_sql": 2,
+        "episode_facts_sql": 1
+    },
+    "candidate": {
+        "kind": "test-only SQL walk substitution",
+        "function_sql_sha256": "36c07c2857a2278735c07248604b12615e3048c046aefdc3c38d73b2fdb70701",
+        "production_engine_versions": "retained unchanged for isolated comparison; this artifact is NOT production engine execution",
+        "primary_latency": "candidate only; no original comparison, auto_explain, EXPLAIN or work-counter probes inside measurements",
+        "roles": [
+            {
+                "rolname": "agrelli_worker",
+                "schema_usage": true,
+                "schema_create": false,
+                "function_execute": true
+            },
+            {
+                "rolname": "anon",
+                "schema_usage": false,
+                "schema_create": false,
+                "function_execute": false
+            },
+            {
+                "rolname": "authenticated",
+                "schema_usage": false,
+                "schema_create": false,
+                "function_execute": false
+            },
+            {
+                "rolname": "service_role",
+                "schema_usage": false,
+                "schema_create": false,
+                "function_execute": false
+            }
+        ]
+    },
+    "pg": {
+        "version": "PostgreSQL 15.19 (Debian 15.19-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+        "shared_buffers": "128MB",
+        "work_mem": "4MB",
+        "max_parallel_workers_per_gather": "2",
+        "jit": "on",
+        "statement_timeout": "30s"
+    },
+    "production_functions_after": [
+        {
+            "proname": "analytics_claim_turn_attempt_v1",
+            "signature": "p_org uuid, p_actor uuid, p_session uuid, p_context uuid, p_turn uuid, p_question text",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "0937ddd15cc41478ac0757ddcc82767d949c8f677e20ef20b91eb8b1fda641cb",
+            "body_sha256": "6b54b24820a60d71efa457c0b294689154497d3ef78e92d3f27efa22a450d2cf"
+        },
+        {
+            "proname": "analytics_issue_tool_call_v1",
+            "signature": "p_org uuid, p_actor uuid, p_session uuid, p_context uuid, p_turn uuid, p_attempt uuid, p_continuation text, p_slot integer, p_tool text, p_input jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "794abf89f0a09925d623312b889dfcf8d4443c83ced73bfc89ceee10f542699e",
+            "body_sha256": "6f5a75ec94f50cd22a1023117d5fff6fe6cce115c957380f5c447f0716e2e558"
+        },
+        {
+            "proname": "analytics_recover_turn_attempt_final_v1",
+            "signature": "p_org uuid, p_actor uuid, p_context uuid, p_turn uuid, p_expected jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "4e8f6d1ee6cf6173fad7b7ce711caf6d0e92e410447854919cbeebbb272a4754",
+            "body_sha256": "afae544b93c5aef09c382c119c2fc1312fbfa60b1c2f384d4118acacdefb9401"
+        },
+        {
+            "proname": "analytics_recover_turn_attempt_v1",
+            "signature": "p_org uuid, p_actor uuid, p_context uuid, p_turn uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "4d576875a1d30db4d42183d060a95f4b6fad3e9df4a140305999328e2955b8d8",
+            "body_sha256": "b79ec8018759105d16ac45ae6d93a719ee2c9d0382500104436397f5312aefa3"
+        },
+        {
+            "proname": "append_conversation_turn_v1",
+            "signature": "p_org uuid, p_actor uuid, p_context uuid, p_turn jsonb, p_revision bigint",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "cb615dd9456ba9226f4f81a89eb6beffb0e021d3c9b2beb186da4932faffbfe1",
+            "body_sha256": "d7f30fbe0281e87b055e93460557e94e6f9f72b0bc2022c712489f98db5c2918"
+        },
+        {
+            "proname": "capture_inputs_v1",
+            "signature": "p_org uuid, p_configuration uuid, p_query jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions",
+                "TimeZone=UTC"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "d6f8f5cf11d1f2d842f423024adf7c1780f5a6476d59964695db63e959315b1a",
+            "body_sha256": "391d1635975229cf4eb24b107e5a3f68c0488152e4a32f425037f120a08d77d0"
+        },
+        {
+            "proname": "check_conversation_live_v1",
+            "signature": "p_org uuid, p_actor uuid, p_context uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "09dac36aa04f35dc9dfde08bf81a79ea1fa5e64bcf557fdcbd05178a72e1157c",
+            "body_sha256": "e296b3a3873786c63ab809df024ab5a857fbd9490170e782ceb21f3292dfc48a"
+        },
+        {
+            "proname": "check_cursor_live_v1",
+            "signature": "p_org uuid, p_hash text, p_binding jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "87171602e642bbd8c13f00201ee816c4ba84519ae64f8a17ecccfd9a5b01c055",
+            "body_sha256": "141779597eb6be545cab2ce9b0122376b7516b013517fd77646d049d35c06971"
+        },
+        {
+            "proname": "check_run_live_v1",
+            "signature": "p_org uuid, p_run uuid, p_fact uuid, p_fact_digest text, p_result_digest text",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "effbd84105803c2b7dc55bf83b71e273ddc7843c2aa9ea2deb35008b7a8dd780",
+            "body_sha256": "0926a5473482be941b6528fe94bdbb4f32d58a6329cc6c180d34d40834cd836f"
+        },
+        {
+            "proname": "check_tool_call_live_v1",
+            "signature": "p_org uuid, p_actor uuid, p_session uuid, p_context uuid, p_turn uuid, p_attempt uuid, p_call uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "e14b4da404bed71aadf1df3df2814fc67f4d90c97147a785ca654ee83ee70ff3",
+            "body_sha256": "f0c3bef683be0bdca15edb03c6ba9eb3d7b59f3647c51b5b74b16c778f02cfcf"
+        },
+        {
+            "proname": "check_turn_attempt_live_v1",
+            "signature": "p_org uuid, p_actor uuid, p_context uuid, p_turn uuid, p_attempt uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "4b4636bd21b8a0c0305c27fcb2a97f714316767303fe1127b2a1bb01d9e4e205",
+            "body_sha256": "de454997c3a9cb945b78e0fc3d0b5313edeb1f6d359ac01e59f1ecb5076103ef"
+        },
+        {
+            "proname": "create_cursor_v1",
+            "signature": "p_org uuid, p_hash text, p_binding jsonb, p_last_key jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "f30490fe75969bf266595bdd905707fa64ec06ba3313e31cc999a911b872af2c",
+            "body_sha256": "dec1ad5382888987a7dc3a8a243c16539a9ee7070000c70f3724b7a080872243"
+        },
+        {
+            "proname": "finalize_run_v1",
+            "signature": "p_org uuid, p_id uuid, p_digest text, p_input jsonb, p_aggregate jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "41c33998429d4e5eeb24807ed5a971b9db0c7b1dff05d6f3028460645ad41144",
+            "body_sha256": "9060a81b5767bfa6e55f2382684652a0c001db7171b35e3d2d215db3e9a5ccdc"
+        },
+        {
+            "proname": "issue_conversation_turn_v1",
+            "signature": "p_org uuid, p_actor uuid, p_context uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "2680232ac36afa211c53ea75026803ae6b46092fdf9a7f95ff8bda11f3aa9e02",
+            "body_sha256": "d5633b708e20365e3b42b129ae90cd83fbf3620d1d6e14c6abfc51c2678fc696"
+        },
+        {
+            "proname": "list_configurations_v1",
+            "signature": "p_org uuid, p_limit integer, p_after uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "dc57b152494c96f96f0c1119992deffdf3e8d31dfdc9df01079d48edaceebce0",
+            "body_sha256": "5d6478cdc2dd0c3500904943d0fc12651daf30eeb2b4c290dfa9405060489d41"
+        },
+        {
+            "proname": "load_conversation_v1",
+            "signature": "p_org uuid, p_actor uuid, p_context uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "be3ac7263b371ee835c409675b74859f1e832d170bf6398d41d6fd0bfc08767e",
+            "body_sha256": "5e3eecef18c9fe5c38328aa8cc3cf1054cc3976eb9622bf5f3573bc997bda7e0"
+        },
+        {
+            "proname": "lock_conversation_runs_v1",
+            "signature": "p_org uuid, p_actor uuid, p_context uuid, p_extra uuid[]",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "d48ec73d197f02f8c672b8d4e0f2193d7cf722ca61ced3052cc68b93f14b89bf",
+            "body_sha256": "466885bedc589c1fc4e379ddcd8919d91044a0427d73c41bbb3b592f7a1f7186"
+        },
+        {
+            "proname": "publish_source_v1",
+            "signature": "p_org uuid, p_connection uuid, p_payload jsonb, p_sources jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "1704fc80bbc36d594b979fd97a36b801a8e2317a88ccd71c7b21bfaa3dead3c3",
+            "body_sha256": "857d1fea419e3a0f23017c14e536ee144f2d1b2fc8d7c386ee39c529b60cf451"
+        },
+        {
+            "proname": "purge_retained_v1",
+            "signature": "",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "b7e4914435d3b7a530362329ad3f0b8879b574d61c050945f874dfff74f4002f",
+            "body_sha256": "3ec5976f2a311e6d644304307af02ea3ec98f2b91638cb25c3a5997ab60a4a94"
+        },
+        {
+            "proname": "purge_tool_calls_on_expiry_v1",
+            "signature": "",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "9a4e10dfa6c46b6d17912a59da06b4d59e65641da7d2b109f6d8bd21635fb7e3",
+            "body_sha256": "736ed332416656ce9955fc00feb686a8f6888e87a29f4a9036e2bb8bd32d5a96"
+        },
+        {
+            "proname": "read_configuration_v1",
+            "signature": "p_org uuid, p_id uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "16c2bc4c321410c7f87c820958688b4225ab08eaf5eabdba271ad88c15e39c62",
+            "body_sha256": "47d5ce1d7f4ee4681fe448a3c4f4e83ce4d1b70bb697df75b1940488fc900b72"
+        },
+        {
+            "proname": "read_conversation_issuance_v1",
+            "signature": "p_org uuid, p_actor uuid, p_context uuid, p_turn uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "f706425d12e3f738e0b5ae8361cbc4f53da5e0c795b3871c478e92c3ddb0f482",
+            "body_sha256": "12f82cfbb0703717487a813c3fb7ab1375fdfb02c5e071927de3d117c0be4d9c"
+        },
+        {
+            "proname": "read_cursor_v1",
+            "signature": "p_org uuid, p_hash text, p_binding jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "6cac4ca9c0cf39740bcad94294ed283bb96c7489364aa9e7f85aeb5dca11bb20",
+            "body_sha256": "43525d275856142c346d2eb30ed7cd18cbb2688925d21ec511ec5c087d2f79da"
+        },
+        {
+            "proname": "read_retained_inputs_v1",
+            "signature": "p_org uuid, p_id uuid, p_digest text",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "930cf341f90bbc45c9ecc7006a828fc3478d13157c4b3e7159a6bc92fd7730e4",
+            "body_sha256": "81fa4690f346cdef12931a4145f217403026e0484be05355ac7060da588216d1"
+        },
+        {
+            "proname": "read_run_context_v1",
+            "signature": "p_org uuid, p_id uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "aaddee52b4570c19a254ac9f5b282f62c71d8fd65f74b1e57f1e2e5d99a9a2f5",
+            "body_sha256": "b51bef3c5f91d8272c72680a7f0111507589f539d5c3d7b55efded921dc9baf0"
+        },
+        {
+            "proname": "read_run_v1",
+            "signature": "p_org uuid, p_id uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "d9b766cf16603b3f8cd1d7b44c7bb13b3d7fb14707c259132f1f5282278dcbe1",
+            "body_sha256": "597037b8ff104f0a9f2ef62d5f8412912a5ff2e9313e1acbb8bd62e19d5711b3"
+        },
+        {
+            "proname": "record_page_version_v1",
+            "signature": "",
+            "owner": "postgres",
+            "prosecdef": false,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog"
+            ],
+            "acl": "{postgres=X/postgres}",
+            "definition_sha256": "f10d0384e26661545e7e1f8c02ab78a78abdb84301654f8ba0e735441074bfb2",
+            "body_sha256": "54cef1e288ab5ff3f9d02f87b47957b28afaf166985ca9b816fc5475b7b02cdd"
+        },
+        {
+            "proname": "reject_source_rewrite_v1",
+            "signature": "",
+            "owner": "postgres",
+            "prosecdef": false,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog"
+            ],
+            "acl": "{postgres=X/postgres}",
+            "definition_sha256": "61b5edc9595b1703471b50d4a2b31dcc54207ccaa12ee567d35527f1b32857e9",
+            "body_sha256": "febcc5be4efdc489422ce4ded3651ccd02006a2c8c9f60279ab4c7847f0374c6"
+        },
+        {
+            "proname": "retained_time_v1",
+            "signature": "t timestamp with time zone",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": false,
+            "provolatile": "i",
+            "proconfig": [
+                "search_path=pg_catalog"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "6795c5de24f20836c45d2d95cb03cf82d2aeda16e7944df064046ef4968e69c7",
+            "body_sha256": "d60e979df97243a1c582ca4fe3d73b3e36426bbfc7a5a25cf61b3074a1ae3715"
+        },
+        {
+            "proname": "saved_view_ai_lookup_by_call_v1",
+            "signature": "p_org uuid, p_actor uuid, p_call uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "c5c2a86f2053ec718f4e4b080b51289f685b48d0e5338e8234a31990e366783f",
+            "body_sha256": "8e136670f7c6824b59fd46f48c5d9769cc542d825ad3d3355793af58df277cf8"
+        },
+        {
+            "proname": "saved_view_ai_lookup_final_v1",
+            "signature": "p_org uuid, p_actor uuid, p_call uuid, p_expected jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "f224d376313c2617bff41b4670fff05e82adba45e4b7c900b74da3767bc07551",
+            "body_sha256": "942e03bd267dafac20bb85f5677edf4a72550eb5b55d275f3487c251e0b6dfae"
+        },
+        {
+            "proname": "saved_view_ai_receipt_read_v1",
+            "signature": "p_org uuid, p_actor uuid, p_op uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "5be0764115a114817150c55e1a57e394d632db886082862d7ecf96546aa4b117",
+            "body_sha256": "01e411eb0fc8834e8d3b1aea7b4d4f2c086b61e42044a265eb517629075516d7"
+        },
+        {
+            "proname": "saved_view_commit_v1",
+            "signature": "p_org uuid, p_actor uuid, p_session uuid, p_op uuid, p_content jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "bd29fe9bbbdbd852bb4fb14f31fcf04f6d9185e04c812f0fcf72780effb55bf2",
+            "body_sha256": "039794640843f689e07ca32491456529bfb800e67fca3c3865c4ddbf429f356d"
+        },
+        {
+            "proname": "saved_view_discard_v1",
+            "signature": "p_org uuid, p_actor uuid, p_op uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "34d08eddfcb761b86296ad29be6806009c87ab3544524ee24e340e7d54b9f577",
+            "body_sha256": "e9b44583490863bcaee579680b00e516ab29ddee41e8094b57e1b5af816ed96b"
+        },
+        {
+            "proname": "saved_view_final_v1",
+            "signature": "p_org uuid, p_actor uuid, p_mode text, p_id uuid, p_expected jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "bd99269a7d62bd20e6b4dd7a49d88180774b644fd8ab497b329c57fe77cd568c",
+            "body_sha256": "83d11f2b92b6733be994367101311d53f7b786296b3d0c126dbf4d7393dd6215"
+        },
+        {
+            "proname": "saved_view_issue_v1",
+            "signature": "p_org uuid, p_actor uuid, p_session uuid, p_content jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "877bd5cae18b6eea4362a6359847161758a9f561c79a4536898f761f76aaca14",
+            "body_sha256": "60196007fb014d319627100e072c4581427cbe4942a5c240b982e5fcc6c56ec5"
+        },
+        {
+            "proname": "saved_view_lock_v1",
+            "signature": "p_org uuid, p_actor uuid, p_object uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "5f96e652b32e2bfe799175a06134752457da57a136fdb59b3724d1f2b7aef280",
+            "body_sha256": "380d0d373762aede3774fd25a4eb3deacef80c18b25bcbbc7d9134ad7195bc25"
+        },
+        {
+            "proname": "saved_view_read_v1",
+            "signature": "p_org uuid, p_actor uuid, p_mode text, p_id uuid, p_limit integer, p_after uuid",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "afd2930061e8fc57dcc0900cdbee2e4c047951625da58d6f0e0fbe7134985eb2",
+            "body_sha256": "ae734a27d68de68d2d6ae66d7749c27a53625baeb383937fa77466afbcaf0ecd"
+        },
+        {
+            "proname": "saved_view_validate_v1",
+            "signature": "p_org uuid, p_content jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "0521ba817a404ec2f22e054948b783e550c3382dde2edadd934b2277570c67cf",
+            "body_sha256": "479170760c164cb625dc51b203b2f114497ac46110bff048fda0f7ee97e02aa0"
+        },
+        {
+            "proname": "saved_view_version_final_v1",
+            "signature": "p_org uuid, p_actor uuid, p_object uuid, p_revision bigint, p_expected jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "db76238b56e2d563c6af3b4cb8984b5b52e279cb48888d672508a24bad784627",
+            "body_sha256": "b93196fe6d792a88b877bca325f9576a5869d59439eae65c08b91aa7a3e5c8a6"
+        },
+        {
+            "proname": "saved_view_version_read_v1",
+            "signature": "p_org uuid, p_actor uuid, p_object uuid, p_revision bigint",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "2f3d4c35118681c92dad1e576a842264b4ba0c09f85d722c294dfda3e45c42a5",
+            "body_sha256": "ab6ea92d56f53fa354c0f66f745172ed809094b6936121f7c219649dc637e593"
+        },
+        {
+            "proname": "source_facts_v1",
+            "signature": "p_org uuid, p_connection uuid, p_known_at timestamp with time zone",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "s",
+            "proconfig": [
+                "search_path=pg_catalog"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner,agrelli_worker=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "3c34b6966fc9eb6b485642a953995acd043db26a7129fcfa287e2fa1c70ccb7c",
+            "body_sha256": "7edbabe319fddf8e56ab10d2c5f26237d52c4fd55a744aaed5ec6be9f3aa382f"
+        },
+        {
+            "proname": "validate_run_record_v1",
+            "signature": "p_org uuid, p_id uuid, p_fact_id uuid, p_fact_digest text, facts jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey, extensions"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "d89ca84cb26b6253d4e1697a31c92c6ade4ef11e347f61112f31208b3c4a9b86",
+            "body_sha256": "d1cd5f0ed66245cd0edbffa93963e90af91e3073f5827f91fa399f47d6269ef7"
+        },
+        {
+            "proname": "validate_tool_call_input_v1",
+            "signature": "p_org uuid, p_tool text, p_input jsonb",
+            "owner": "agrelli_fingerprint_owner",
+            "prosecdef": true,
+            "provolatile": "v",
+            "proconfig": [
+                "search_path=pg_catalog, agrelli_journey"
+            ],
+            "acl": "{agrelli_fingerprint_owner=X/agrelli_fingerprint_owner}",
+            "definition_sha256": "92a9314795c39bfcdaf7ee1e4361c4d3372eca73b0357e29146c3ed789b2c927",
+            "body_sha256": "c5888997c888ce6777e5e7a1c0439fbede6f4c83a6249f89607ede5d2a7b23ef"
+        }
+    ],
+    "d8_function_after": [
+        {
+            "proname": "walk_arrays",
+            "signature": "p_ordinals bigint[], p_times timestamp with time zone[], p_anchors text[], p_cards bigint[], p_window_ms bigint",
+            "owner": "postgres",
+            "prosecdef": false,
+            "provolatile": "i",
+            "proconfig": [
+                "search_path=pg_catalog"
+            ],
+            "acl": "{postgres=X/postgres,agrelli_worker=X/postgres}",
+            "definition_sha256": "8da68d25d3990afd5a6fba60014c53250947642cf752e5da73da1fab14a6ebd5",
+            "body_sha256": "309e3d3af143672d2706f28e2eb74e3885d2dbbf2833ce3e9930af363117e065"
+        }
+    ],
+    "production_functions_unchanged": true,
+    "d8_function_unchanged": true,
+    "stop_reason": "query_gate:long_chain:1000:create_run_end_to_end",
+    "elapsed_ms": 71679.021758,
+    "source_hashes_after": {
+        "supabase/migrations/20261002210000_0247_agrelli_journey_retained_runs.sql": "ddc4c61a29ca08966f8693028dfdd10f87bbbfd9d3bb6cdacdd01c8388b968bb",
+        "supabase/migrations/20261003010000_0251_agrelli_journey_capture_observations.sql": "44b420d10e846fe4f342fb5035b85276fcc2f0254926fa0e43dbef49c6e8b6f9",
+        "supabase/migrations/20261003020000_0252_agrelli_journey_validation_gates.sql": "f159e18d29ddd9727ad740efde3632dd04cda29ed91bd4708f93a1f1b7353dcc",
+        "lib/agrelli/journey/analytics/transaction.ts": "252cedff25a7a563583b1362293b2325d49b954e9387bfe9bf6c54a8dd98ea89",
+        "lib/agrelli/journey/analytics/transaction-retention.ts": "2c7a4a0c73fc377d17aec36b119c0378f259485d73b51ff664abfe5806d97203",
+        "tests/fixtures/agrelli-journey-capture-experiment.ts": "c6f5db7a0f3bb3e1a980ef0f085664181db3e4a716f102c5de1d30559b45de8c",
+        "tests/fixtures/agrelli-journey-array-walk-experiment.ts": "51bed251201421bc1bdb3ef82f9f73bfb37491572dbb59bd96af438f2ef367f3",
+        "tests/fixtures/agrelli-journey-walk-experiment.ts": "67201ba1285b4b663656262fbc48d1060419ba0c82427c97e6bb3d79997f1a1d",
+        "supabase/baseline.sql": "b0efb217210785342e7c891a8e4ea84d74790c641ca013b3e25c0726eba3c99d",
+        "scripts/test-db.sh": "cef916649d1b80bcdc57a6f1d88e201bdce99082ce6ec2f5f51ac0683f2c7532",
+        "vitest.db.config.ts": "8e2ac38b5908758e6e1085fe3e76f9262ae939d340aa946e6a5d55675ee02eac",
+        "tests/db/banco-limpo-por-arquivo.ts": "1bbd153db80f4710854a89a5a426185731beb12d02e5d18bf13d69fe2c787589",
+        "tests/invariants/agrelli-journey-performance.test.ts": "039c2b318b8014ed151258b4a3b1b084b8ab9bcda41c74df1f9ae3d588093afd",
+        "tests/fixtures/agrelli-journey-performance.ts": "f6ed5570968ca27d96b5ba2d6daf19f0099c1865a62111dd85d369ab4ebf0f9d",
+        "supabase/migrations/20261002230000_0249_agrelli_analytics_conversations.sql": "d8610d4b3e011cf197b1e23de483a353387b1951d5eb2c521d5a30befbd2cbf0",
+        "lib/agrelli/journey/analytics/contract.ts": "5c0f41a4ab245781f8471cb739e41ebae329dc03d27be108fb6923e0d20ba184",
+        "lib/agrelli/journey/analytics/time.ts": "2835f06ec6963e19b7a0cfc46b3bbc64a0f04a7be010843ee036b1d24f4281d0",
+        "lib/agrelli/journey/analytics/policy.ts": "fc8d1292b17ecfecb3d47f7d3c96e0bbb11eed17228274d2fbba4aa8086dbccd",
+        "lib/agrelli/journey/analytics/source.ts": "be09c17e42e03d8088abb09a1b5b5cdd320773bc192922e98d05628248e2a9c2",
+        "lib/agrelli/journey/analytics/episodes.ts": "5fdd02b033eb0a5fa559200546d9e85f76ab3853ade78a82306ed917345a18a7",
+        "lib/agrelli/journey/analytics/episodes-query.ts": "0ea854f1c3ed704143bfd6e1cf8bddd4ed7ecaf20a2bd94b61fbefa106f17533",
+        "lib/agrelli/journey/analytics/outcomes.ts": "955d6e0a37c9c51c02b5d5882165757d860f46ed2259e9403d3910ba3e3d9b2c",
+        "lib/agrelli/journey/analytics/outcomes-query.ts": "74b13c05c7b582b523d2dd566a60e9735eac8a45dd8b4ffae79fd7ac4cdddb55",
+        "lib/agrelli/journey/analytics/filters.ts": "5bb450bb0c3508dac9144adf52a97ac784a77392ad5e1463dc65d7e2a2ee51a8",
+        "lib/agrelli/journey/analytics/aggregation-query.ts": "ff8fae48a5b9a767e3b0b249c23ff471a2cf576cf9eb04a99650821780b40519",
+        "lib/agrelli/journey/analytics/configuration.ts": "4f603e147c97beb4cde7263b63da655dd5c6aca341afa7c5ec956968818a3f23",
+        "lib/agrelli/journey/analytics/configuration-contract.ts": "30132d947043f4c61dd65fdec0cad51197b176eb61709774a0ecf4c3fd3ddfc2",
+        "lib/agrelli/journey/analytics/fact-set-store.ts": "dedaa6e149f5a359fd942ed7dee5087cbc3283071a036a032b3edf40aee0b935",
+        "lib/agrelli/journey/analytics/run-store.ts": "09142ce362b9e34a108699736ec0d517336a66c03dd6945b5f6f60fa0315ea5c",
+        "lib/agrelli/journey/analytics/storage-query.ts": "77be9f9fd378da5d14826df8bbe6ddaba665243f6879257fc9c1445d206b30fa",
+        "lib/agrelli/journey/analytics/evidence-query.ts": "fde6c9182138432178437f137931e63f2c61ee06d80dfa768be10d83cf18c836",
+        "lib/agrelli/journey/analytics/evidence-store.ts": "ae2344fd65ae7aadeb6757b2d0b76c4aa7ce57775e5bbd2f7bed51461531e1cc",
+        "lib/agrelli/journey/analytics/cursor-store.ts": "70fd0a5b2d42bafc948b14e5f0803718d8f55eeca5c79d4097b6c9aeb1c3d21b",
+        "lib/agrelli/journey/analytics/investigator-contract.ts": "77af7e18c7495a3e0e39a8504f5772a1d76f60c9a7882c76885b6eb1bf1a983e",
+        "lib/agrelli/journey/analytics/transport.ts": "7b95ff5e9264aff47f706a2dbf2ac0420b6cdde183966feed6b3a3cdb174c4fb",
+        "lib/agrelli/fingerprint/360/ingest.ts": "a6e5eacafc669df5897f3f2cb438b825d147978612b5f1a8190cd5d1da9f7cd8",
+        "lib/agrelli/fingerprint/360/postgres.ts": "6f6e5a95f1e5d409688109df98dbcbcc72000112a909e995d4415af1dfe4885e",
+        "lib/agrelli/fingerprint/360/extract.ts": "2ae6137ab9af5f187272dbac7250f424e4dd086f7100ebee9e8f3781d6f735f1",
+        "lib/agrelli/fingerprint/360/catalog.ts": "022ae25f5c067dde3fa8be47c96ec368ad6cb5bd36d75ced8aaaf27648ca9212",
+        "lib/agrelli/fingerprint/360/artifact.ts": "f65c10ccd85b64b9e3ede42b9fdd4ebf894358b2a94aa4976610cdb3f41ca5ce"
+    },
+    "source_hashes_unchanged": true,
+    "p95_or_250k_proven": false,
+    "measurements": [
+        {
+            "scenario": "long_chain",
+            "arrivals": 1000,
+            "stage": "ingestion_total",
+            "status": "ok",
+            "elapsed_ms": 64083.957126,
+            "artifact_flush_ms_inside": 0,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 1000,
+            "stage": "source_json_and_cardinality",
+            "status": "ok",
+            "elapsed_ms": 243.69935799999803,
+            "artifact_flush_ms_inside": 0,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 1000,
+            "stage": "capture_inputs_sql",
+            "status": "ok",
+            "elapsed_ms": 1315.6488609999942,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 1000,
+            "stage": "finalize_sql",
+            "status": "ok",
+            "elapsed_ms": 953.4455999999918,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 1000,
+            "stage": "create_run_end_to_end",
+            "status": "ok",
+            "elapsed_ms": 2386.618623000002,
+            "artifact_flush_ms_inside": 1.6216569999960484,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 1000,
+            "stage": "evidence_sql",
+            "status": "ok",
+            "elapsed_ms": 588.0510189999914,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 1000,
+            "stage": "evidence_first_end_to_end",
+            "status": "ok",
+            "elapsed_ms": 1037.544320999994,
+            "artifact_flush_ms_inside": 1.9412569999985863,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 1000,
+            "stage": "evidence_sql",
+            "status": "ok",
+            "elapsed_ms": 550.7167029999982,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 1000,
+            "stage": "evidence_cursor_end_to_end",
+            "status": "ok",
+            "elapsed_ms": 1071.8006310000055,
+            "artifact_flush_ms_inside": 1.3623770000122022,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 1000,
+            "stage": "episode_facts_sql",
+            "status": "ok",
+            "elapsed_ms": 794.2790329999989,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 1000,
+            "stage": "episode_facts_end_to_end",
+            "status": "ok",
+            "elapsed_ms": 1252.0399399999878,
+            "artifact_flush_ms_inside": 1.056925000011688,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 1000,
+            "stage": "finalize_sql",
+            "status": "ok",
+            "elapsed_ms": 887.8579480000044,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 1000,
+            "stage": "replay_run_end_to_end",
+            "status": "ok",
+            "elapsed_ms": 1141.2604560000036,
+            "artifact_flush_ms_inside": 1.4989740000019083,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        }
+    ],
+    "cases": [
+        {
+            "scenario": "long_chain",
+            "arrivals": 1000,
+            "expected": {
+                "version": "journey.performance.fixture.v1",
+                "options": {
+                    "seed": "pilot-long_chain-1000",
+                    "arrivals": 1000,
+                    "identities": 1,
+                    "distribution": "long_chain",
+                    "revisionEvery": 5,
+                    "replayEvery": 7
+                },
+                "definition_digest": "f640d067c6a9498024f0c2fa138e95a4c77d8e967de770cc400c2ee4ae686194",
+                "distinct_arrivals": 1000,
+                "distinct_source_events": 1000,
+                "intended_snapshots": 1200,
+                "deliveries": 1342,
+                "extra_revisions": 200,
+                "exact_delivery_replays": 142,
+                "represented_identities": 1,
+                "largest_partition_arrivals": 1000,
+                "investigator_fields_per_snapshot": 5,
+                "contextual_campaign_fields_per_arrival_revision": 1,
+                "source_identity_fields_additional": true,
+                "ciphertext_and_database_ids_deterministic": false
+            },
+            "input_body_bytes": 323513,
+            "deliveries_attempted": 1342,
+            "source": {
+                "source_serialized_bytes": 3042860,
+                "event_revision_rows": 1200,
+                "arrival_revision_rows": 1200,
+                "distinct_arrivals": "1000"
+            },
+            "result_serialized_bytes": 4043,
+            "candidate_run": {
+                "fact_digest": "f44d498628622f9a6975fa8d2c4a04051d71e9d0e73b648ea66e279b96bce13e",
+                "result_digest": "cbedf8fda768f2c6f2c0682a091ebff10e7303a86ba088d7d46d9c65815a3eeb",
+                "versions": {
+                    "engine": "journey.analytics.retained.v1",
+                    "catalog": "agrelli.journey.investigator-fields.v1",
+                    "page_catalog": "journey.retained-page-catalog.v1",
+                    "page_resolver": "journey.page.resolver.v1",
+                    "identity": "agrelli.fingerprint.360.reference.v1",
+                    "extractor": "journey.retained-extraction-manifest.v1",
+                    "attribution": "journey.retained-attribution.v1",
+                    "retention": "t07.synthetic.retention.v1"
+                },
+                "classification": "test-only substituted walk; versions intentionally unchanged, not a production claim"
+            },
+            "correctness": {
+                "unfiltered_reference_episodes": 243,
+                "unfiltered_reference_reached": 0,
+                "matched": true
+            },
+            "retained": {
+                "serialized_bytes": 9906285,
+                "source_document_serialized_bytes": 3042860,
+                "stored_column_bytes": 1920652,
+                "retained_observations": 8400,
+                "retained_lineage": 1200,
+                "retained_attributions": 1200,
+                "retention_interval": {
+                    "hours": 1
+                },
+                "cumulative_relation_bytes": "2097152"
+            },
+            "status": "semantic_checks_passed",
+            "stage_gate_results": [
+                {
+                    "stage": "source_json_and_cardinality",
+                    "elapsed_ms": 243.69935799999803,
+                    "limit_ms": 2000,
+                    "passed": true
+                },
+                {
+                    "stage": "capture_inputs_sql",
+                    "elapsed_ms": 1315.6488609999942,
+                    "limit_ms": 2000,
+                    "passed": true
+                },
+                {
+                    "stage": "finalize_sql",
+                    "elapsed_ms": 953.4455999999918,
+                    "limit_ms": 2000,
+                    "passed": true
+                },
+                {
+                    "stage": "create_run_end_to_end",
+                    "elapsed_ms": 2386.618623000002,
+                    "limit_ms": 2000,
+                    "passed": false
+                },
+                {
+                    "stage": "evidence_sql",
+                    "elapsed_ms": 588.0510189999914,
+                    "limit_ms": 1000,
+                    "passed": true
+                },
+                {
+                    "stage": "evidence_first_end_to_end",
+                    "elapsed_ms": 1037.544320999994,
+                    "limit_ms": 1000,
+                    "passed": false
+                },
+                {
+                    "stage": "evidence_sql",
+                    "elapsed_ms": 550.7167029999982,
+                    "limit_ms": 1000,
+                    "passed": true
+                },
+                {
+                    "stage": "evidence_cursor_end_to_end",
+                    "elapsed_ms": 1071.8006310000055,
+                    "limit_ms": 1000,
+                    "passed": false
+                },
+                {
+                    "stage": "episode_facts_sql",
+                    "elapsed_ms": 794.2790329999989,
+                    "limit_ms": 1000,
+                    "passed": true
+                },
+                {
+                    "stage": "episode_facts_end_to_end",
+                    "elapsed_ms": 1252.0399399999878,
+                    "limit_ms": 1000,
+                    "passed": false
+                },
+                {
+                    "stage": "finalize_sql",
+                    "elapsed_ms": 887.8579480000044,
+                    "limit_ms": 2000,
+                    "passed": true
+                },
+                {
+                    "stage": "replay_run_end_to_end",
+                    "elapsed_ms": 1141.2604560000036,
+                    "limit_ms": 2000,
+                    "passed": true
+                }
+            ],
+            "resources": {
+                "database_bytes": 91413863,
+                "node_rss_bytes": 93872128,
+                "host_free_ram_bytes": 34896031744,
+                "loadavg": [
+                    22.68,
+                    23.13,
+                    23.01
+                ],
+                "retained_document_bytes": 9906285
+            }
+        }
+    ],
+    "plans": [],
+    "artifact_flush_total_ms_before_this_write": 14.993367000042326,
+    "notice_processing_total_ms": 0
+}

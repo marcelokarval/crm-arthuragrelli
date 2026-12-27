@@ -1,0 +1,171 @@
+{
+    "catalog_version": "journey.standard-questions.candidate.v1",
+    "runtime_status": "candidate_preview_seam_implemented_not_integrated",
+    "questions": [
+        {
+            "id": "pages_to_form",
+            "version": 1,
+            "question": "Quais páginas mais levam à página do formulário?",
+            "state": "candidate",
+            "grain": "technical_trajectory",
+            "requirements": "Camada 1: vínculo de trajetória e janela comprovados",
+            "parameters": [
+                "query"
+            ],
+            "promotion_requires": [
+                "semantic_review",
+                "golden_cases",
+                "negative_cases",
+                "tenant_isolation",
+                "cross_surface_equivalence",
+                "versioned_metric_contract",
+                "measured_cost"
+            ],
+            "execution": "deterministic_preview",
+            "unavailable_reason": null,
+            "implemented_grain": "technical_entry_episode",
+            "presentation": {
+                "volume": "matured_reached",
+                "rate": "matured_rate",
+                "denominator": "matured_evaluable",
+                "tie_breaker": "page_key_ascending",
+                "null_rates": "last"
+            }
+        },
+        {
+            "id": "campaigns_to_form",
+            "version": 1,
+            "question": "Quais campanhas têm maior taxa de chegada ao formulário?",
+            "state": "candidate",
+            "grain": "technical_trajectory",
+            "requirements": "Camada 1: campanha resolvida e atribuição explícita",
+            "parameters": [
+                "period",
+                "conversion_window",
+                "filters",
+                "identity_mode",
+                "attribution_model",
+                "rule_version"
+            ],
+            "promotion_requires": [
+                "semantic_review",
+                "golden_cases",
+                "negative_cases",
+                "tenant_isolation",
+                "cross_surface_equivalence",
+                "versioned_metric_contract",
+                "measured_cost"
+            ],
+            "execution": "unavailable",
+            "unavailable_reason": "resolved_campaign_catalog_and_campaign_grouping_unavailable"
+        },
+        {
+            "id": "context_to_form",
+            "version": 1,
+            "question": "Como dispositivo e contexto aproximado se associam ao avanço?",
+            "state": "candidate",
+            "grain": "technical_trajectory",
+            "requirements": "Camada 1: cobertura de cada dimensão",
+            "parameters": [
+                "period",
+                "conversion_window",
+                "filters",
+                "identity_mode",
+                "attribution_model",
+                "rule_version"
+            ],
+            "promotion_requires": [
+                "semantic_review",
+                "golden_cases",
+                "negative_cases",
+                "tenant_isolation",
+                "cross_surface_equivalence",
+                "versioned_metric_contract",
+                "measured_cost"
+            ],
+            "execution": "unavailable",
+            "unavailable_reason": "context_dimension_grouping_and_approximate_context_unavailable"
+        },
+        {
+            "id": "form_submissions",
+            "version": 1,
+            "question": "Quais formulários mais geram submissões confirmadas?",
+            "state": "candidate",
+            "grain": "application",
+            "requirements": "Futuro: Typeform confirmado",
+            "parameters": [
+                "period",
+                "conversion_window",
+                "filters",
+                "identity_mode",
+                "attribution_model",
+                "rule_version"
+            ],
+            "promotion_requires": [
+                "semantic_review",
+                "golden_cases",
+                "negative_cases",
+                "tenant_isolation",
+                "cross_surface_equivalence",
+                "versioned_metric_contract",
+                "measured_cost"
+            ],
+            "execution": "unavailable",
+            "unavailable_reason": "confirmed_typeform_submissions_unavailable"
+        },
+        {
+            "id": "video_retention",
+            "version": 1,
+            "question": "Como retenção de vídeo se relaciona com avanço e qualificação?",
+            "state": "candidate",
+            "grain": "technical_trajectory",
+            "requirements": "Futuro: intervalos de playback comprovados",
+            "parameters": [
+                "period",
+                "conversion_window",
+                "filters",
+                "identity_mode",
+                "attribution_model",
+                "rule_version"
+            ],
+            "promotion_requires": [
+                "semantic_review",
+                "golden_cases",
+                "negative_cases",
+                "tenant_isolation",
+                "cross_surface_equivalence",
+                "versioned_metric_contract",
+                "measured_cost"
+            ],
+            "execution": "unavailable",
+            "unavailable_reason": "observed_playback_intervals_unavailable"
+        },
+        {
+            "id": "qualified_campaigns",
+            "version": 1,
+            "question": "Quais campanhas geram mais resultados por classe e temperatura?",
+            "state": "candidate",
+            "grain": "application",
+            "requirements": "Futuro: qualificação, temperatura, regras e instante definidos",
+            "parameters": [
+                "period",
+                "conversion_window",
+                "filters",
+                "identity_mode",
+                "attribution_model",
+                "rule_version"
+            ],
+            "promotion_requires": [
+                "semantic_review",
+                "golden_cases",
+                "negative_cases",
+                "tenant_isolation",
+                "cross_surface_equivalence",
+                "versioned_metric_contract",
+                "measured_cost"
+            ],
+            "execution": "unavailable",
+            "unavailable_reason": "qualification_temperature_and_rule_time_contract_unavailable"
+        }
+    ]
+}

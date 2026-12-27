@@ -1,0 +1,26 @@
+{
+    "task": "T07",
+    "packet": "pilot_before_controlled_diagnostic",
+    "status": "scale_not_accepted; capture_timeout_at_long_chain_500",
+    "database_slot": "released_after_cleanup; no_next_run_authorized",
+    "files": {
+        "tests/fixtures/agrelli-journey-performance.ts": "f6ed5570968ca27d96b5ba2d6daf19f0099c1865a62111dd85d369ab4ebf0f9d",
+        "tests/fixtures/agrelli-journey-performance.test.ts": "4e3967e9b97b1109453919a97bcfd5138cb2a0ee0a11f51a7acbf2f35c885a96",
+        "tests/invariants/agrelli-journey-performance.test.ts": "e04af95eb9f4399d09d4a3180f7d18e2eff9705dd5ca01c6fb09682d78f6abca",
+        "docs/agrelli/jornada-aquisicao/T07-PERFORMANCE.md": "9b59e0981cfaf8fc468cd945ffc2c71e17a48d29e40b117be7c518c4e796f852",
+        "docs/agrelli/jornada-aquisicao/artifacts/t07/pilot-2026-10-02T22-52-08-445Z-2593193.json": "39ff99559b08a4f1b2c5ae8e964be5ce14962a7c2c203e3f5a9d5a208dc2c46f",
+        "docs/agrelli/jornada-aquisicao/artifacts/t07/pilot-2026-10-02T22-53-08-183Z-2600404.json": "60b39b8cfc6632b49348af6d801c90f8dc498a19e3a271893f8f91997a3853cb",
+        "docs/agrelli/jornada-aquisicao/artifacts/t07/pilot-2026-10-02T22-55-08-777Z-2615319.json": "de8c905e163abde6f334127ad036517363394e95a18747081361536bebc0392a",
+        "docs/agrelli/jornada-aquisicao/artifacts/t07/pilot-cleanup-01.json": "162fa632ecd61958b44809e792b042edd13918069a489d6edc14e36803c91f45",
+        "docs/agrelli/jornada-aquisicao/artifacts/t07/pilot-cleanup-02.json": "62edd4b843617a741702ac01017a269a8b67984d6733430ae49a4a10486b98d0",
+        "docs/agrelli/jornada-aquisicao/artifacts/t07/pilot-cleanup-03.json": "fc78a2c15882f53326772c8a7094d54ec2142315f40b3d397e2263abb55eda28",
+        "docs/agrelli/jornada-aquisicao/artifacts/t07/pilot-container-01.json": "2d09e50aef9e411d2add8c55c2661c72e8c629adba97f3648bee1b981867c65b",
+        "docs/agrelli/jornada-aquisicao/artifacts/t07/pilot-container-02.json": "887977f23350a9ee675be177659347f95ddc1f9af9262c2c79432d86c2a46d8e",
+        "docs/agrelli/jornada-aquisicao/artifacts/t07/pilot-container-03.json": "458419c6337d39c2cb8b32699f865ed069e2c30c4b953b3ee47901af64697489",
+        "docs/agrelli/jornada-aquisicao/artifacts/t07/pilot-footprint-03.json": "d0dca341b14307542272a6a100b34b9aeed47a95b2487081765b92f824150c6d",
+        "docs/agrelli/jornada-aquisicao/artifacts/t07/pilot-harness-01.log": "293d5432babc4fc436d82afb3578f2bc6af7f127a2f962d3cb3a9874dfb1a8e9",
+        "docs/agrelli/jornada-aquisicao/artifacts/t07/pilot-harness-02.log": "4d840322535f59fc0a4a2ce13f70630d71b5fd24b347c1a71e9e58117c0a4109",
+        "docs/agrelli/jornada-aquisicao/artifacts/t07/pilot-harness-03.log": "fbc2aece588fbb836dc9d7dc52dbe6215c41af139b37c0306f1b118223ca54c6",
+        "docs/agrelli/jornada-aquisicao/artifacts/t07/pilot-resources-03.json": "c19ddbbd6315a5d97e9f518fa4f19f5ce683c72439972721cefa440275c46eee"
+    }
+}

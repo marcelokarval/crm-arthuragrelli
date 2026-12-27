@@ -1,0 +1,16 @@
+{
+    "state": "P2_stream_children_corrected_no_pg",
+    "comparison": "D8-only versus D8+association-stream",
+    "pure_tests": 4,
+    "plan_scope": "aggregate24/48 only; not latency or other surface plan proof",
+    "files": {
+        "tests/fixtures/agrelli-journey-membership-experiment.ts": "672f029bf0897a3ce43fe3c6fdd35b2f0755200a7aba838d2aebee434ad5e49d",
+        "tests/fixtures/agrelli-journey-membership-experiment.test.ts": "40ccf941f3f770b4acb7b08490561c510157cd684a2ba3a1f6b4ffb23d34863b",
+        "tests/invariants/agrelli-journey-membership-experiment.test.ts": "7065ed2626d913a24cf4101e0efef213287a9c64e67ea9cb8c8c464c674ea1ad",
+        "tests/fixtures/agrelli-journey-array-walk-experiment.ts": "51bed251201421bc1bdb3ef82f9f73bfb37491572dbb59bd96af438f2ef367f3",
+        "tests/fixtures/agrelli-journey-walk-experiment.ts": "67201ba1285b4b663656262fbc48d1060419ba0c82427c97e6bb3d79997f1a1d",
+        "lib/agrelli/journey/analytics/episodes-query.ts": "0ea854f1c3ed704143bfd6e1cf8bddd4ed7ecaf20a2bd94b61fbefa106f17533",
+        "lib/agrelli/journey/analytics/outcomes-query.ts": "74b13c05c7b582b523d2dd566a60e9735eac8a45dd8b4ffae79fd7ac4cdddb55",
+        "docs/agrelli/jornada-aquisicao/T07-PERFORMANCE.md": "f1102c9ab77888caf12301b515ddd3013f1bdc6cdfac40cf9bbf88ecc1f5e766"
+    }
+}

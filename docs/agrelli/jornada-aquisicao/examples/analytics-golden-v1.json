@@ -1,0 +1,349 @@
+{
+    "source": "synthetic",
+    "fixture": {
+        "window_ms": 86400000,
+        "synthetic_episodes": 1000,
+        "synthetic_source_arrivals": 1160,
+        "synthetic_unlinked_arrivals": 80
+    },
+    "result": {
+        "run": {
+            "contract_version": "agrelli.journey.analytics.v1",
+            "run_id": "10000000-0000-4000-8000-000000000004",
+            "organization_id": "10000000-0000-4000-8000-000000000001",
+            "query": {
+                "contract_version": "agrelli.journey.analytics.v1",
+                "connection_id": "10000000-0000-4000-8000-000000000002",
+                "funnel_version_id": "10000000-0000-4000-8000-000000000003",
+                "cohort": {
+                    "from": "2026-01-01T00:00:00.000Z",
+                    "to": "2026-01-03T00:00:00.000Z",
+                    "timezone": "UTC"
+                },
+                "as_of": "2026-01-04T00:00:00.000Z",
+                "knowledge_mode": "as_known",
+                "policy": {
+                    "version": "synthetic-fixture-v1",
+                    "window_ms": 86400000,
+                    "interval": "half_open",
+                    "reentry": "first_eligible_anchor",
+                    "reach": "strictly_after_anchor",
+                    "time_basis": "provider_occurred_at",
+                    "identity_scope": "organization_connection_technical_identity_funnel"
+                },
+                "entry_pages": [
+                    {
+                        "site_id": "20000000-0000-4000-8000-000000000001",
+                        "page_id": "20000000-0000-4000-8000-000000000011",
+                        "page_version_id": "20000000-0000-4000-8000-000000000021"
+                    },
+                    {
+                        "site_id": "20000000-0000-4000-8000-000000000001",
+                        "page_id": "20000000-0000-4000-8000-000000000012",
+                        "page_version_id": "20000000-0000-4000-8000-000000000022"
+                    }
+                ],
+                "target_pages": [
+                    {
+                        "site_id": "20000000-0000-4000-8000-000000000001",
+                        "page_id": "20000000-0000-4000-8000-000000000013",
+                        "page_version_id": "20000000-0000-4000-8000-000000000023"
+                    }
+                ],
+                "attribution": "entry_client_declared",
+                "relation": "eventual_reach",
+                "filters": []
+            },
+            "created_at": "2026-01-04T00:00:00.000Z",
+            "expires_at": "2026-02-04T00:00:00.000Z",
+            "data_through": "2026-01-04T00:00:00.000Z",
+            "result_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "versions": {
+                "engine": "synthetic-fixture-v1",
+                "catalog": "synthetic-fixture-v1",
+                "page_catalog": "synthetic-fixture-v1",
+                "page_resolver": "synthetic-fixture-v1",
+                "identity": "synthetic-fixture-v1",
+                "extractor": "synthetic-fixture-v1",
+                "attribution": "synthetic-fixture-v1",
+                "retention": "synthetic-fixture-v1"
+            },
+            "inputs": {
+                "fact_set_id": "10000000-0000-4000-8000-000000000005",
+                "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "facts_expires_at": "2026-02-04T00:00:00.000Z",
+                "anchor_replay": {
+                    "kind": "complete_prefix",
+                    "partition_origin": "2025-12-31T00:00:00.000Z"
+                }
+            }
+        },
+        "coverage": {
+            "aggregation": "complete",
+            "observations": "sufficient"
+        },
+        "totals": {
+            "episodes_total": 1000,
+            "matured_total": 1000,
+            "matured_reached": 160,
+            "matured_without_observed_reach": 840,
+            "matured_indeterminate": 0,
+            "open_total": 0,
+            "open_reached": 0,
+            "open_without_observed_reach": 0,
+            "open_indeterminate": 0,
+            "matured_evaluable": 1000,
+            "matured_rate": 0.16
+        },
+        "entry_segments": [
+            {
+                "entry_page": {
+                    "site_id": "20000000-0000-4000-8000-000000000001",
+                    "page_id": "20000000-0000-4000-8000-000000000011",
+                    "page_version_id": "20000000-0000-4000-8000-000000000021"
+                },
+                "counts": {
+                    "episodes_total": 600,
+                    "matured_total": 600,
+                    "matured_reached": 120,
+                    "matured_without_observed_reach": 480,
+                    "matured_indeterminate": 0,
+                    "open_total": 0,
+                    "open_reached": 0,
+                    "open_without_observed_reach": 0,
+                    "open_indeterminate": 0,
+                    "matured_evaluable": 600,
+                    "matured_rate": 0.2
+                }
+            },
+            {
+                "entry_page": {
+                    "site_id": "20000000-0000-4000-8000-000000000001",
+                    "page_id": "20000000-0000-4000-8000-000000000012",
+                    "page_version_id": "20000000-0000-4000-8000-000000000022"
+                },
+                "counts": {
+                    "episodes_total": 400,
+                    "matured_total": 400,
+                    "matured_reached": 40,
+                    "matured_without_observed_reach": 360,
+                    "matured_indeterminate": 0,
+                    "open_total": 0,
+                    "open_reached": 0,
+                    "open_without_observed_reach": 0,
+                    "open_indeterminate": 0,
+                    "matured_evaluable": 400,
+                    "matured_rate": 0.1
+                }
+            }
+        ],
+        "relations": [
+            {
+                "relation_id": "eventual_reach:20000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000011/20000000-0000-4000-8000-000000000021:20000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000013/20000000-0000-4000-8000-000000000023",
+                "kind": "eventual_reach",
+                "source_page": {
+                    "site_id": "20000000-0000-4000-8000-000000000001",
+                    "page_id": "20000000-0000-4000-8000-000000000011",
+                    "page_version_id": "20000000-0000-4000-8000-000000000021"
+                },
+                "target_page": {
+                    "site_id": "20000000-0000-4000-8000-000000000001",
+                    "page_id": "20000000-0000-4000-8000-000000000013",
+                    "page_version_id": "20000000-0000-4000-8000-000000000023"
+                },
+                "matured_reached": 120,
+                "open_reached": 0
+            },
+            {
+                "relation_id": "eventual_reach:20000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000012/20000000-0000-4000-8000-000000000022:20000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000013/20000000-0000-4000-8000-000000000023",
+                "kind": "eventual_reach",
+                "source_page": {
+                    "site_id": "20000000-0000-4000-8000-000000000001",
+                    "page_id": "20000000-0000-4000-8000-000000000012",
+                    "page_version_id": "20000000-0000-4000-8000-000000000022"
+                },
+                "target_page": {
+                    "site_id": "20000000-0000-4000-8000-000000000001",
+                    "page_id": "20000000-0000-4000-8000-000000000013",
+                    "page_version_id": "20000000-0000-4000-8000-000000000023"
+                },
+                "matured_reached": 40,
+                "open_reached": 0
+            }
+        ],
+        "quality": {
+            "grain": "arrival",
+            "examined": 1240,
+            "eligible": 1160,
+            "excluded_distinct": 80,
+            "reasons": [
+                {
+                    "reason": "missing_identity",
+                    "count": 80
+                }
+            ],
+            "scope": "analytic_prefix_and_undated",
+            "bounds": {
+                "occurred_from": "2025-12-31T00:00:00.000Z",
+                "occurred_from_inclusive": true,
+                "occurred_to": null,
+                "known_at": "2026-01-04T00:00:00.000Z",
+                "includes_undated": true
+            }
+        },
+        "elapsed": {
+            "grain": "matured_reached_episode",
+            "clock_compatible_n": 160,
+            "p50_ms": 600000,
+            "p90_ms": 600000
+        }
+    },
+    "evidence_examples": {
+        "relation_first_page": {
+            "contract_version": "agrelli.journey.analytics.v1",
+            "run_id": "10000000-0000-4000-8000-000000000004",
+            "selection": {
+                "kind": "relation",
+                "relation_id": "eventual_reach:20000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000011/20000000-0000-4000-8000-000000000021:20000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000013/20000000-0000-4000-8000-000000000023"
+            },
+            "items": [
+                {
+                    "episode_id": "30000000-0000-4000-8000-000000000001",
+                    "anchor_arrival_id": "31000000-0000-4000-8000-000000000001",
+                    "target_arrival_id": "32000000-0000-4000-8000-000000000001",
+                    "anchor_page": {
+                        "site_id": "20000000-0000-4000-8000-000000000001",
+                        "page_id": "20000000-0000-4000-8000-000000000011",
+                        "page_version_id": "20000000-0000-4000-8000-000000000021"
+                    },
+                    "target_page": {
+                        "site_id": "20000000-0000-4000-8000-000000000001",
+                        "page_id": "20000000-0000-4000-8000-000000000013",
+                        "page_version_id": "20000000-0000-4000-8000-000000000023"
+                    },
+                    "started_at": "2026-01-01T00:00:00.000Z",
+                    "deadline_at": "2026-01-02T00:00:00.000Z",
+                    "state": {
+                        "maturity": "matured",
+                        "reach": "reached"
+                    },
+                    "elapsed_ms": 600000,
+                    "snapshot_ids": [
+                        "33000000-0000-4000-8000-000000000001"
+                    ],
+                    "context_revision_ids": [
+                        "34000000-0000-4000-8000-000000000001"
+                    ],
+                    "reasons": [],
+                    "references_scope": "minimal_witnesses"
+                },
+                {
+                    "episode_id": "30000000-0000-4000-8000-000000000002",
+                    "anchor_arrival_id": "31000000-0000-4000-8000-000000000002",
+                    "target_arrival_id": "32000000-0000-4000-8000-000000000002",
+                    "anchor_page": {
+                        "site_id": "20000000-0000-4000-8000-000000000001",
+                        "page_id": "20000000-0000-4000-8000-000000000011",
+                        "page_version_id": "20000000-0000-4000-8000-000000000021"
+                    },
+                    "target_page": {
+                        "site_id": "20000000-0000-4000-8000-000000000001",
+                        "page_id": "20000000-0000-4000-8000-000000000013",
+                        "page_version_id": "20000000-0000-4000-8000-000000000023"
+                    },
+                    "started_at": "2026-01-01T00:01:00.000Z",
+                    "deadline_at": "2026-01-02T00:01:00.000Z",
+                    "state": {
+                        "maturity": "matured",
+                        "reach": "reached"
+                    },
+                    "elapsed_ms": 600000,
+                    "snapshot_ids": [
+                        "33000000-0000-4000-8000-000000000002"
+                    ],
+                    "context_revision_ids": [
+                        "34000000-0000-4000-8000-000000000002"
+                    ],
+                    "reasons": [],
+                    "references_scope": "minimal_witnesses"
+                }
+            ],
+            "matched_total": 120,
+            "next_cursor": "synthetic-offset-2",
+            "cursor_expires_at": "2026-02-03T00:00:00.000Z"
+        },
+        "relation_next_page": {
+            "contract_version": "agrelli.journey.analytics.v1",
+            "run_id": "10000000-0000-4000-8000-000000000004",
+            "selection": {
+                "kind": "relation",
+                "relation_id": "eventual_reach:20000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000011/20000000-0000-4000-8000-000000000021:20000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000013/20000000-0000-4000-8000-000000000023"
+            },
+            "items": [
+                {
+                    "episode_id": "30000000-0000-4000-8000-000000000003",
+                    "anchor_arrival_id": "31000000-0000-4000-8000-000000000003",
+                    "target_arrival_id": "32000000-0000-4000-8000-000000000003",
+                    "anchor_page": {
+                        "site_id": "20000000-0000-4000-8000-000000000001",
+                        "page_id": "20000000-0000-4000-8000-000000000011",
+                        "page_version_id": "20000000-0000-4000-8000-000000000021"
+                    },
+                    "target_page": {
+                        "site_id": "20000000-0000-4000-8000-000000000001",
+                        "page_id": "20000000-0000-4000-8000-000000000013",
+                        "page_version_id": "20000000-0000-4000-8000-000000000023"
+                    },
+                    "started_at": "2026-01-01T00:02:00.000Z",
+                    "deadline_at": "2026-01-02T00:02:00.000Z",
+                    "state": {
+                        "maturity": "matured",
+                        "reach": "reached"
+                    },
+                    "elapsed_ms": 600000,
+                    "snapshot_ids": [
+                        "33000000-0000-4000-8000-000000000003"
+                    ],
+                    "context_revision_ids": [
+                        "34000000-0000-4000-8000-000000000003"
+                    ],
+                    "reasons": [],
+                    "references_scope": "minimal_witnesses"
+                },
+                {
+                    "episode_id": "30000000-0000-4000-8000-000000000004",
+                    "anchor_arrival_id": "31000000-0000-4000-8000-000000000004",
+                    "target_arrival_id": "32000000-0000-4000-8000-000000000004",
+                    "anchor_page": {
+                        "site_id": "20000000-0000-4000-8000-000000000001",
+                        "page_id": "20000000-0000-4000-8000-000000000011",
+                        "page_version_id": "20000000-0000-4000-8000-000000000021"
+                    },
+                    "target_page": {
+                        "site_id": "20000000-0000-4000-8000-000000000001",
+                        "page_id": "20000000-0000-4000-8000-000000000013",
+                        "page_version_id": "20000000-0000-4000-8000-000000000023"
+                    },
+                    "started_at": "2026-01-01T00:03:00.000Z",
+                    "deadline_at": "2026-01-02T00:03:00.000Z",
+                    "state": {
+                        "maturity": "matured",
+                        "reach": "reached"
+                    },
+                    "elapsed_ms": 600000,
+                    "snapshot_ids": [
+                        "33000000-0000-4000-8000-000000000004"
+                    ],
+                    "context_revision_ids": [
+                        "34000000-0000-4000-8000-000000000004"
+                    ],
+                    "reasons": [],
+                    "references_scope": "minimal_witnesses"
+                }
+            ],
+            "matched_total": 120,
+            "next_cursor": "synthetic-offset-4",
+            "cursor_expires_at": "2026-02-03T00:00:00.000Z"
+        }
+    }
+}

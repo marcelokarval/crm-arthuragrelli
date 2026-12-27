@@ -1,0 +1,238 @@
+{
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+        "schema_version",
+        "artifact_id",
+        "artifact_type",
+        "state",
+        "origin",
+        "question",
+        "query",
+        "evidence_refs"
+    ],
+    "properties": {
+        "schema_version": {
+            "const": "1.0"
+        },
+        "artifact_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{0,99}$"
+        },
+        "artifact_type": {
+            "enum": [
+                "report",
+                "saved_view",
+                "canvas_template",
+                "standard_question"
+            ]
+        },
+        "state": {
+            "const": "candidate"
+        },
+        "origin": {
+            "enum": [
+                "human",
+                "ai"
+            ]
+        },
+        "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+        },
+        "query": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "catalog_version",
+                "metric_ids",
+                "grain",
+                "time_basis",
+                "timezone",
+                "conversion_window_hours",
+                "identity_mode",
+                "filters",
+                "period",
+                "sequence_policy",
+                "attribution_model"
+            ],
+            "properties": {
+                "catalog_version": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_.-]{0,99}$"
+                },
+                "metric_ids": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "uniqueItems": true,
+                    "items": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_.-]{0,99}$"
+                    },
+                    "minItems": 1
+                },
+                "grain": {
+                    "enum": [
+                        "technical_trajectory",
+                        "arrival",
+                        "fingerprint_event",
+                        "application",
+                        "contact",
+                        "opportunity"
+                    ]
+                },
+                "time_basis": {
+                    "enum": [
+                        "entry_cohort",
+                        "occurred",
+                        "received"
+                    ]
+                },
+                "timezone": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                },
+                "conversion_window_hours": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 8760
+                },
+                "identity_mode": {
+                    "enum": [
+                        "technical_only",
+                        "as_known_then",
+                        "current_confirmed"
+                    ]
+                },
+                "filters": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                            "field_id",
+                            "operator",
+                            "value"
+                        ],
+                        "properties": {
+                            "field_id": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_.-]{0,99}$"
+                            },
+                            "operator": {
+                                "enum": [
+                                    "eq",
+                                    "gte",
+                                    "lte",
+                                    "state"
+                                ]
+                            },
+                            "value": {
+                                "type": [
+                                    "string",
+                                    "number",
+                                    "boolean",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "period": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "from",
+                        "to_exclusive"
+                    ],
+                    "properties": {
+                        "from": {
+                            "type": "string",
+                            "format": "date-time"
+                        },
+                        "to_exclusive": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    }
+                },
+                "sequence_policy": {
+                    "enum": [
+                        "direct",
+                        "eventual"
+                    ]
+                },
+                "attribution_model": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_.-]{0,99}$"
+                }
+            }
+        },
+        "canvas": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "mode",
+                "node_refs",
+                "edge_refs"
+            ],
+            "properties": {
+                "mode": {
+                    "enum": [
+                        "expected",
+                        "observed",
+                        "comparison"
+                    ]
+                },
+                "node_refs": {
+                    "type": "array",
+                    "maxItems": 200,
+                    "uniqueItems": true,
+                    "items": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_.-]{0,99}$"
+                    }
+                },
+                "edge_refs": {
+                    "type": "array",
+                    "maxItems": 400,
+                    "uniqueItems": true,
+                    "items": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_.-]{0,99}$"
+                    }
+                }
+            }
+        },
+        "evidence_refs": {
+            "type": "array",
+            "maxItems": 100,
+            "uniqueItems": true,
+            "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_.-]{0,99}$"
+            }
+        }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Agrelli analytical candidate v1",
+    "allOf": [
+        {
+            "if": {
+                "properties": {
+                    "artifact_type": {
+                        "const": "canvas_template"
+                    }
+                }
+            },
+            "then": {
+                "required": [
+                    "canvas"
+                ]
+            }
+        }
+    ]
+}

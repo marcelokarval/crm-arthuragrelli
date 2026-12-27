@@ -1,0 +1,147 @@
+/* A composição responde à área útil, inclusive com sidebar aberta/zoom.
+ * Empilhar não desmonta o detalhe nem perde o rascunho local. */
+[data-ui="case-workspace"] { container: cases / inline-size; }
+[data-ui="case-columns"] { grid-template-columns: minmax(0, 1fr); }
+@container cases (min-width: 700px) {
+  [data-ui="case-columns"] { grid-template-columns: 320px minmax(0, 1fr); }
+}
+
+/* F2: somente consumidores analíticos. APIs/estados Radix permanecem no owner. */
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="badge"] {
+  border-radius: var(--radius-full);
+  padding: 2px 8px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  border-color: transparent;
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="badge"]:is([data-variant="default"], [data-variant="info"]) {
+  background: var(--color-info-bg);
+  color: var(--color-info-fg);
+  border-color: var(--color-info-border);
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="badge"]:is([data-variant="neutral"], [data-variant="secondary"]) {
+  background: var(--color-surface-elevated);
+  color: var(--color-text-muted);
+  border-color: var(--color-border);
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="badge"][data-variant="outline"] {
+  background: transparent;
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="badge"][data-variant="success"] {
+  background: var(--color-success-bg);
+  color: var(--color-success-fg);
+  border-color: var(--color-success-border);
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="badge"][data-variant="warning"] {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-fg);
+  border-color: var(--color-warning-border);
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="badge"]:is([data-variant="error"], [data-variant="destructive"]) {
+  background: var(--color-error-bg);
+  color: var(--color-error-fg);
+  border-color: var(--color-error-border);
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="tabs-list"] {
+  height: auto;
+  min-height: 36px;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-muted);
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="tabs-trigger"] {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  box-shadow: none;
+  font-size: 14px;
+  line-height: 20px;
+  transition: color 120ms cubic-bezier(.2, 0, 0, 1), border-color 120ms cubic-bezier(.2, 0, 0, 1);
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="tabs-trigger"][data-state="active"] {
+  border-bottom-color: var(--color-link);
+  color: var(--color-link);
+  background: transparent;
+  box-shadow: none;
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="tabs-list"][data-orientation="vertical"] {
+  flex-direction: column;
+  align-items: stretch;
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) :is([data-ui="badge"], [data-ui="tabs-trigger"], [data-ui="tabs-content"]):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="table-scroll"] {
+  max-width: 100%;
+  overflow: auto;
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="table"] {
+  color: var(--color-text);
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+/* Em table rows, height é piso: texto multilinha continua expandindo a linha. */
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) :is([data-ui="table-row"], [data-ui="table-head"]) {
+  height: 44px;
+  border-color: var(--color-border);
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) :is([data-ui="table-head"], [data-ui="table-cell"]) {
+  padding: 12px;
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="table-head"] {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="table-row"]:hover {
+  background: var(--color-surface-elevated);
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="table-row"][data-state="selected"] {
+  background: var(--color-accent-soft);
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="table-footer"] {
+  background: var(--color-surface-elevated);
+  border-color: var(--color-border);
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="table-caption"] {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+@media (width < 1024px), (pointer: coarse) {
+  :is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="tabs-trigger"] {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) :is([data-ui="badge"], [data-ui="tabs-trigger"], [data-ui="table-row"]) {
+    transition: none;
+  }
+}
+
+/* F3 — o mesmo estado vazio atende legado e Analítico, inclusive na vitrine. */
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="empty-state"] {
+  padding: 32px 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="empty-state-icon"] {
+  border-radius: var(--radius-full);
+  background: var(--color-surface-elevated);
+  color: var(--color-text-muted);
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="empty-state"] [data-icon-mode="legacy"] { display: none; }
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-ui="empty-state"] [data-icon-mode="analytic"] { display: block; }

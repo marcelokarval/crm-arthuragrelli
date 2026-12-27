@@ -1,0 +1,27 @@
+## 1. Pendências operacionais e de prova — Jornada
+
+- [ ] 1.22 J022 Preparar a configuração da organização alvo
+- [ ] 1.23 J023 Cadastrar a configuração autorizada
+- [ ] 1.24 J024 Preparar a entrada limitada de dados
+- [ ] 1.25 J025 Inserir o lote autorizado pelo ingresso
+- [ ] 1.26 J026 Comprovar catálogo na sessão alvo
+- [ ] 1.27 J027 Comprovar uma execução pela API
+- [ ] 1.28 J028 Comprovar uma página de evidências pela API
+- [ ] 1.29 J029 Reconciliar cockpit com o run
+- [ ] 1.30 J030 Reconciliar uma aresta do canvas
+- [ ] 1.31 J031 Comprovar investigação de um episódio
+- [ ] 1.32 J032 Conferir limpeza e resposta atrasada
+- [ ] 1.33 J033 Reconciliar as traduções da superfície atual
+- [ ] 1.34 J034 Preparar uma chamada de IA autorizada
+- [ ] 1.35 J035 Comprovar uma pergunta livre de leitura
+- [ ] 1.36 J036 Comprovar recuperação de um turno
+- [ ] 1.37 J037 Comprovar preview de pages_to_form
+- [ ] 1.38 J038 Dispor o gate de promoção determinística
+- [ ] 1.39 J039 Conferir persistência humana de uma visão
+- [ ] 1.40 J040 Comprovar readback HTTP de uma visão
+- [ ] 1.41 J041 Comprovar abertura da visão no workspace
+- [ ] 1.42 J042 Reconciliar o wiring M3 atual
+- [ ] 1.43 J043 Delimitar a fonte do manifesto canônico
+- [ ] 1.44 J044 Comprovar uma alteração M3 autorizada
+- [ ] 1.45 J045 Comprovar apresentação de um artefato M3
+- [ ] 1.47 J047 Reconciliar a entrega com o que o usuário vê

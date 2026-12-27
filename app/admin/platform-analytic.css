@@ -1,0 +1,94 @@
+/* Plataforma preserva catálogo e identidade próprios; compartilha os tokens
+ * Analítico sem projetar os cinco módulos exclusivos do tenant. */
+[data-platform-shell] {
+  min-width: 0;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+[data-platform-shell] > [role="region"] {
+  height: auto;
+  min-height: 44px;
+  gap: 12px;
+  padding: 8px 16px;
+  z-index: 20;
+  border-color: var(--color-warning);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-fg);
+}
+[data-platform-shell] > [role="region"] :is(span, a) {
+  color: inherit;
+}
+[data-platform-shell] > [role="region"] a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  flex-shrink: 0;
+  border-radius: 4px;
+}
+[data-platform-shell] [data-platform-frame] {
+  min-width: 0;
+}
+[data-platform-sidebar] {
+  min-height: 0;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+[data-platform-sidebar][data-platform-sidebar-variant="desktop"] {
+  width: 224px;
+}
+[data-platform-sidebar] [data-platform-identity] {
+  min-height: 88px;
+}
+[data-platform-sidebar] nav a {
+  min-height: 36px;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-muted);
+}
+[data-platform-sidebar] nav a:hover {
+  background: var(--color-surface-elevated);
+  color: var(--color-text);
+}
+[data-platform-sidebar] nav a[aria-current="page"] {
+  background: var(--color-accent-soft);
+  color: var(--color-link);
+}
+[data-platform-sidebar] svg {
+  flex-shrink: 0;
+}
+[data-platform-sidebar] > div:last-child a {
+  min-height: 36px;
+}
+:is([data-platform-sidebar], [data-platform-shell]) a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+[data-platform-shell] [data-platform-mobile-header] {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+[data-platform-shell] main {
+  min-width: 0;
+}
+[data-platform-shell] main h1 {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+@media (width < 1024px), (pointer: coarse) {
+  [data-platform-sidebar] nav a,
+  [data-platform-sidebar] > div:last-child a,
+  [data-platform-shell] > [role="region"] a {
+    min-height: 44px;
+  }
+}
+@media (width < 768px) {
+  [data-platform-shell] > [role="region"] {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+}

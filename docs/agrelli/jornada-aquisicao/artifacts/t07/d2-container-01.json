@@ -1,0 +1,35 @@
+{
+  "Id": "93c34174a0c8b0ccb9540c281531b78fa204e6305b886e4c368fa6a099e1e932",
+  "Name": "/deskcomm-test-db-2969748",
+  "Image": "sha256:f115a941954a11bc65040aa0295a4b1849c5ff553df0bb5c7be5e01c6271338a",
+  "Created": "2026-10-02T23:38:23.507486392Z",
+  "Mounts": [
+    {
+      "Type": "volume",
+      "Name": "3f5287fb99e3bc189dc8797c5929bf3e01892a64ab5aa25a8444fd750f63c1cc",
+      "Source": "/home/usuario-local/docker-data/volumes/3f5287fb99e3bc189dc8797c5929bf3e01892a64ab5aa25a8444fd750f63c1cc/_data",
+      "Destination": "/var/lib/postgresql/data",
+      "Driver": "local",
+      "Mode": "",
+      "RW": true,
+      "Propagation": ""
+    }
+  ],
+  "Labels": {
+    "deskcomm.branch": "main",
+    "deskcomm.harness": "test-db",
+    "deskcomm.worktree": "/home/usuario-local/Backup/Projetos/agrelli/crm-arthuragrelli"
+  },
+  "Ports": {
+    "5432/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "33045"
+      }
+    ]
+  },
+  "Limits": {
+    "Memory": 0,
+    "NanoCpus": 0
+  }
+}

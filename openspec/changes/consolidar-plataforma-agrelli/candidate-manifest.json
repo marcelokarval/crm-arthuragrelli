@@ -1,0 +1,672 @@
+{
+  "paths": [
+    {
+      "path": ".gitignore",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agrelli/base-dev.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "docs/agrelli/plataforma/VISAO.md",
+      "state": "present"
+    },
+    {
+      "path": "docs/agrelli/plataforma/MIGRACAO.md",
+      "state": "present"
+    },
+    {
+      "path": "docs/agrelli/plataforma/FONTES.md",
+      "state": "present"
+    },
+    {
+      "path": "docs/agrelli/plataforma/DATACRAZY.md",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/contracts/database.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/contracts/errors.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/config.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/select.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agrelli/persistence/porta-dados.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "package.json",
+      "state": "present"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/compatibility.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agrelli/schema.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "supabase/baseline.sql",
+      "state": "present"
+    },
+    {
+      "path": "docs/agrelli/plataforma/ADR-PGLITE.md",
+      "state": "present"
+    },
+    {
+      "path": "docs/agrelli/plataforma/SDD.md",
+      "state": "present"
+    },
+    {
+      "path": "docs/agrelli/plataforma/TESTES.md",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/extensions.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agrelli/extensoes.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/owner.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/adapters/pglite.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/transaction.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agrelli/transacao.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/adapters/pglite-inspection.ts",
+      "state": "present"
+    },
+    {
+      "path": "workers/data-service.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agrelli/proprietario.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "vitest.config.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/setup/vitest.setup.ts",
+      "state": "present"
+    },
+    {
+      "path": "tsconfig.json",
+      "state": "present"
+    },
+    {
+      "path": "eslint.config.mjs",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/migrate.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/migrations/initial.sql",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agrelli/migrador.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/volume-attestation.ts",
+      "state": "present"
+    },
+    {
+      "path": "docs/agrelli/plataforma/INTEGRACOES.md",
+      "state": "present"
+    },
+    {
+      "path": "docs/agrelli/plataforma/PERMISSOES.md",
+      "state": "present"
+    },
+    {
+      "path": "lib/integrations/core/contracts.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agrelli/interfaces.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "app/api/v1/cron/agenda-google-sync/route.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/agenda/google/calendar-executor.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/agenda/google/sync-executor.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/agenda/google/transport.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/agenda/google/evento.ts",
+      "state": "present"
+    },
+    {
+      "path": "app/api/v1/ads/meta/campaigns/route.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/plataformas-de-anuncio/meta/insights.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/plataformas-de-anuncio/meta/conversions.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/plataformas-de-anuncio/registry.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/conversoes/envio.handler.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agenda-google-escrita.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agenda-google-sync-worker.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/meta-ads-erros-da-graph.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/conversoes-de-anuncio.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/logger.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/agenda/fuso.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/agenda/google/escrita.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/agenda/google/meet.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/agenda/google/sync-model.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/agenda/google/sync-store.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/agenda/google/tempo.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/atendimento/fronteira.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/routing/eligibility.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/tempo/fusos.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/plataformas-de-anuncio/types.ts",
+      "state": "present"
+    },
+    {
+      "path": "AGENTS.md",
+      "state": "present"
+    },
+    {
+      "path": "openspec/config.yaml",
+      "state": "present"
+    },
+    {
+      "path": "docs/agent-references/validation-and-local-qa.md",
+      "state": "present"
+    },
+    {
+      "path": "docs/agent-references/data-modeling.md",
+      "state": "present"
+    },
+    {
+      "path": "docs/agent-references/database-migrations.md",
+      "state": "present"
+    },
+    {
+      "path": "lib/agent-engine/queue/queue.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/leases.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/migrations/leases.sql",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agrelli/reserva.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/integrations/core/registry.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agrelli/registry.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/client/data-client.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/client/transport.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/service/dispatcher.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agrelli/persistence/transporte-dados.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agrelli/persistence/fixtures/data-service-ipc-child.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/integrations/core/adapter.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agrelli/adapter.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/integrations/core/capabilities.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agrelli/capacidades.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/integrations/core/connections.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agrelli/conexao.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/integrations/core/transport.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agrelli/http.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/channel-migration.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/migrations/channels.sql",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agrelli/canais.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "docs/agrelli/plataforma/DADOS.md",
+      "state": "present"
+    },
+    {
+      "path": "docs/doctrine/restricao-de-canal.md",
+      "state": "present"
+    },
+    {
+      "path": "lib/channels/types.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/channels/capabilities.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/messaging/media/types.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/schemas/index.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/waha/media-send.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/channel-capability-matrix.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "scripts/lint-channels.ts",
+      "state": "present"
+    },
+    {
+      "path": "scripts/lint-channels.pattern.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/database.types.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/schemas/routing.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/webhooks/secrets.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/api/errors.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/api/types.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/api/wrappers.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/auth/politica-mfa.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/auth/server.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/auth/types.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/env.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/i18n/idiomas.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/impersonate/support.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/inbox/comando-da-conversa.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/navigation/catalogo.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/navigation/interface.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/schemas/_validate.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/schemas/contacts.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/schemas/health.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/schemas/leads.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/schemas/messaging.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/schemas/onboarding.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/schemas/team.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/schemas/webhooks.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/supabase/admin-client.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/supabase/admin.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/supabase/cookie-secure.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/supabase/server.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/restore.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agrelli/restauro.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/persistence/admission.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agrelli/carga.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "docs/agrelli/plataforma/HERMES.md",
+      "state": "present"
+    },
+    {
+      "path": "lib/navigation/analytic.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/navigation/registry.ts",
+      "state": "present"
+    },
+    {
+      "path": "docs/agrelli/plataforma/YASMIM.md",
+      "state": "present"
+    },
+    {
+      "path": "app/app/inbox/page.tsx",
+      "state": "present"
+    },
+    {
+      "path": "components/inbox/InboxLayout.tsx",
+      "state": "present"
+    },
+    {
+      "path": "components/inbox/Composer.tsx",
+      "state": "present"
+    },
+    {
+      "path": "components/inbox/composer/ReplyReviewPanel.tsx",
+      "state": "present"
+    },
+    {
+      "path": "app/api/v1/conversations/[id]/draft-reply/route.ts",
+      "state": "present"
+    },
+    {
+      "path": "app/api/v1/ai/replies/[id]/route.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/agent-engine/agent/reply-drafts.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/agent-engine/agent/inbound-turn.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/agent-engine/agent/approved-reply.ts",
+      "state": "present"
+    },
+    {
+      "path": "supabase/migrations/20260907030000_0227_autonomia_e_respostas_revisadas.sql",
+      "state": "present"
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "state": "present"
+    },
+    {
+      "path": "app/app/ai/cases/page.tsx",
+      "state": "present"
+    },
+    {
+      "path": "app/app/crm/page.tsx",
+      "state": "present"
+    },
+    {
+      "path": "app/app/journey/page.tsx",
+      "state": "present"
+    },
+    {
+      "path": "app/app/radar/page.tsx",
+      "state": "present"
+    },
+    {
+      "path": "app/app/settings/billing/page.tsx",
+      "state": "present"
+    },
+    {
+      "path": "docs/agrelli/camadas-de-dados-e-integracoes.md",
+      "state": "present"
+    },
+    {
+      "path": "docs/agrelli/infraestrutura/SDD.md",
+      "state": "present"
+    },
+    {
+      "path": "docs/agrelli/plataforma/PRD.md",
+      "state": "present"
+    },
+    {
+      "path": "docs/agrelli/plataforma/README.md",
+      "state": "present"
+    },
+    {
+      "path": "docs/agrelli/plataforma/RUNBOOKS.md",
+      "state": "present"
+    },
+    {
+      "path": "docs/index.md",
+      "state": "present"
+    },
+    {
+      "path": "docs/specs/16-spec-tres-papeis-do-agente.md",
+      "state": "present"
+    },
+    {
+      "path": "lib/agent-engine/edge/crm/drain.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/agent-engine/edge/crm/drain.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/invariants/agenda-google-reconciliacao.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/agent-engine/runtimes/contracts.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agrelli/agencia.test.ts",
+      "state": "present"
+    },
+    {
+      "path": "lib/agent-engine/runtimes/registry.ts",
+      "state": "present"
+    },
+    {
+      "path": "tests/unit/agrelli/runtime.test.ts",
+      "state": "present"
+    }
+  ]
+}

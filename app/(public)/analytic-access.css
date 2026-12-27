@@ -1,0 +1,28 @@
+/* Composição de acesso; controles continuam nos primitives compartilhados. */
+[data-ui="analytic-access"] {
+  color: var(--color-text);
+
+  & .text-destructive {
+    color: var(--color-error);
+  }
+
+  & a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-height-large);
+    max-width: 100%;
+    color: var(--color-link);
+    border-radius: var(--radius-sm);
+    &:focus-visible {
+      outline: var(--focus-width) solid var(--color-focus);
+      outline-offset: var(--focus-offset);
+    }
+  }
+
+  & [role="alert"] {
+    overflow-wrap: anywhere;
+    border-color: var(--color-error);
+    background: var(--color-error-bg);
+    color: var(--color-error-fg);
+  }
+}

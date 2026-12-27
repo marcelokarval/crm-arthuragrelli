@@ -1,0 +1,90 @@
+{
+  "candidate": "dfd5b1c36f136f65502bb999a321bc11d5b77f0197c3fec498f66424775b1980",
+  "unit": {
+    "exit": 1,
+    "script_sha256": "a6de68199e408ad6d1c3e5b5fdb85ccbc155c2125b42565bfff7c6f86e192128",
+    "log_sha256": "11f217c0dd6aceaba8f0c0d317f0dea681cf46dd70c17fa181b3fa38c2c3ba7b",
+    "summary": [
+      "⎯⎯⎯⎯⎯⎯ Failed Suites 12 ⎯⎯⎯⎯⎯⎯",
+      "Test Files  37 failed | 905 passed (942)",
+      "Tests  64 failed | 9745 passed | 1 expected fail (9810)"
+    ]
+  },
+  "control": {
+    "paths": [
+      "docs/agent-references/agents-docs.test.mjs",
+      "lib/agrelli/journey/analytics/evidence-store.test.ts",
+      "lib/agrelli/journey/persisted-read-model.test.ts",
+      "tests/unit/agenda-nao-traduz-o-nome-que-o-operador-deu.test.ts",
+      "tests/unit/agrelli-runtime-config.test.ts",
+      "tests/unit/assinatura-de-eventos-do-waha.test.ts",
+      "tests/unit/branding-icone-da-aba.test.ts",
+      "tests/unit/branding.test.ts",
+      "tests/unit/callback-oauth-alcancavel.test.ts",
+      "tests/unit/channel-adapter-zernio.test.ts",
+      "tests/unit/documentacao-aponta-para-o-que-existe.test.ts",
+      "tests/unit/env-template-sem-comentario-inline.test.ts",
+      "tests/unit/evidencia-citada.test.ts",
+      "tests/unit/fragmentos-de-release.test.ts",
+      "tests/unit/handoff-avisa-o-lead.test.ts",
+      "tests/unit/hidratacao-useState-nao-le-o-navegador.test.ts",
+      "tests/unit/import-puro-sem-env.test.ts",
+      "tests/unit/knobs-da-versao-publicada-sao-aplicados.test.ts",
+      "tests/unit/mailmap-so-com-prova.test.ts",
+      "tests/unit/marca-do-produto.test.tsx",
+      "tests/unit/mensagem-editada-e-apagada.test.ts",
+      "tests/unit/namespace-das-imagens.test.ts",
+      "tests/unit/o-que-o-banco-guarda-fica-canonico.test.ts",
+      "tests/unit/openrouter-alcance.test.ts",
+      "tests/unit/orcamento-chave-de-emergencia.test.ts",
+      "tests/unit/packaging-artefato-do-cliente.test.ts",
+      "tests/unit/portas-do-compose.test.ts",
+      "tests/unit/projecao-conversador.test.ts",
+      "tests/unit/rotulo-do-contato.test.ts",
+      "tests/unit/sem-marcador-de-conflito.test.ts",
+      "tests/unit/skills-embutidas.test.ts",
+      "tests/unit/suporte-cobertura-de-efeitos.test.ts",
+      "tests/unit/tailwind-tokens.test.ts",
+      "tests/unit/telas-sem-dado-de-mentira.test.ts",
+      "tests/unit/triagem-termina-na-versao.test.ts",
+      "tests/unit/varredura-anon-e-o-ultimo-bloco.test.ts",
+      "tests/unit/waha-engine-config.test.ts"
+    ],
+    "results": {
+      "replay-before-fixed": {
+        "exit": 1,
+        "digest": "b24cbd13e1f42fed9a4e8eae072f2ce90ee970dccd81a23b90c96ba39d2fe57a",
+        "summary": [
+          "⎯⎯⎯⎯⎯⎯ Failed Suites 12 ⎯⎯⎯⎯⎯⎯",
+          "Test Files  36 failed | 1 passed (37)",
+          "Tests  63 failed | 258 passed (321)"
+        ]
+      },
+      "replay-after": {
+        "exit": 1,
+        "digest": "0b0973497a5f2af199a27f89e8b25a093d5b4c1c07a08b78de57055e5449c4c0",
+        "summary": [
+          "⎯⎯⎯⎯⎯⎯ Failed Suites 12 ⎯⎯⎯⎯⎯⎯",
+          "Test Files  36 failed | 1 passed (37)",
+          "Tests  63 failed | 258 passed (321)"
+        ]
+      }
+    },
+    "file_preimages": {
+      "package.json": "160f2a027424d8d1c8d23e5285b67c59fad4655559a8199a232934b031b54930",
+      "pnpm-lock.yaml": "533f99d00798437bb04b118ea5e6371223567ff17604ce2114115799fe1d42aa",
+      "lib/persistence/config.ts": "408c5b130e7dde6a80b94ea6156ecee40424173dc22055861de06ebac3e31d72",
+      "lib/persistence/select.ts": "35a50c1fa57f26dcb8d1cebc09b0b68a31ea7f0710b22b33997d2264d40b3f09",
+      "tests/unit/agrelli/persistence/porta-dados.test.ts": "72f1bdf44aca2ecbdf39bdb7bc7a3226ce60632d470381aae51a59d5aa44d5b8",
+      "docs/agrelli/plataforma/SDD.md": "4b6ff16a88fee55d7cbca5362a0c4d7a3e03f132372a91e93711ff7ce70663fc",
+      "docs/agrelli/plataforma/TESTES.md": "fc9cf9b1dd7c2411226fd8507d972cd5d182db493cb428d122befcc1ad67e107",
+      "lib/persistence/contracts/database.ts": "5475e316d7a5040ce0bf22a5a3415656fff9ad2ed62b6efd29ff9cbc6ab505bd",
+      "lib/persistence/contracts/errors.ts": "ad226085c5e6a609bcdc2429369f75d0f031ef3744944a0b952663ba7403262a"
+    },
+    "same_failed_names": true,
+    "omitted_timeout": [
+      "FAIL  tests/unit/hidratacao-useState-nao-le-o-navegador.test.ts > o inicializador de useState não lê o navegador > nenhum arquivo de `app|components|lib|hooks` tem inicializador que lê o navegador"
+    ],
+    "method": "Mesmo runner com 6 workers, fontes montadas somente para leitura. Controle recompõe pré-imagens dos arquivos modificados e oculta os dois novos no namespace de teste. Mesmas dependências instaladas; não representa instalação limpa ou checkout puro. Mesmos nomes de falha não provam causa idêntica. Falhas de leitura e Git no sandbox entre as falhas. Nenhum PASS da suíte geral."
+  }
+}

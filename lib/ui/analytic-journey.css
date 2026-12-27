@@ -1,0 +1,295 @@
+/* Composição da Jornada: primitives mantêm medidas e estados no próprio owner. */
+[data-journey="workspace"] {
+  container: journey-workspace / inline-size;
+}
+[data-journey="overview"] {
+  container: journey-workspace / inline-size;
+}
+[data-journey="overview"],
+[data-journey="overview-primary"],
+[data-journey="overview-secondary"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+[data-journey="overview-primary"] > *,
+[data-journey="overview-secondary"] > * {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+[data-journey="overview"] header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+[data-journey="overview"] header > svg {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+[data-journey="overview"] h2 {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+}
+[data-journey="overview"] h3 {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+[data-journey="overview"] p {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-muted);
+}
+[data-journey="overview-canvas"] header > span {
+  margin-inline-start: auto;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+[data-journey="overview-placeholder"] {
+  display: flex;
+  min-height: 280px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  text-align: center;
+}
+[data-journey="overview-placeholder"] p {
+  max-width: 48ch;
+}
+[data-journey="overview-icon"] {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 16px;
+  border-radius: 9999px;
+  background: var(--color-surface-elevated);
+  color: var(--color-text-muted);
+}
+[data-journey="overview"] footer {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-text-muted);
+}
+[data-journey="overview-note"] {
+  margin-block: 24px;
+  padding-block: 16px;
+  border-block: 1px solid var(--color-border);
+}
+@container journey-workspace (min-width: 900px) {
+  [data-journey="overview-primary"] {
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  }
+  [data-journey="overview-secondary"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* A preparação é uma faixa de controles, não um segundo hero acima do canvas. */
+@container journey-workspace (min-width: 700px) {
+  [data-journey="configuration-catalog"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 16px;
+  }
+  [data-journey="configuration-catalog"] > * {
+    margin-block: 0;
+  }
+  [data-journey="configuration-catalog"] > :is(h2, p, label) {
+    grid-column: 1;
+  }
+  [data-journey="configuration-catalog"] > h2 {
+    font-size: 16px;
+    line-height: 24px;
+  }
+  [data-journey="configuration-catalog"] > p {
+    font-size: 13px;
+    line-height: 20px;
+  }
+  [data-journey="configuration-catalog"] > div.flex {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    flex-direction: column;
+  }
+}
+/* O shell analítico fornece o padding de página; o legado conserva sua composição. */
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-journey-route] {
+  padding: 0;
+}
+/* O título externo cobre loading/erro; a vitrine independente mantém seu próprio título. */
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-journey-route] [data-journey="page"][data-run-id] > div > h1 {
+  display: none;
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-journey="page"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-journey="page"] > header h1,
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-journey="page"][data-run-id] > div > h1 {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+}
+/* A largura útil governa a composição; viewport não mede sidebar/painel aberto.
+ * As duas regiões existem no controller aceito, sem ordem visual diferente do DOM. */
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-journey="page"][data-run-id] {
+  container: journey-analytics / inline-size;
+}
+/* Em painéis estreitos o recorte tem uma linha própria, sem disputa com ações. */
+@container journey-analytics (max-width: 600px) {
+  :is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-journey="filters"] > div:first-child {
+    flex-basis: 100%;
+  }
+  :is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-journey="filters"] > [data-ui="button"] {
+    flex: 1 1 140px;
+    min-width: min(100%, 140px);
+    align-self: stretch;
+  }
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-journey="page"][data-run-id] > .grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-journey="page"][data-run-id] h2 {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-journey="page"][data-run-id] > .grid > aside h2 {
+  font-size: 16px;
+  line-height: 24px;
+}
+/* Os grids de métricas respondem ao painel, mesmo com viewport desktop. */
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-journey="page"][data-run-id] > .grid > .journey-panel {
+  container: journey-cockpit / inline-size;
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-journey="page"][data-run-id] > .grid > .journey-panel > dl.grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-journey="page"][data-run-id] > .grid > .journey-panel > dl.grid:first-of-type {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Quatro KPIs: pares antes da linha completa, sem card órfão em 3+1. */
+@container journey-cockpit (min-width: 360px) {
+  :is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-journey="page"][data-run-id] > .grid > .journey-panel > dl.grid:first-of-type {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container journey-cockpit (min-width: 720px) {
+  :is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-journey="page"][data-run-id] > .grid > .journey-panel > dl.grid:first-of-type {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container journey-analytics (min-width: 960px) {
+  :is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-journey="page"][data-run-id] > .grid:has(> aside) {
+    grid-template-columns: minmax(0, 3fr) minmax(280px, 1fr);
+  }
+  :is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-journey="page"][data-run-id] > .grid:has(> .journey-panel) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) .journey-panel h2 {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) .journey-metric-value {
+  font-size: 28px;
+  line-height: 36px;
+  font-variant-numeric: tabular-nums;
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) .journey-warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-fg);
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) .journey-warning-text {
+  color: var(--color-warning-fg);
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) .journey-filter[aria-pressed="true"] {
+  background: var(--color-accent-soft);
+  color: var(--color-link);
+  font-weight: 600;
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-journey="page"] summary {
+  padding-block: 8px;
+  min-height: 36px;
+  color: var(--color-link);
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-journey="page"] summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) .journey-graph {
+  overflow: hidden;
+  --xy-background-color: var(--color-surface);
+  --xy-node-background-color: var(--color-surface);
+  --xy-node-color: var(--color-text);
+  --xy-node-border: 1px solid var(--color-border);
+  --xy-node-border-radius: 8px;
+  --xy-edge-stroke: var(--color-border-strong);
+  --xy-edge-label-color: var(--color-text);
+  --xy-edge-label-background-color: var(--color-surface);
+  --xy-controls-button-background-color: var(--color-surface);
+  --xy-controls-button-background-color-hover: var(--color-surface-elevated);
+  --xy-controls-button-color: var(--color-text);
+  --xy-controls-button-color-hover: var(--color-text);
+  --xy-controls-button-border-color: var(--color-border-strong);
+  --xy-controls-box-shadow: none;
+  --xy-attribution-background-color: var(--color-surface);
+  --xy-minimap-background-color: var(--color-surface);
+  --xy-minimap-mask-background-color: color-mix(in srgb, var(--color-surface-elevated) 70%, transparent);
+  --xy-minimap-node-background-color: var(--color-accent-soft);
+  --xy-minimap-node-stroke-color: var(--color-border-strong);
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) .journey-graph .react-flow__controls-button {
+  width: 36px;
+  height: 36px;
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) .journey-graph .react-flow__controls-button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) .journey-graph .react-flow__edge-text {
+  font-size: 12px;
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) .journey-graph .react-flow__attribution {
+  font-size: 12px;
+  line-height: 16px;
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) .journey-graph .react-flow__attribution a {
+  color: var(--color-link);
+}
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) .journey-graph .react-flow__controls-button svg {
+  width: 16px;
+  height: 16px;
+  max-width: 16px;
+  max-height: 16px;
+}
+@media (width < 1024px), (pointer: coarse) {
+  :is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-journey="page"] summary {
+    min-height: 44px;
+    padding-block: 12px;
+  }
+  :is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) .journey-graph .react-flow__controls-button {
+    width: 44px;
+    height: 44px;
+  }
+}

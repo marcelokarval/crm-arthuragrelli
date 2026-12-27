@@ -1,0 +1,11 @@
+{
+    "task": "T10_candidate",
+    "status": "preparation_accepted_not_promoted",
+    "files": {
+        "lib/agrelli/journey/analytics/standard-questions-contract.ts": "dc1f93fe23779a6472daa3766415274e0af8dffcb98a8189f7d39d7e3a94e138",
+        "lib/agrelli/journey/analytics/standard-questions.ts": "ed52dfd4385fa7d650dae989b830784db75a73a1047ea07134100b1bcca26d50",
+        "lib/agrelli/journey/analytics/standard-questions.test.ts": "5f7b54e0685402f5ff67a57b42ca60b8965bbb837c47f2c51d5c88a79940ea72",
+        "docs/agrelli/jornada-aquisicao/default-questions.json": "6f57138753a206e627b22aa2bbddbb707650ace7a0025bc4222ca13146ee088e",
+        "docs/agrelli/jornada-aquisicao/T10-PERGUNTAS.md": "3b2297ab1159527965e642e2140a5c842b6c9423b2613963f1f9c1dbc50e91d4"
+    }
+}

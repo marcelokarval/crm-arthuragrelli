@@ -1,0 +1,58 @@
+{
+  "candidate": "a98667fbb8577a495ca033468fb1c9ca93960d1135432ff8f99d8a12026cfe81",
+  "tasks": [
+    {
+      "id": "1.1", "plan": "1.1",
+      "red": {"command": "c=openspec/changes/reconstruir-baseline-jornada-aquisicao; python3 -B \"$c/cotejo.py\" --repo \"$PWD\" --change \"$PWD/$c\"", "outcome": "expected_failure", "details": "Contraprovas documentais isoladas em memória: as dez disposições adulteradas foram recusadas antes da checagem de frescor; o harness captura as recusas esperadas e retorna 0 somente ao concluir o cotejo."},
+      "green": {"command": "c=openspec/changes/reconstruir-baseline-jornada-aquisicao; python3 -B \"$c/cotejo.py\" --repo \"$PWD\" --change \"$PWD/$c\"", "outcome": "passed", "details": "Exit 0; leitura íntegra de 55 J, 30 Txx mais T01, 41 históricos, 25 destinos, recibos de J021 e escala e sucessão de 38/39."}
+    },
+    {
+      "id": "1.2", "plan": "1.2",
+      "red": {"command": "c=openspec/changes/reconstruir-baseline-jornada-aquisicao; python3 -B \"$c/cotejo.py\" --repo \"$PWD\" --change \"$PWD/$c\"", "outcome": "expected_failure", "details": "Contrastes documentais FM: cada WHEN/THEN e cada excerto discriminante adulterado foi recusado antes do hash; controles específicos incluem elegibilidade no prazo, maturação no corte, gte/lte para VPN, reancoragem e troca da taxa na fonte."},
+      "green": {"command": "c=openspec/changes/reconstruir-baseline-jornada-aquisicao; python3 -B \"$c/cotejo.py\" --repo \"$PWD\" --change \"$PWD/$c\"", "outcome": "passed", "details": "Exit 0; 10 pares FM íntegros, incluindo cobertura, escopo, retenção, vínculo e gate final. Os dois guias de métricas foram reconciliados antes de 1.2 em mandato separado; nesta tarefa são insumos congelados."},
+      "rule_scenarios": [
+        {"rule":"BR-J-FATO","scenario":"AC-J-FATO-EXPLICITO","proof":"policy_test"},
+        {"rule":"BR-J-FATO","scenario":"AC-J-FATO-REPLAY","proof":"policy_test"},
+        {"rule":"BR-J-TEMPO","scenario":"AC-J-TEMPO-PREFIXO","proof":"policy_test"},
+        {"rule":"BR-J-TEMPO","scenario":"AC-J-TEMPO-CORTE","proof":"policy_test"},
+        {"rule":"BR-J-METRICA","scenario":"AC-J-METRICA-COBERTURA","proof":"policy_test"},
+        {"rule":"BR-J-METRICA","scenario":"AC-J-METRICA-FILTRO","proof":"policy_test"},
+        {"rule":"BR-J-METRICA","scenario":"AC-J-METRICA-ESCOPO","proof":"policy_test"},
+        {"rule":"BR-J-RUN","scenario":"AC-J-RUN-RETIDO","proof":"policy_test"},
+        {"rule":"BR-J-RUN","scenario":"AC-J-RUN-CONHECIMENTO","proof":"policy_test"},
+        {"rule":"BR-J-RUN","scenario":"AC-J-RUN-RECUSA","proof":"policy_test"}
+      ]
+    },
+    {
+      "id": "1.3", "plan": "1.3",
+      "red": {"command": "c=openspec/changes/reconstruir-baseline-jornada-aquisicao; python3 -B \"$c/cotejo.py\" --repo \"$PWD\" --change \"$PWD/$c\"", "outcome": "expected_failure", "details": "Contrastes documentais AP: cada WHEN/THEN e excerto adulterado foi recusado antes do hash, incluindo retirada de callback tratada como bloqueio global e inversão da condição de fit no RED histórico de J055."},
+      "green": {"command": "c=openspec/changes/reconstruir-baseline-jornada-aquisicao; python3 -B \"$c/cotejo.py\" --repo \"$PWD\" --change \"$PWD/$c\"", "outcome": "passed", "details": "Exit 0; 8 pares AP íntegros, distinguindo composição vazia, recusa de histórico e canvas, controles acessíveis, fit de fixture, interseções em desktop e readback móvel vazio."},
+      "rule_scenarios": [
+        {"rule":"BR-J-TELA","scenario":"AC-J-TELA-VAZIA","proof":"policy_test"},
+        {"rule":"BR-J-TELA","scenario":"AC-J-TELA-NEGADA","proof":"policy_test"},
+        {"rule":"BR-J-INTERACAO","scenario":"AC-J-INTERACAO-RASCUNHO","proof":"policy_test"},
+        {"rule":"BR-J-INTERACAO","scenario":"AC-J-INTERACAO-RECORTE","proof":"policy_test"},
+        {"rule":"BR-J-CANVAS","scenario":"AC-J-CANVAS-SEMANTICA","proof":"policy_test"},
+        {"rule":"BR-J-CANVAS","scenario":"AC-J-CANVAS-FIT","proof":"policy_test"},
+        {"rule":"BR-J-CANVAS","scenario":"AC-J-CANVAS-OVERLAY","proof":"policy_test"},
+        {"rule":"BR-J-CANVAS","scenario":"AC-J-CANVAS-LIMITE","proof":"policy_test"}
+      ]
+    },
+    {
+      "id": "1.4", "plan": "1.4",
+      "red": {"command": "c=openspec/changes/reconstruir-baseline-jornada-aquisicao; python3 -B \"$c/cotejo.py\" --repo \"$PWD\" --change \"$PWD/$c\"", "outcome": "expected_failure", "details": "Contrastes documentais IV: cada WHEN/THEN e excerto alterado foi recusado antes do hash, incluindo evidência B ligada a A, narrativa após expiração, manifesto nulo invertido e troca dos resultados no_change, forbidden e grant_ambiguous."},
+      "green": {"command": "c=openspec/changes/reconstruir-baseline-jornada-aquisicao; python3 -B \"$c/cotejo.py\" --repo \"$PWD\" --change \"$PWD/$c\"", "outcome": "passed", "details": "Exit 0; 6 pares IV íntegros, incluindo binding de B, recuperação, ordenação do preview, estado candidate e distinções de proposta, aplicação e replay M3."},
+      "rule_scenarios": [
+        {"rule":"BR-J-CONVERSA","scenario":"AC-J-CONVERSA-CITACAO","proof":"policy_test"},
+        {"rule":"BR-J-CONVERSA","scenario":"AC-J-CONVERSA-RECUSA","proof":"policy_test"},
+        {"rule":"BR-J-PREVIEW","scenario":"AC-J-PREVIEW-CALCULO","proof":"policy_test"},
+        {"rule":"BR-J-PREVIEW","scenario":"AC-J-PREVIEW-LIMITE","proof":"policy_test"},
+        {"rule":"BR-J-VISAO","scenario":"AC-J-VISAO-PROPOSTA","proof":"policy_test"},
+        {"rule":"BR-J-VISAO","scenario":"AC-J-VISAO-RECUSA","proof":"policy_test"}
+      ]
+    }
+  ],
+  "structural": {"command": "OPENSPEC_TELEMETRY=0 DO_NOT_TRACK=1 /home/usuario-local/.local/bin/openspec validate reconstruir-baseline-jornada-aquisicao --strict --no-interactive && python3 -B /home/usuario-local/.local/share/openspec/schemas/superpowers-bridge/scripts/bridge_guard.py planning --repo \"$PWD\" --change \"$PWD/openspec/changes/reconstruir-baseline-jornada-aquisicao\"", "result": "pass"},
+  "review": {"reviewer": "ses_d88610137ffe4E4P2W02Yv4S3n", "status": "pass", "candidate": "a98667fbb8577a495ca033468fb1c9ca93960d1135432ff8f99d8a12026cfe81"},
+  "unresolved": []
+}

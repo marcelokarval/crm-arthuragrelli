@@ -1,0 +1,19 @@
+{
+    "state": "prepared_no_pg",
+    "comparison": "D8-only versus D8+association-stream",
+    "pure_tests": 3,
+    "sizes": [
+        24,
+        48
+    ],
+    "files": {
+        "tests/fixtures/agrelli-journey-membership-experiment.ts": "ebe7faee3ae84b2472a7cc040af7d832e2694339e16a07762426f8be9d13ccb3",
+        "tests/fixtures/agrelli-journey-membership-experiment.test.ts": "9cac9bdc130a0c5409b3842721ed7105570ddc550aaf0e0d010111b28bc842f1",
+        "tests/invariants/agrelli-journey-membership-experiment.test.ts": "816ee916c10f207295ecb0629caca951fbd0ce1af231d36f8f22760eeca1dff4",
+        "tests/fixtures/agrelli-journey-array-walk-experiment.ts": "51bed251201421bc1bdb3ef82f9f73bfb37491572dbb59bd96af438f2ef367f3",
+        "tests/fixtures/agrelli-journey-walk-experiment.ts": "67201ba1285b4b663656262fbc48d1060419ba0c82427c97e6bb3d79997f1a1d",
+        "lib/agrelli/journey/analytics/episodes-query.ts": "0ea854f1c3ed704143bfd6e1cf8bddd4ed7ecaf20a2bd94b61fbefa106f17533",
+        "lib/agrelli/journey/analytics/outcomes-query.ts": "74b13c05c7b582b523d2dd566a60e9735eac8a45dd8b4ffae79fd7ac4cdddb55",
+        "docs/agrelli/jornada-aquisicao/T07-PERFORMANCE.md": "c1adbc51ff01167d86180c6db91cad6f1e7b66c816274b31eff6d7aba587fef5"
+    }
+}

@@ -1,0 +1,324 @@
+/* F2 — controles reais. A regra inclui o próprio portal da vitrine, além dos
+ * descendentes. Classes e props legadas permanecem fora destes dois escopos.
+ */
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) {
+  /* Nativo e controlável, sem seleção de negócio implícita. O label do
+   * consumidor oferece área de toque; a caixa conserva 20px de geometria. */
+  & [data-ui="checkbox"],
+  &[data-ui="checkbox"] {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    margin: 0;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    &:checked {
+      background-color: var(--color-accent);
+      border-color: var(--color-accent-border);
+      & + [data-ui="checkbox-check"] {
+        display: block;
+        color: var(--color-accent-fg);
+      }
+    }
+    &:focus-visible {
+      outline: var(--focus-width) solid var(--color-focus);
+      outline-offset: var(--focus-offset);
+    }
+    &:disabled {
+      background-color: var(--color-disabled-bg);
+      border-color: var(--color-border);
+      cursor: not-allowed;
+      & + [data-ui="checkbox-check"] {
+        color: var(--color-disabled-fg);
+      }
+    }
+  }
+  & [data-ui="button"],
+  &[data-ui="button"],
+  & [data-ui="input"],
+  &[data-ui="input"],
+  & [data-ui="textarea"],
+  &[data-ui="textarea"],
+  & [data-ui="select-trigger"],
+  &[data-ui="select-trigger"] {
+    min-height: var(--control-height);
+    height: auto;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    line-height: 20px;
+    box-shadow: none;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-out);
+    &:focus-visible {
+      outline: var(--focus-width) solid var(--color-focus);
+      outline-offset: var(--focus-offset);
+      box-shadow: none;
+    }
+  }
+
+  & [data-ui="button"],
+  &[data-ui="button"] {
+    padding: 6px 16px;
+    white-space: normal;
+    transform: none;
+    translate: none;
+    &[data-size="sm"] {
+      min-height: var(--control-height-compact);
+      padding: 4px 12px;
+    }
+    &[data-size="lg"] {
+      min-height: var(--control-height-large);
+      padding: 10px 24px;
+    }
+    &[data-size="icon"] {
+      width: var(--control-height);
+      min-width: var(--control-height);
+      padding: 6px;
+    }
+    &:is([data-variant="primary"], [data-variant="default"]) {
+      background: var(--color-accent);
+      color: var(--color-accent-fg);
+      border: 1px solid var(--color-accent-border);
+      &:hover:not(:disabled):not([aria-disabled="true"]) {
+        background: var(--color-accent-hover);
+      }
+    }
+    &:is([data-variant="secondary"], [data-variant="outline"]) {
+      background: var(--color-surface-elevated);
+      color: var(--color-text);
+      border: 1px solid var(--color-border-strong);
+      &:hover:not(:disabled) {
+        border-color: var(--color-link);
+        color: var(--color-link);
+      }
+    }
+    &[data-variant="outline"] {
+      background: transparent;
+    }
+    &[data-variant="ghost"] {
+      background: transparent;
+      color: var(--color-text);
+      &:hover:not(:disabled) {
+        background: var(--color-accent-soft);
+        color: var(--color-link);
+      }
+    }
+    &[data-variant="link"] {
+      background: transparent;
+      color: var(--color-link);
+    }
+    &[data-variant="destructive"] {
+      background: var(--color-destructive);
+      color: var(--color-destructive-fg);
+    }
+    /* Indisponível é neutro. Progresso conserva a variante e o bloqueio
+     * funcional de disabled, sem herdar a opacidade reduzida do legado. */
+    &:is(:disabled, [aria-disabled="true"]):not([aria-busy="true"]) {
+      background: var(--color-disabled-bg);
+      color: var(--color-disabled-fg);
+      border-color: var(--color-border);
+      opacity: 1;
+    }
+    &[aria-busy="true"] {
+      opacity: 1;
+      cursor: progress;
+    }
+  }
+
+  & [data-ui="input"],
+  &[data-ui="input"],
+  & [data-ui="textarea"],
+  &[data-ui="textarea"],
+  & [data-ui="select-trigger"],
+  &[data-ui="select-trigger"] {
+    padding: 6px 12px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border-strong);
+    &:focus-visible {
+      border-color: var(--color-focus);
+    }
+    &[aria-invalid="true"] {
+      border-color: var(--color-error);
+    }
+    &:read-only {
+      cursor: default;
+    }
+    &::placeholder {
+      color: var(--color-text-muted);
+    }
+    /* Readonly conserva superfície e leitura; disabled é indisponibilidade. */
+    &:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      background: var(--color-disabled-bg);
+      color: var(--color-disabled-fg);
+      border-color: var(--color-border);
+      opacity: 1;
+      cursor: not-allowed;
+    }
+  }
+  /* O slot reserva espaço para o ícone sem correção CSS do consumidor. */
+  & [data-ui="input"][data-adornment="start"],
+  &[data-ui="input"][data-adornment="start"] {
+    padding-inline-start: var(--input-adornment-space, 36px);
+  }
+  & [data-ui="input"][data-adornment="end"],
+  &[data-ui="input"][data-adornment="end"] {
+    padding-inline-end: var(--input-adornment-space, 36px);
+  }
+  & [data-ui="textarea"],
+  &[data-ui="textarea"] {
+    min-height: 80px;
+    line-height: 20px;
+  }
+  & [data-ui="label"],
+  &[data-ui="label"] {
+    color: var(--color-text);
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  /* A caixa inteira é o alvo interativo; o trilho usa pseudo-elemento para
+   * preservar a geometria compacta sem reduzir a área de toque. */
+  & [data-ui="switch"],
+  &[data-ui="switch"] {
+    position: relative;
+    width: 44px;
+    min-width: 44px;
+    height: var(--control-height);
+    min-height: var(--control-height);
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline: 4px;
+      top: calc(50% - 10px);
+      height: 20px;
+      border-radius: var(--radius-full);
+      background: var(--color-border-strong);
+    }
+    &[data-state="checked"]::before {
+      background: var(--color-accent);
+      border: 1px solid var(--color-accent-border);
+      box-sizing: border-box;
+    }
+    &:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+      opacity: 1;
+      color: var(--color-disabled-fg);
+      cursor: not-allowed;
+      &::before {
+        background: var(--color-disabled-bg);
+        border: 1px solid var(--color-border);
+        box-sizing: border-box;
+      }
+      & [data-ui="switch-thumb"] {
+        --color-switch-thumb-border: var(--color-border-strong);
+      }
+    }
+    &:focus-visible {
+      outline: var(--focus-width) solid var(--color-focus);
+      outline-offset: var(--focus-offset);
+      box-shadow: none;
+    }
+  }
+  & [data-ui="switch-thumb"] {
+    position: relative;
+    width: 16px;
+    height: 16px;
+    margin-inline-start: 2px;
+    translate: none;
+    background: var(--color-switch-thumb);
+    border: 1px solid var(--color-switch-thumb-border);
+    box-sizing: border-box;
+    box-shadow: none;
+    transition-duration: var(--duration-fast);
+    &[data-state="checked"] {
+      --color-switch-thumb-border: var(--color-accent-fg);
+      transform: translateX(16px);
+    }
+    &[data-state="unchecked"] {
+      transform: translateX(0);
+    }
+  }
+
+  & [data-ui="select-content"],
+  &[data-ui="select-content"] {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-overlay);
+    z-index: var(--z-dropdown);
+    animation-duration: var(--duration-base);
+  }
+  & [data-ui="select-item"],
+  &[data-ui="select-item"],
+  & [data-ui="select-scroll"],
+  &[data-ui="select-scroll"] {
+    min-height: var(--control-height);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  & [data-ui="select-item"],
+  &[data-ui="select-item"] {
+    border-radius: var(--radius-sm);
+    &:is(:focus, [data-highlighted]) {
+      background: var(--color-accent-soft);
+      color: var(--color-link);
+    }
+    &[data-state="checked"] {
+      color: var(--color-link);
+      font-weight: 600;
+    }
+  }
+  & [data-ui="select-label"],
+  &[data-ui="select-label"] {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--color-text-muted);
+  }
+  & [data-ui="select-separator"],
+  &[data-ui="select-separator"] {
+    background: var(--color-border);
+  }
+}
+
+@media (forced-colors: active) {
+  :is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) {
+    & [data-ui="checkbox"],
+    &[data-ui="checkbox"] {
+      appearance: auto;
+      /* Igualar a especificidade do estado marcado garante só o check nativo. */
+      & + [data-ui="checkbox-check"],
+      &:checked + [data-ui="checkbox-check"] {
+        display: none;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) {
+    & [data-ui="button"],
+    &[data-ui="button"],
+    & [data-ui="switch-thumb"],
+    & [data-ui="select-content"],
+    &[data-ui="select-content"] {
+      animation: none;
+      transition: none;
+    }
+  }
+}
+
+/* O portal Radix é irmão do modal no body: neste caso acompanha sua camada.
+ * A ordem de montagem mantém o menu aberto acima da superfície do dialog.
+ */
+body:has([data-visual-mode="analytic"]):has([role="dialog"], [role="alertdialog"])
+  [data-ui="select-content"],
+body:has([role="dialog"], [role="alertdialog"]) .ag-review[data-theme][data-ui="select-content"] {
+  z-index: var(--z-modal);
+}

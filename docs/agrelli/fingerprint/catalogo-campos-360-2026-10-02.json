@@ -1,0 +1,2992 @@
+{
+    "status": "design_coverage_not_runtime_extraction_proof",
+    "sample_representations": {
+        "v3": 11,
+        "v4": 2
+    },
+    "distinct_provider_event_ids": 11,
+    "observed_paths": 226,
+    "mapped_paths": 226,
+    "sources": [
+        {
+            "path": "_local/payloads/2026-10-01/01-fingerprint-server-legacy.json",
+            "sha256": "2eb7acc38ca5bfe4ebd3d81e34a600966e7e7fe7215a772d6fa77e96bfb74abd"
+        },
+        {
+            "path": "_local/payloads/2026-10-01/02-fingerprint-server-v4.json",
+            "sha256": "643a34bfca0a7e58a23fec4a747b429c11b7e8978e46766759fe00e49c1d3808"
+        },
+        {
+            "path": "_local/baserow/fingerprint-period-query-2026-10-02/recent-control.json",
+            "sha256": "8c2cfee3712a66e46747950496f8682d259b092929f036e5f9b76ae6b2556aa1"
+        },
+        {
+            "path": "_local/baserow/fingerprint-retention-2026-10-02/control-v4-bearer.json",
+            "sha256": "c87ad737ce098925c7d14961f75eda4d06dd197550fd1087e5e7371e7bb791c2"
+        }
+    ],
+    "limitations": [
+        "One event may have both v3 and v4 representations.",
+        "Observed payloads do not exhaust provider schema or platforms.",
+        "Destinations are proposed; no production persistence changed.",
+        "No raw values or provider identifiers included."
+    ],
+    "fields": [
+        {
+            "api_format": "v3",
+            "path": "products.botd.data.bot.result",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.botd.data.ip",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "payload_artifacts + network_observations/device_observations",
+            "mapping_kind": "restricted_value_and_minimized_projection",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.botd.data.linkedId",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "provider_identifier_claims",
+            "mapping_kind": "linked_id_claim",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.botd.data.meta.event_id",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "provider_identifier_claims",
+            "mapping_kind": "cp_event_id_claim",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.botd.data.meta.page_path",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "context_claims",
+            "mapping_kind": "client_declared_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.botd.data.meta.page_url",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "context_claims",
+            "mapping_kind": "client_declared_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.botd.data.meta.referrer",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 9,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "context_claims",
+            "mapping_kind": "client_declared_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.botd.data.requestId",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_context_snapshots.coverage_json",
+            "mapping_kind": "redundant_assertion_checked_for_conflict",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.botd.data.time",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_context_snapshots.coverage_json",
+            "mapping_kind": "redundant_assertion_checked_for_conflict",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.botd.data.url",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "context_claims",
+            "mapping_kind": "url_or_referrer_claim",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.botd.data.userAgent",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "payload_artifacts + network_observations/device_observations",
+            "mapping_kind": "restricted_value_and_minimized_projection",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.clonedApp.data.result",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.developerTools.data.result",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.emulator.data.result",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.factoryReset.data.time",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.factoryReset.data.timestamp",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.frida.data.result",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.highActivity.data.result",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.browserDetails.browserFullVersion",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "device_observations",
+            "mapping_kind": "typed_device_field_with_source_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.browserDetails.browserMajorVersion",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "device_observations",
+            "mapping_kind": "typed_device_field_with_source_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.browserDetails.browserName",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "device_observations",
+            "mapping_kind": "typed_device_field_with_source_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.browserDetails.device",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "device_observations",
+            "mapping_kind": "typed_device_field_with_source_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.browserDetails.os",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "device_observations",
+            "mapping_kind": "typed_device_field_with_source_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.browserDetails.osVersion",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "device_observations",
+            "mapping_kind": "typed_device_field_with_source_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.browserDetails.userAgent",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "device_observations",
+            "mapping_kind": "typed_device_field_with_source_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.confidence.revision",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.confidence.score",
+            "types": [
+                "float",
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.environmentId",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.firstSeenAt.global",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "provider_seen_observations",
+            "mapping_kind": "scope_preserved_clock",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.firstSeenAt.subscription",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "provider_seen_observations",
+            "mapping_kind": "scope_preserved_clock",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.incognito",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "incognito_value",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.ip",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "payload_artifacts + network_observations/device_observations",
+            "mapping_kind": "restricted_value_and_minimized_projection",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.lastSeenAt.global",
+            "types": [
+                "NoneType",
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "provider_seen_observations",
+            "mapping_kind": "scope_preserved_clock",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.lastSeenAt.subscription",
+            "types": [
+                "NoneType",
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "provider_seen_observations",
+            "mapping_kind": "scope_preserved_clock",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.linkedId",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "provider_identifier_claims",
+            "mapping_kind": "linked_id_claim",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.replayed",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.requestId",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.sdk.platform",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.sdk.version",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.tag.event_id",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "provider_identifier_claims",
+            "mapping_kind": "cp_event_id_claim",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.tag.page_path",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "context_claims",
+            "mapping_kind": "client_declared_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.tag.page_url",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "context_claims",
+            "mapping_kind": "client_declared_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.tag.referrer",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 9,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "context_claims",
+            "mapping_kind": "client_declared_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.time",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.timestamp",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.url",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "context_claims",
+            "mapping_kind": "url_or_referrer_claim",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.visitorFound",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.identification.data.visitorId",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.incognito.data.result",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipBlocklist.data.details.attackSource",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipBlocklist.data.details.emailSpam",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipBlocklist.data.result",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipInfo.data.v4.address",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_observations",
+            "mapping_kind": "typed_network_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipInfo.data.v4.asn.asn",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_observations",
+            "mapping_kind": "typed_network_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipInfo.data.v4.asn.name",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_observations",
+            "mapping_kind": "typed_network_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipInfo.data.v4.asn.network",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_observations",
+            "mapping_kind": "typed_network_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipInfo.data.v4.asn.type",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_observations",
+            "mapping_kind": "typed_network_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipInfo.data.v4.datacenter.name",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_observations",
+            "mapping_kind": "typed_network_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipInfo.data.v4.datacenter.result",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_observations",
+            "mapping_kind": "typed_network_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipInfo.data.v4.geolocation.accuracyRadius",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations",
+            "mapping_kind": "typed_geo_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipInfo.data.v4.geolocation.city.name",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations",
+            "mapping_kind": "typed_geo_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipInfo.data.v4.geolocation.continent.code",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations",
+            "mapping_kind": "typed_geo_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipInfo.data.v4.geolocation.continent.name",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations",
+            "mapping_kind": "typed_geo_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipInfo.data.v4.geolocation.country.code",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations",
+            "mapping_kind": "typed_geo_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipInfo.data.v4.geolocation.country.name",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations",
+            "mapping_kind": "typed_geo_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipInfo.data.v4.geolocation.latitude",
+            "types": [
+                "float"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations",
+            "mapping_kind": "typed_geo_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipInfo.data.v4.geolocation.longitude",
+            "types": [
+                "float"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations",
+            "mapping_kind": "typed_geo_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipInfo.data.v4.geolocation.postalCode",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations",
+            "mapping_kind": "typed_geo_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipInfo.data.v4.geolocation.subdivisions[].isoCode",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations.subdivisions_json",
+            "mapping_kind": "registered_json_filter",
+            "array_order_preserved": true,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipInfo.data.v4.geolocation.subdivisions[].name",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations.subdivisions_json",
+            "mapping_kind": "registered_json_filter",
+            "array_order_preserved": true,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.ipInfo.data.v4.geolocation.timezone",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations",
+            "mapping_kind": "typed_geo_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.jailbroken.data.result",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.locationSpoofing.data.result",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.mitmAttack.data.result",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.privacySettings.data.result",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.proximity",
+            "types": [
+                "dict"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.proxy.data.confidence",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.proxy.data.details.lastSeenAt",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 1,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.proxy.data.details.proxyType",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 1,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.proxy.data.mlScore",
+            "types": [
+                "float"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.proxy.data.result",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.rareDevice.data.percentileBucket",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.rareDevice.data.result",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.rootApps.data.result",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.suspectScore.data.result",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.tampering.data.anomalyScore",
+            "types": [
+                "float",
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.tampering.data.antiDetectBrowser",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.tampering.data.confidence",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.tampering.data.mlScore",
+            "types": [
+                "float"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.tampering.data.result",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.tor.data.result",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.velocity.data.distinctCountry.intervals.1h",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.velocity.data.distinctCountry.intervals.24h",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.velocity.data.distinctCountry.intervals.5m",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.velocity.data.distinctIp.intervals.1h",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.velocity.data.distinctIp.intervals.24h",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.velocity.data.distinctIp.intervals.5m",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.velocity.data.distinctIpByLinkedId.intervals.1h",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.velocity.data.distinctIpByLinkedId.intervals.24h",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.velocity.data.distinctIpByLinkedId.intervals.5m",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.velocity.data.distinctLinkedId.intervals.1h",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.velocity.data.distinctLinkedId.intervals.24h",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.velocity.data.distinctLinkedId.intervals.5m",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.velocity.data.distinctVisitorIdByLinkedId.intervals.1h",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.velocity.data.distinctVisitorIdByLinkedId.intervals.24h",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.velocity.data.distinctVisitorIdByLinkedId.intervals.5m",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.velocity.data.events.intervals.1h",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.velocity.data.events.intervals.24h",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.velocity.data.events.intervals.5m",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.velocity.data.ipEvents.intervals.1h",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.velocity.data.ipEvents.intervals.24h",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.velocity.data.ipEvents.intervals.5m",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.virtualMachine.data.mlScore",
+            "types": [
+                "float"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.virtualMachine.data.result",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.vpn.data.confidence",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.vpn.data.methods.auxiliaryMobile",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.vpn.data.methods.mlPrediction",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.vpn.data.methods.osMismatch",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.vpn.data.methods.publicVPN",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.vpn.data.methods.relay",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.vpn.data.methods.timezoneMismatch",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.vpn.data.mlScore",
+            "types": [
+                "float"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.vpn.data.originCountry",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.vpn.data.originTimezone",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v3",
+            "path": "products.vpn.data.result",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 11,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_product_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "bot",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "browser_details.browser_full_version",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "device_observations",
+            "mapping_kind": "typed_device_field_with_source_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "browser_details.browser_major_version",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "device_observations",
+            "mapping_kind": "typed_device_field_with_source_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "browser_details.browser_name",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "device_observations",
+            "mapping_kind": "typed_device_field_with_source_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "browser_details.device",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "device_observations",
+            "mapping_kind": "typed_device_field_with_source_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "browser_details.os",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "device_observations",
+            "mapping_kind": "typed_device_field_with_source_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "browser_details.os_version",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "device_observations",
+            "mapping_kind": "typed_device_field_with_source_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "client_referrer",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "context_claims",
+            "mapping_kind": "url_or_referrer_claim",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "developer_tools",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "device",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "device_observations",
+            "mapping_kind": "typed_device_field_with_source_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "environment_id",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "event_id",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "high_activity_device",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "identification.confidence.score",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "identification.confidence.version",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "identification.first_seen_at",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "provider_seen_observations",
+            "mapping_kind": "scope_preserved_clock",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "identification.visitor_found",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "identification.visitor_id",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "incognito",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "incognito_value",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_address",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "payload_artifacts + network_observations/device_observations",
+            "mapping_kind": "restricted_value_and_minimized_projection",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_blocklist.attack_source",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_blocklist.email_spam",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_blocklist.tor_node",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_info.v4.address",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_observations",
+            "mapping_kind": "typed_network_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_info.v4.asn",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_observations",
+            "mapping_kind": "typed_network_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_info.v4.asn_name",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_observations",
+            "mapping_kind": "typed_network_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_info.v4.asn_network",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_observations",
+            "mapping_kind": "typed_network_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_info.v4.asn_type",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_observations",
+            "mapping_kind": "typed_network_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_info.v4.datacenter_result",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_observations",
+            "mapping_kind": "typed_network_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_info.v4.geolocation.accuracy_radius",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations",
+            "mapping_kind": "typed_geo_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_info.v4.geolocation.city_name",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations",
+            "mapping_kind": "typed_geo_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_info.v4.geolocation.continent_code",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations",
+            "mapping_kind": "typed_geo_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_info.v4.geolocation.continent_name",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations",
+            "mapping_kind": "typed_geo_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_info.v4.geolocation.country_code",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations",
+            "mapping_kind": "typed_geo_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_info.v4.geolocation.country_name",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations",
+            "mapping_kind": "typed_geo_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_info.v4.geolocation.latitude",
+            "types": [
+                "float"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations",
+            "mapping_kind": "typed_geo_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_info.v4.geolocation.longitude",
+            "types": [
+                "float"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations",
+            "mapping_kind": "typed_geo_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_info.v4.geolocation.postal_code",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations",
+            "mapping_kind": "typed_geo_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_info.v4.geolocation.subdivisions[].iso_code",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations.subdivisions_json",
+            "mapping_kind": "registered_json_filter",
+            "array_order_preserved": true,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_info.v4.geolocation.subdivisions[].name",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations.subdivisions_json",
+            "mapping_kind": "registered_json_filter",
+            "array_order_preserved": true,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "ip_info.v4.geolocation.timezone",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "network_geolocations",
+            "mapping_kind": "typed_geo_field",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "linked_id",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "provider_identifier_claims",
+            "mapping_kind": "linked_id_claim",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "os",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "device_observations",
+            "mapping_kind": "typed_device_field_with_source_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "os_version",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "device_observations",
+            "mapping_kind": "typed_device_field_with_source_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "privacy_settings",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "proxy",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "proxy_confidence",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "proxy_ml_score",
+            "types": [
+                "float"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "rare_device",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "rare_device_percentile_bucket",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "replayed",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "sdk.platform",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "sdk.version",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "source",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "suspect_score",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "tags.event_id",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "provider_identifier_claims",
+            "mapping_kind": "cp_event_id_claim",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "tags.page_path",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "context_claims",
+            "mapping_kind": "client_declared_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "tags.page_url",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "context_claims",
+            "mapping_kind": "client_declared_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "tags.referrer",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "context_claims",
+            "mapping_kind": "client_declared_path",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "tampering",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "tampering_confidence",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "tampering_details.anomaly_score",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "tampering_details.anti_detect_browser",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "tampering_ml_score",
+            "types": [
+                "float"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "timestamp",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "fingerprint_events + fingerprint_context_snapshots",
+            "mapping_kind": "identity_clock_sdk_or_confidence",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "url",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "context_claims",
+            "mapping_kind": "url_or_referrer_claim",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "user_agent",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "payload_artifacts + network_observations/device_observations",
+            "mapping_kind": "restricted_value_and_minimized_projection",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "velocity.distinct_country.1_hour",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "velocity.distinct_country.24_hours",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "velocity.distinct_country.5_minutes",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "velocity.distinct_ip.1_hour",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "velocity.distinct_ip.24_hours",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "velocity.distinct_ip.5_minutes",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "velocity.distinct_ip_by_linked_id.1_hour",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "velocity.distinct_ip_by_linked_id.24_hours",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "velocity.distinct_ip_by_linked_id.5_minutes",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "velocity.distinct_linked_id.1_hour",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "velocity.distinct_linked_id.24_hours",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "velocity.distinct_linked_id.5_minutes",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "velocity.distinct_visitor_id_by_linked_id.1_hour",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "velocity.distinct_visitor_id_by_linked_id.24_hours",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "velocity.distinct_visitor_id_by_linked_id.5_minutes",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "velocity.events.1_hour",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "velocity.events.24_hours",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "velocity.events.5_minutes",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "velocity.ip_events.1_hour",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "velocity.ip_events.24_hours",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "velocity.ip_events.5_minutes",
+            "types": [
+                "int"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "velocity_observations",
+            "mapping_kind": "metric_scope_window",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "virtual_machine",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "virtual_machine_ml_score",
+            "types": [
+                "float"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "vpn",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "vpn_confidence",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "vpn_methods.auxiliary_mobile",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "vpn_methods.ml_prediction",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "vpn_methods.os_mismatch",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "vpn_methods.public_vpn",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "vpn_methods.relay",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "vpn_methods.timezone_mismatch",
+            "types": [
+                "bool"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "vpn_ml_score",
+            "types": [
+                "float"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "vpn_origin_country",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        },
+        {
+            "api_format": "v4",
+            "path": "vpn_origin_timezone",
+            "types": [
+                "str"
+            ],
+            "present_in_representations": 2,
+            "raw_destination": "agrelli_source.payload_artifacts (restricted, full payload)",
+            "proposed_projection": "signal_observations",
+            "mapping_kind": "typed_value_or_signal_details",
+            "array_order_preserved": false,
+            "implementation_status": "proposed_not_implemented"
+        }
+    ],
+    "runtime_reconciliation": {
+        "status": "implemented_known_corpus_verified",
+        "date": "2026-10-02",
+        "runtime_catalog": "lib/agrelli/fingerprint/360/catalog.ts",
+        "extractor": "lib/agrelli/fingerprint/360/extract.ts",
+        "delivery_document": "docs/agrelli/fingerprint/entrega-360-2026-10-02.md",
+        "observed_leaf_occurrences": 1553,
+        "projected_leaf_occurrences": 1137,
+        "restricted_leaf_occurrences": 416,
+        "pending_leaf_occurrences": 0,
+        "sql_catalog_paths_matched": 226,
+        "production_proven": false,
+        "note": "Original proposed destinations are retained as design evidence; implementation reconciliation is in the delivery document."
+    }
+}

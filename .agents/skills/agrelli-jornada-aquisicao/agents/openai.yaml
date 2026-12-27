@@ -1,0 +1,6 @@
+interface:
+  display_name: "Jornada de Aquisição Agrelli"
+  short_description: "Canvas, investigação, métricas e IA evolutiva autorizada"
+  default_prompt: "Use a skill agrelli-jornada-aquisicao para trabalhar na Jornada preservando seus contratos, contexto e critérios de validação."
+policy:
+  allow_implicit_invocation: true

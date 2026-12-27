@@ -1,0 +1,214 @@
+{
+    "schema_version": 1,
+    "diagram_type": "architecture",
+    "meta": {
+        "title": "Fingerprint 360 — primeira trilha",
+        "subtitle": "Implementação validada localmente; sem ativação produtiva",
+        "quality_profile": "standard"
+    },
+    "lanes": [
+        {
+            "id": "entry",
+            "label": "Entrada e retorno"
+        },
+        {
+            "id": "app",
+            "label": "Código"
+        },
+        {
+            "id": "db",
+            "label": "PostgreSQL"
+        },
+        {
+            "id": "consumer",
+            "label": "Consumo"
+        }
+    ],
+    "mainPath": [
+        "input",
+        "cli",
+        "receipt",
+        "extract",
+        "run",
+        "facts",
+        "views",
+        "dto",
+        "ui"
+    ],
+    "nodes": [
+        {
+            "id": "input",
+            "lane": "entry",
+            "col": 0,
+            "type": "service",
+            "label": "Arquivo de evento explicitamente autorizado"
+        },
+        {
+            "id": "cli",
+            "lane": "entry",
+            "col": 1,
+            "type": "service",
+            "label": "CLI local: dry-run por padrão, chaves externas"
+        },
+        {
+            "id": "receipt",
+            "lane": "db",
+            "col": 2,
+            "type": "service",
+            "label": "Artefato criptografado e recibo durável"
+        },
+        {
+            "id": "extract",
+            "lane": "app",
+            "col": 3,
+            "type": "service",
+            "label": "Extrator v3/v4 e catálogo versionado"
+        },
+        {
+            "id": "run",
+            "lane": "db",
+            "col": 4,
+            "type": "service",
+            "label": "Run publicado e cobertura; rejeição preservada no recibo"
+        },
+        {
+            "id": "facts",
+            "lane": "db",
+            "col": 5,
+            "type": "service",
+            "label": "Evento técnico e dimensões"
+        },
+        {
+            "id": "arrival",
+            "lane": "db",
+            "col": 0,
+            "type": "service",
+            "label": "Chegada somente com evidência explícita"
+        },
+        {
+            "id": "views",
+            "lane": "db",
+            "col": 1,
+            "type": "service",
+            "label": "Leitura exata tenant-scoped e agregados privados"
+        },
+        {
+            "id": "dto",
+            "lane": "app",
+            "col": 2,
+            "type": "service",
+            "label": "Serviço tipado e validação de saída"
+        },
+        {
+            "id": "rest",
+            "lane": "consumer",
+            "col": 3,
+            "type": "service",
+            "label": "REST autenticada"
+        },
+        {
+            "id": "ui",
+            "lane": "consumer",
+            "col": 4,
+            "type": "service",
+            "label": "Explorador ligado à Jornada"
+        },
+        {
+            "id": "mcp",
+            "lane": "consumer",
+            "col": 5,
+            "type": "service",
+            "label": "Ferramenta IA de leitura"
+        },
+        {
+            "id": "retry",
+            "lane": "entry",
+            "col": 0,
+            "type": "service",
+            "label": "Reprocessamento explícito da mesma fonte"
+        }
+    ],
+    "edges": [
+        {
+            "id": "e1",
+            "from": "input",
+            "to": "cli"
+        },
+        {
+            "id": "e2",
+            "from": "cli",
+            "to": "receipt"
+        },
+        {
+            "id": "e3",
+            "from": "receipt",
+            "to": "extract"
+        },
+        {
+            "id": "e4",
+            "from": "extract",
+            "to": "run"
+        },
+        {
+            "id": "e5",
+            "from": "run",
+            "to": "facts"
+        },
+        {
+            "id": "e6",
+            "from": "run",
+            "to": "arrival"
+        },
+        {
+            "id": "e7",
+            "from": "facts",
+            "to": "views"
+        },
+        {
+            "id": "e8",
+            "from": "arrival",
+            "to": "views"
+        },
+        {
+            "id": "e9",
+            "from": "run",
+            "to": "views"
+        },
+        {
+            "id": "e10",
+            "from": "views",
+            "to": "dto"
+        },
+        {
+            "id": "e11",
+            "from": "dto",
+            "to": "rest"
+        },
+        {
+            "id": "e12",
+            "from": "dto",
+            "to": "ui"
+        },
+        {
+            "id": "e13",
+            "from": "dto",
+            "to": "mcp"
+        },
+        {
+            "id": "e14",
+            "from": "run",
+            "to": "retry"
+        },
+        {
+            "id": "e15",
+            "from": "retry",
+            "to": "extract"
+        }
+    ],
+    "cards": [
+        {
+            "title": "Fronteiras deliberadas",
+            "body": "Sem vínculo automático com Contact/Application. Sem raw em REST, MCP ou tela. Sem coletor antes do FPJS. Configuração e retenção produtivas exigem gate operacional próprio."
+        }
+    ]
+}

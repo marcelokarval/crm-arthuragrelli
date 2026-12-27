@@ -1,0 +1,913 @@
+{
+    "status": "observed_sample_structure_only",
+    "captured_at": "2026-10-01",
+    "note": "Somente caminhos e tipos; nenhum valor real. Ausência nesta amostra não significa indisponibilidade no produto ou na conta. Não é o schema completo do provedor. Arrays inspecionam o primeiro elemento.",
+    "samples": [
+        {
+            "api_format": "legacy",
+            "source_file": "01-fingerprint-server-legacy.json",
+            "field_count": 122,
+            "fields": [
+                {
+                    "path": "products.identification.data.visitorId",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.requestId",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.browserDetails.browserName",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.browserDetails.browserMajorVersion",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.browserDetails.browserFullVersion",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.browserDetails.os",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.browserDetails.osVersion",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.browserDetails.device",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.browserDetails.userAgent",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.incognito",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.identification.data.ip",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.linkedId",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.timestamp",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.identification.data.time",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.url",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.tag.referrer",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.tag.event_id",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.tag.page_path",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.tag.page_url",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.confidence.score",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.identification.data.confidence.revision",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.visitorFound",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.identification.data.firstSeenAt.global",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.firstSeenAt.subscription",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.lastSeenAt.global",
+                    "observed_type": "null"
+                },
+                {
+                    "path": "products.identification.data.lastSeenAt.subscription",
+                    "observed_type": "null"
+                },
+                {
+                    "path": "products.identification.data.replayed",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.identification.data.sdk.platform",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.sdk.version",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.identification.data.environmentId",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.botd.data.bot.result",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.botd.data.meta.page_path",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.botd.data.meta.page_url",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.botd.data.meta.referrer",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.botd.data.meta.event_id",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.botd.data.linkedId",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.botd.data.url",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.botd.data.ip",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.botd.data.time",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.botd.data.userAgent",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.botd.data.requestId",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.rootApps.data.result",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.emulator.data.result",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.ipInfo.data.v4.address",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.ipInfo.data.v4.geolocation.accuracyRadius",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.ipInfo.data.v4.geolocation.latitude",
+                    "observed_type": "number"
+                },
+                {
+                    "path": "products.ipInfo.data.v4.geolocation.longitude",
+                    "observed_type": "number"
+                },
+                {
+                    "path": "products.ipInfo.data.v4.geolocation.postalCode",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.ipInfo.data.v4.geolocation.timezone",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.ipInfo.data.v4.geolocation.city.name",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.ipInfo.data.v4.geolocation.country.code",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.ipInfo.data.v4.geolocation.country.name",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.ipInfo.data.v4.geolocation.continent.code",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.ipInfo.data.v4.geolocation.continent.name",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.ipInfo.data.v4.geolocation.subdivisions[].isoCode",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.ipInfo.data.v4.geolocation.subdivisions[].name",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.ipInfo.data.v4.asn.asn",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.ipInfo.data.v4.asn.name",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.ipInfo.data.v4.asn.network",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.ipInfo.data.v4.asn.type",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.ipInfo.data.v4.datacenter.result",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.ipInfo.data.v4.datacenter.name",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.ipBlocklist.data.result",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.ipBlocklist.data.details.emailSpam",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.ipBlocklist.data.details.attackSource",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.tor.data.result",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.vpn.data.result",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.vpn.data.confidence",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.vpn.data.mlScore",
+                    "observed_type": "number"
+                },
+                {
+                    "path": "products.vpn.data.originTimezone",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.vpn.data.originCountry",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.vpn.data.methods.timezoneMismatch",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.vpn.data.methods.publicVPN",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.vpn.data.methods.auxiliaryMobile",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.vpn.data.methods.osMismatch",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.vpn.data.methods.relay",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.vpn.data.methods.mlPrediction",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.proxy.data.result",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.proxy.data.confidence",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.proxy.data.mlScore",
+                    "observed_type": "number"
+                },
+                {
+                    "path": "products.incognito.data.result",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.tampering.data.result",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.tampering.data.confidence",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.tampering.data.anomalyScore",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.tampering.data.mlScore",
+                    "observed_type": "number"
+                },
+                {
+                    "path": "products.tampering.data.antiDetectBrowser",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.clonedApp.data.result",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.factoryReset.data.time",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "products.factoryReset.data.timestamp",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.jailbroken.data.result",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.frida.data.result",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.privacySettings.data.result",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.virtualMachine.data.result",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.virtualMachine.data.mlScore",
+                    "observed_type": "number"
+                },
+                {
+                    "path": "products.highActivity.data.result",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.locationSpoofing.data.result",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.suspectScore.data.result",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.velocity.data.distinctIp.intervals.5m",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.velocity.data.distinctIp.intervals.1h",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.velocity.data.distinctIp.intervals.24h",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.velocity.data.distinctLinkedId.intervals.5m",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.velocity.data.distinctLinkedId.intervals.1h",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.velocity.data.distinctLinkedId.intervals.24h",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.velocity.data.distinctCountry.intervals.5m",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.velocity.data.distinctCountry.intervals.1h",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.velocity.data.distinctCountry.intervals.24h",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.velocity.data.events.intervals.5m",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.velocity.data.events.intervals.1h",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.velocity.data.events.intervals.24h",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.velocity.data.ipEvents.intervals.5m",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.velocity.data.ipEvents.intervals.1h",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.velocity.data.ipEvents.intervals.24h",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.velocity.data.distinctIpByLinkedId.intervals.5m",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.velocity.data.distinctIpByLinkedId.intervals.1h",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.velocity.data.distinctIpByLinkedId.intervals.24h",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.velocity.data.distinctVisitorIdByLinkedId.intervals.5m",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.velocity.data.distinctVisitorIdByLinkedId.intervals.1h",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.velocity.data.distinctVisitorIdByLinkedId.intervals.24h",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "products.developerTools.data.result",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.mitmAttack.data.result",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.rareDevice.data.result",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "products.rareDevice.data.percentileBucket",
+                    "observed_type": "string"
+                }
+            ]
+        },
+        {
+            "api_format": "v4",
+            "source_file": "02-fingerprint-server-v4.json",
+            "field_count": 101,
+            "fields": [
+                {
+                    "path": "event_id",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "timestamp",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "source",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "linked_id",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "environment_id",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "sdk.platform",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "sdk.version",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "replayed",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "identification.visitor_id",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "identification.confidence.score",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "identification.confidence.version",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "identification.visitor_found",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "identification.first_seen_at",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "tags.page_path",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "tags.page_url",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "tags.referrer",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "tags.event_id",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "url",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "ip_address",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "user_agent",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "device",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "os",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "os_version",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "client_referrer",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "browser_details.browser_name",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "browser_details.browser_major_version",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "browser_details.browser_full_version",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "browser_details.os",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "browser_details.os_version",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "browser_details.device",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "bot",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "developer_tools",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "ip_blocklist.email_spam",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "ip_blocklist.attack_source",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "ip_blocklist.tor_node",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "ip_info.v4.address",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "ip_info.v4.geolocation.accuracy_radius",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "ip_info.v4.geolocation.latitude",
+                    "observed_type": "number"
+                },
+                {
+                    "path": "ip_info.v4.geolocation.longitude",
+                    "observed_type": "number"
+                },
+                {
+                    "path": "ip_info.v4.geolocation.postal_code",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "ip_info.v4.geolocation.timezone",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "ip_info.v4.geolocation.city_name",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "ip_info.v4.geolocation.country_code",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "ip_info.v4.geolocation.country_name",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "ip_info.v4.geolocation.continent_code",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "ip_info.v4.geolocation.continent_name",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "ip_info.v4.geolocation.subdivisions[].iso_code",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "ip_info.v4.geolocation.subdivisions[].name",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "ip_info.v4.asn",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "ip_info.v4.asn_name",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "ip_info.v4.asn_network",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "ip_info.v4.asn_type",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "ip_info.v4.datacenter_result",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "proxy",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "proxy_confidence",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "proxy_ml_score",
+                    "observed_type": "number"
+                },
+                {
+                    "path": "incognito",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "privacy_settings",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "suspect_score",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "tampering",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "tampering_confidence",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "tampering_ml_score",
+                    "observed_type": "number"
+                },
+                {
+                    "path": "tampering_details.anomaly_score",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "tampering_details.anti_detect_browser",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "velocity.distinct_ip.5_minutes",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "velocity.distinct_ip.1_hour",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "velocity.distinct_ip.24_hours",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "velocity.distinct_linked_id.5_minutes",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "velocity.distinct_linked_id.1_hour",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "velocity.distinct_linked_id.24_hours",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "velocity.distinct_country.5_minutes",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "velocity.distinct_country.1_hour",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "velocity.distinct_country.24_hours",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "velocity.events.5_minutes",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "velocity.events.1_hour",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "velocity.events.24_hours",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "velocity.ip_events.5_minutes",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "velocity.ip_events.1_hour",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "velocity.ip_events.24_hours",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "velocity.distinct_ip_by_linked_id.5_minutes",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "velocity.distinct_ip_by_linked_id.1_hour",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "velocity.distinct_ip_by_linked_id.24_hours",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "velocity.distinct_visitor_id_by_linked_id.5_minutes",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "velocity.distinct_visitor_id_by_linked_id.1_hour",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "velocity.distinct_visitor_id_by_linked_id.24_hours",
+                    "observed_type": "integer"
+                },
+                {
+                    "path": "virtual_machine",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "virtual_machine_ml_score",
+                    "observed_type": "number"
+                },
+                {
+                    "path": "vpn",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "vpn_confidence",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "vpn_ml_score",
+                    "observed_type": "number"
+                },
+                {
+                    "path": "vpn_origin_timezone",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "vpn_origin_country",
+                    "observed_type": "string"
+                },
+                {
+                    "path": "vpn_methods.timezone_mismatch",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "vpn_methods.public_vpn",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "vpn_methods.auxiliary_mobile",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "vpn_methods.os_mismatch",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "vpn_methods.relay",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "vpn_methods.ml_prediction",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "high_activity_device",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "rare_device",
+                    "observed_type": "boolean"
+                },
+                {
+                    "path": "rare_device_percentile_bucket",
+                    "observed_type": "string"
+                }
+            ]
+        }
+    ]
+}

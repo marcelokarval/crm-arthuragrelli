@@ -1,0 +1,114 @@
+{
+  "candidate": "d8b02dfd15af7abe51ef3bf8acb752148bedf32dd8863bb291c8b54b32f8f354",
+  "tasks": [
+    {
+      "id": "1.1",
+      "plan": "1.1",
+      "red": {
+        "command": "node \"$D/prova-documental.cjs\" && node \"$D/replay-revisao.cjs\"",
+        "outcome": "expected_failure",
+        "details": "O mesmo oráculo recusou em memória default/segmento divergentes, variante dos ícones ou precedência de marca incorreta, neutralização de busy e perda do escopo do portal. O replay também recusou snapshot cliente fixo no servidor, sobrescrita de aria-busy e cancelamento de foco no Sheet. A recusa é interna ao procedimento documental; o comando completo retornou 0."
+      },
+      "green": {
+        "command": "node \"$D/prova-documental.cjs\"",
+        "outcome": "passed",
+        "details": "Seis pares documentais aceitos sobre os bytes íntegros: modo/tema, marca/ícones/overrides e estado/portal. Projeção isolada, fio de dados estático e asserções inspecionadas; sem medir foco ou hidratação em browser."
+      },
+      "rule_scenarios": [
+        {"rule":"BR-IA-MODO","scenario":"AC-IA-MODO-TENANT","proof":"policy_test"},
+        {"rule":"BR-IA-MODO","scenario":"AC-IA-MODO-LIMITE","proof":"policy_test"},
+        {"rule":"BR-IA-MARCA","scenario":"AC-IA-MARCA-PADRAO","proof":"policy_test"},
+        {"rule":"BR-IA-MARCA","scenario":"AC-IA-MARCA-OVERRIDE","proof":"policy_test"},
+        {"rule":"BR-IA-COMPONENTES","scenario":"AC-IA-COMPONENTES-ESTADOS","proof":"policy_test"},
+        {"rule":"BR-IA-COMPONENTES","scenario":"AC-IA-COMPONENTES-PORTAL","proof":"policy_test"}
+      ]
+    },
+    {
+      "id": "1.2",
+      "plan": "1.2",
+      "red": {
+        "command": "node \"$D/prova-documental.cjs\" && node \"$D/replay-revisao.cjs\"",
+        "outcome": "expected_failure",
+        "details": "As contraprovas recusaram rota menos específica, fallback não filtrado, medida incorreta e identidade duplicada no drawer; replay recusou destino sem aria-current, trilho incapaz de abrir Popover e drawer sem destinos. Mutações somente em memória, capturadas pelo procedimento com exit global 0."
+      },
+      "green": {
+        "command": "node \"$D/prova-documental.cjs\"",
+        "outcome": "passed",
+        "details": "Quatro pares documentais aceitos: navegação por catálogo e rota específica, sidebar 248/64, drawer, continuidade e preferência. Dados de entrada sintéticos e comparação de wiring; sem executar cookie ou teclado reais."
+      },
+      "rule_scenarios": [
+        {"rule":"BR-IA-NAV-CATALOGO","scenario":"AC-IA-NAV-ESPECIFICO","proof":"policy_test"},
+        {"rule":"BR-IA-NAV-CATALOGO","scenario":"AC-IA-NAV-NEGADO","proof":"policy_test"},
+        {"rule":"BR-IA-NAV-FRAME","scenario":"AC-IA-NAV-TRILHO","proof":"policy_test"},
+        {"rule":"BR-IA-NAV-FRAME","scenario":"AC-IA-NAV-DRAWER","proof":"policy_test"}
+      ]
+    },
+    {
+      "id": "1.3",
+      "plan": "1.3",
+      "red": {
+        "command": "node \"$D/prova-documental.cjs\" && node \"$D/replay-revisao.cjs\"",
+        "outcome": "expected_failure",
+        "details": "As asserções recusaram a remoção do redirect, liberação por prefixo, promoção da referência 02 e callback com operação alheia à fixture; replay recusou desligar o callback e fixar o rótulo da galeria como Aprovada. Recusas em memória, sem alteração de arquivos."
+      },
+      "green": {
+        "command": "node \"$D/prova-documental.cjs\"",
+        "outcome": "passed",
+        "details": "Quatro pares documentais aceitos: redirect e matcher exato, proveniência e fixture sintética com ações locais. Censo de 99 caminhos atesta existência, sem equivalência de bytes com acervo externo."
+      },
+      "rule_scenarios": [
+        {"rule":"BR-IA-VITRINE-ROTA","scenario":"AC-IA-VITRINE-ENTRADA","proof":"policy_test"},
+        {"rule":"BR-IA-VITRINE-ROTA","scenario":"AC-IA-VITRINE-EXATA","proof":"policy_test"},
+        {"rule":"BR-IA-VITRINE-PROVENIENCIA","scenario":"AC-IA-VITRINE-ROTULO","proof":"policy_test"},
+        {"rule":"BR-IA-VITRINE-PROVENIENCIA","scenario":"AC-IA-VITRINE-SEM-EFEITO","proof":"policy_test"}
+      ]
+    },
+    {
+      "id": "1.4",
+      "plan": "1.4",
+      "red": {
+        "command": "node \"$D/prova-documental.cjs\" && node \"$D/replay-revisao.cjs\"",
+        "outcome": "expected_failure",
+        "details": "Recusas em memória para limiares/grade/ficha, dependência indevida de objeto carregado, cancelamento do run aplicado, montagem indevida na negação, predicado de loading e papel efetivo de suporte. Replay recusou corpo normativo com OU, conversões inventadas e mutações do resolver, do CTA e do guard separado de plataforma."
+      },
+      "green": {
+        "command": "node \"$D/prova-documental.cjs\"",
+        "outcome": "passed",
+        "details": "Sete pares documentais aceitos: geometria e continuidade Inbox, DTO e estados da Jornada, apresentação sem novos efeitos e fluxo resolver/Meta Ads com papéis efetivos. Entradas sintéticas e análise estática, sem browser, backend ou serviço."
+      },
+      "rule_scenarios": [
+        {"rule":"BR-IA-COMP-INBOX","scenario":"AC-IA-COMP-INBOX-LARGO","proof":"policy_test"},
+        {"rule":"BR-IA-COMP-INBOX","scenario":"AC-IA-COMP-INBOX-DUAS","proof":"policy_test"},
+        {"rule":"BR-IA-COMP-INBOX","scenario":"AC-IA-COMP-INBOX-ESTREITO","proof":"policy_test"},
+        {"rule":"BR-IA-COMP-JORNADA","scenario":"AC-IA-COMP-JORNADA-RESULTADO","proof":"policy_test"},
+        {"rule":"BR-IA-COMP-JORNADA","scenario":"AC-IA-COMP-JORNADA-VAZIO","proof":"policy_test"},
+        {"rule":"BR-IA-COMP-FAMILIAS","scenario":"AC-IA-COMP-FAMILIAS-CONTROLE","proof":"policy_test"},
+        {"rule":"BR-IA-COMP-FAMILIAS","scenario":"AC-IA-COMP-FAMILIAS-GUARD","proof":"policy_test"}
+      ]
+    },
+    {
+      "id": "2.1",
+      "plan": "2.1",
+      "red": {
+        "command": "node \"$D/prova-documental.cjs\" && node \"$D/replay-revisao.cjs\"",
+        "outcome": "expected_failure",
+        "details": "O comparador recusou estado, origem ausente/duplicada, caixa repetida, âncora falsa, destino inadequado, duplicação de J049 e assunto/requisito incorretos conforme os controles registrados. O replay recusou a falsa retirada de legacy em F7.2. São contraprovas de rastreabilidade, não pares de política adicionais."
+      },
+      "green": {
+        "command": "node \"$D/prova-documental.cjs\" && node \"$D/replay-revisao.cjs\"",
+        "outcome": "passed",
+        "details": "87 origens: 43 F, 11 V e 33 caixas, estados, destinos, requisitos e âncoras conferidos; 9 resíduos preservados; links internos equivalentes em archive simulado. Aceite documental da Lead com revisão independente integrada no digest exato."
+      }
+    }
+  ],
+  "structural": {
+    "command": "/home/usuario-local/.local/bin/openspec validate reconstruir-baseline-identidade-analitica --strict --no-interactive && python3 -B /home/usuario-local/.local/share/openspec/schemas/superpowers-bridge/scripts/bridge_guard.py planning --repo \"$PWD\" --change \"$PWD/$D\"",
+    "result": "pass"
+  },
+  "review": {
+    "reviewer": "OpenChamber ses_d885639d4ffe3ihRF9kT2F2OM1 — revisão independente integrada, incorporando parecer ses_d885b5639ffej7wB7tqa64CBQo; aceite documental informado pela Lead para este candidato",
+    "status": "pass",
+    "candidate": "d8b02dfd15af7abe51ef3bf8acb752148bedf32dd8863bb291c8b54b32f8f354"
+  },
+  "unresolved": []
+}

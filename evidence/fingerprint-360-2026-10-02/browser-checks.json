@@ -1,0 +1,81 @@
+{
+    "url": "http://localhost:3020/app/journey/fingerprint/explorer",
+    "fixture": {
+        "mode": "applied",
+        "fixtureId": "7b90b1ba-9b9c-4362-b4e6-6becb030712e",
+        "organizationSlug": "fp360-browser-7b90b1ba-9b9c-4362-b4e6-6becb030712e",
+        "organizationId": "9f902d32-752b-48af-8cc7-2e45eaf68282",
+        "userId": "71a4a8e0-1814-44ea-8f25-b619468125f0",
+        "connectionId": "ed7a86b6-4eb4-4d4b-9692-9c266446769f",
+        "counts": {
+            "events": 2,
+            "arrivals": 3,
+            "providerErrors": 1,
+            "pendingCoverage": 2
+        }
+    },
+    "checks": [
+        {
+            "name": "false_and_zero",
+            "passed": true
+        },
+        {
+            "name": "arrival_denominator_3",
+            "passed": true
+        },
+        {
+            "name": "pagination_preserves_filters",
+            "passed": true
+        },
+        {
+            "name": "previous_page",
+            "passed": true
+        },
+        {
+            "name": "provider_error_filter",
+            "passed": true
+        },
+        {
+            "name": "empty_state_visible",
+            "passed": true
+        },
+        {
+            "name": "empty_total_zero",
+            "passed": true
+        },
+        {
+            "name": "null_filter_matches_unknown_event",
+            "passed": true
+        },
+        {
+            "name": "detail_preserves_false_zero_null",
+            "passed": true
+        },
+        {
+            "name": "invalid_window_visible",
+            "passed": true
+        },
+        {
+            "name": "mobile_no_page_overflow",
+            "passed": true
+        },
+        {
+            "name": "mobile_dark_theme",
+            "passed": true
+        },
+        {
+            "name": "reset_before_one_event",
+            "passed": true
+        },
+        {
+            "name": "clear_filters_controls_synced",
+            "passed": true
+        },
+        {
+            "name": "clear_filters_totals_reset",
+            "passed": true
+        }
+    ],
+    "viewportRestored": true,
+    "themeRestored": "system"
+}

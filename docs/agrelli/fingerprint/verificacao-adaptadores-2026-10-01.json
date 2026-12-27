@@ -1,0 +1,235 @@
+{
+    "scope": "two_previously_saved_real_samples_not_history",
+    "samples": [
+        {
+            "sample": "01-fingerprint-server-legacy.json",
+            "report": {
+                "contract": "fingerprint.profile.v1",
+                "mode": "offline_read_only",
+                "records": 1,
+                "accepted": 1,
+                "rejected": 0,
+                "malformed_json": 0,
+                "formats": {
+                    "legacy": 1,
+                    "v4": 0
+                },
+                "fields": {
+                    "confidence_version": 1,
+                    "first_seen": 1,
+                    "replayed": 1,
+                    "sdk_version": 1,
+                    "page_path": 1,
+                    "asn_type": 1,
+                    "page_conflict": 0
+                },
+                "signals": {
+                    "bot": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "vpn": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "proxy": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "incognito": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "tampering": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "privacy_settings": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "virtual_machine": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "high_activity": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "developer_tools": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "rare_device": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "suspect_score": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "tor": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "email_spam": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "attack_source": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    }
+                },
+                "limitations": [
+                    "counts_input_records_not_unique_events",
+                    "no_database_or_runtime_proof",
+                    "no_raw_values_in_report"
+                ]
+            }
+        },
+        {
+            "sample": "02-fingerprint-server-v4.json",
+            "report": {
+                "contract": "fingerprint.profile.v1",
+                "mode": "offline_read_only",
+                "records": 1,
+                "accepted": 1,
+                "rejected": 0,
+                "malformed_json": 0,
+                "formats": {
+                    "legacy": 0,
+                    "v4": 1
+                },
+                "fields": {
+                    "confidence_version": 1,
+                    "first_seen": 1,
+                    "replayed": 1,
+                    "sdk_version": 1,
+                    "page_path": 1,
+                    "asn_type": 1,
+                    "page_conflict": 0
+                },
+                "signals": {
+                    "bot": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "vpn": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "proxy": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "incognito": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "tampering": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "privacy_settings": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "virtual_machine": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "high_activity": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "developer_tools": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "rare_device": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "suspect_score": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "tor": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "email_spam": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    },
+                    "attack_source": {
+                        "available": 1,
+                        "not_returned": 0,
+                        "provider_error": 0,
+                        "invalid": 0
+                    }
+                },
+                "limitations": [
+                    "counts_input_records_not_unique_events",
+                    "no_database_or_runtime_proof",
+                    "no_raw_values_in_report"
+                ]
+            }
+        }
+    ]
+}

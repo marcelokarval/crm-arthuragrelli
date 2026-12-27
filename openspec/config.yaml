@@ -1,0 +1,24 @@
+# No OpenSpec 2.0.0, planningHome.defaultSchema e a ajuda mostram o fallback
+# embutido (spec-driven), não o schema configurado ou resolvido para a mudança.
+# Ao criar uma mudança autorizada, selecione --schema superpowers-bridge
+# explicitamente. Confira schemaName com status e a origem com schema which.
+schema: superpowers-bridge
+
+context: |
+  Language: pt-BR
+  All artifacts must be written in pt-BR.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  No CRM Arthur Agrelli, consulte AGENTS.md, docs/index.md e os contratos Agrelli aplicáveis.
+  Superpowers conduz o trabalho; OpenSpec mantém os artefatos e o schema superpowers-bridge v2 integra as etapas. Resolva o bundle com schema which e invoque as skills pelo nome nativo do harness. Para novas mudanças autorizadas, passe --schema superpowers-bridge; para mudanças existentes, preserve o schema gravado.
+  Separe implementação local, prova do recorte e ativação. O ADR docs/agrelli/plataforma/ADR-PGLITE.md define PGlite como único destino desta etapa, mantendo o Supabase como legado em transição. A Fase 1 vigente de aquisição termina na página do formulário: proposta ou delta não autoriza ingestão Typeform, promoção de contato ou entrega externa.
+
+rules:
+  plan:
+    - Use os IDs literais de tasks.md; cada Needs deve apontar para o Produces exato do predecessor. Em revisão preserve o alcance dos aceites registrados e execute planning e task_dag do bundle resolvido.
+
+operations:
+  apply:
+    guidance:
+      - Releia os contextFiles e confirme mandato, base Git e manifesto do candidato antes do preflight. Use os IDs literais de tasks.md, não os IDs posicionais do JSON do CLI.
+      - Exclua rule_blocked_tasks e seus consumidores transitivos da frente executável; verifique também insumos, conflitos reais e autorização. O estado ready do CLI não concede execução.
+      - Em consolidar-plataforma-agrelli, siga D1 para o aceite do recorte. O fechamento e a publicação continuam condicionados à suíte geral verde e aos demais gates aplicáveis.

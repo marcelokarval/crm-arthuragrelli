@@ -1,0 +1,181 @@
+/* F2 — marcação compartilhada mantém o comportamento Radix e o legado.
+ * Um portal da vitrine pode ser o próprio elemento .ag-review; não pressupor
+ * que exista um wrapper ancestral dentro do body operacional. */
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-analytic-overlay],
+.ag-review[data-theme][data-analytic-overlay] {
+  animation-duration: var(--duration-base);
+  transition-duration: var(--duration-base);
+  animation-timing-function: var(--ease-out);
+  transition-timing-function: var(--ease-out);
+}
+
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme])
+  [data-analytic-overlay="scrim"],
+.ag-review[data-theme][data-analytic-overlay="scrim"] {
+  background: var(--color-overlay);
+  z-index: var(--z-scrim);
+}
+
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme])
+  [data-analytic-overlay]:where(:not([data-analytic-overlay="scrim"])),
+.ag-review[data-theme][data-analytic-overlay]:where(:not([data-analytic-overlay="scrim"])) {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-overlay);
+}
+
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme])
+  :is([data-analytic-overlay="dialog"], [data-analytic-overlay="sheet"]),
+.ag-review[data-theme]:is([data-analytic-overlay="dialog"], [data-analytic-overlay="sheet"]) {
+  z-index: var(--z-modal);
+}
+
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme])
+  [data-analytic-overlay="dialog"],
+.ag-review[data-theme][data-analytic-overlay="dialog"] {
+  border-radius: var(--radius-md);
+  max-height: calc(100dvh - 2 * var(--space-4));
+  overflow-y: auto;
+  width: calc(100% - 2 * var(--space-4));
+}
+
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme])
+  :is([data-analytic-overlay="popover"], [data-analytic-overlay="menu"]),
+.ag-review[data-theme]:is([data-analytic-overlay="popover"], [data-analytic-overlay="menu"]) {
+  z-index: var(--z-dropdown);
+  border-radius: var(--radius-md);
+}
+
+/* Menus de um modal aberto sobem junto ao seu contexto, mesmo com portal
+ * no body. Não alterar handlers, focus guards nem portais do Radix. */
+body:has(
+    [data-analytic-overlay="dialog"][data-state="open"],
+    [data-analytic-overlay="sheet"][data-state="open"]
+  )
+  :is(
+    body:has([data-visual-mode="analytic"]) [data-analytic-overlay],
+    .ag-review[data-theme][data-analytic-overlay],
+    .ag-review[data-theme] [data-analytic-overlay]
+  ):is([data-analytic-overlay="menu"], [data-analytic-overlay="popover"]) {
+  z-index: calc(var(--z-modal) + 1);
+}
+
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme])
+  [data-analytic-overlay="tooltip"],
+.ag-review[data-theme][data-analytic-overlay="tooltip"] {
+  z-index: var(--z-tooltip);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-analytic-overlay-close] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--control-height);
+  min-height: var(--control-height);
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme])
+  [data-analytic-overlay-close]:hover {
+  background: var(--color-surface-elevated);
+  color: var(--color-text);
+}
+
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme])
+  [data-analytic-overlay]
+  :is(input, textarea, select) {
+  border-color: var(--input);
+}
+
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-sonner-toaster] {
+  z-index: var(--z-toast);
+  --normal-bg: var(--color-surface);
+  --normal-text: var(--color-text);
+  --normal-border: var(--color-border);
+  --success-bg: var(--color-success-bg);
+  --success-text: var(--color-success-fg);
+  --success-border: var(--color-success);
+  --error-bg: var(--color-error-bg);
+  --error-text: var(--color-error-fg);
+  --error-border: var(--color-error);
+  --warning-bg: var(--color-warning-bg);
+  --warning-text: var(--color-warning-fg);
+  --warning-border: var(--color-warning);
+  --info-bg: var(--color-info-bg);
+  --info-text: var(--color-info-fg);
+  --info-border: var(--color-info);
+}
+
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-sonner-toast] {
+  box-shadow: var(--shadow-overlay);
+  border-radius: var(--radius-md);
+  transition-duration: var(--duration-base);
+}
+
+/* Ações e fechamento compartilham o alvo dos demais controles, inclusive
+ * no toque. Fechar fica dentro da caixa; reservar espaço evita sobreposição. */
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme])
+  [data-sonner-toast][data-styled="true"] [data-button] {
+  min-height: var(--control-height);
+}
+
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme])
+  [data-sonner-toast][data-styled="true"] [data-close-button] {
+  width: var(--control-height);
+  height: var(--control-height);
+  top: var(--space-1);
+  inset-inline-start: auto;
+  inset-inline-end: var(--space-1);
+  transform: none;
+}
+
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme])
+  [data-sonner-toast][data-styled="true"]:has([data-close-button]) {
+  padding-inline-end: calc(var(--control-height) + 2 * var(--space-1));
+  min-height: calc(var(--control-height) + 2 * var(--space-1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme])
+    :is(
+      [data-analytic-overlay],
+      [data-analytic-overlay] *,
+      [data-sonner-toaster],
+      [data-sonner-toaster] *
+    ),
+  .ag-review[data-theme][data-analytic-overlay],
+  .ag-review[data-theme][data-analytic-overlay] * {
+    animation: none;
+    transition-duration: 0ms;
+    transition-delay: 0ms;
+    scroll-behavior: auto;
+  }
+}
+
+/* Estados de menu usam preenchimento suave; texto e foco continuam explícitos. */
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme])
+  :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]):is(
+    :focus,
+    [data-highlighted],
+    [data-state="open"]
+  ) {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+
+/* O mesmo token cresce para 44px em viewport móvel ou ponteiro coarse.
+ * SubTrigger do Radix também expõe role=menuitem. */
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme])
+  :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]) {
+  min-height: var(--control-height);
+}
+
+/* Sonner define fonte própria: alinhar somente nas superfícies analíticas. */
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-sonner-toaster] {
+  font-family: var(--font-analytic-sans), sans-serif;
+}

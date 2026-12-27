@@ -1,0 +1,11 @@
+{
+    "state": "P2_corrections_prepared_not_pg_executed",
+    "pure_tests": 11,
+    "files": {
+        "tests/fixtures/agrelli-journey-walk-experiment.ts": "67201ba1285b4b663656262fbc48d1060419ba0c82427c97e6bb3d79997f1a1d",
+        "tests/fixtures/agrelli-journey-walk-experiment.test.ts": "5c19d4a6b27d040c4d3610003b22d18f317ec4501da88375551eaf978ef683ca",
+        "tests/invariants/agrelli-journey-walk-experiment.test.ts": "357f393edab0a41d0ac3b4526a0e23c96820db09ab43e7d1837fcc5834a7f076",
+        "docs/agrelli/jornada-aquisicao/T07-PERFORMANCE.md": "cc20bb37de3f017220edb57475ad2bf72bf276e613d118b96259242490546897"
+    },
+    "full_finalize_comparison": "same run id, original creation followed by candidate digest-checked idempotent return; separate full aggregate equality"
+}

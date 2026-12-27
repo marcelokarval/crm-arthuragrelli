@@ -1,0 +1,78 @@
+{
+    "executed_by": "root",
+    "subagents_spawned": 0,
+    "parallel_tasks": false,
+    "review": "self_review_only",
+    "scope": "sequential_restart",
+    "local_packages_closed": [
+        27,
+        28,
+        29,
+        33,
+        34
+    ],
+    "measurement_closed_rejected": [
+        30
+    ],
+    "runtime_pending": [
+        31,
+        32,
+        35,
+        37,
+        38,
+        39,
+        40
+    ],
+    "promotion_blocked": [
+        36
+    ],
+    "scale_open": [
+        41
+    ],
+    "checks": {
+        "typegen_exact": {
+            "passed": 1,
+            "excluded": 15
+        },
+        "selected_view_cases": 37,
+        "correlated_envelope": 15,
+        "m3_store_contract_ingress": 30,
+        "m3_store_pg": 2,
+        "components_pg": 5,
+        "bootstrap": 43,
+        "typecheck_final": "passed",
+        "focused_lint": "passed",
+        "edited_file_whitespace": "passed"
+    },
+    "changes_sha256": {
+        "lib/database.types.ts": "ab62f82f6e77fecdcf97a60a99573289a03092cbe9fd672b0399c041e3827ce8",
+        "app/app/journey/_components/analytics/analytics-workspace.ts": "9be2723a0b455e1ab0f1c43042eb517451554fb5927d79a6737d99402c24031a",
+        "lib/agrelli/journey/saved-views/m3-correlated-artifact-contract.test.ts": "000b7fa9b4ed8a2d4fa2a857a09c04a6c6ae07e408c54cf9415dd4a3331ce575",
+        "lib/agrelli/journey/saved-views/m3-store.ts": "50ab6184090ab5877969d1649e243eca6489f0ea33097865c96729a5a34df1c6",
+        "lib/agrelli/journey/saved-views/m3-store.test.ts": "9cbe559f38b06bae14aeb31f7427ad0ec1a4ef2aa133411a38267906d9056a8c",
+        "lib/agrelli/journey/saved-views/m3-store-contract.test.ts": "0de7f5488b224dc7a8e3324f9fae364c426fa75c4bfcf72d19449ae8c10e7a46",
+        "tests/invariants/agrelli-saved-view-changes.test.ts": "5edfbd6ee5d817f7ca02b9897e28a3acf9560fbfddaca440c8481bd948e2707d",
+        "tests/invariants/agrelli-journey-components-experiment.test.ts": "02d909079b7119710a77077dc257e741dcb10b37505c3e5cd28f8b3658a0321d",
+        "scripts/agrelli-journey-operational-bootstrap.ts": "faee34d469bfb7db2ed8fd4309d93440a0f051731390c5fe86a57880101aabe1",
+        "scripts/agrelli-journey-operational-bootstrap.test.ts": "8c38860fb4e9e8b7ec21f4087ea6a85582f0cf76a8456a4c0b02b7d5b98b067c"
+    },
+    "harness_containers_confirmed_absent": [
+        "deskcomm-test-db-2576129",
+        "deskcomm-test-db-2637246",
+        "deskcomm-test-db-2698119",
+        "deskcomm-test-db-2732574"
+    ],
+    "active_database": {
+        "metadata_only": true,
+        "target": "supabase_db_deskcomm-crm",
+        "pg_version": "15.8",
+        "port": 54322,
+        "journey_function_count": 0,
+        "migrations_applied": false,
+        "fixtures_created": false,
+        "env_read": false,
+        "business_data_read": false
+    },
+    "provider_called": false,
+    "commit_or_push": false
+}

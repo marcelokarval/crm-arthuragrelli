@@ -1,0 +1,203 @@
+/* Frame compartilhado: trocar modo/colapso não troca a árvore do conteúdo. */
+[data-ui="analytic-shell-frame"] {
+  display: grid;
+  min-width: 0;
+  width: 100%;
+  min-height: var(--shell-min-height, 100dvh);
+  height: var(--shell-height, auto);
+  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "sidebar header" "sidebar main";
+}
+[data-ui="analytic-shell-frame"][data-collapsed="true"] { grid-template-columns: 64px minmax(0, 1fr); }
+[data-ui="shell-header"] { grid-area: header; min-width: 0; position: sticky; top: 0; z-index: 20; }
+[data-ui="shell-sidebar"] { grid-area: sidebar; min-width: 0; }
+[data-ui="shell-main"] { grid-area: main; min-width: 0; min-height: 0; padding: 24px; overflow: auto; }
+/* Um único padding de página. Cards conservam seu inset; o layout de IA é
+ * apenas uma passagem, sem remontar os editores ou mover seu estado. */
+[data-frame-mode="analytic"] > [data-ui="shell-main"] > :is(.p-4, .p-6, .px-6, .py-6):not([data-ui="card"]),
+[data-frame-mode="analytic"] > [data-ui="shell-main"] > [data-ui="intelligence-layout"] > [data-ui="intelligence-content"] > :is(.p-4, .p-6, .px-6, .py-6):not([data-ui="card"]) {
+  padding: 0;
+}
+[data-frame-mode="analytic"] > [data-ui="shell-main"] h1 {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+[data-ui="analytic-shell-frame"][data-frame-mode="legacy"] > [data-ui="shell-header"] > :not([data-ui="shell-legacy-header"]) { display: none; }
+[data-ui="analytic-shell-frame"][data-frame-mode="analytic"] {
+  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-rows: 64px minmax(0, 1fr);
+  grid-template-areas: "sidebar header" "sidebar main";
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+[data-ui="analytic-shell-frame"][data-frame-mode="analytic"][data-collapsed="true"] { grid-template-columns: 64px minmax(0, 1fr); }
+[data-frame-mode="analytic"] > [data-ui="shell-header"] {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+[data-frame-mode="analytic"] [data-ui="shell-legacy-header"] { display: none; }
+[data-frame-mode="analytic"] [data-ui="shell-identity"] { min-width: 0; flex-shrink: 0; border-bottom: 1px solid var(--color-border); }
+[data-frame-mode="analytic"] [data-ui="shell-breadcrumb"] { flex: 1; min-width: 0; }
+[data-frame-mode="analytic"] [data-ui="shell-tools"] { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+[data-frame-mode="analytic"] > [data-ui="shell-sidebar"] {
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: var(--shell-sidebar-height, calc(100dvh - var(--shell-banner-height, 0px)));
+  align-self: start;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+[data-frame-mode="analytic"] [data-ui="shell-sidebar-content"] { min-height: 0; flex: 1; overflow: auto; padding: 12px 8px; }
+[data-frame-mode="analytic"] [data-ui="shell-footer"] { flex-shrink: 0; padding: 8px; border-top: 1px solid var(--color-border); }
+[data-ui="shell-mobile-navigation"] { display: none; }
+[data-ui="analytic-local-group"] { margin-bottom: 16px; }
+[data-ui="analytic-local-heading"] { padding: 8px 12px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-text-muted); }
+[data-ui="analytic-local-link"] { display: flex; min-height: 36px; align-items: center; gap: 12px; padding: 8px 12px; margin-block: 4px; border-radius: 4px; font-size: 14px; line-height: 20px; color: var(--color-text-muted); }
+[data-ui="analytic-local-link"] > svg { flex-shrink: 0; }
+[data-ui="analytic-local-label"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-ui="analytic-local-link"]:hover { background: var(--color-surface-elevated); color: var(--color-text); }
+[data-ui="analytic-local-link"][aria-current] { background: var(--color-accent-soft); color: var(--color-link); }
+[data-ui="analytic-local-link"]:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+[data-ui="analytic-local-navigation"][data-collapsed="true"] :is([data-ui="analytic-local-heading"], [data-ui="analytic-local-label"]) { display: none; }
+[data-ui="analytic-local-navigation"][data-collapsed="true"] [data-ui="analytic-local-link"] { justify-content: center; padding-inline: 8px; }
+@media (width < 1024px), (pointer: coarse) {
+  [data-ui="analytic-local-link"] { min-height: 44px; }
+}
+@media (width < 1024px) {
+  [data-frame-mode="analytic"] [data-ui="shell-mobile-navigation"] { display: block; }
+  [data-ui="analytic-shell-frame"][data-frame-mode="analytic"][data-collapsed] { grid-template-columns: minmax(0, 1fr); grid-template-areas: "header" "main"; }
+  [data-frame-mode="analytic"] > [data-ui="shell-sidebar"] { display: none; }
+  [data-frame-mode="analytic"] > [data-ui="shell-header"] { gap: 8px; padding-inline: 16px; }
+}
+@media (width < 768px) {
+  [data-ui="analytic-shell-frame"] { grid-template-columns: minmax(0, 1fr); grid-template-areas: "header" "main"; }
+  [data-ui="analytic-shell-frame"][data-frame-mode="analytic"][data-collapsed], [data-ui="analytic-shell-frame"][data-collapsed="true"] { grid-template-columns: minmax(0, 1fr); }
+  [data-ui="analytic-shell-frame"] > [data-ui="shell-sidebar"] { display: none; }
+  [data-frame-mode="analytic"] > [data-ui="shell-header"] { gap: 8px; padding-inline: 16px; }
+  [data-ui="shell-main"] { padding: 16px; }
+}
+/* Ferramentas reais montadas uma vez; adaptador controla abertura e foco. */
+[data-ui="analytic-secondary-tools"] { position: relative; min-width: 0; }
+[data-ui="analytic-secondary-trigger"] { display: none; }
+[data-ui="analytic-secondary-content"] { display: flex; align-items: center; gap: 8px; }
+@media (width < 768px) {
+  [data-ui="analytic-secondary-trigger"] { display: inline-flex; }
+  [data-ui="analytic-secondary-content"] {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 30;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    flex-wrap: wrap;
+    padding: 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-overlay);
+  }
+  [data-ui="analytic-secondary-tools"][data-tools-open="false"] > [data-ui="analytic-secondary-content"] { display: none; }
+}
+
+/* Busca global compacta; label acessível é mantido pelo consumidor. */
+[data-frame-mode="analytic"] [data-ui="global-search-trigger"] {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  gap: 0;
+}
+[data-frame-mode="analytic"] [data-ui="global-search-trigger"] :is(span, kbd) { display: none; }
+/* Marca e organização ficam na sidebar e no drawer correspondente. */
+[data-ui="analytic-sidebar-identity"] { padding: 18px 16px 17px; min-width: 0; }
+[data-ui="analytic-brand"] { min-height: 28px; display: flex; align-items: center; overflow: hidden; }
+[data-ui="analytic-brand"] :is(svg, img) { max-width: 100%; }
+[data-ui="analytic-organization"] { margin-top: 14px; }
+[data-ui="analytic-organization"] [data-testid="tenant-switcher"] { width: 100%; justify-content: flex-start; padding-inline: 8px; }
+[data-ui="analytic-organization"] [data-testid="tenant-switcher"] > span { min-width: 0; flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-ui="analytic-sidebar-identity"][data-collapsed="true"] { padding-inline: 8px; }
+[data-ui="analytic-sidebar-identity"][data-collapsed="true"] [data-ui="analytic-brand"] { justify-content: center; }
+[data-ui="analytic-sidebar-identity"][data-collapsed="true"] [data-testid="tenant-switcher"] { justify-content: center; width: 44px; height: 44px; padding: 0; }
+[data-ui="analytic-sidebar-identity"][data-collapsed="true"] [data-testid="tenant-switcher"] > span { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip-path: inset(50%); overflow: hidden; }
+[data-ui="analytic-sidebar-identity"][data-collapsed="true"] [data-testid="tenant-switcher"] > svg:last-child { display: none; }
+[data-ui="analytic-navigation-drawer"] { background: var(--color-surface); color: var(--color-text); }
+[data-ui="analytic-navigation-drawer"][data-analytic-overlay="sheet"] {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  height: 100dvh;
+  padding: 0;
+  overflow: hidden;
+}
+[data-ui="analytic-navigation-drawer"] > [data-ui="analytic-sidebar-identity"] {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+[data-ui="analytic-drawer-navigation"] {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 8px;
+}
+[data-ui="analytic-drawer-footer"] {
+  flex-shrink: 0;
+  padding: 8px;
+  border-top: 1px solid var(--color-border);
+}
+[data-ui="analytic-drawer-footer"] > :is(a, button) {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+}
+@media (width < 1024px), (pointer: coarse) {
+  [data-frame-mode="analytic"] [data-ui="global-search-trigger"] { width: 44px; height: 44px; min-width: 44px; }
+}
+
+/* No piloto, os banners existentes ocupam sua altura natural e o shell recebe
+ * o restante da viewport. Sem medir pixels em efeito ou duplicar descontos. */
+body:has([data-visual-mode="analytic"]) [data-marca-org] {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+}
+[data-marca-org] > [data-visual-mode="analytic"] {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-visual-mode="analytic"] > [data-ui="analytic-shell-frame"] {
+  --shell-height: 100%;
+  --shell-min-height: 0px;
+  --shell-sidebar-height: 100%;
+  min-height: 0;
+}
+[data-visual-mode="analytic"][data-content-layout="inbox"] > [data-ui="analytic-shell-frame"] > [data-ui="shell-main"] {
+  min-height: 0;
+  overflow: hidden;
+}
+[data-visual-mode="analytic"] > [data-ui="analytic-shell-frame"] > [data-ui="shell-sidebar"] {
+  position: static;
+  min-height: 0;
+}
+
+[data-ui="analytic-demo-organization"] { width: 100%; min-height: 36px; font-size: 12px; color: var(--color-text-muted); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px; }
+[data-ui="analytic-sidebar-identity"][data-collapsed="true"] [data-ui="analytic-demo-organization"] { font-size: 12px; min-height: 44px; }
+@media (width < 1024px), (pointer: coarse) {
+  [data-ui="analytic-demo-organization"] { min-height: 44px; }
+}

@@ -1,0 +1,689 @@
+{
+    "fixture_scope": "synthetic_only",
+    "state": "finished",
+    "started_at": "2026-10-03T02:28:19.472Z",
+    "source_hashes_before": {
+        "supabase/migrations/20261002210000_0247_agrelli_journey_retained_runs.sql": "ddc4c61a29ca08966f8693028dfdd10f87bbbfd9d3bb6cdacdd01c8388b968bb",
+        "supabase/migrations/20261003010000_0251_agrelli_journey_capture_observations.sql": "44b420d10e846fe4f342fb5035b85276fcc2f0254926fa0e43dbef49c6e8b6f9",
+        "supabase/migrations/20261003020000_0252_agrelli_journey_validation_gates.sql": "f159e18d29ddd9727ad740efde3632dd04cda29ed91bd4708f93a1f1b7353dcc",
+        "lib/agrelli/journey/analytics/transaction.ts": "252cedff25a7a563583b1362293b2325d49b954e9387bfe9bf6c54a8dd98ea89",
+        "lib/agrelli/journey/analytics/transaction-retention.ts": "2c7a4a0c73fc377d17aec36b119c0378f259485d73b51ff664abfe5806d97203",
+        "tests/fixtures/agrelli-journey-capture-experiment.ts": "c6f5db7a0f3bb3e1a980ef0f085664181db3e4a716f102c5de1d30559b45de8c",
+        "supabase/baseline.sql": "65cda0d6d1b87312c447e471a42fdf3e56401e5f6a9dcc0f08cccf3dad855a3a",
+        "scripts/test-db.sh": "cef916649d1b80bcdc57a6f1d88e201bdce99082ce6ec2f5f51ac0683f2c7532",
+        "vitest.db.config.ts": "8e2ac38b5908758e6e1085fe3e76f9262ae939d340aa946e6a5d55675ee02eac",
+        "tests/db/banco-limpo-por-arquivo.ts": "1bbd153db80f4710854a89a5a426185731beb12d02e5d18bf13d69fe2c787589",
+        "tests/invariants/agrelli-journey-performance.test.ts": "36b6ac2e93190c71f729b8d9f2a5cb822f3b9a627b44b4e00781275fabf9c242",
+        "tests/fixtures/agrelli-journey-performance.ts": "f6ed5570968ca27d96b5ba2d6daf19f0099c1865a62111dd85d369ab4ebf0f9d",
+        "supabase/migrations/20261002230000_0249_agrelli_analytics_conversations.sql": "d8610d4b3e011cf197b1e23de483a353387b1951d5eb2c521d5a30befbd2cbf0",
+        "lib/agrelli/journey/analytics/contract.ts": "5c0f41a4ab245781f8471cb739e41ebae329dc03d27be108fb6923e0d20ba184",
+        "lib/agrelli/journey/analytics/time.ts": "2835f06ec6963e19b7a0cfc46b3bbc64a0f04a7be010843ee036b1d24f4281d0",
+        "lib/agrelli/journey/analytics/policy.ts": "fc8d1292b17ecfecb3d47f7d3c96e0bbb11eed17228274d2fbba4aa8086dbccd",
+        "lib/agrelli/journey/analytics/source.ts": "be09c17e42e03d8088abb09a1b5b5cdd320773bc192922e98d05628248e2a9c2",
+        "lib/agrelli/journey/analytics/episodes.ts": "5fdd02b033eb0a5fa559200546d9e85f76ab3853ade78a82306ed917345a18a7",
+        "lib/agrelli/journey/analytics/episodes-query.ts": "0ea854f1c3ed704143bfd6e1cf8bddd4ed7ecaf20a2bd94b61fbefa106f17533",
+        "lib/agrelli/journey/analytics/outcomes.ts": "955d6e0a37c9c51c02b5d5882165757d860f46ed2259e9403d3910ba3e3d9b2c",
+        "lib/agrelli/journey/analytics/outcomes-query.ts": "74b13c05c7b582b523d2dd566a60e9735eac8a45dd8b4ffae79fd7ac4cdddb55",
+        "lib/agrelli/journey/analytics/filters.ts": "5bb450bb0c3508dac9144adf52a97ac784a77392ad5e1463dc65d7e2a2ee51a8",
+        "lib/agrelli/journey/analytics/aggregation-query.ts": "ff8fae48a5b9a767e3b0b249c23ff471a2cf576cf9eb04a99650821780b40519",
+        "lib/agrelli/journey/analytics/configuration.ts": "4f603e147c97beb4cde7263b63da655dd5c6aca341afa7c5ec956968818a3f23",
+        "lib/agrelli/journey/analytics/configuration-contract.ts": "30132d947043f4c61dd65fdec0cad51197b176eb61709774a0ecf4c3fd3ddfc2",
+        "lib/agrelli/journey/analytics/fact-set-store.ts": "dedaa6e149f5a359fd942ed7dee5087cbc3283071a036a032b3edf40aee0b935",
+        "lib/agrelli/journey/analytics/run-store.ts": "09142ce362b9e34a108699736ec0d517336a66c03dd6945b5f6f60fa0315ea5c",
+        "lib/agrelli/journey/analytics/storage-query.ts": "77be9f9fd378da5d14826df8bbe6ddaba665243f6879257fc9c1445d206b30fa",
+        "lib/agrelli/journey/analytics/evidence-query.ts": "fde6c9182138432178437f137931e63f2c61ee06d80dfa768be10d83cf18c836",
+        "lib/agrelli/journey/analytics/evidence-store.ts": "ae2344fd65ae7aadeb6757b2d0b76c4aa7ce57775e5bbd2f7bed51461531e1cc",
+        "lib/agrelli/journey/analytics/cursor-store.ts": "70fd0a5b2d42bafc948b14e5f0803718d8f55eeca5c79d4097b6c9aeb1c3d21b",
+        "lib/agrelli/journey/analytics/investigator-contract.ts": "77af7e18c7495a3e0e39a8504f5772a1d76f60c9a7882c76885b6eb1bf1a983e",
+        "lib/agrelli/journey/analytics/transport.ts": "7b95ff5e9264aff47f706a2dbf2ac0420b6cdde183966feed6b3a3cdb174c4fb",
+        "lib/agrelli/fingerprint/360/ingest.ts": "a6e5eacafc669df5897f3f2cb438b825d147978612b5f1a8190cd5d1da9f7cd8",
+        "lib/agrelli/fingerprint/360/postgres.ts": "6f6e5a95f1e5d409688109df98dbcbcc72000112a909e995d4415af1dfe4885e",
+        "lib/agrelli/fingerprint/360/extract.ts": "2ae6137ab9af5f187272dbac7250f424e4dd086f7100ebee9e8f3781d6f735f1",
+        "lib/agrelli/fingerprint/360/catalog.ts": "022ae25f5c067dde3fa8be47c96ec368ad6cb5bd36d75ced8aaaf27648ca9212",
+        "lib/agrelli/fingerprint/360/artifact.ts": "f65c10ccd85b64b9e3ede42b9fdd4ebf894358b2a94aa4976610cdb3f41ca5ce"
+    },
+    "experiment": "0252-progressive",
+    "requested_stages": [
+        500
+    ],
+    "runtime_statement_guard_ms": 10000,
+    "runtime_helper_guard_ms": 15000,
+    "escalation_limits": {
+        "query_ms": 2000,
+        "evidence_ms": 1000,
+        "database_bytes": 536870912,
+        "node_rss_bytes": 1073741824,
+        "host_free_ram_bytes_min": 1073741824,
+        "retained_document_bytes": 33554432
+    },
+    "query_timeout_ms": 30000,
+    "ingestion_budget_ms_per_case": 120000,
+    "total_budget_ms": 480000,
+    "samples_per_operation": 1,
+    "percentile_claim": "none",
+    "cache_state": "first_operation_after_ingestion; OS cache not cold",
+    "authority": "synthetic trusted dependencies through dispatchAnalytics; no real session/browser/HTTP",
+    "machine": {
+        "cpu_model": "Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz",
+        "logical_cpus": 64,
+        "ram_bytes": 134917246976,
+        "free_ram_bytes": 40345194496,
+        "platform": "linux",
+        "kernel": "7.0.0-34-generic",
+        "node": "v24.20.0"
+    },
+    "container": "deskcomm-test-db-361307",
+    "synchronous_flush_methodology": "measured separately per external operation; external duration includes controls/flush/notice parsing and is not SLA",
+    "escalation_blocks": [],
+    "pg": {
+        "version": "PostgreSQL 15.19 (Debian 15.19-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+        "shared_buffers": "128MB",
+        "work_mem": "4MB",
+        "max_parallel_workers_per_gather": "2",
+        "jit": "on",
+        "statement_timeout": "30s"
+    },
+    "stop_reason": null,
+    "elapsed_ms": 61111.988238,
+    "source_hashes_after": {
+        "supabase/migrations/20261002210000_0247_agrelli_journey_retained_runs.sql": "ddc4c61a29ca08966f8693028dfdd10f87bbbfd9d3bb6cdacdd01c8388b968bb",
+        "supabase/migrations/20261003010000_0251_agrelli_journey_capture_observations.sql": "44b420d10e846fe4f342fb5035b85276fcc2f0254926fa0e43dbef49c6e8b6f9",
+        "supabase/migrations/20261003020000_0252_agrelli_journey_validation_gates.sql": "f159e18d29ddd9727ad740efde3632dd04cda29ed91bd4708f93a1f1b7353dcc",
+        "lib/agrelli/journey/analytics/transaction.ts": "252cedff25a7a563583b1362293b2325d49b954e9387bfe9bf6c54a8dd98ea89",
+        "lib/agrelli/journey/analytics/transaction-retention.ts": "2c7a4a0c73fc377d17aec36b119c0378f259485d73b51ff664abfe5806d97203",
+        "tests/fixtures/agrelli-journey-capture-experiment.ts": "c6f5db7a0f3bb3e1a980ef0f085664181db3e4a716f102c5de1d30559b45de8c",
+        "supabase/baseline.sql": "65cda0d6d1b87312c447e471a42fdf3e56401e5f6a9dcc0f08cccf3dad855a3a",
+        "scripts/test-db.sh": "cef916649d1b80bcdc57a6f1d88e201bdce99082ce6ec2f5f51ac0683f2c7532",
+        "vitest.db.config.ts": "8e2ac38b5908758e6e1085fe3e76f9262ae939d340aa946e6a5d55675ee02eac",
+        "tests/db/banco-limpo-por-arquivo.ts": "1bbd153db80f4710854a89a5a426185731beb12d02e5d18bf13d69fe2c787589",
+        "tests/invariants/agrelli-journey-performance.test.ts": "36b6ac2e93190c71f729b8d9f2a5cb822f3b9a627b44b4e00781275fabf9c242",
+        "tests/fixtures/agrelli-journey-performance.ts": "f6ed5570968ca27d96b5ba2d6daf19f0099c1865a62111dd85d369ab4ebf0f9d",
+        "supabase/migrations/20261002230000_0249_agrelli_analytics_conversations.sql": "d8610d4b3e011cf197b1e23de483a353387b1951d5eb2c521d5a30befbd2cbf0",
+        "lib/agrelli/journey/analytics/contract.ts": "5c0f41a4ab245781f8471cb739e41ebae329dc03d27be108fb6923e0d20ba184",
+        "lib/agrelli/journey/analytics/time.ts": "2835f06ec6963e19b7a0cfc46b3bbc64a0f04a7be010843ee036b1d24f4281d0",
+        "lib/agrelli/journey/analytics/policy.ts": "fc8d1292b17ecfecb3d47f7d3c96e0bbb11eed17228274d2fbba4aa8086dbccd",
+        "lib/agrelli/journey/analytics/source.ts": "be09c17e42e03d8088abb09a1b5b5cdd320773bc192922e98d05628248e2a9c2",
+        "lib/agrelli/journey/analytics/episodes.ts": "5fdd02b033eb0a5fa559200546d9e85f76ab3853ade78a82306ed917345a18a7",
+        "lib/agrelli/journey/analytics/episodes-query.ts": "0ea854f1c3ed704143bfd6e1cf8bddd4ed7ecaf20a2bd94b61fbefa106f17533",
+        "lib/agrelli/journey/analytics/outcomes.ts": "955d6e0a37c9c51c02b5d5882165757d860f46ed2259e9403d3910ba3e3d9b2c",
+        "lib/agrelli/journey/analytics/outcomes-query.ts": "74b13c05c7b582b523d2dd566a60e9735eac8a45dd8b4ffae79fd7ac4cdddb55",
+        "lib/agrelli/journey/analytics/filters.ts": "5bb450bb0c3508dac9144adf52a97ac784a77392ad5e1463dc65d7e2a2ee51a8",
+        "lib/agrelli/journey/analytics/aggregation-query.ts": "ff8fae48a5b9a767e3b0b249c23ff471a2cf576cf9eb04a99650821780b40519",
+        "lib/agrelli/journey/analytics/configuration.ts": "4f603e147c97beb4cde7263b63da655dd5c6aca341afa7c5ec956968818a3f23",
+        "lib/agrelli/journey/analytics/configuration-contract.ts": "30132d947043f4c61dd65fdec0cad51197b176eb61709774a0ecf4c3fd3ddfc2",
+        "lib/agrelli/journey/analytics/fact-set-store.ts": "dedaa6e149f5a359fd942ed7dee5087cbc3283071a036a032b3edf40aee0b935",
+        "lib/agrelli/journey/analytics/run-store.ts": "09142ce362b9e34a108699736ec0d517336a66c03dd6945b5f6f60fa0315ea5c",
+        "lib/agrelli/journey/analytics/storage-query.ts": "77be9f9fd378da5d14826df8bbe6ddaba665243f6879257fc9c1445d206b30fa",
+        "lib/agrelli/journey/analytics/evidence-query.ts": "fde6c9182138432178437f137931e63f2c61ee06d80dfa768be10d83cf18c836",
+        "lib/agrelli/journey/analytics/evidence-store.ts": "ae2344fd65ae7aadeb6757b2d0b76c4aa7ce57775e5bbd2f7bed51461531e1cc",
+        "lib/agrelli/journey/analytics/cursor-store.ts": "70fd0a5b2d42bafc948b14e5f0803718d8f55eeca5c79d4097b6c9aeb1c3d21b",
+        "lib/agrelli/journey/analytics/investigator-contract.ts": "77af7e18c7495a3e0e39a8504f5772a1d76f60c9a7882c76885b6eb1bf1a983e",
+        "lib/agrelli/journey/analytics/transport.ts": "7b95ff5e9264aff47f706a2dbf2ac0420b6cdde183966feed6b3a3cdb174c4fb",
+        "lib/agrelli/fingerprint/360/ingest.ts": "a6e5eacafc669df5897f3f2cb438b825d147978612b5f1a8190cd5d1da9f7cd8",
+        "lib/agrelli/fingerprint/360/postgres.ts": "6f6e5a95f1e5d409688109df98dbcbcc72000112a909e995d4415af1dfe4885e",
+        "lib/agrelli/fingerprint/360/extract.ts": "2ae6137ab9af5f187272dbac7250f424e4dd086f7100ebee9e8f3781d6f735f1",
+        "lib/agrelli/fingerprint/360/catalog.ts": "022ae25f5c067dde3fa8be47c96ec368ad6cb5bd36d75ced8aaaf27648ca9212",
+        "lib/agrelli/fingerprint/360/artifact.ts": "f65c10ccd85b64b9e3ede42b9fdd4ebf894358b2a94aa4976610cdb3f41ca5ce"
+    },
+    "source_hashes_unchanged": true,
+    "p95_or_250k_proven": false,
+    "measurements": [
+        {
+            "scenario": "uniform",
+            "arrivals": 500,
+            "stage": "ingestion_total",
+            "status": "ok",
+            "elapsed_ms": 10352.739743,
+            "artifact_flush_ms_inside": 0,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "uniform",
+            "arrivals": 500,
+            "stage": "source_json_and_cardinality",
+            "status": "ok",
+            "elapsed_ms": 405.7950629999996,
+            "artifact_flush_ms_inside": 0,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "uniform",
+            "arrivals": 500,
+            "stage": "capture_inputs_sql",
+            "status": "ok",
+            "elapsed_ms": 703.9607169999999,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "uniform",
+            "arrivals": 500,
+            "stage": "finalize_sql",
+            "status": "ok",
+            "elapsed_ms": 233.60105900000053,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "uniform",
+            "arrivals": 500,
+            "stage": "create_run_end_to_end",
+            "status": "ok",
+            "elapsed_ms": 1022.9362860000001,
+            "artifact_flush_ms_inside": 1.2846950000002835,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "uniform",
+            "arrivals": 500,
+            "stage": "evidence_sql",
+            "status": "ok",
+            "elapsed_ms": 147.31670400000075,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "uniform",
+            "arrivals": 500,
+            "stage": "evidence_first_end_to_end",
+            "status": "ok",
+            "elapsed_ms": 316.08871999999974,
+            "artifact_flush_ms_inside": 0.9178609999999026,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "uniform",
+            "arrivals": 500,
+            "stage": "evidence_sql",
+            "status": "ok",
+            "elapsed_ms": 181.8880250000002,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "uniform",
+            "arrivals": 500,
+            "stage": "evidence_cursor_end_to_end",
+            "status": "ok",
+            "elapsed_ms": 332.5366009999998,
+            "artifact_flush_ms_inside": 0.6069410000000062,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "uniform",
+            "arrivals": 500,
+            "stage": "episode_facts_sql",
+            "status": "ok",
+            "elapsed_ms": 223.93892400000004,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "uniform",
+            "arrivals": 500,
+            "stage": "episode_facts_end_to_end",
+            "status": "ok",
+            "elapsed_ms": 393.19464900000094,
+            "artifact_flush_ms_inside": 1.00632300000143,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "uniform",
+            "arrivals": 500,
+            "stage": "finalize_sql",
+            "status": "ok",
+            "elapsed_ms": 194.70390100000077,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "uniform",
+            "arrivals": 500,
+            "stage": "replay_run_end_to_end",
+            "status": "ok",
+            "elapsed_ms": 286.74592200000006,
+            "artifact_flush_ms_inside": 1.5023389999987558,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "skew",
+            "arrivals": 500,
+            "stage": "ingestion_total",
+            "status": "ok",
+            "elapsed_ms": 8883.770919999999,
+            "artifact_flush_ms_inside": 0,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "skew",
+            "arrivals": 500,
+            "stage": "source_json_and_cardinality",
+            "status": "ok",
+            "elapsed_ms": 109.92110599999796,
+            "artifact_flush_ms_inside": 0,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "skew",
+            "arrivals": 500,
+            "stage": "capture_inputs_sql",
+            "status": "ok",
+            "elapsed_ms": 385.77213100000154,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "skew",
+            "arrivals": 500,
+            "stage": "finalize_sql",
+            "status": "ok",
+            "elapsed_ms": 195.2968039999978,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "skew",
+            "arrivals": 500,
+            "stage": "create_run_end_to_end",
+            "status": "ok",
+            "elapsed_ms": 607.7279699999999,
+            "artifact_flush_ms_inside": 1.9107600000024831,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "skew",
+            "arrivals": 500,
+            "stage": "evidence_sql",
+            "status": "ok",
+            "elapsed_ms": 126.97706299999845,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "skew",
+            "arrivals": 500,
+            "stage": "evidence_first_end_to_end",
+            "status": "ok",
+            "elapsed_ms": 242.70173299999806,
+            "artifact_flush_ms_inside": 0.8323120000022755,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "skew",
+            "arrivals": 500,
+            "stage": "evidence_sql",
+            "status": "ok",
+            "elapsed_ms": 114.08912599999894,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "skew",
+            "arrivals": 500,
+            "stage": "evidence_cursor_end_to_end",
+            "status": "ok",
+            "elapsed_ms": 214.67101100000218,
+            "artifact_flush_ms_inside": 0.558339999999589,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "skew",
+            "arrivals": 500,
+            "stage": "episode_facts_sql",
+            "status": "ok",
+            "elapsed_ms": 327.8104569999996,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "skew",
+            "arrivals": 500,
+            "stage": "episode_facts_end_to_end",
+            "status": "ok",
+            "elapsed_ms": 434.4894289999975,
+            "artifact_flush_ms_inside": 0.5975440000001981,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "skew",
+            "arrivals": 500,
+            "stage": "finalize_sql",
+            "status": "ok",
+            "elapsed_ms": 187.66281100000197,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "skew",
+            "arrivals": 500,
+            "stage": "replay_run_end_to_end",
+            "status": "ok",
+            "elapsed_ms": 255.5753130000012,
+            "artifact_flush_ms_inside": 0.5177480000020296,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 500,
+            "stage": "ingestion_total",
+            "status": "ok",
+            "elapsed_ms": 32671.864179999997,
+            "artifact_flush_ms_inside": 0,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 500,
+            "stage": "source_json_and_cardinality",
+            "status": "ok",
+            "elapsed_ms": 147.50228400000196,
+            "artifact_flush_ms_inside": 0,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 500,
+            "stage": "capture_inputs_sql",
+            "status": "ok",
+            "elapsed_ms": 608.8996709999992,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 500,
+            "stage": "finalize_sql",
+            "status": "ok",
+            "elapsed_ms": 596.8077849999972,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 500,
+            "stage": "create_run_end_to_end",
+            "status": "ok",
+            "elapsed_ms": 1225.6774210000003,
+            "artifact_flush_ms_inside": 1.2391939999943133,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 500,
+            "stage": "evidence_sql",
+            "status": "ok",
+            "elapsed_ms": 360.53376500000013,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 500,
+            "stage": "evidence_first_end_to_end",
+            "status": "ok",
+            "elapsed_ms": 568.0436380000028,
+            "artifact_flush_ms_inside": 0.8044339999978547,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 500,
+            "stage": "evidence_sql",
+            "status": "ok",
+            "elapsed_ms": 493.08298800000193,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 500,
+            "stage": "evidence_cursor_end_to_end",
+            "status": "ok",
+            "elapsed_ms": 836.9130779999978,
+            "artifact_flush_ms_inside": 0.7996340000026976,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 500,
+            "stage": "episode_facts_sql",
+            "status": "ok",
+            "elapsed_ms": 476.1365089999963,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 500,
+            "stage": "episode_facts_end_to_end",
+            "status": "ok",
+            "elapsed_ms": 751.3317139999999,
+            "artifact_flush_ms_inside": 0.6794640000007348,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 500,
+            "stage": "finalize_sql",
+            "status": "ok",
+            "elapsed_ms": 468.38551000000007,
+            "notice_processing_ms_inside": 0
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 500,
+            "stage": "replay_run_end_to_end",
+            "status": "ok",
+            "elapsed_ms": 592.6089359999969,
+            "artifact_flush_ms_inside": 1.229247999996005,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        }
+    ],
+    "cases": [
+        {
+            "scenario": "uniform",
+            "arrivals": 500,
+            "expected": {
+                "version": "journey.performance.fixture.v1",
+                "options": {
+                    "seed": "pilot-uniform-500",
+                    "arrivals": 500,
+                    "identities": 10,
+                    "distribution": "uniform",
+                    "revisionEvery": 5,
+                    "replayEvery": 7
+                },
+                "definition_digest": "dc4e3ec1605b73db7d0649c86aaacc093f1f59e8c10bbb9fda228e2317cb9a05",
+                "distinct_arrivals": 500,
+                "distinct_source_events": 130,
+                "intended_snapshots": 156,
+                "deliveries": 174,
+                "extra_revisions": 26,
+                "exact_delivery_replays": 18,
+                "represented_identities": 10,
+                "largest_partition_arrivals": 50,
+                "investigator_fields_per_snapshot": 5,
+                "contextual_campaign_fields_per_arrival_revision": 1,
+                "source_identity_fields_additional": true,
+                "ciphertext_and_database_ids_deterministic": false
+            },
+            "input_body_bytes": 41062,
+            "deliveries_attempted": 174,
+            "source": {
+                "source_serialized_bytes": 1116719,
+                "event_revision_rows": 156,
+                "arrival_revision_rows": 600,
+                "distinct_arrivals": "500"
+            },
+            "result_serialized_bytes": 4027,
+            "correctness": {
+                "unfiltered_reference_episodes": 10,
+                "unfiltered_reference_reached": 10,
+                "matched": true
+            },
+            "retained": {
+                "serialized_bytes": 2437658,
+                "source_document_serialized_bytes": 1116719,
+                "stored_column_bytes": 688058,
+                "retained_observations": 1092,
+                "retained_lineage": 600,
+                "retained_attributions": 600,
+                "retention_interval": {
+                    "hours": 1
+                },
+                "cumulative_relation_bytes": "811008"
+            },
+            "status": "semantic_checks_passed",
+            "resources": {
+                "database_bytes": 36969831,
+                "node_rss_bytes": 114929664,
+                "host_free_ram_bytes": 40198889472,
+                "loadavg": [
+                    23.49,
+                    27.24,
+                    31.08
+                ],
+                "retained_document_bytes": 2437658
+            }
+        },
+        {
+            "scenario": "skew",
+            "arrivals": 500,
+            "expected": {
+                "version": "journey.performance.fixture.v1",
+                "options": {
+                    "seed": "pilot-skew-500",
+                    "arrivals": 500,
+                    "identities": 10,
+                    "distribution": "skew",
+                    "revisionEvery": 5,
+                    "replayEvery": 7
+                },
+                "definition_digest": "03a7d84da216a63c7d14117f63b5c04bfba25dd884b611256363e0413184e9e1",
+                "distinct_arrivals": 500,
+                "distinct_source_events": 126,
+                "intended_snapshots": 151,
+                "deliveries": 169,
+                "extra_revisions": 25,
+                "exact_delivery_replays": 18,
+                "represented_identities": 10,
+                "largest_partition_arrivals": 250,
+                "investigator_fields_per_snapshot": 5,
+                "contextual_campaign_fields_per_arrival_revision": 1,
+                "source_identity_fields_additional": true,
+                "ciphertext_and_database_ids_deterministic": false
+            },
+            "input_body_bytes": 38680,
+            "deliveries_attempted": 169,
+            "source": {
+                "source_serialized_bytes": 1112696,
+                "event_revision_rows": 151,
+                "arrival_revision_rows": 600,
+                "distinct_arrivals": "500"
+            },
+            "result_serialized_bytes": 4027,
+            "correctness": {
+                "unfiltered_reference_episodes": 10,
+                "unfiltered_reference_reached": 10,
+                "matched": true
+            },
+            "retained": {
+                "serialized_bytes": 2409584,
+                "source_document_serialized_bytes": 1112696,
+                "stored_column_bytes": 672071,
+                "retained_observations": 1057,
+                "retained_lineage": 600,
+                "retained_attributions": 600,
+                "retention_interval": {
+                    "hours": 1
+                },
+                "cumulative_relation_bytes": "1515520"
+            },
+            "status": "semantic_checks_passed",
+            "resources": {
+                "database_bytes": 46587239,
+                "node_rss_bytes": 146911232,
+                "host_free_ram_bytes": 41697140736,
+                "loadavg": [
+                    25.95,
+                    27.65,
+                    31.18
+                ],
+                "retained_document_bytes": 2409584
+            }
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 500,
+            "expected": {
+                "version": "journey.performance.fixture.v1",
+                "options": {
+                    "seed": "pilot-long_chain-500",
+                    "arrivals": 500,
+                    "identities": 1,
+                    "distribution": "long_chain",
+                    "revisionEvery": 5,
+                    "replayEvery": 7
+                },
+                "definition_digest": "5fc9b7dd267359f06b5f2f633c454be6675f59e741af360b9cf95627821bfca4",
+                "distinct_arrivals": 500,
+                "distinct_source_events": 500,
+                "intended_snapshots": 600,
+                "deliveries": 671,
+                "extra_revisions": 100,
+                "exact_delivery_replays": 71,
+                "represented_identities": 1,
+                "largest_partition_arrivals": 500,
+                "investigator_fields_per_snapshot": 5,
+                "contextual_campaign_fields_per_arrival_revision": 1,
+                "source_identity_fields_additional": true,
+                "ciphertext_and_database_ids_deterministic": false
+            },
+            "input_body_bytes": 160222,
+            "deliveries_attempted": 671,
+            "source": {
+                "source_serialized_bytes": 1521440,
+                "event_revision_rows": 600,
+                "arrival_revision_rows": 600,
+                "distinct_arrivals": "500"
+            },
+            "result_serialized_bytes": 4041,
+            "correctness": {
+                "unfiltered_reference_episodes": 243,
+                "unfiltered_reference_reached": 0,
+                "matched": true
+            },
+            "retained": {
+                "serialized_bytes": 4956465,
+                "source_document_serialized_bytes": 1521440,
+                "stored_column_bytes": 960811,
+                "retained_observations": 4200,
+                "retained_lineage": 600,
+                "retained_attributions": 600,
+                "retention_interval": {
+                    "hours": 1
+                },
+                "cumulative_relation_bytes": "2514944"
+            },
+            "status": "semantic_checks_passed",
+            "resources": {
+                "database_bytes": 78544231,
+                "node_rss_bytes": 191619072,
+                "host_free_ram_bytes": 41566195712,
+                "loadavg": [
+                    22.96,
+                    26.66,
+                    30.69
+                ],
+                "retained_document_bytes": 4956465
+            }
+        }
+    ],
+    "plans": [],
+    "artifact_flush_total_ms_before_this_write": 32.645748999999796,
+    "notice_processing_total_ms": 0
+}

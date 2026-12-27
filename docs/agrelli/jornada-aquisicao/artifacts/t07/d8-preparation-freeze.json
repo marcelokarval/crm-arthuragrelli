@@ -1,0 +1,19 @@
+{
+    "state": "prepared_no_postgresql_execution",
+    "pure_tests": 4,
+    "lint": "passed_before_coordination_pause",
+    "sizes": [
+        24,
+        48
+    ],
+    "files": {
+        "tests/fixtures/agrelli-journey-array-walk-experiment.ts": "071c1b41e2c9873162dbeb270762d2d998ff4f153926c32ac2bcf479d0eb8a12",
+        "tests/fixtures/agrelli-journey-array-walk-experiment.test.ts": "178f25c6fa737fae1d54ff6020c22cec6b29fdf484b491d3e66f0f7ba4bd7b6d",
+        "tests/invariants/agrelli-journey-array-walk-experiment.test.ts": "df0dceb1d20981840e86ef4bd2d75ac6e0de9f7863bbc5fe60de323860172487",
+        "tests/fixtures/agrelli-journey-walk-experiment.ts": "67201ba1285b4b663656262fbc48d1060419ba0c82427c97e6bb3d79997f1a1d",
+        "lib/agrelli/journey/analytics/episodes-query.ts": "0ea854f1c3ed704143bfd6e1cf8bddd4ed7ecaf20a2bd94b61fbefa106f17533",
+        "docs/agrelli/jornada-aquisicao/T07-PERFORMANCE.md": "ac10a95d0f81d811d9552c77302486c1b82b760a376a227d1739fdb2c5f7149b"
+    },
+    "diagnostic_function": "test-only K+1 rows, terminal counts, walk projects original shape",
+    "coordination": "all invariants frozen during any PG harness"
+}

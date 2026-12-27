@@ -1,0 +1,7 @@
+# Discussão — reconstruir a baseline da Jornada
+
+O proprietário aprovou consolidar a documentação por domínio e recuperar decisões encerradas para evitar regressão. A Lead aceitou a divisão da análise J e autorizou materializar este pacote. `brainstorming` foi resolvida e invocada pelo nome nativo neste turno; este registro resume escopo e decisões informadas no mandato, não é transcrição do cartão nem novo aceite de produto.
+
+Manter somente o índice amplo preservaria a sequência, mas obrigaria cada leitor a deduzir o alcance de provas dispersas. Converter T00–T13 em novo backlog duplicaria trabalho e recuperaria despachos revogados. A divisão aceita documenta três capacidades comprovadas, preserva os recibos negativos e liga os 25 resíduos a uma única mudança operacional. Uma tarefa de documentação encerrada não é prova de funcionalidade ou de operação.
+
+Contrastes materiais encontrados: sem cobertura, 840 episódios sintéticos ficam indeterminados; com a cobertura suficiente do outro cenário, o mesmo volume pode ser “sem avanço observado”. `200/items=0` autentica a leitura no recorte observado, mas não comprova catálogo cadastrado. Composição local aceita no frontend, preview `candidate` e wiring M3 existente não tornam motor, promoção ou efeito M3 ativos. Os contratos aceitos e seus testes sustentam esses limites, a decisão do proprietário define a fronteira pré-Typeform e a autoridade operacional continua específica por efeito.

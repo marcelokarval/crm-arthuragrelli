@@ -1,0 +1,15 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.11 /repo
+
+ ✓ tests/unit/agrelli/schema.test.ts > AC-SCHEMA-1: PostgreSQL embarcado persiste um commit e descarta o rollback na reabertura 3914ms
+ ✓ tests/unit/agrelli/schema.test.ts > AC-SCHEMA-1: confere DDL, índice, trigger e assinatura no catálogo reaberto 2842ms
+ ✓ tests/unit/agrelli/schema.test.ts > AC-SCHEMA-2: criar emit_event não substitui auth.uid nem libera serviços Supabase 2709ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  14:43:30
+   Duration  10.71s (transform 111ms, setup 769ms, import 121ms, tests 9.47s, environment 0ms)
+

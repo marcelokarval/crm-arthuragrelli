@@ -1,0 +1,24 @@
+{
+  "success": false,
+  "numTotalTests": 8671,
+  "numPassedTests": 8655,
+  "numFailedTests": 7,
+  "numPendingTests": 9,
+  "files": 819,
+  "failedFiles": [
+    "tests/unit/agent-form-abre-a-versao-certa.test.tsx",
+    "tests/unit/agent-form-prompt-nao-trunca.test.tsx",
+    "tests/unit/camada-semantica-no-envio-fixo.test.ts",
+    "tests/unit/documentacao-aponta-para-o-que-existe.test.ts",
+    "tests/unit/editor-de-agente-salva-o-cadastro.test.tsx",
+    "tests/unit/followup-canal-arquivado.test.ts",
+    "tests/unit/provedores-x-registry.test.ts"
+  ],
+  "targetedRecheck": {
+    "success": false,
+    "numTotalTests": 50,
+    "numPassedTests": 49,
+    "numFailedTests": 1,
+    "remainingFailure": "docs/index.md -> agrelli/fingerprint/operacao-360.md ausente na execução"
+  }
+}

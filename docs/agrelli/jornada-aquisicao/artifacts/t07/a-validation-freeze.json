@@ -1,0 +1,120 @@
+{
+    "status": "candidate_pending_independent_review",
+    "root": "/home/usuario-local/Backup/Projetos/agrelli/crm-arthuragrelli",
+    "files": [
+        {
+            "path": "supabase/migrations/20261003020000_0252_agrelli_journey_validation_gates.sql",
+            "sha256": "f159e18d29ddd9727ad740efde3632dd04cda29ed91bd4708f93a1f1b7353dcc"
+        },
+        {
+            "path": "supabase/baseline.sql",
+            "sha256": "65cda0d6d1b87312c447e471a42fdf3e56401e5f6a9dcc0f08cccf3dad855a3a"
+        },
+        {
+            "path": "supabase/migrations/MANIFEST.md",
+            "sha256": "82ae9b6a11d0b1d47d62b26fae2edabeb30c290a26395f631ea3bbdf0112c227"
+        },
+        {
+            "path": "lib/database.types.ts",
+            "sha256": "c69d99ea2cd2f14cdd325ed855ecb13510b36ba4360b3854c8008d87ca974073"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/transaction-retention.ts",
+            "sha256": "2c7a4a0c73fc377d17aec36b119c0378f259485d73b51ff664abfe5806d97203"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/transaction-retention.test.ts",
+            "sha256": "af1d9f08dede77820dbe4e5a4188aec9fa3460b8aad5715b9fb2283450e0197e"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/run-store.test.ts",
+            "sha256": "625feb7b7fcf1d69cdc72b0eec3de562549ba428a23d08c94b2116e4fadb57b8"
+        },
+        {
+            "path": "tests/invariants/agrelli-journey-validation-gates.test.ts",
+            "sha256": "c69919d4a583a18bde8b945f51b7e5c4fdb04942381b8ba52a8b68224d65b133"
+        },
+        {
+            "path": "docs/agrelli/jornada-aquisicao/T07-VALIDACAO-INTEGRAL-A.md",
+            "sha256": "ec0e1a16aed6ff1a689a9252c8f3077a3115002f6f1aac46c2b0da05faab3335"
+        }
+    ],
+    "dependencies": [
+        {
+            "path": "supabase/migrations/20261002210000_0247_agrelli_journey_retained_runs.sql",
+            "sha256": "ddc4c61a29ca08966f8693028dfdd10f87bbbfd9d3bb6cdacdd01c8388b968bb"
+        },
+        {
+            "path": "supabase/migrations/20261003010000_0251_agrelli_journey_capture_observations.sql",
+            "sha256": "44b420d10e846fe4f342fb5035b85276fcc2f0254926fa0e43dbef49c6e8b6f9"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/transaction.ts",
+            "sha256": "252cedff25a7a563583b1362293b2325d49b954e9387bfe9bf6c54a8dd98ea89"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/run-store.ts",
+            "sha256": "09142ce362b9e34a108699736ec0d517336a66c03dd6945b5f6f60fa0315ea5c"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/storage-query.ts",
+            "sha256": "77be9f9fd378da5d14826df8bbe6ddaba665243f6879257fc9c1445d206b30fa"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/episodes-query.ts",
+            "sha256": "0ea854f1c3ed704143bfd6e1cf8bddd4ed7ecaf20a2bd94b61fbefa106f17533"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/outcomes-query.ts",
+            "sha256": "74b13c05c7b582b523d2dd566a60e9735eac8a45dd8b4ffae79fd7ac4cdddb55"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/aggregation-query.ts",
+            "sha256": "ff8fae48a5b9a767e3b0b249c23ff471a2cf576cf9eb04a99650821780b40519"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/evidence-query.ts",
+            "sha256": "fde6c9182138432178437f137931e63f2c61ee06d80dfa768be10d83cf18c836"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/evidence-store.ts",
+            "sha256": "ae2344fd65ae7aadeb6757b2d0b76c4aa7ce57775e5bbd2f7bed51461531e1cc"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/cursor-store.ts",
+            "sha256": "70fd0a5b2d42bafc948b14e5f0803718d8f55eeca5c79d4097b6c9aeb1c3d21b"
+        }
+    ],
+    "baseline_prefix_sha256": "d935ab115ca4423def077c9e3a400328a882eee8a579adc60286a0efd10355a2",
+    "checks": {
+        "postgresql": "INSTALL/UPDATE +25/25 exit0",
+        "unit": "8/8 exit0",
+        "eslint": "4files exit0",
+        "typescript": "global exit2; outside-allowlist diagnostics documented; no A diagnostics"
+    },
+    "validation_counts": {
+        "read_run": 1,
+        "read_run_context": 1,
+        "q_first": 3,
+        "q_middle": 4,
+        "q_last": 3,
+        "q_single": 2,
+        "standalone_boolean_gates": 0
+    },
+    "cleanup": {
+        "containers_absent": [
+            "deskcomm-test-db-119992",
+            "deskcomm-test-db-119992-types",
+            "deskcomm-test-db-134799"
+        ],
+        "volumes_absent": [
+            "32477bbfe5dd64cbc10886bb39617f3807cea3b90c7c90193179febe7e781859",
+            "6d968965eee4df66cc6b5ea3f0b9ca7e60387d8110042ead1b699a1628879743"
+        ]
+    },
+    "limits": [
+        "No benchmark500/1000/250k",
+        "Instrumentation counts calls, not latency",
+        "Monolithic factset and prefix replay per page unchanged"
+    ]
+}

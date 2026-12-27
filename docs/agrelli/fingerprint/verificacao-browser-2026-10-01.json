@@ -1,0 +1,23 @@
+{
+    "surface": "http://localhost:3020/app/journey/fingerprint",
+    "method": "Chrome authenticated session; DOM and rendered geometry only",
+    "navigation": {
+        "from": "/app/journey",
+        "link": "Contexto da aquisição",
+        "to": "/app/journey/fingerprint",
+        "heading": "Contexto da aquisição"
+    },
+    "observed_state": "unavailable",
+    "migration_on_active_database": "not_applied_by_this_task",
+    "horizontal_overflow": false,
+    "content_geometry": {
+        "width": 1566,
+        "height": 767
+    },
+    "limitations": [
+        "No visual proof of populated state",
+        "No screenshot saved",
+        "No real visitor data included",
+        "Not production proof"
+    ]
+}

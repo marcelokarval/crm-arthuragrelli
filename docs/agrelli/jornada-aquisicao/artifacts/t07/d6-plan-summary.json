@@ -1,0 +1,671 @@
+{
+    "source": "d6-2026-10-03T02-46-08-314Z-595880.json",
+    "exclusive_cost_claim": false,
+    "plans": [
+        {
+            "operation": "create_run_end_to_end",
+            "stage": "source_events_arrivals",
+            "statement_sha256": "f9b9526e8a6c3e268690e6441363381bf9def27031784a441da9a4d0a5da82b2",
+            "inclusive_duration_ms": 226.915,
+            "node_types": {
+                "Result": 2,
+                "WindowAgg": 1,
+                "Sort": 1,
+                "Hash Join": 6,
+                "Seq Scan": 6,
+                "Hash": 6,
+                "Aggregate": 5,
+                "Index Scan": 5,
+                "CTE Scan": 2,
+                "Nested Loop": 2
+            },
+            "repeated_scans": []
+        },
+        {
+            "operation": "create_run_end_to_end",
+            "stage": "other_hashed_statement",
+            "statement_sha256": "7b8ccefb562330d78bcd6916f9e64d9ad3e1146ccb4aaae7023d4444e34931a5",
+            "inclusive_duration_ms": 111.836,
+            "node_types": {
+                "Result": 1,
+                "Aggregate": 2,
+                "Function Scan": 2
+            },
+            "repeated_scans": []
+        },
+        {
+            "operation": "create_run_end_to_end",
+            "stage": "capture_observations",
+            "statement_sha256": "93519c430703f3e20669c00ced2563769654cf0f6bcedcb769441a3e954f05a3",
+            "inclusive_duration_ms": 539.153,
+            "node_types": {
+                "Aggregate": 2,
+                "Nested Loop": 3,
+                "Function Scan": 2,
+                "Index Scan": 3,
+                "Memoize": 1,
+                "Hash Join": 1,
+                "Append": 1,
+                "Bitmap Heap Scan": 2,
+                "Bitmap Index Scan": 3,
+                "Seq Scan": 1,
+                "BitmapOr": 1,
+                "Hash": 1,
+                "CTE Scan": 1
+            },
+            "repeated_scans": []
+        },
+        {
+            "operation": "create_run_end_to_end",
+            "stage": "other_hashed_statement",
+            "statement_sha256": "873af36bfb5dfe31fd58858292b00c74fa5d8125e7f710d8d9aa90554fcaa006",
+            "inclusive_duration_ms": 176.472,
+            "node_types": {
+                "Result": 1,
+                "Aggregate": 3,
+                "Nested Loop": 1,
+                "Hash Join": 2,
+                "Seq Scan": 2,
+                "Hash": 2,
+                "Function Scan": 2,
+                "Index Scan": 1,
+                "Bitmap Heap Scan": 1,
+                "Bitmap Index Scan": 1
+            },
+            "repeated_scans": []
+        },
+        {
+            "operation": "create_run_end_to_end",
+            "stage": "capture_factset_insert",
+            "statement_sha256": "b8aebead9bc5d975b0296eb89b3b36e26f263020b67cb61669f3e5aa5a3d8777",
+            "inclusive_duration_ms": 188.605,
+            "node_types": {
+                "ModifyTable": 1,
+                "Result": 1
+            },
+            "repeated_scans": []
+        },
+        {
+            "operation": "create_run_end_to_end",
+            "stage": "capture_outer",
+            "statement_sha256": "a20f96b94ed673658faebe287a647aad7252fbbcad7e31fa7cf57e61b058f460",
+            "inclusive_duration_ms": 1644.836,
+            "node_types": {
+                "Result": 1
+            },
+            "repeated_scans": []
+        },
+        {
+            "operation": "create_run_end_to_end",
+            "stage": "finalize_outer",
+            "statement_sha256": "8bfced93fbe16c836fa2c789c8675b75a55ab8e5adb82662d56f36eae6776ff9",
+            "inclusive_duration_ms": 1050.38,
+            "node_types": {
+                "Result": 6,
+                "CTE Scan": 71,
+                "Nested Loop": 21,
+                "Function Scan": 16,
+                "Append": 2,
+                "Aggregate": 16,
+                "Hash Join": 3,
+                "Hash": 3,
+                "Sort": 16,
+                "Subquery Scan": 5,
+                "WindowAgg": 2,
+                "Unique": 7,
+                "Recursive Union": 1,
+                "WorkTable Scan": 1,
+                "Limit": 1,
+                "ProjectSet": 2
+            },
+            "repeated_scans": [
+                {
+                    "Node Type": "CTE Scan",
+                    "Parent Relationship": "Outer",
+                    "Alias": "o_1",
+                    "Startup Cost": 0,
+                    "Total Cost": 0.03,
+                    "Plan Rows": 1,
+                    "Plan Width": 88,
+                    "Actual Rows": 499,
+                    "Actual Loops": 500,
+                    "Rows Removed by Filter": 501,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                },
+                {
+                    "Node Type": "CTE Scan",
+                    "Parent Relationship": "Inner",
+                    "Alias": "f",
+                    "Startup Cost": 0,
+                    "Total Cost": 0.02,
+                    "Plan Rows": 1,
+                    "Plan Width": 393,
+                    "Actual Rows": 1000,
+                    "Actual Loops": 243,
+                    "Rows Removed by Filter": 0,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                },
+                {
+                    "Node Type": "CTE Scan",
+                    "Parent Relationship": "Inner",
+                    "Alias": "a_3",
+                    "Startup Cost": 0,
+                    "Total Cost": 0.02,
+                    "Plan Rows": 1,
+                    "Plan Width": 128,
+                    "Actual Rows": 1000,
+                    "Actual Loops": 243,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                },
+                {
+                    "Node Type": "CTE Scan",
+                    "Parent Relationship": "Inner",
+                    "Alias": "s_3",
+                    "Startup Cost": 0,
+                    "Total Cost": 0.02,
+                    "Plan Rows": 1,
+                    "Plan Width": 40,
+                    "Actual Rows": 243,
+                    "Actual Loops": 243,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                }
+            ]
+        },
+        {
+            "operation": "evidence_first_end_to_end",
+            "stage": "other_hashed_statement",
+            "statement_sha256": "b7a9de133f58b4800c5922dee1a2a8fb5af58c2aeaddc3d3136c0d4b3c261b40",
+            "inclusive_duration_ms": 194.006,
+            "node_types": {
+                "Result": 1
+            },
+            "repeated_scans": []
+        },
+        {
+            "operation": "evidence_first_end_to_end",
+            "stage": "evidence_statement",
+            "statement_sha256": "81c5a5e9340b4fcb49c892d480c290f9df76fbdd92d83535ca638ccad3cdb88f",
+            "inclusive_duration_ms": 738.734,
+            "node_types": {
+                "Result": 7,
+                "CTE Scan": 78,
+                "Nested Loop": 23,
+                "Function Scan": 15,
+                "Append": 2,
+                "Aggregate": 13,
+                "Hash Join": 3,
+                "Hash": 3,
+                "Sort": 15,
+                "Subquery Scan": 2,
+                "WindowAgg": 2,
+                "Unique": 7,
+                "Recursive Union": 1,
+                "WorkTable Scan": 1,
+                "Limit": 2,
+                "ProjectSet": 2,
+                "Values Scan": 2
+            },
+            "repeated_scans": [
+                {
+                    "Node Type": "CTE Scan",
+                    "Parent Relationship": "Outer",
+                    "Alias": "o_1",
+                    "Startup Cost": 0,
+                    "Total Cost": 0.03,
+                    "Plan Rows": 1,
+                    "Plan Width": 88,
+                    "Actual Rows": 499,
+                    "Actual Loops": 500,
+                    "Rows Removed by Filter": 501,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                },
+                {
+                    "Node Type": "CTE Scan",
+                    "Parent Relationship": "Inner",
+                    "Alias": "f",
+                    "Startup Cost": 0,
+                    "Total Cost": 0.02,
+                    "Plan Rows": 1,
+                    "Plan Width": 393,
+                    "Actual Rows": 1000,
+                    "Actual Loops": 243,
+                    "Rows Removed by Filter": 0,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                },
+                {
+                    "Node Type": "CTE Scan",
+                    "Parent Relationship": "Inner",
+                    "Alias": "a_3",
+                    "Startup Cost": 0,
+                    "Total Cost": 0.02,
+                    "Plan Rows": 1,
+                    "Plan Width": 128,
+                    "Actual Rows": 1000,
+                    "Actual Loops": 243,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                },
+                {
+                    "Node Type": "CTE Scan",
+                    "Parent Relationship": "Inner",
+                    "Alias": "s_3",
+                    "Startup Cost": 0,
+                    "Total Cost": 0.02,
+                    "Plan Rows": 1,
+                    "Plan Width": 40,
+                    "Actual Rows": 243,
+                    "Actual Loops": 243,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                }
+            ]
+        },
+        {
+            "operation": "evidence_first_end_to_end",
+            "stage": "other_hashed_statement",
+            "statement_sha256": "702dc78589bd38e19e6e6e592180391d0007707da8e1eb4683beb0a7073b2f44",
+            "inclusive_duration_ms": 187.097,
+            "node_types": {
+                "Result": 1
+            },
+            "repeated_scans": []
+        },
+        {
+            "operation": "evidence_cursor_end_to_end",
+            "stage": "other_hashed_statement",
+            "statement_sha256": "b7a9de133f58b4800c5922dee1a2a8fb5af58c2aeaddc3d3136c0d4b3c261b40",
+            "inclusive_duration_ms": 175.783,
+            "node_types": {
+                "Result": 1
+            },
+            "repeated_scans": []
+        },
+        {
+            "operation": "evidence_cursor_end_to_end",
+            "stage": "other_hashed_statement",
+            "statement_sha256": "f2183e2b7ed42350a0691fc36c72d3e3f80965f5cf99ff4ad83a8d68e7143013",
+            "inclusive_duration_ms": 178.564,
+            "node_types": {
+                "Result": 1
+            },
+            "repeated_scans": []
+        },
+        {
+            "operation": "evidence_cursor_end_to_end",
+            "stage": "other_hashed_statement",
+            "statement_sha256": "d856c07d7643c5b4b6cf6d97cdbd6de8cb7fca9d2b71f72a8536c6515b2f034e",
+            "inclusive_duration_ms": 180.273,
+            "node_types": {
+                "Result": 1
+            },
+            "repeated_scans": []
+        },
+        {
+            "operation": "evidence_cursor_end_to_end",
+            "stage": "evidence_statement",
+            "statement_sha256": "81c5a5e9340b4fcb49c892d480c290f9df76fbdd92d83535ca638ccad3cdb88f",
+            "inclusive_duration_ms": 848.512,
+            "node_types": {
+                "Result": 7,
+                "CTE Scan": 78,
+                "Nested Loop": 23,
+                "Function Scan": 15,
+                "Append": 2,
+                "Aggregate": 13,
+                "Hash Join": 3,
+                "Hash": 3,
+                "Sort": 15,
+                "Subquery Scan": 2,
+                "WindowAgg": 2,
+                "Unique": 7,
+                "Recursive Union": 1,
+                "WorkTable Scan": 1,
+                "Limit": 2,
+                "ProjectSet": 2,
+                "Values Scan": 2
+            },
+            "repeated_scans": [
+                {
+                    "Node Type": "CTE Scan",
+                    "Parent Relationship": "Outer",
+                    "Alias": "o_1",
+                    "Startup Cost": 0,
+                    "Total Cost": 0.03,
+                    "Plan Rows": 1,
+                    "Plan Width": 88,
+                    "Actual Rows": 499,
+                    "Actual Loops": 500,
+                    "Rows Removed by Filter": 501,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                },
+                {
+                    "Node Type": "CTE Scan",
+                    "Parent Relationship": "Inner",
+                    "Alias": "f",
+                    "Startup Cost": 0,
+                    "Total Cost": 0.02,
+                    "Plan Rows": 1,
+                    "Plan Width": 393,
+                    "Actual Rows": 1000,
+                    "Actual Loops": 243,
+                    "Rows Removed by Filter": 0,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                },
+                {
+                    "Node Type": "CTE Scan",
+                    "Parent Relationship": "Inner",
+                    "Alias": "a_3",
+                    "Startup Cost": 0,
+                    "Total Cost": 0.02,
+                    "Plan Rows": 1,
+                    "Plan Width": 128,
+                    "Actual Rows": 1000,
+                    "Actual Loops": 243,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                },
+                {
+                    "Node Type": "CTE Scan",
+                    "Parent Relationship": "Inner",
+                    "Alias": "s_3",
+                    "Startup Cost": 0,
+                    "Total Cost": 0.02,
+                    "Plan Rows": 1,
+                    "Plan Width": 40,
+                    "Actual Rows": 243,
+                    "Actual Loops": 243,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                }
+            ]
+        },
+        {
+            "operation": "evidence_cursor_end_to_end",
+            "stage": "other_hashed_statement",
+            "statement_sha256": "702dc78589bd38e19e6e6e592180391d0007707da8e1eb4683beb0a7073b2f44",
+            "inclusive_duration_ms": 195.192,
+            "node_types": {
+                "Result": 1
+            },
+            "repeated_scans": []
+        },
+        {
+            "operation": "episode_facts_end_to_end",
+            "stage": "other_hashed_statement",
+            "statement_sha256": "b7a9de133f58b4800c5922dee1a2a8fb5af58c2aeaddc3d3136c0d4b3c261b40",
+            "inclusive_duration_ms": 252.948,
+            "node_types": {
+                "Result": 1
+            },
+            "repeated_scans": []
+        },
+        {
+            "operation": "episode_facts_end_to_end",
+            "stage": "episode_facts_statement",
+            "statement_sha256": "2cd48fa01fe393f84f3a3f3ba2291f26ed22a6e8005a01ac3625fa5bfce76559",
+            "inclusive_duration_ms": 1393.836,
+            "node_types": {
+                "Result": 7,
+                "CTE Scan": 91,
+                "Nested Loop": 27,
+                "Function Scan": 17,
+                "Append": 3,
+                "Aggregate": 13,
+                "Hash Join": 5,
+                "Hash": 5,
+                "Sort": 16,
+                "Subquery Scan": 4,
+                "WindowAgg": 2,
+                "Unique": 8,
+                "Recursive Union": 1,
+                "WorkTable Scan": 1,
+                "Limit": 2,
+                "ProjectSet": 2
+            },
+            "repeated_scans": [
+                {
+                    "Node Type": "CTE Scan",
+                    "Parent Relationship": "Outer",
+                    "Alias": "o_1",
+                    "Startup Cost": 0,
+                    "Total Cost": 0.03,
+                    "Plan Rows": 1,
+                    "Plan Width": 88,
+                    "Actual Rows": 499,
+                    "Actual Loops": 500,
+                    "Rows Removed by Filter": 501,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                },
+                {
+                    "Node Type": "CTE Scan",
+                    "Parent Relationship": "Inner",
+                    "Alias": "f",
+                    "Startup Cost": 0,
+                    "Total Cost": 0.02,
+                    "Plan Rows": 1,
+                    "Plan Width": 393,
+                    "Actual Rows": 1000,
+                    "Actual Loops": 243,
+                    "Rows Removed by Filter": 0,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                },
+                {
+                    "Node Type": "CTE Scan",
+                    "Parent Relationship": "Inner",
+                    "Alias": "a_3",
+                    "Startup Cost": 0,
+                    "Total Cost": 0.02,
+                    "Plan Rows": 1,
+                    "Plan Width": 128,
+                    "Actual Rows": 1000,
+                    "Actual Loops": 243,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                },
+                {
+                    "Node Type": "CTE Scan",
+                    "Parent Relationship": "Inner",
+                    "Alias": "s_3",
+                    "Startup Cost": 0,
+                    "Total Cost": 0.02,
+                    "Plan Rows": 1,
+                    "Plan Width": 40,
+                    "Actual Rows": 243,
+                    "Actual Loops": 243,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                }
+            ]
+        },
+        {
+            "operation": "episode_facts_end_to_end",
+            "stage": "other_hashed_statement",
+            "statement_sha256": "702dc78589bd38e19e6e6e592180391d0007707da8e1eb4683beb0a7073b2f44",
+            "inclusive_duration_ms": 257.37,
+            "node_types": {
+                "Result": 1
+            },
+            "repeated_scans": []
+        },
+        {
+            "operation": "replay_run_end_to_end",
+            "stage": "other_hashed_statement",
+            "statement_sha256": "b7a9de133f58b4800c5922dee1a2a8fb5af58c2aeaddc3d3136c0d4b3c261b40",
+            "inclusive_duration_ms": 304.275,
+            "node_types": {
+                "Result": 1
+            },
+            "repeated_scans": []
+        },
+        {
+            "operation": "replay_run_end_to_end",
+            "stage": "finalize_outer",
+            "statement_sha256": "8bfced93fbe16c836fa2c789c8675b75a55ab8e5adb82662d56f36eae6776ff9",
+            "inclusive_duration_ms": 1096.922,
+            "node_types": {
+                "Result": 6,
+                "CTE Scan": 71,
+                "Nested Loop": 21,
+                "Function Scan": 16,
+                "Append": 2,
+                "Aggregate": 16,
+                "Hash Join": 3,
+                "Hash": 3,
+                "Sort": 16,
+                "Subquery Scan": 5,
+                "WindowAgg": 2,
+                "Unique": 7,
+                "Recursive Union": 1,
+                "WorkTable Scan": 1,
+                "Limit": 1,
+                "ProjectSet": 2
+            },
+            "repeated_scans": [
+                {
+                    "Node Type": "CTE Scan",
+                    "Parent Relationship": "Outer",
+                    "Alias": "o_1",
+                    "Startup Cost": 0,
+                    "Total Cost": 0.03,
+                    "Plan Rows": 1,
+                    "Plan Width": 88,
+                    "Actual Rows": 499,
+                    "Actual Loops": 500,
+                    "Rows Removed by Filter": 501,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                },
+                {
+                    "Node Type": "CTE Scan",
+                    "Parent Relationship": "Inner",
+                    "Alias": "f",
+                    "Startup Cost": 0,
+                    "Total Cost": 0.02,
+                    "Plan Rows": 1,
+                    "Plan Width": 393,
+                    "Actual Rows": 1000,
+                    "Actual Loops": 243,
+                    "Rows Removed by Filter": 0,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                },
+                {
+                    "Node Type": "CTE Scan",
+                    "Parent Relationship": "Inner",
+                    "Alias": "a_3",
+                    "Startup Cost": 0,
+                    "Total Cost": 0.02,
+                    "Plan Rows": 1,
+                    "Plan Width": 128,
+                    "Actual Rows": 1000,
+                    "Actual Loops": 243,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                },
+                {
+                    "Node Type": "CTE Scan",
+                    "Parent Relationship": "Inner",
+                    "Alias": "s_3",
+                    "Startup Cost": 0,
+                    "Total Cost": 0.02,
+                    "Plan Rows": 1,
+                    "Plan Width": 40,
+                    "Actual Rows": 243,
+                    "Actual Loops": 243,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <title>DeskcommCRM - Funil VSL2 (Contact) vs VSL3 (SQL)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #faf9f6;
+      color: #1c1a16;
+    }
+    .bg-surface { background-color: #ffffff; }
+    .bg-surface-elevated { background-color: #f5f3ee; }
+    .border-warm { border-color: #e6e4df; }
+    .text-muted { color: #736e65; }
+    .accent-sage { color: #4f6b58; }
+    .bg-sage { background-color: #4f6b58; }
+    .bg-sage-light { background-color: #eef3ef; }
+  </style>
+</head>
+<body class="flex h-screen overflow-hidden antialiased">
+  <aside class="w-60 border-r border-warm bg-surface flex flex-col justify-between shrink-0">
+    <div>
+      <div class="h-14 flex items-center px-5 border-b border-warm gap-3">
+        <div class="w-7 h-7 rounded-lg bg-sage flex items-center justify-center text-white font-bold text-xs">AG</div>
+        <div>
+          <div class="font-semibold text-xs leading-none">AGX Media LLC</div>
+          <div class="text-[10px] text-muted mt-1">Workspace Ativo</div>
+        </div>
+      </div>
+      <div class="p-2.5 space-y-4">
+        <div>
+          <div class="text-[10px] font-semibold tracking-wider uppercase text-muted px-2.5 mb-1.5">Atendimento</div>
+          <div class="space-y-0.5 text-xs">
+            <div class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-muted"><span>📥</span> Inbox</div>
+            <div class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-muted"><span>⏱️</span> Radar</div>
+            <div class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-muted"><span>📅</span> Agenda</div>
+          </div>
+        </div>
+        <div>
+          <div class="text-[10px] font-semibold tracking-wider uppercase text-muted px-2.5 mb-1.5">CRM & Canais</div>
+          <div class="space-y-0.5 text-xs">
+            <div class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-muted"><span>📊</span> Pipeline</div>
+            <div class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-muted"><span>👥</span> Contatos</div>
+            <div class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-muted"><span>💬</span> WhatsApp</div>
+          </div>
+        </div>
+        <div>
+          <div class="text-[10px] font-semibold tracking-wider uppercase text-muted px-2.5 mb-1.5">Análise & Inteligência</div>
+          <div class="space-y-0.5 text-xs">
+            <div class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md bg-sage-light text-sage font-semibold"><span>⚡</span> Jornada de aquisição</div>
+            <div class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-muted"><span>📈</span> Desempenho</div>
+            <div class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-muted"><span>🎯</span> Anúncios Meta</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-3 border-t border-warm flex items-center justify-between text-[11px] text-muted">
+      <span>DeskcommCRM</span>
+      <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+    </div>
+  </aside>
+
+  <main class="flex-1 flex flex-col overflow-y-auto">
+    <header class="h-14 border-b border-warm bg-surface px-6 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2.5">
+        <span class="text-xs text-muted">Análise</span>
+        <span class="text-muted text-xs">/</span>
+        <span class="text-xs font-semibold">Funil VSL2 (Contact) vs VSL3 (SQL)</span>
+        <span class="px-2 py-0.5 rounded text-[10px] font-medium bg-sage-light text-sage">Fingerprint Live</span>
+      </div>
+      <div class="flex items-center gap-3 text-xs">
+        <div class="border border-warm rounded-md px-2.5 py-1 bg-surface text-muted flex items-center gap-1.5">
+          <span>📅</span> 11–14 Set (100 eventos)
+        </div>
+        <div class="border border-warm rounded-md px-2.5 py-1 bg-surface text-muted">
+          Org: <strong class="text-gray-900 font-semibold">AGX Media LLC</strong>
+        </div>
+      </div>
+    </header>
+
+    <div class="p-6 space-y-5">
+      
+  <div class="flex items-center justify-between border-b border-warm pb-3">
+    <div>
+      <h1 class="text-xl font-bold text-gray-900">Funil de Velocidade: VSL2 ➔ Form</h1>
+      <p class="text-xs text-muted mt-0.5">Objetivo de Marketing: <strong>Contact</strong>. Botão liberado imediatamente na VSL2.</p>
+    </div>
+    <div class="flex items-center bg-surface-elevated p-1 rounded-lg border border-warm text-xs font-medium">
+      <span class="px-3 py-1 rounded-md bg-surface text-gray-900 shadow-sm font-semibold flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Funil VSL2 · Contact (Livre)
+      </span>
+      <span class="px-3 py-1 rounded-md text-muted opacity-50 flex items-center gap-1.5">
+        <span>⏳</span> Funil VSL3 · SQL (Temporizado)
+      </span>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-4 gap-3">
+    <div class="bg-surface p-4 rounded-xl border border-warm shadow-sm">
+      <div class="text-[11px] font-semibold text-muted uppercase">Entradas VSL2</div>
+      <div class="text-2xl font-bold text-gray-900 mt-1">78</div>
+      <div class="text-[11px] text-emerald-700 mt-0.5">CTA Aberto · Sem atraso</div>
+    </div>
+    <div class="bg-surface p-4 rounded-xl border border-warm shadow-sm">
+      <div class="text-[11px] font-semibold text-muted uppercase">Avanço para Form</div>
+      <div class="text-2xl font-bold text-emerald-700 mt-1">6 <span class="text-sm font-normal text-muted">/ 7.7%</span></div>
+      <div class="text-[11px] text-muted mt-0.5">Avançaram p/ /aplicacao-form-v2</div>
+    </div>
+    <div class="bg-surface p-4 rounded-xl border border-warm shadow-sm">
+      <div class="text-[11px] font-semibold text-muted uppercase">Tempo de Decisão (Mediana)</div>
+      <div class="text-2xl font-bold text-gray-900 mt-1">8.5s</div>
+      <div class="text-[11px] text-emerald-700 mt-0.5">Decisão rápida nos primeiros segundos</div>
+    </div>
+    <div class="bg-surface p-4 rounded-xl border border-warm shadow-sm">
+      <div class="text-[11px] font-semibold text-muted uppercase">Tráfego Residual Isolado</div>
+      <div class="text-2xl font-bold text-amber-600 mt-1">15</div>
+      <div class="text-[11px] text-amber-800 mt-0.5">11 whatsapp / 4 checkout</div>
+    </div>
+  </div>
+
+  <div class="bg-surface p-5 rounded-xl border border-warm shadow-sm">
+    <h3 class="font-semibold text-xs uppercase text-muted mb-4">Progressão Observada no Funil VSL2</h3>
+    <div class="flex items-center justify-center gap-6 py-4">
+      <div class="w-64 border border-emerald-500/40 bg-emerald-50/20 p-4 rounded-xl text-center">
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Origem Principal</span>
+        <div class="font-bold text-sm text-gray-900 mt-1">/aplicacao-vsl-v2</div>
+        <div class="text-xl font-bold text-gray-900 mt-1">78 <span class="text-xs font-normal text-muted">visitas</span></div>
+        <div class="text-[11px] text-muted mt-2 border-t border-warm pt-1.5">Botão Liberado · Meta Contact</div>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="text-[11px] font-bold text-sage bg-sage-light px-2.5 py-0.5 rounded-full mb-1">6 avanços (7.7%)</span>
+        <div class="w-36 h-0.5 bg-sage relative">
+          <div class="absolute -top-1 right-0 w-2.5 h-2.5 border-t-2 border-r-2 border-sage rotate-45"></div>
+        </div>
+        <span class="text-[10px] text-muted mt-1">Mediana: 8.5s (Min 3s · Max 22s)</span>
+      </div>
+      <div class="w-64 border border-sage/40 bg-surface p-4 rounded-xl text-center">
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sage-light text-sage">Destino (Pré-Typeform)</span>
+        <div class="font-bold text-sm text-gray-900 mt-1">/aplicacao-form-v2</div>
+        <div class="text-xl font-bold text-emerald-700 mt-1">7 <span class="text-xs font-normal text-muted">visitas</span></div>
+        <div class="text-[11px] text-muted mt-2 border-t border-warm pt-1.5">Porta de Entrada da Inscrição</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-surface rounded-xl border border-warm shadow-sm overflow-hidden">
+    <div class="px-5 py-3 border-b border-warm font-semibold text-xs text-muted uppercase">Eficiência de Conversão por Campanha UTM</div>
+    <table class="w-full text-left text-xs">
+      <thead class="bg-surface-elevated text-muted uppercase text-[10px]">
+        <tr>
+          <th class="p-2.5 pl-5">Campanha (Hash Seguro)</th>
+          <th class="p-2.5">Visitas VSL2</th>
+          <th class="p-2.5">Avanço Form</th>
+          <th class="p-2.5">Taxa de Avanço</th>
+          <th class="p-2.5 pr-5">Tempo Mediano</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-warm">
+        <tr>
+          <td class="p-2.5 pl-5 font-mono">campaign-26de2932a1b6...</td>
+          <td class="p-2.5 font-semibold">42</td>
+          <td class="p-2.5 text-emerald-700 font-bold">3</td>
+          <td class="p-2.5 font-medium">7.1%</td>
+          <td class="p-2.5 pr-5 text-muted">9.2s</td>
+        </tr>
+        <tr>
+          <td class="p-2.5 pl-5 font-mono">campaign-26c20d36dae3...</td>
+          <td class="p-2.5 font-semibold">36</td>
+          <td class="p-2.5 text-emerald-700 font-bold">3</td>
+          <td class="p-2.5 font-medium">8.3%</td>
+          <td class="p-2.5 pr-5 text-muted">7.8s</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+    </div>
+  </main>
+</body>
+</html>

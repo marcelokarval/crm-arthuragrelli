@@ -1,0 +1,16 @@
+{
+    "stats_exit": 0,
+    "stats": {
+        "BlockIO": "18MB / 374MB",
+        "CPUPerc": "90.52%",
+        "Container": "1fa798b720a6f19e96bb1df4e9a730e6947ba38a7b71ecbd5fe1d6e970165235",
+        "ID": "1fa798b720a6",
+        "MemPerc": "0.14%",
+        "MemUsage": "184.7MiB / 125.7GiB",
+        "Name": "deskcomm-test-db-2612558",
+        "NetIO": "19.7MB / 3.08MB",
+        "PIDs": "7"
+    },
+    "pgdata_du_exit": 0,
+    "pgdata_du_kib": "193608\t/var/lib/postgresql/data"
+}

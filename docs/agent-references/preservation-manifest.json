@@ -1,0 +1,326 @@
+{
+  "source": {
+    "path": "AGENTS.md",
+    "chars": 32573,
+    "bytes": 33440,
+    "sha256": "fbb159c483a3c54e7ac081347af41ce17a6e8681c394e32a706ff81aeef99df3",
+    "lines": 339
+  },
+  "max_root_chars": 16000,
+  "status": "blocked: protected AGENTS.md write denied; references created, root unchanged",
+  "current_status": "Roteamento por escopo aplicado; o status acima preserva o registro da extração inicial.",
+  "segments": [
+    {
+      "source_lines": [
+        1,
+        23
+      ],
+      "destination": "AGENTS.md",
+      "chars": 2526,
+      "sha256_original": "f0eb997b621e6815217a45ddf42d4754c9275b47e0d1a994a9d304f0dbe86861",
+      "sha256_destination_text": "1b394a13fe0472496f5cefdcd58fe5a20a98ed97890c3e9ada946494c8b675a6",
+      "transform": "external-sibling-links-as-literals; inverse in destination_succession",
+      "marker": "# AGENTS.md — CRM Arthur Agrelli",
+      "destination_chars": 2533,
+      "destination_succession": {
+        "previous_sha256_destination_text": "f0eb997b621e6815217a45ddf42d4754c9275b47e0d1a994a9d304f0dbe86861",
+        "previous_destination_chars": 2526,
+        "previous_transform": "verbatim; root unchanged (write denied)",
+        "source_line": 17,
+        "inverse": [
+          {
+            "destination_text": "as instruções da raiz (`../AGENTS.md`)",
+            "source_text": "[instruções da raiz](../AGENTS.md)"
+          },
+          {
+            "destination_text": "a governança transversal (`../agrelli-governance/README.md`)",
+            "source_text": "[governança transversal](../agrelli-governance/README.md)"
+          }
+        ]
+      }
+    },
+    {
+      "source_lines": [
+        24,
+        90
+      ],
+      "destination": "docs/agent-references/repository-runtime.md",
+      "chars": 4101,
+      "sha256_original": "2c37959497ae9697cf16fbe9d3909dc4d319a17943e41b87decf61a1832274da",
+      "sha256_destination_text": "a9882c4491fa4fb04ba3041037bb0cbd639f6cac9c97c3a5e4929124f9e1407e",
+      "transform": "markdown-relative-links +../../",
+      "marker": "## Stack (CONFIRMADO em `package.json`)",
+      "destination_chars": 4113
+    },
+    {
+      "source_lines": [
+        91,
+        100
+      ],
+      "destination": "AGENTS.md",
+      "chars": 699,
+      "sha256_original": "19543e1afbb3f1356f0a5d12bb48b3a682fdcf6eae684b01c8b62a4583c038b5",
+      "sha256_destination_text": "19543e1afbb3f1356f0a5d12bb48b3a682fdcf6eae684b01c8b62a4583c038b5",
+      "transform": "verbatim; root unchanged (write denied)",
+      "marker": "## Padrões de código (observados no repo, não inventados)",
+      "destination_chars": 699
+    },
+    {
+      "source_lines": [
+        101,
+        109
+      ],
+      "destination": "docs/agent-references/branding-and-navigation.md",
+      "chars": 1107,
+      "sha256_original": "f4f2ee83869ba32f61fa21d7d1e78495c8131e6e86b525c9cbd4a5b022b3b8c9",
+      "sha256_destination_text": "f4f2ee83869ba32f61fa21d7d1e78495c8131e6e86b525c9cbd4a5b022b3b8c9",
+      "transform": "verbatim",
+      "marker": "### Marca própria (white-label) — preservar o resolvedor ao adaptar a marca Agrelli",
+      "destination_chars": 1107
+    },
+    {
+      "source_lines": [
+        110,
+        136
+      ],
+      "destination": "docs/agent-references/agrelli-data-layers.md",
+      "chars": 3445,
+      "sha256_original": "0776395406d11dc2e5fb863feea60564e899dad5eafe8bd8e12931751e516f0e",
+      "sha256_destination_text": "ea1d98c908c8395db5c465fa6bc3a8976938139cf3b1d1c623ab8581e52e43de",
+      "transform": "markdown-relative-links +../../",
+      "marker": "## Ecossistema Agrelli — Ferramentas, Camadas de Dados e Promoção de Identidade",
+      "destination_chars": 3457
+    },
+    {
+      "source_lines": [
+        137,
+        155
+      ],
+      "destination": "AGENTS.md",
+      "chars": 1924,
+      "sha256_original": "d7bc263f1cbd15af3978d0553e400bab1e5384d60494a71f48d52c444a57cca5",
+      "sha256_destination_text": "deca15452a505c0400ed102ae005bb31b610f174152d52d2e3c6094f7e32943f",
+      "transform": "migration-section-cross-reference; inverse in destination_succession",
+      "marker": "### Fronteira operacional atual — jornada pré-Typeform",
+      "destination_chars": 1952,
+      "destination_succession": {
+        "previous_sha256_destination_text": "d7bc263f1cbd15af3978d0553e400bab1e5384d60494a71f48d52c444a57cca5",
+        "previous_destination_chars": 1924,
+        "previous_transform": "verbatim; root unchanged (write denied)",
+        "source_line": 148,
+        "inverse": [
+          {
+            "destination_text": "[Migrations & Banco](docs/agent-references/database-migrations.md)",
+            "source_text": "seção Migrations & Banco deste arquivo"
+          }
+        ]
+      }
+    },
+    {
+      "source_lines": [
+        156,
+        163
+      ],
+      "destination": "docs/agent-references/packaging.md",
+      "chars": 594,
+      "sha256_original": "1e64f085fc5b174a8310552e7b43effee3255ccf76f9c3d8856533dda0eecfbc",
+      "sha256_destination_text": "1e64f085fc5b174a8310552e7b43effee3255ccf76f9c3d8856533dda0eecfbc",
+      "transform": "verbatim",
+      "marker": "- **`docker-compose.traefik.yml`** — numa VPS que já tem proxy reverso próprio",
+      "destination_chars": 594
+    },
+    {
+      "source_lines": [
+        164,
+        169
+      ],
+      "destination": "AGENTS.md",
+      "chars": 237,
+      "sha256_original": "ba27b79110c86e5a66fe7436e6e4c42c88358a68b3345ebbaa66009d399e6fb6",
+      "sha256_destination_text": "ba27b79110c86e5a66fe7436e6e4c42c88358a68b3345ebbaa66009d399e6fb6",
+      "transform": "verbatim; root unchanged (write denied)",
+      "marker": "## Arquivos GERADOS — não editar à mão",
+      "destination_chars": 237
+    },
+    {
+      "source_lines": [
+        170,
+        193
+      ],
+      "destination": "docs/agent-references/validation-and-local-qa.md",
+      "chars": 2295,
+      "sha256_original": "5f0ea69ecc87cde5f3a2ae5bec7f7065fdabe4d38d0f1b4a4ae1edf985722dea",
+      "sha256_destination_text": "ceaf0abe8fe345102507129aa3978863d0c0d824fd1d505690ff8282e7145f40",
+      "transform": "markdown-relative-links +../../; migration-section-cross-reference; inverse in destination_succession",
+      "marker": "## Como validar uma alteração",
+      "destination_chars": 2332,
+      "destination_succession": {
+        "previous_sha256_destination_text": "100de7726052c116d205824715d7fdfd55298f5d189c5969efd574dac72324ba",
+        "previous_destination_chars": 2313,
+        "previous_transform": "markdown-relative-links +../../",
+        "source_line": 182,
+        "inverse": [
+          {
+            "destination_text": "[Migrations & Banco](database-migrations.md)",
+            "source_text": "Migrations & Banco abaixo"
+          }
+        ]
+      }
+    },
+    {
+      "source_lines": [
+        194,
+        214
+      ],
+      "destination": "AGENTS.md",
+      "chars": 2792,
+      "sha256_original": "6382ac099c767378f59c3c6f845e8e16663edbe230f1c341b074ecee5a4b70dc",
+      "sha256_destination_text": "6382ac099c767378f59c3c6f845e8e16663edbe230f1c341b074ecee5a4b70dc",
+      "transform": "verbatim; root unchanged (write denied)",
+      "marker": "## Convenções técnicas preservadas da base",
+      "destination_chars": 2792
+    },
+    {
+      "source_lines": [
+        215,
+        225
+      ],
+      "destination": "docs/agent-references/channels.md",
+      "chars": 1541,
+      "sha256_original": "714ab26983f3636621338ca9014cd5ed715ea0e2f234075183596856d99e0fb1",
+      "sha256_destination_text": "714ab26983f3636621338ca9014cd5ed715ea0e2f234075183596856d99e0fb1",
+      "transform": "verbatim",
+      "marker": "### WhatsApp e mensageria",
+      "destination_chars": 1541
+    },
+    {
+      "source_lines": [
+        226,
+        234
+      ],
+      "destination": "docs/agent-references/data-modeling.md",
+      "chars": 1168,
+      "sha256_original": "cb815c3748e2df6ada5c0458f81dc172fe122b2f17d4427f9b1538e00fe6ca4b",
+      "sha256_destination_text": "cb815c3748e2df6ada5c0458f81dc172fe122b2f17d4427f9b1538e00fe6ca4b",
+      "transform": "verbatim",
+      "marker": "### Modelagem e anti-patterns",
+      "destination_chars": 1168
+    },
+    {
+      "source_lines": [
+        235,
+        243
+      ],
+      "destination": "docs/agent-references/database-migrations.md",
+      "chars": 1376,
+      "sha256_original": "54ed420b1945de5235202291166e8a0e9fde12016460f95eecf1227ab656fe68",
+      "sha256_destination_text": "54ed420b1945de5235202291166e8a0e9fde12016460f95eecf1227ab656fe68",
+      "transform": "verbatim",
+      "marker": "## Migrations & Banco",
+      "destination_chars": 1376
+    },
+    {
+      "source_lines": [
+        244,
+        252
+      ],
+      "destination": "docs/agent-references/branding-and-navigation.md",
+      "chars": 1324,
+      "sha256_original": "84d1882ef27d09133c35cba6613022e8204c19c17f9066f2a9461617be4e4195",
+      "sha256_destination_text": "15417bf7e5cc169812fca1c4f63cac38e0ec32e420ef5643608b287bb6e2c69f",
+      "transform": "markdown-relative-links +../../",
+      "marker": "## Contrato visual do CRM — sidebar unificada",
+      "destination_chars": 1336
+    },
+    {
+      "source_lines": [
+        253,
+        261
+      ],
+      "destination": "docs/agent-references/validation-and-local-qa.md",
+      "chars": 1299,
+      "sha256_original": "541569934f6a39f6b53bd8e8c55f075327171444087b5fe1bed4334ac3503e00",
+      "sha256_destination_text": "541569934f6a39f6b53bd8e8c55f075327171444087b5fe1bed4334ac3503e00",
+      "transform": "verbatim",
+      "marker": "## QA Visual e execução local segura",
+      "destination_chars": 1299
+    },
+    {
+      "source_lines": [
+        262,
+        271
+      ],
+      "destination": "AGENTS.md",
+      "chars": 514,
+      "sha256_original": "78dc86047b9a42294965b613443c8fe9e67888b3fc5ee437734e37660835dea2",
+      "sha256_destination_text": "78dc86047b9a42294965b613443c8fe9e67888b3fc5ee437734e37660835dea2",
+      "transform": "verbatim; root unchanged (write denied)",
+      "marker": "## Regras de segurança",
+      "destination_chars": 514
+    },
+    {
+      "source_lines": [
+        272,
+        287
+      ],
+      "destination": "docs/agent-references/packaging.md",
+      "chars": 1043,
+      "sha256_original": "321d6299284a20baf8fa179709f6c7c2034a8848cd4c54690acf76a1f46d017b",
+      "sha256_destination_text": "1ff70862ff344305359db915287b55a3cb9a274b126f76cef015b0312bdb93b0",
+      "transform": "markdown-relative-links +../../",
+      "marker": "## Packaging — se você tocou `Dockerfile*`, `docker-compose*.yml` ou `hostgator-setup-kit/`",
+      "destination_chars": 1049
+    },
+    {
+      "source_lines": [
+        288,
+        301
+      ],
+      "destination": "AGENTS.md",
+      "chars": 1731,
+      "sha256_original": "fd8dc69f5ccd63e05cafa95e057a0c986120728bbd4ad969ce329bc5651f6ca2",
+      "sha256_destination_text": "fd8dc69f5ccd63e05cafa95e057a0c986120728bbd4ad969ce329bc5651f6ca2",
+      "transform": "verbatim; root unchanged (write denied)",
+      "marker": "## Critério de conclusão — Definition of Done",
+      "destination_chars": 1731
+    },
+    {
+      "source_lines": [
+        302,
+        317
+      ],
+      "destination": "docs/agent-references/skill-routing.md",
+      "chars": 1190,
+      "sha256_original": "1a5c8d0673a3aa4ac4e8dc1e269d3039e41a139acd7120f9ae5d7950c153dffc",
+      "sha256_destination_text": "1a5c8d0673a3aa4ac4e8dc1e269d3039e41a139acd7120f9ae5d7950c153dffc",
+      "transform": "verbatim",
+      "marker": "## Guias do assistente (skills embutidas)",
+      "destination_chars": 1190
+    },
+    {
+      "source_lines": [
+        318,
+        339
+      ],
+      "destination": "AGENTS.md",
+      "chars": 1667,
+      "sha256_original": "ba4ebaf143c9359e2a15a17e035b07186a7cbd343aa4df67d05e73187cf71638",
+      "sha256_destination_text": "ba4ebaf143c9359e2a15a17e035b07186a7cbd343aa4df67d05e73187cf71638",
+      "transform": "verbatim; root unchanged (write denied)",
+      "marker": "## Regra final — não invente",
+      "destination_chars": 1667
+    }
+  ],
+  "references": [
+    "repository-runtime.md",
+    "branding-and-navigation.md",
+    "agrelli-data-layers.md",
+    "validation-and-local-qa.md",
+    "channels.md",
+    "data-modeling.md",
+    "database-migrations.md",
+    "packaging.md",
+    "skill-routing.md"
+  ],
+  "managed_block_sha256": "2fbfa7b274e091643f266d9941fa7f6d72b9f16812e94aad69aa8971cd0a7640"
+}

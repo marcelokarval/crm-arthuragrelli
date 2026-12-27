@@ -1,0 +1,44 @@
+services:
+  agrelli-cache-redis:
+    image: redis:7-alpine
+    command:
+      - /bin/sh
+      - -ec
+      - exec redis-server --save "" --appendonly no --requirepass "$$(cat /run/secrets/redis_password)"
+    secrets:
+      - redis_password
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'redis-cli -a "$$(cat /run/secrets/redis_password)" --no-auth-warning ping | grep -qx PONG'
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    restart: unless-stopped
+    networks: [cache]
+  agrelli-cache-srh:
+    image: hiett/serverless-redis-http@sha256:5b0bb9239fce53abf87b2018a7a0deb9ec7bd900c5360738fe5fbeeb426f9150
+    environment:
+      SRH_MODE: file
+    secrets:
+      - source: srh_tokens
+        target: /app/srh-config/tokens.json
+        mode: 0400
+    ports:
+      - "127.0.0.1:8079:80"
+    depends_on:
+      agrelli-cache-redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks: [cache, loopback]
+networks:
+  cache:
+    internal: true
+  loopback:
+    internal: false
+secrets:
+  redis_password:
+    file: ./.local-runtime/cache/redis-password
+  srh_tokens:
+    file: ./.local-runtime/cache/srh-tokens.json

@@ -1,0 +1,38 @@
+{
+    "status": "candidate_pending_independent_recheck",
+    "root": "/home/usuario-local/Backup/Projetos/agrelli/crm-arthuragrelli",
+    "delta": "T10 AbortSignal relays and abortable initial authorization wait",
+    "files": [
+        {
+            "path": "lib/agrelli/journey/analytics/standard-questions.ts",
+            "sha256": "b543bbc1b1a7e39938b9d5f72caf9469c202eb8376df02e7e96e31069fa5ca92"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/standard-questions.test.ts",
+            "sha256": "7b853f9e9b56b95532fce875b907e5817ec507c7c5f82287b21b26de76051811"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/standard-questions-transport.ts",
+            "sha256": "0ecda23639034dbbf44fced814d55d1483564a09c95a818a8b0b38bb1e8ad0d6"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/standard-questions-transport.test.ts",
+            "sha256": "67548bbc68187c98e96fc9e07272acbb4e4a5b08df71cc71adc0e7f795650b49"
+        },
+        {
+            "path": "docs/agrelli/jornada-aquisicao/T05-LIMITES-EXECUCAO.md",
+            "sha256": "543df3809d08971e1dafd9e6b1455e53dc75d69ccb3770e0ce4c290b5a7f9060"
+        }
+    ],
+    "prior_manifest": {
+        "path": "docs/agrelli/jornada-aquisicao/artifacts/t05-transaction-wiring-freeze.json",
+        "sha256": "299b0ff5def3b86e9cd5d2fbca7c99ee7189abebf3116aa0e2dfedb691122f52"
+    },
+    "verification": {
+        "unit": "20/20, exit 0",
+        "eslint": "4 files, exit 0",
+        "postgresql": "not repeated; no SQL/invariant delta",
+        "global_typecheck": "reserved root"
+    },
+    "limits": "No physical authentication cancellation; transaction budget remains per transaction, not HTTP total."
+}

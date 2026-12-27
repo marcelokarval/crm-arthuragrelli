@@ -1,0 +1,73 @@
+
+> deskcomm-crm@0.1.0 test:unit /repo
+> vitest run --no-cache --maxWorkers\=1 --reporter\=verbose tests/unit/agrelli/extensoes.test.ts tests/unit/agrelli/schema.test.ts tests/unit/agrelli/persistence/porta-dados.test.ts
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.11 /repo
+
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-1: o mesmo consumidor > abre uma única sessão só com a fábrica PGlite 11ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-2: seleção explícita antes de abrir a base > recusa referência externa válida antes de I/O mesmo com a fábrica legada 3ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-2: seleção explícita antes de abrir a base > recusa o perfil inválido 0 sem fallback 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-2: seleção explícita antes de abrir a base > recusa o perfil inválido 1 sem fallback 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-2: seleção explícita antes de abrir a base > recusa o perfil inválido 2 sem fallback 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-2: seleção explícita antes de abrir a base > recusa o perfil inválido 3 sem fallback 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-2: seleção explícita antes de abrir a base > recusa o perfil inválido 4 sem fallback 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-2: seleção explícita antes de abrir a base > recusa o perfil inválido 5 sem fallback 0ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-2: seleção explícita antes de abrir a base > recusa o perfil inválido 6 sem fallback 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-2: seleção explícita antes de abrir a base > recusa o perfil inválido 7 sem fallback 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-2: seleção explícita antes de abrir a base > recusa o perfil inválido 8 sem fallback 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-2: seleção explícita antes de abrir a base > recusa o perfil inválido 9 sem fallback 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-2: seleção explícita antes de abrir a base > recusa o perfil inválido 10 sem fallback 0ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-2: seleção explícita antes de abrir a base > recusa o perfil inválido 11 sem fallback 0ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-2: seleção explícita antes de abrir a base > recusa o perfil inválido 12 sem fallback 0ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-3: sem tráfego em base divergente > fecha a sessão não qualificada 0 sem abrir a alternativa 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-3: sem tráfego em base divergente > fecha a sessão não qualificada 1 sem abrir a alternativa 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-3: sem tráfego em base divergente > fecha a sessão não qualificada 2 sem abrir a alternativa 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-3: sem tráfego em base divergente > não aceita identidade esperada vazia mesmo quando coincide com a observada 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-3: sem tráfego em base divergente > não tenta outro perfil nem propaga credencial quando a abertura falha 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-4: somente operações de domínio > recusa o envelope 0 antes de consultar 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-4: somente operações de domínio > recusa o envelope 1 antes de consultar 0ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-4: somente operações de domínio > recusa o envelope 2 antes de consultar 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-4: somente operações de domínio > recusa o envelope 3 antes de consultar 0ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-4: somente operações de domínio > recusa o envelope 4 antes de consultar 0ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-4: somente operações de domínio > recusa o envelope 5 antes de consultar 0ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-4: somente operações de domínio > recusa o envelope 6 antes de consultar 0ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-4: somente operações de domínio > recusa o envelope 7 antes de consultar 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-4: somente operações de domínio > recusa o envelope 8 antes de consultar 6ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-4: somente operações de domínio > recusa o envelope 9 antes de consultar 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-4: somente operações de domínio > recusa o envelope 10 antes de consultar 0ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-4: somente operações de domínio > recusa o envelope 11 antes de consultar 0ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-4: somente operações de domínio > revalida o contexto do recibo e não aceita chave em branco 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-4: somente operações de domínio > preserva a entrada de domínio e a consulta pelo mesmo contrato 3ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-3: ciclo da autoridade selecionada > após fechar, nem consulta de recibo nem mutação reabrem a base 3ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-3: ciclo da autoridade selecionada > erro do driver não expõe a conexão nem transforma mutação incerta em recusa 4ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-4: campos aninhados são definidos pelo domínio > recusa filtro não declarado PGPASSWORD 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-4: campos aninhados são definidos pelo domínio > recusa filtro não declarado PGHOST 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-4: campos aninhados são definidos pelo domínio > recusa filtro não declarado unlistedField 1ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-4: campos aninhados são definidos pelo domínio > rejeita campos de controle produzidos só na normalização 4ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-4: campos aninhados são definidos pelo domínio > aceita o filtro previsto pela operação de busca 4ms
+ ✓ tests/unit/agrelli/persistence/porta-dados.test.ts > AC-PORTA-DADOS-4: a consulta de recibo recusa chaves contraditórias antes da sessão 1ms
+ ✓ tests/unit/agrelli/extensoes.test.ts > AC-EXTENSOES-1: o runtime disponibiliza os módulos antes de instalar qualquer objeto 5021ms
+ ✓ tests/unit/agrelli/extensoes.test.ts > AC-EXTENSOES-1: instalação explícita valida versões, cosseno em 1536 dimensões, GIN, UUID e criptografia 5574ms
+ ✓ tests/unit/agrelli/extensoes.test.ts > AC-EXTENSOES-2: ausência da classe IVFFlat bloqueia o preparo e reverte o restante 3298ms
+ ✓ tests/unit/agrelli/extensoes.test.ts > AC-EXTENSOES-3: PGMQ persiste só o commit e arquiva a reentrega após expiração 4837ms
+ ✓ tests/unit/agrelli/extensoes.test.ts > AC-EXTENSOES-3: não libera PGMQ quando o arquivamento por ID não está disponível 3925ms
+ ✓ tests/unit/agrelli/extensoes.test.ts > AC-EXTENSOES-2: IF NOT EXISTS não certifica módulo instalado no schema incorreto 3947ms
+ ✓ tests/unit/agrelli/extensoes.test.ts > AC-EXTENSOES-2: recusa capacidade parcial: ALTER FUNCTION public.gen_random_bytes(integer) RENAME TO bytes_ausentes 3866ms
+ ✓ tests/unit/agrelli/extensoes.test.ts > AC-EXTENSOES-2: recusa capacidade parcial: ALTER OPERATOR CLASS public.gin_trgm_ops USING gin RENAME TO sem_trigramas 3343ms
+ ✓ tests/unit/agrelli/extensoes.test.ts > AC-EXTENSOES-3: a assinatura curta de send não basta sem a implementação delegada 3015ms
+ ✓ tests/unit/agrelli/extensoes.test.ts > AC-EXTENSOES-1: traduz as referências de pgcrypto sem recriar o namespace legado 3374ms
+ ✓ tests/unit/agrelli/extensoes.test.ts > AC-EXTENSOES-2: recusa digest incompleto: ALTER FUNCTION public.digest(text,text) RENAME TO sem_texto 3790ms
+ ✓ tests/unit/agrelli/extensoes.test.ts > AC-EXTENSOES-2: recusa digest incompleto: ALTER FUNCTION public.digest(bytea,text) RENAME TO sem_bytes 3173ms
+ ✓ tests/unit/agrelli/schema.test.ts > AC-SCHEMA-1: PostgreSQL embarcado persiste um commit e descarta o rollback na reabertura 3487ms
+ ✓ tests/unit/agrelli/schema.test.ts > AC-SCHEMA-1: confere DDL, índice, trigger e assinatura no catálogo reaberto 2951ms
+ ✓ tests/unit/agrelli/schema.test.ts > AC-SCHEMA-2: criar emit_event não substitui auth.uid nem libera serviços Supabase 2986ms
+
+ Test Files  3 passed (3)
+      Tests  57 passed (57)
+   Start at  15:12:01
+   Duration  59.07s (transform 201ms, setup 1.11s, import 518ms, tests 56.67s, environment 1ms)
+

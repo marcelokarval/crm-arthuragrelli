@@ -1,0 +1,10 @@
+{
+    "container_id": "426302316ce9c44d4daf808b6b47142083c691a46e710adcd8e9fed9be7aec10",
+    "container_absent": true,
+    "volumes": [
+        {
+            "name": "253f396a9c7cce56d5e0c608d531818e8bde93ec3027af69ad3375e202560a08",
+            "absent": true
+        }
+    ]
+}

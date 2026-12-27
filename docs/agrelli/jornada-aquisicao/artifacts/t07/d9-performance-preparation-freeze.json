@@ -1,0 +1,17 @@
+{
+    "state": "prepared_no_pg",
+    "pure_tests": 5,
+    "scope": "D8+D9 single long_chain1000, candidate-only primary latency",
+    "files": {
+        "tests/invariants/agrelli-journey-performance.test.ts": "d266b5ec5d03cd9e43b82d9e8ac0777cf8b8ef0ac52af8940dcfb6b44392963a",
+        "tests/fixtures/agrelli-journey-membership-experiment.ts": "281d465e2f6cd417143a4f4b4ceed8892c1f40acaed77805c825179845b4f866",
+        "tests/fixtures/agrelli-journey-membership-experiment.test.ts": "a8d543e7d46841aab5f37b5356a88804f5958b8fb711799e6616df4eb0de36e3",
+        "tests/fixtures/agrelli-journey-array-walk-experiment.ts": "51bed251201421bc1bdb3ef82f9f73bfb37491572dbb59bd96af438f2ef367f3",
+        "tests/fixtures/agrelli-journey-walk-experiment.ts": "67201ba1285b4b663656262fbc48d1060419ba0c82427c97e6bb3d79997f1a1d",
+        "lib/agrelli/journey/analytics/episodes-query.ts": "0ea854f1c3ed704143bfd6e1cf8bddd4ed7ecaf20a2bd94b61fbefa106f17533",
+        "lib/agrelli/journey/analytics/outcomes-query.ts": "74b13c05c7b582b523d2dd566a60e9735eac8a45dd8b4ffae79fd7ac4cdddb55",
+        "vitest.config.ts": "6fc37b08e246bd2f34e37b1b7c55c3da01446083263ceeade9c8837b462d3aa1",
+        "vitest.db.config.ts": "60301b9bdbd53d1c436ab51b6ac96b690ed0675df1dcad49e0e9b2655cc1bc57",
+        "docs/agrelli/jornada-aquisicao/T07-PERFORMANCE.md": "a3cdea7059cd2116e918985ecfb75c4985f25beaff4741a1b0bbab76b13025c0"
+    }
+}

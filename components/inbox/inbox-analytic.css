@@ -1,0 +1,149 @@
+/* O shell fornece a altura útil já descontando header, banners e padding.
+ * Container queries alteram somente apresentação: lista, thread e composer
+ * permanecem montados quando a sidebar ou o tema mudam. */
+:is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-container"] {
+  display: block;
+  container: inbox / inline-size;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+:is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-grid"] {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+:is([data-visual-mode="analytic"], .ag-review) :is([data-ui="inbox-list"], [data-ui="inbox-conversation"]) {
+  min-width: 0;
+  min-height: 0;
+  grid-column: 1;
+  grid-row: 1;
+}
+:is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-grid"][data-has-filters="true"][data-selected="false"] {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+:is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-grid"][data-has-filters="true"] [data-ui="inbox-list"] { grid-row: 2; }
+:is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-filters"] {
+  display: flex;
+  min-width: 0;
+  grid-column: 1;
+  grid-row: 1;
+  border-right: 0;
+}
+/* Busca e abas compartilham a faixa acima de lista/conversa. A largura da
+ * busca acompanha o conteúdo, sem esticar o controle até a ficha lateral. */
+:is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-filters"] [data-ui="inbox-filters-view"] > div:first-child {
+  width: min(100%, 560px);
+}
+:is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-list"] { display: flex; }
+/* O wrap fica disponível nas áreas estreitas e com contagens extensas; no
+ * desktop a faixa compartilhada dá espaço para as cinco visões. */
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-inbox="filters-tabs"] [data-ui="tabs-list"] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  height: auto;
+  gap: 4px;
+  overflow: visible;
+  scrollbar-width: auto;
+}
+:is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-filters"] [data-inbox="filters-tabs"] [data-ui="tabs-list"] { gap: 4px 16px; }
+/* O specimen também monta filtros fora do inbox-grid; o contador pertence
+ * à composição de abas, não à geometria de uma tela consumidora. */
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) [data-inbox="filters-tabs"] [data-inbox="tab-count"] {
+  font-size: 12px;
+  line-height: 16px;
+}
+:is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-conversation"],
+:is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-grid"][data-selected="true"] [data-ui="inbox-list"],
+:is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-grid"][data-selected="true"] [data-ui="inbox-filters"],
+:is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-context"] { display: none; }
+:is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-grid"][data-selected="true"] [data-ui="inbox-conversation"] { display: flex; }
+:is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-context-toolbar"] {
+  display: flex;
+  flex-shrink: 0;
+  min-height: 44px;
+}
+:is([data-visual-mode="analytic"], .ag-review) [data-inbox="context-trigger"] { display: inline-flex; }
+:is([data-visual-mode="analytic"], .ag-review) :is([data-ui="inbox-list-scroller"], [data-ui="inbox-thread-scroller"]) {
+  min-height: 0;
+  min-width: 0;
+  overscroll-behavior: contain;
+}
+:is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-thread-scroller"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+:is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-conversation-header"] {
+  flex-shrink: 0;
+  background: var(--color-surface);
+}
+:is([data-visual-mode="analytic"], .ag-review) .inbox-composer {
+  flex-shrink: 0;
+  background: var(--color-surface);
+  padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+}
+:is([data-visual-mode="analytic"], .ag-review) .inbox-composer textarea { min-width: 0; }
+:is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-list-item"] {
+  min-height: 72px;
+  padding: 12px;
+}
+:is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-list-item"][aria-current="true"] {
+  background: var(--color-accent-soft);
+}
+:is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-list-item"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+/* Metadados próprios da feature ainda têm utilitários do visual legado. */
+:is(:is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-grid"], :is(body:has([data-visual-mode="analytic"]) .inbox-context-sheet, .inbox-context-sheet.ag-review))
+:is(.text-\[10px\], .text-\[11px\]) {
+  font-size: 12px;
+  line-height: 16px;
+  height: auto;
+  min-height: 16px;
+}
+/* O portal mantém as primitives de Sheet; só reserva espaço para seu fechar. */
+:is(body:has([data-visual-mode="analytic"]) .inbox-context-sheet, .inbox-context-sheet.ag-review) {
+  padding-top: 52px;
+  overflow: hidden;
+}
+:is(body:has([data-visual-mode="analytic"]) .inbox-context-sheet, .inbox-context-sheet.ag-review) > aside { min-height: 0; }
+@media (min-width: 768px) {
+  @container inbox (min-width: 680px) {
+    :is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-grid"] {
+      grid-template-columns: 280px minmax(0, 1fr);
+    }
+    :is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-grid"][data-has-filters="true"] { grid-template-rows: auto minmax(0, 1fr); }
+    :is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-grid"][data-selected] [data-ui="inbox-filters"] { display: flex; grid-column: 1 / span 2; }
+    :is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-conversation"] { grid-column: 2; }
+    :is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-grid"][data-has-filters="true"] [data-ui="inbox-conversation"] { grid-row: 2; }
+    :is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-grid"][data-selected] :is([data-ui="inbox-list"], [data-ui="inbox-conversation"]) { display: flex; }
+    :is([data-visual-mode="analytic"], .ag-review) [data-inbox="back"] { display: none; }
+  }
+}
+/* A faixa intermediária do DESIGN mantém a ficha no Sheet mesmo recolhida. */
+@media (min-width: 1280px) {
+  @container inbox (min-width: 1000px) {
+    :is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-grid"] {
+      grid-template-columns: minmax(280px, 320px) minmax(400px, 1fr) minmax(280px, 320px);
+    }
+    :is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-context"] { display: block; min-width: 0; grid-column: 3; grid-row: 1; }
+    :is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-grid"][data-has-filters="true"] [data-ui="inbox-context"] { grid-row: 1 / span 2; }
+    :is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-context-toolbar"] { display: none; }
+  }
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  :is([data-visual-mode="analytic"], .ag-review) .inbox-composer button,
+  :is([data-visual-mode="analytic"], .ag-review) [data-ui="inbox-context-toolbar"] button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  :is([data-visual-mode="analytic"], .ag-review) .inbox-composer textarea { min-height: 44px; }
+}

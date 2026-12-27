@@ -1,0 +1,10 @@
+{
+  "experiment": "D4-preparation",
+  "state": "pure_tests_4_passed_no_database_execution",
+  "created_at": "2026-10-03T00:10:00.273195+00:00",
+  "files": {
+    "tests/fixtures/agrelli-journey-capture-experiment.ts": "804e2f15588ac43a3d07ebadf57c9d5f878d07c50d12154fc9f8d8e97b33ddc6",
+    "tests/fixtures/agrelli-journey-capture-experiment.test.ts": "747b19113086021ef9c0aae4356889c150628d22f7449fd90f82f9ebbc3c0a67",
+    "docs/agrelli/jornada-aquisicao/T07-PERFORMANCE.md": "7203e9a65601780fbd38f893819adce112aad3f52e013dc3acb12c27f0e19065"
+  }
+}

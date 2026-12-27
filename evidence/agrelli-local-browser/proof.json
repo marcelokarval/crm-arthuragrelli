@@ -1,0 +1,53 @@
+{
+  "tenant": "3388ae94-50bd-4aaa-b17d-87d4b52d9fbf",
+  "mode": "proof",
+  "checks": {
+    "local_api_identity": true,
+    "local_admin_key_available": true,
+    "gotrue_healthy": true,
+    "login_available": true,
+    "target_tenant_exists": true,
+    "chromium_available": true,
+    "root_readiness": true,
+    "journey_path_scoped": true,
+    "journey_selector_explicit": true,
+    "owned_user_created": true,
+    "viewer_membership_created": true,
+    "single_tenant_viewer_readback": true,
+    "authenticated_ui_login": true,
+    "sidebar_click_navigation": true,
+    "authenticated_journey_loaded": true,
+    "journey_navigation_entry": true,
+    "journey_no_email": true,
+    "journey_excludes_account_controls": true,
+    "metrics_100_91_4_0": true,
+    "graph_and_timeline_counts": true,
+    "journey_bounds": true,
+    "no_page_errors": true
+  },
+  "blockedRequests": 0,
+  "blockedSockets": 1,
+  "consoleErrors": 0,
+  "pageErrors": 0,
+  "failedLocalResponses": [],
+  "cleanup": {
+    "membershipRemoved": true,
+    "userRemoved": true
+  },
+  "ownedUserId": "e8b3eed3-3bee-4545-b96e-d0962afe40d0",
+  "consoleCategories": {},
+  "loginAction": {
+    "status": 200,
+    "originMatches": true
+  },
+  "graphNodes": 4,
+  "graphEdges": 1,
+  "timelineRows": 100,
+  "metrics": [
+    "100",
+    "91",
+    "4",
+    "0"
+  ],
+  "outcome": "passed"
+}

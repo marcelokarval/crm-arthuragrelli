@@ -1,0 +1,13 @@
+{
+    "date": "2026-10-02",
+    "state": "human_validated_visual_baseline",
+    "image": "visuals/01-canvas-cockpit-investigacao.png",
+    "sha256": "7cc36cee92182a552cd34ee3c457a674d99b6d29434511ab9b3f3f3c95d66b37",
+    "approval_scope": "composition and incremental evolution; not runtime or data-access authorization",
+    "complementary_capabilities": [
+        "conversational_ai",
+        "standard_questions",
+        "authorized_templates"
+    ],
+    "brand_authority": "DESIGN.md"
+}

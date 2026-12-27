@@ -1,0 +1,2522 @@
+{
+    "experiment": "D5-estimated-only",
+    "state": "finished",
+    "source_hashes_before": {
+        "supabase/migrations/20261002210000_0247_agrelli_journey_retained_runs.sql": "ddc4c61a29ca08966f8693028dfdd10f87bbbfd9d3bb6cdacdd01c8388b968bb",
+        "tests/fixtures/agrelli-journey-capture-experiment.ts": "e7506332c0a91cddb59ab7419e491367a1561fcd6d5302f6a8870e7395b60357",
+        "supabase/baseline.sql": "1a07f32d4bbab77eb4c16e4613dae13eef478d271e48b911d5be1c390cfbf2ad",
+        "scripts/test-db.sh": "cef916649d1b80bcdc57a6f1d88e201bdce99082ce6ec2f5f51ac0683f2c7532",
+        "vitest.db.config.ts": "8e2ac38b5908758e6e1085fe3e76f9262ae939d340aa946e6a5d55675ee02eac",
+        "tests/db/banco-limpo-por-arquivo.ts": "1bbd153db80f4710854a89a5a426185731beb12d02e5d18bf13d69fe2c787589",
+        "tests/invariants/agrelli-journey-performance.test.ts": "87586080294ad545f179f64861f96273be90c9fc5f0b919f652204994704dc2c",
+        "tests/fixtures/agrelli-journey-performance.ts": "f6ed5570968ca27d96b5ba2d6daf19f0099c1865a62111dd85d369ab4ebf0f9d",
+        "supabase/migrations/20261002230000_0249_agrelli_analytics_conversations.sql": "d8610d4b3e011cf197b1e23de483a353387b1951d5eb2c521d5a30befbd2cbf0",
+        "lib/agrelli/journey/analytics/contract.ts": "5c0f41a4ab245781f8471cb739e41ebae329dc03d27be108fb6923e0d20ba184",
+        "lib/agrelli/journey/analytics/time.ts": "2835f06ec6963e19b7a0cfc46b3bbc64a0f04a7be010843ee036b1d24f4281d0",
+        "lib/agrelli/journey/analytics/policy.ts": "fc8d1292b17ecfecb3d47f7d3c96e0bbb11eed17228274d2fbba4aa8086dbccd",
+        "lib/agrelli/journey/analytics/source.ts": "be09c17e42e03d8088abb09a1b5b5cdd320773bc192922e98d05628248e2a9c2",
+        "lib/agrelli/journey/analytics/episodes.ts": "5fdd02b033eb0a5fa559200546d9e85f76ab3853ade78a82306ed917345a18a7",
+        "lib/agrelli/journey/analytics/episodes-query.ts": "0ea854f1c3ed704143bfd6e1cf8bddd4ed7ecaf20a2bd94b61fbefa106f17533",
+        "lib/agrelli/journey/analytics/outcomes.ts": "955d6e0a37c9c51c02b5d5882165757d860f46ed2259e9403d3910ba3e3d9b2c",
+        "lib/agrelli/journey/analytics/outcomes-query.ts": "74b13c05c7b582b523d2dd566a60e9735eac8a45dd8b4ffae79fd7ac4cdddb55",
+        "lib/agrelli/journey/analytics/filters.ts": "5bb450bb0c3508dac9144adf52a97ac784a77392ad5e1463dc65d7e2a2ee51a8",
+        "lib/agrelli/journey/analytics/aggregation-query.ts": "ff8fae48a5b9a767e3b0b249c23ff471a2cf576cf9eb04a99650821780b40519",
+        "lib/agrelli/journey/analytics/configuration.ts": "4f603e147c97beb4cde7263b63da655dd5c6aca341afa7c5ec956968818a3f23",
+        "lib/agrelli/journey/analytics/configuration-contract.ts": "30132d947043f4c61dd65fdec0cad51197b176eb61709774a0ecf4c3fd3ddfc2",
+        "lib/agrelli/journey/analytics/fact-set-store.ts": "dedaa6e149f5a359fd942ed7dee5087cbc3283071a036a032b3edf40aee0b935",
+        "lib/agrelli/journey/analytics/run-store.ts": "09142ce362b9e34a108699736ec0d517336a66c03dd6945b5f6f60fa0315ea5c",
+        "lib/agrelli/journey/analytics/storage-query.ts": "77be9f9fd378da5d14826df8bbe6ddaba665243f6879257fc9c1445d206b30fa",
+        "lib/agrelli/journey/analytics/evidence-query.ts": "fde6c9182138432178437f137931e63f2c61ee06d80dfa768be10d83cf18c836",
+        "lib/agrelli/journey/analytics/evidence-store.ts": "ae2344fd65ae7aadeb6757b2d0b76c4aa7ce57775e5bbd2f7bed51461531e1cc",
+        "lib/agrelli/journey/analytics/cursor-store.ts": "70fd0a5b2d42bafc948b14e5f0803718d8f55eeca5c79d4097b6c9aeb1c3d21b",
+        "lib/agrelli/journey/analytics/investigator-contract.ts": "77af7e18c7495a3e0e39a8504f5772a1d76f60c9a7882c76885b6eb1bf1a983e",
+        "lib/agrelli/journey/analytics/transport.ts": "7b95ff5e9264aff47f706a2dbf2ac0420b6cdde183966feed6b3a3cdb174c4fb",
+        "lib/agrelli/fingerprint/360/ingest.ts": "a6e5eacafc669df5897f3f2cb438b825d147978612b5f1a8190cd5d1da9f7cd8",
+        "lib/agrelli/fingerprint/360/postgres.ts": "6f6e5a95f1e5d409688109df98dbcbcc72000112a909e995d4415af1dfe4885e",
+        "lib/agrelli/fingerprint/360/extract.ts": "2ae6137ab9af5f187272dbac7250f424e4dd086f7100ebee9e8f3781d6f735f1",
+        "lib/agrelli/fingerprint/360/catalog.ts": "022ae25f5c067dde3fa8be47c96ec368ad6cb5bd36d75ced8aaaf27648ca9212",
+        "lib/agrelli/fingerprint/360/artifact.ts": "f65c10ccd85b64b9e3ede42b9fdd4ebf894358b2a94aa4976610cdb3f41ca5ce"
+    },
+    "comparisons": [
+        {
+            "phase": "old",
+            "dataset": "long_chain",
+            "before": {
+                "tables": [
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "context_claim_observations",
+                        "last_analyze": "2026-10-03T00:53:40.432Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "5540",
+                        "n_mod_since_analyze": "4575",
+                        "reltuples": 965,
+                        "relpages": 18,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "device_observations",
+                        "last_analyze": "2026-10-03T00:53:40.260Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "11080",
+                        "n_mod_since_analyze": "9150",
+                        "reltuples": 1930,
+                        "relpages": 40,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "event_observations",
+                        "last_analyze": "2026-10-03T00:53:40.220Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "5540",
+                        "n_mod_since_analyze": "4575",
+                        "reltuples": 965,
+                        "relpages": 20,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "fingerprint_context_snapshots",
+                        "last_analyze": "2026-10-03T00:53:40.440Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "1108",
+                        "n_mod_since_analyze": "915",
+                        "reltuples": 193,
+                        "relpages": 7,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "geo_observations",
+                        "last_analyze": "2026-10-03T00:53:40.316Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "13296",
+                        "n_mod_since_analyze": "10980",
+                        "reltuples": 2316,
+                        "relpages": 57,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "identifier_claim_observations",
+                        "last_analyze": "2026-10-03T00:53:40.436Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "2216",
+                        "n_mod_since_analyze": "1830",
+                        "reltuples": 386,
+                        "relpages": 7,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "identity_observations",
+                        "last_analyze": "2026-10-03T00:53:40.235Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "6648",
+                        "n_mod_since_analyze": "5490",
+                        "reltuples": 1158,
+                        "relpages": 28,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "network_observations",
+                        "last_analyze": "2026-10-03T00:53:40.277Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "7756",
+                        "n_mod_since_analyze": "6405",
+                        "reltuples": 1351,
+                        "relpages": 27,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "provider_seen_observations",
+                        "last_analyze": "2026-10-03T00:53:40.426Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "1108",
+                        "n_mod_since_analyze": "915",
+                        "reltuples": 193,
+                        "relpages": 5,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "signal_observations",
+                        "last_analyze": "2026-10-03T00:53:40.377Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "35456",
+                        "n_mod_since_analyze": "29280",
+                        "reltuples": 6176,
+                        "relpages": 129,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "velocity_observations",
+                        "last_analyze": "2026-10-03T00:53:40.423Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "23268",
+                        "n_mod_since_analyze": "19215",
+                        "reltuples": 4053,
+                        "relpages": 104,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "analytics_configurations",
+                        "last_analyze": "2026-10-03T00:53:40.477Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "6",
+                        "n_mod_since_analyze": "3",
+                        "reltuples": 3,
+                        "relpages": 1,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "analytics_fact_sets",
+                        "last_analyze": "2026-10-03T00:53:40.478Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "0",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 0,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "arrival_context_revisions",
+                        "last_analyze": "2026-10-03T00:53:40.465Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "2167",
+                        "n_mod_since_analyze": "1808",
+                        "reltuples": 359,
+                        "relpages": 9,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "arrival_page_sources",
+                        "last_analyze": "2026-10-03T00:53:40.468Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "2167",
+                        "n_mod_since_analyze": "1808",
+                        "reltuples": 359,
+                        "relpages": 9,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "arrivals",
+                        "last_analyze": "2026-10-03T00:53:40.461Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "1806",
+                        "n_mod_since_analyze": "1506",
+                        "reltuples": 300,
+                        "relpages": 9,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "attribution_observations",
+                        "last_analyze": "2026-10-03T00:53:40.475Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "2167",
+                        "n_mod_since_analyze": "1808",
+                        "reltuples": 359,
+                        "relpages": 8,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "page_versions",
+                        "last_analyze": "2026-10-03T00:53:40.472Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "18",
+                        "n_mod_since_analyze": "9",
+                        "reltuples": 9,
+                        "relpages": 1,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "site_connection_bindings",
+                        "last_analyze": "2026-10-03T00:53:40.470Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "6",
+                        "n_mod_since_analyze": "3",
+                        "reltuples": 3,
+                        "relpages": 1,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_source",
+                        "relname": "extraction_runs",
+                        "last_analyze": "2026-10-03T00:53:40.449Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "1108",
+                        "n_mod_since_analyze": "915",
+                        "reltuples": 193,
+                        "relpages": 20,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_source",
+                        "relname": "field_catalog",
+                        "last_analyze": "2026-10-03T00:53:40.457Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "145",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 145,
+                        "relpages": 3,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_source",
+                        "relname": "payload_artifacts",
+                        "last_analyze": "2026-10-03T00:53:40.453Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "1108",
+                        "n_mod_since_analyze": "915",
+                        "reltuples": 193,
+                        "relpages": 12,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_source",
+                        "relname": "source_records",
+                        "last_analyze": "2026-10-03T00:53:40.446Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "1108",
+                        "n_mod_since_analyze": "915",
+                        "reltuples": 193,
+                        "relpages": 12,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "integration",
+                        "relname": "provider_connections",
+                        "last_analyze": "2026-10-03T00:53:40.480Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "6",
+                        "n_mod_since_analyze": "3",
+                        "reltuples": 3,
+                        "relpages": 1,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    }
+                ],
+                "maintenance": [],
+                "counts": {
+                    "factsets": "0",
+                    "runs": "0"
+                },
+                "loadavg": [
+                    14.16,
+                    16.21,
+                    16.98
+                ],
+                "at": "2026-10-03T00:54:28.324Z"
+            },
+            "bindings_sha256": "be0629f8648f04262367d083169a9fa618be34f626ca08a9898e3536b99ad108",
+            "source_bytes": 1464079,
+            "source_events": 600,
+            "source_arrivals": 600,
+            "original_estimated_only": [
+                {
+                    "Plan": {
+                        "Node Type": "Aggregate",
+                        "Startup Cost": 40.52,
+                        "Total Cost": 40.53,
+                        "Plan Rows": 1,
+                        "Plan Width": 32,
+                        "Plans": [
+                            {
+                                "Node Type": "Nested Loop",
+                                "Parent Relationship": "Outer",
+                                "Join Type": "Inner",
+                                "Startup Cost": 8.78,
+                                "Total Cost": 38.98,
+                                "Plan Rows": 1,
+                                "Plan Width": 779,
+                                "Plans": [
+                                    {
+                                        "Node Type": "Nested Loop",
+                                        "Parent Relationship": "Outer",
+                                        "Join Type": "Inner",
+                                        "Startup Cost": 8.5,
+                                        "Total Cost": 36.16,
+                                        "Plan Rows": 1,
+                                        "Plan Width": 827,
+                                        "Plans": [
+                                            {
+                                                "Node Type": "Index Scan",
+                                                "Parent Relationship": "Outer",
+                                                "Index Name": "payload_artifacts_organization_id_id_key",
+                                                "Relation Name": "payload_artifacts",
+                                                "Schema": "agrelli_source",
+                                                "Alias": "artifact",
+                                                "Startup Cost": 0.28,
+                                                "Total Cost": 7.91,
+                                                "Plan Rows": 1,
+                                                "Plan Width": 19
+                                            },
+                                            {
+                                                "Node Type": "Nested Loop",
+                                                "Parent Relationship": "Inner",
+                                                "Join Type": "Inner",
+                                                "Startup Cost": 8.22,
+                                                "Total Cost": 28.23,
+                                                "Plan Rows": 1,
+                                                "Plan Width": 808,
+                                                "Plans": [
+                                                    {
+                                                        "Node Type": "Hash Join",
+                                                        "Parent Relationship": "Outer",
+                                                        "Join Type": "Inner",
+                                                        "Startup Cost": 7.93,
+                                                        "Total Cost": 9.23,
+                                                        "Plan Rows": 1,
+                                                        "Plan Width": 568,
+                                                        "Plans": [
+                                                            {
+                                                                "Node Type": "Function Scan",
+                                                                "Parent Relationship": "Outer",
+                                                                "Schema": "pg_catalog",
+                                                                "Alias": "e",
+                                                                "Startup Cost": 0,
+                                                                "Total Cost": 1,
+                                                                "Plan Rows": 100,
+                                                                "Plan Width": 32
+                                                            },
+                                                            {
+                                                                "Node Type": "Hash",
+                                                                "Parent Relationship": "Inner",
+                                                                "Startup Cost": 7.91,
+                                                                "Total Cost": 7.91,
+                                                                "Plan Rows": 1,
+                                                                "Plan Width": 552,
+                                                                "Plans": [
+                                                                    {
+                                                                        "Node Type": "Index Scan",
+                                                                        "Parent Relationship": "Outer",
+                                                                        "Index Name": "extraction_runs_organization_id_id_key",
+                                                                        "Relation Name": "extraction_runs",
+                                                                        "Schema": "agrelli_source",
+                                                                        "Alias": "x",
+                                                                        "Startup Cost": 0.28,
+                                                                        "Total Cost": 7.91,
+                                                                        "Plan Rows": 1,
+                                                                        "Plan Width": 552
+                                                                    }
+                                                                ]
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "Node Type": "Append",
+                                                        "Parent Relationship": "Inner",
+                                                        "Startup Cost": 0.29,
+                                                        "Total Cost": 18.97,
+                                                        "Plan Rows": 3,
+                                                        "Plan Width": 240,
+                                                        "Plans": [
+                                                            {
+                                                                "Node Type": "Index Scan",
+                                                                "Parent Relationship": "Member",
+                                                                "Index Name": "identity_observations_filter_idx",
+                                                                "Relation Name": "identity_observations",
+                                                                "Schema": "agrelli_identity",
+                                                                "Alias": "identity_observations",
+                                                                "Startup Cost": 0.29,
+                                                                "Total Cost": 5.54,
+                                                                "Plan Rows": 1,
+                                                                "Plan Width": 250
+                                                            },
+                                                            {
+                                                                "Node Type": "Index Scan",
+                                                                "Parent Relationship": "Member",
+                                                                "Index Name": "device_observations_filter_idx",
+                                                                "Relation Name": "device_observations",
+                                                                "Schema": "agrelli_identity",
+                                                                "Alias": "device_observations",
+                                                                "Startup Cost": 0.29,
+                                                                "Total Cost": 5.96,
+                                                                "Plan Rows": 1,
+                                                                "Plan Width": 233
+                                                            },
+                                                            {
+                                                                "Node Type": "Index Scan",
+                                                                "Parent Relationship": "Member",
+                                                                "Index Name": "signal_observations_filter_idx",
+                                                                "Relation Name": "signal_observations",
+                                                                "Schema": "agrelli_identity",
+                                                                "Alias": "signal_observations",
+                                                                "Startup Cost": 0.42,
+                                                                "Total Cost": 7.45,
+                                                                "Plan Rows": 1,
+                                                                "Plan Width": 237
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "Node Type": "Index Scan",
+                                        "Parent Relationship": "Inner",
+                                        "Index Name": "source_records_organization_id_id_key",
+                                        "Relation Name": "source_records",
+                                        "Schema": "agrelli_source",
+                                        "Alias": "sr",
+                                        "Startup Cost": 0.29,
+                                        "Total Cost": 2.81,
+                                        "Plan Rows": 1,
+                                        "Plan Width": 32
+                                    }
+                                ]
+                            },
+                            {
+                                "Node Type": "Aggregate",
+                                "Parent Relationship": "SubPlan",
+                                "Subplan Name": "SubPlan 1",
+                                "Startup Cost": 1.52,
+                                "Total Cost": 1.53,
+                                "Plan Rows": 1,
+                                "Plan Width": 32,
+                                "Plans": [
+                                    {
+                                        "Node Type": "Function Scan",
+                                        "Parent Relationship": "Outer",
+                                        "Schema": "pg_catalog",
+                                        "Alias": "c",
+                                        "Startup Cost": 0,
+                                        "Total Cost": 1.5,
+                                        "Plan Rows": 1,
+                                        "Plan Width": 32
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            ],
+            "candidate_estimated": {
+                "label": "old_long_chain_variant",
+                "context": {
+                    "pid": 135,
+                    "role": "agrelli_fingerprint_owner",
+                    "search_path": "pg_catalog, agrelli_journey, extensions",
+                    "timezone": "UTC",
+                    "plan_cache_mode": "auto",
+                    "jit": "on",
+                    "transaction_id": "9103"
+                },
+                "estimated_plan": [
+                    {
+                        "Plan": {
+                            "Node Type": "Aggregate",
+                            "Startup Cost": 1639.96,
+                            "Total Cost": 1639.97,
+                            "Plan Rows": 1,
+                            "Plan Width": 32,
+                            "Plans": [
+                                {
+                                    "Node Type": "Nested Loop",
+                                    "Parent Relationship": "InitPlan",
+                                    "Subplan Name": "CTE event_metadata",
+                                    "Join Type": "Inner",
+                                    "Startup Cost": 0.85,
+                                    "Total Cost": 1608.98,
+                                    "Plan Rows": 100,
+                                    "Plan Width": 555,
+                                    "Plans": [
+                                        {
+                                            "Node Type": "Nested Loop",
+                                            "Parent Relationship": "Outer",
+                                            "Join Type": "Inner",
+                                            "Startup Cost": 0.56,
+                                            "Total Cost": 1589.96,
+                                            "Plan Rows": 100,
+                                            "Plan Width": 584,
+                                            "Plans": [
+                                                {
+                                                    "Node Type": "Nested Loop",
+                                                    "Parent Relationship": "Outer",
+                                                    "Join Type": "Inner",
+                                                    "Startup Cost": 0.28,
+                                                    "Total Cost": 795.48,
+                                                    "Plan Rows": 100,
+                                                    "Plan Width": 568,
+                                                    "Plans": [
+                                                        {
+                                                            "Node Type": "Function Scan",
+                                                            "Parent Relationship": "Outer",
+                                                            "Schema": "pg_catalog",
+                                                            "Alias": "e",
+                                                            "Startup Cost": 0,
+                                                            "Total Cost": 1,
+                                                            "Plan Rows": 100,
+                                                            "Plan Width": 32
+                                                        },
+                                                        {
+                                                            "Node Type": "Index Scan",
+                                                            "Parent Relationship": "Inner",
+                                                            "Index Name": "extraction_runs_organization_id_source_record_id_adapter_ve_key",
+                                                            "Relation Name": "extraction_runs",
+                                                            "Schema": "agrelli_source",
+                                                            "Alias": "x0",
+                                                            "Startup Cost": 0.28,
+                                                            "Total Cost": 7.92,
+                                                            "Plan Rows": 1,
+                                                            "Plan Width": 536
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "Node Type": "Index Scan",
+                                                    "Parent Relationship": "Inner",
+                                                    "Index Name": "source_records_org_received_idx",
+                                                    "Relation Name": "source_records",
+                                                    "Schema": "agrelli_source",
+                                                    "Alias": "sr0",
+                                                    "Startup Cost": 0.28,
+                                                    "Total Cost": 7.92,
+                                                    "Plan Rows": 1,
+                                                    "Plan Width": 16
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "Node Type": "Memoize",
+                                            "Parent Relationship": "Inner",
+                                            "Startup Cost": 0.29,
+                                            "Total Cost": 7.94,
+                                            "Plan Rows": 1,
+                                            "Plan Width": 3,
+                                            "Plans": [
+                                                {
+                                                    "Node Type": "Index Scan",
+                                                    "Parent Relationship": "Outer",
+                                                    "Index Name": "payload_artifacts_org_connection_id_uq",
+                                                    "Relation Name": "payload_artifacts",
+                                                    "Schema": "agrelli_source",
+                                                    "Alias": "a0",
+                                                    "Startup Cost": 0.28,
+                                                    "Total Cost": 7.92,
+                                                    "Plan Rows": 1,
+                                                    "Plan Width": 3
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "Node Type": "Hash Join",
+                                    "Parent Relationship": "Outer",
+                                    "Join Type": "Inner",
+                                    "Startup Cost": 23.96,
+                                    "Total Cost": 26.36,
+                                    "Plan Rows": 3,
+                                    "Plan Width": 304,
+                                    "Plans": [
+                                        {
+                                            "Node Type": "CTE Scan",
+                                            "Parent Relationship": "Outer",
+                                            "Alias": "m",
+                                            "Startup Cost": 0,
+                                            "Total Cost": 2,
+                                            "Plan Rows": 100,
+                                            "Plan Width": 80
+                                        },
+                                        {
+                                            "Node Type": "Hash",
+                                            "Parent Relationship": "Inner",
+                                            "Startup Cost": 23.92,
+                                            "Total Cost": 23.92,
+                                            "Plan Rows": 3,
+                                            "Plan Width": 240,
+                                            "Plans": [
+                                                {
+                                                    "Node Type": "Append",
+                                                    "Parent Relationship": "Outer",
+                                                    "Startup Cost": 0.28,
+                                                    "Total Cost": 23.92,
+                                                    "Plan Rows": 3,
+                                                    "Plan Width": 240,
+                                                    "Plans": [
+                                                        {
+                                                            "Node Type": "Index Scan",
+                                                            "Parent Relationship": "Member",
+                                                            "Index Name": "identity_observations_filter_idx",
+                                                            "Relation Name": "identity_observations",
+                                                            "Schema": "agrelli_identity",
+                                                            "Alias": "identity_observations",
+                                                            "Startup Cost": 0.28,
+                                                            "Total Cost": 7.92,
+                                                            "Plan Rows": 1,
+                                                            "Plan Width": 250
+                                                        },
+                                                        {
+                                                            "Node Type": "Index Scan",
+                                                            "Parent Relationship": "Member",
+                                                            "Index Name": "device_observations_filter_idx",
+                                                            "Relation Name": "device_observations",
+                                                            "Schema": "agrelli_identity",
+                                                            "Alias": "device_observations",
+                                                            "Startup Cost": 0.29,
+                                                            "Total Cost": 7.93,
+                                                            "Plan Rows": 1,
+                                                            "Plan Width": 233
+                                                        },
+                                                        {
+                                                            "Node Type": "Index Scan",
+                                                            "Parent Relationship": "Member",
+                                                            "Index Name": "signal_observations_filter_idx",
+                                                            "Relation Name": "signal_observations",
+                                                            "Schema": "agrelli_identity",
+                                                            "Alias": "signal_observations",
+                                                            "Startup Cost": 0.41,
+                                                            "Total Cost": 8.06,
+                                                            "Plan Rows": 1,
+                                                            "Plan Width": 237
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "Node Type": "Aggregate",
+                                    "Parent Relationship": "SubPlan",
+                                    "Subplan Name": "SubPlan 2",
+                                    "Startup Cost": 1.52,
+                                    "Total Cost": 1.53,
+                                    "Plan Rows": 1,
+                                    "Plan Width": 32,
+                                    "Plans": [
+                                        {
+                                            "Node Type": "Function Scan",
+                                            "Parent Relationship": "Outer",
+                                            "Schema": "pg_catalog",
+                                            "Alias": "c",
+                                            "Startup Cost": 0,
+                                            "Total Cost": 1.5,
+                                            "Plan Rows": 1,
+                                            "Plan Width": 32
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "parameterized_id_probe_gate": {
+                    "extraction_runs": false,
+                    "source_records": false,
+                    "payload_artifacts": true
+                },
+                "probe_node_checks": [
+                    {
+                        "relation": "extraction_runs",
+                        "scan_type": "Index Scan",
+                        "index_name": "extraction_runs_organization_id_source_record_id_adapter_ve_key",
+                        "clauses": {
+                            "Index Cond": {
+                                "id_reference": false,
+                                "organization_reference": true
+                            },
+                            "Filter": {
+                                "id_reference": true,
+                                "organization_reference": false
+                            },
+                            "Recheck Cond": {
+                                "id_reference": false,
+                                "organization_reference": false
+                            }
+                        }
+                    },
+                    {
+                        "relation": "source_records",
+                        "scan_type": "Index Scan",
+                        "index_name": "source_records_org_received_idx",
+                        "clauses": {
+                            "Index Cond": {
+                                "id_reference": false,
+                                "organization_reference": true
+                            },
+                            "Filter": {
+                                "id_reference": true,
+                                "organization_reference": false
+                            },
+                            "Recheck Cond": {
+                                "id_reference": false,
+                                "organization_reference": false
+                            }
+                        }
+                    },
+                    {
+                        "relation": "payload_artifacts",
+                        "scan_type": "Index Scan",
+                        "index_name": "payload_artifacts_org_connection_id_uq",
+                        "clauses": {
+                            "Index Cond": {
+                                "id_reference": true,
+                                "organization_reference": true
+                            },
+                            "Filter": {
+                                "id_reference": false,
+                                "organization_reference": false
+                            },
+                            "Recheck Cond": {
+                                "id_reference": false,
+                                "organization_reference": false
+                            }
+                        }
+                    }
+                ],
+                "status": "estimated_only_no_execution"
+            },
+            "probe_gate": {
+                "extraction_runs": false,
+                "source_records": false,
+                "payload_artifacts": true
+            },
+            "variant": {
+                "label": "old_long_chain_variant",
+                "context": {
+                    "pid": 135,
+                    "role": "agrelli_fingerprint_owner",
+                    "search_path": "pg_catalog, agrelli_journey, extensions",
+                    "timezone": "UTC",
+                    "plan_cache_mode": "auto",
+                    "jit": "on",
+                    "transaction_id": "9103"
+                },
+                "estimated_plan": [
+                    {
+                        "Plan": {
+                            "Node Type": "Aggregate",
+                            "Startup Cost": 1639.96,
+                            "Total Cost": 1639.97,
+                            "Plan Rows": 1,
+                            "Plan Width": 32,
+                            "Plans": [
+                                {
+                                    "Node Type": "Nested Loop",
+                                    "Parent Relationship": "InitPlan",
+                                    "Subplan Name": "CTE event_metadata",
+                                    "Join Type": "Inner",
+                                    "Startup Cost": 0.85,
+                                    "Total Cost": 1608.98,
+                                    "Plan Rows": 100,
+                                    "Plan Width": 555,
+                                    "Plans": [
+                                        {
+                                            "Node Type": "Nested Loop",
+                                            "Parent Relationship": "Outer",
+                                            "Join Type": "Inner",
+                                            "Startup Cost": 0.56,
+                                            "Total Cost": 1589.96,
+                                            "Plan Rows": 100,
+                                            "Plan Width": 584,
+                                            "Plans": [
+                                                {
+                                                    "Node Type": "Nested Loop",
+                                                    "Parent Relationship": "Outer",
+                                                    "Join Type": "Inner",
+                                                    "Startup Cost": 0.28,
+                                                    "Total Cost": 795.48,
+                                                    "Plan Rows": 100,
+                                                    "Plan Width": 568,
+                                                    "Plans": [
+                                                        {
+                                                            "Node Type": "Function Scan",
+                                                            "Parent Relationship": "Outer",
+                                                            "Schema": "pg_catalog",
+                                                            "Alias": "e",
+                                                            "Startup Cost": 0,
+                                                            "Total Cost": 1,
+                                                            "Plan Rows": 100,
+                                                            "Plan Width": 32
+                                                        },
+                                                        {
+                                                            "Node Type": "Index Scan",
+                                                            "Parent Relationship": "Inner",
+                                                            "Index Name": "extraction_runs_organization_id_source_record_id_adapter_ve_key",
+                                                            "Relation Name": "extraction_runs",
+                                                            "Schema": "agrelli_source",
+                                                            "Alias": "x0",
+                                                            "Startup Cost": 0.28,
+                                                            "Total Cost": 7.92,
+                                                            "Plan Rows": 1,
+                                                            "Plan Width": 536
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "Node Type": "Index Scan",
+                                                    "Parent Relationship": "Inner",
+                                                    "Index Name": "source_records_org_received_idx",
+                                                    "Relation Name": "source_records",
+                                                    "Schema": "agrelli_source",
+                                                    "Alias": "sr0",
+                                                    "Startup Cost": 0.28,
+                                                    "Total Cost": 7.92,
+                                                    "Plan Rows": 1,
+                                                    "Plan Width": 16
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "Node Type": "Memoize",
+                                            "Parent Relationship": "Inner",
+                                            "Startup Cost": 0.29,
+                                            "Total Cost": 7.94,
+                                            "Plan Rows": 1,
+                                            "Plan Width": 3,
+                                            "Plans": [
+                                                {
+                                                    "Node Type": "Index Scan",
+                                                    "Parent Relationship": "Outer",
+                                                    "Index Name": "payload_artifacts_org_connection_id_uq",
+                                                    "Relation Name": "payload_artifacts",
+                                                    "Schema": "agrelli_source",
+                                                    "Alias": "a0",
+                                                    "Startup Cost": 0.28,
+                                                    "Total Cost": 7.92,
+                                                    "Plan Rows": 1,
+                                                    "Plan Width": 3
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "Node Type": "Hash Join",
+                                    "Parent Relationship": "Outer",
+                                    "Join Type": "Inner",
+                                    "Startup Cost": 23.96,
+                                    "Total Cost": 26.36,
+                                    "Plan Rows": 3,
+                                    "Plan Width": 304,
+                                    "Plans": [
+                                        {
+                                            "Node Type": "CTE Scan",
+                                            "Parent Relationship": "Outer",
+                                            "Alias": "m",
+                                            "Startup Cost": 0,
+                                            "Total Cost": 2,
+                                            "Plan Rows": 100,
+                                            "Plan Width": 80
+                                        },
+                                        {
+                                            "Node Type": "Hash",
+                                            "Parent Relationship": "Inner",
+                                            "Startup Cost": 23.92,
+                                            "Total Cost": 23.92,
+                                            "Plan Rows": 3,
+                                            "Plan Width": 240,
+                                            "Plans": [
+                                                {
+                                                    "Node Type": "Append",
+                                                    "Parent Relationship": "Outer",
+                                                    "Startup Cost": 0.28,
+                                                    "Total Cost": 23.92,
+                                                    "Plan Rows": 3,
+                                                    "Plan Width": 240,
+                                                    "Plans": [
+                                                        {
+                                                            "Node Type": "Index Scan",
+                                                            "Parent Relationship": "Member",
+                                                            "Index Name": "identity_observations_filter_idx",
+                                                            "Relation Name": "identity_observations",
+                                                            "Schema": "agrelli_identity",
+                                                            "Alias": "identity_observations",
+                                                            "Startup Cost": 0.28,
+                                                            "Total Cost": 7.92,
+                                                            "Plan Rows": 1,
+                                                            "Plan Width": 250
+                                                        },
+                                                        {
+                                                            "Node Type": "Index Scan",
+                                                            "Parent Relationship": "Member",
+                                                            "Index Name": "device_observations_filter_idx",
+                                                            "Relation Name": "device_observations",
+                                                            "Schema": "agrelli_identity",
+                                                            "Alias": "device_observations",
+                                                            "Startup Cost": 0.29,
+                                                            "Total Cost": 7.93,
+                                                            "Plan Rows": 1,
+                                                            "Plan Width": 233
+                                                        },
+                                                        {
+                                                            "Node Type": "Index Scan",
+                                                            "Parent Relationship": "Member",
+                                                            "Index Name": "signal_observations_filter_idx",
+                                                            "Relation Name": "signal_observations",
+                                                            "Schema": "agrelli_identity",
+                                                            "Alias": "signal_observations",
+                                                            "Startup Cost": 0.41,
+                                                            "Total Cost": 8.06,
+                                                            "Plan Rows": 1,
+                                                            "Plan Width": 237
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "Node Type": "Aggregate",
+                                    "Parent Relationship": "SubPlan",
+                                    "Subplan Name": "SubPlan 2",
+                                    "Startup Cost": 1.52,
+                                    "Total Cost": 1.53,
+                                    "Plan Rows": 1,
+                                    "Plan Width": 32,
+                                    "Plans": [
+                                        {
+                                            "Node Type": "Function Scan",
+                                            "Parent Relationship": "Outer",
+                                            "Schema": "pg_catalog",
+                                            "Alias": "c",
+                                            "Startup Cost": 0,
+                                            "Total Cost": 1.5,
+                                            "Plan Rows": 1,
+                                            "Plan Width": 32
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "parameterized_id_probe_gate": {
+                    "extraction_runs": false,
+                    "source_records": false,
+                    "payload_artifacts": true
+                },
+                "probe_node_checks": [
+                    {
+                        "relation": "extraction_runs",
+                        "scan_type": "Index Scan",
+                        "index_name": "extraction_runs_organization_id_source_record_id_adapter_ve_key",
+                        "clauses": {
+                            "Index Cond": {
+                                "id_reference": false,
+                                "organization_reference": true
+                            },
+                            "Filter": {
+                                "id_reference": true,
+                                "organization_reference": false
+                            },
+                            "Recheck Cond": {
+                                "id_reference": false,
+                                "organization_reference": false
+                            }
+                        }
+                    },
+                    {
+                        "relation": "source_records",
+                        "scan_type": "Index Scan",
+                        "index_name": "source_records_org_received_idx",
+                        "clauses": {
+                            "Index Cond": {
+                                "id_reference": false,
+                                "organization_reference": true
+                            },
+                            "Filter": {
+                                "id_reference": true,
+                                "organization_reference": false
+                            },
+                            "Recheck Cond": {
+                                "id_reference": false,
+                                "organization_reference": false
+                            }
+                        }
+                    },
+                    {
+                        "relation": "payload_artifacts",
+                        "scan_type": "Index Scan",
+                        "index_name": "payload_artifacts_org_connection_id_uq",
+                        "clauses": {
+                            "Index Cond": {
+                                "id_reference": true,
+                                "organization_reference": true
+                            },
+                            "Filter": {
+                                "id_reference": false,
+                                "organization_reference": false
+                            },
+                            "Recheck Cond": {
+                                "id_reference": false,
+                                "organization_reference": false
+                            }
+                        }
+                    }
+                ],
+                "status": "estimated_only_no_execution"
+            },
+            "after": {
+                "tables": [
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "context_claim_observations",
+                        "last_analyze": "2026-10-03T00:53:40.432Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "5540",
+                        "n_mod_since_analyze": "4575",
+                        "reltuples": 965,
+                        "relpages": 18,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "device_observations",
+                        "last_analyze": "2026-10-03T00:53:40.260Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "11080",
+                        "n_mod_since_analyze": "9150",
+                        "reltuples": 1930,
+                        "relpages": 40,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "event_observations",
+                        "last_analyze": "2026-10-03T00:53:40.220Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "5540",
+                        "n_mod_since_analyze": "4575",
+                        "reltuples": 965,
+                        "relpages": 20,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "fingerprint_context_snapshots",
+                        "last_analyze": "2026-10-03T00:53:40.440Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "1108",
+                        "n_mod_since_analyze": "915",
+                        "reltuples": 193,
+                        "relpages": 7,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "geo_observations",
+                        "last_analyze": "2026-10-03T00:53:40.316Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "13296",
+                        "n_mod_since_analyze": "10980",
+                        "reltuples": 2316,
+                        "relpages": 57,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "identifier_claim_observations",
+                        "last_analyze": "2026-10-03T00:53:40.436Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "2216",
+                        "n_mod_since_analyze": "1830",
+                        "reltuples": 386,
+                        "relpages": 7,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "identity_observations",
+                        "last_analyze": "2026-10-03T00:53:40.235Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "6648",
+                        "n_mod_since_analyze": "5490",
+                        "reltuples": 1158,
+                        "relpages": 28,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "network_observations",
+                        "last_analyze": "2026-10-03T00:53:40.277Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "7756",
+                        "n_mod_since_analyze": "6405",
+                        "reltuples": 1351,
+                        "relpages": 27,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "provider_seen_observations",
+                        "last_analyze": "2026-10-03T00:53:40.426Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "1108",
+                        "n_mod_since_analyze": "915",
+                        "reltuples": 193,
+                        "relpages": 5,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "signal_observations",
+                        "last_analyze": "2026-10-03T00:53:40.377Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "35456",
+                        "n_mod_since_analyze": "29280",
+                        "reltuples": 6176,
+                        "relpages": 129,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "velocity_observations",
+                        "last_analyze": "2026-10-03T00:53:40.423Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "23268",
+                        "n_mod_since_analyze": "19215",
+                        "reltuples": 4053,
+                        "relpages": 104,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "analytics_configurations",
+                        "last_analyze": "2026-10-03T00:53:40.477Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "6",
+                        "n_mod_since_analyze": "3",
+                        "reltuples": 3,
+                        "relpages": 1,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "analytics_fact_sets",
+                        "last_analyze": "2026-10-03T00:53:40.478Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "0",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 0,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "arrival_context_revisions",
+                        "last_analyze": "2026-10-03T00:53:40.465Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "2167",
+                        "n_mod_since_analyze": "1808",
+                        "reltuples": 359,
+                        "relpages": 9,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "arrival_page_sources",
+                        "last_analyze": "2026-10-03T00:53:40.468Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "2167",
+                        "n_mod_since_analyze": "1808",
+                        "reltuples": 359,
+                        "relpages": 9,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "arrivals",
+                        "last_analyze": "2026-10-03T00:53:40.461Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "1806",
+                        "n_mod_since_analyze": "1506",
+                        "reltuples": 300,
+                        "relpages": 9,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "attribution_observations",
+                        "last_analyze": "2026-10-03T00:53:40.475Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "2167",
+                        "n_mod_since_analyze": "1808",
+                        "reltuples": 359,
+                        "relpages": 8,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "page_versions",
+                        "last_analyze": "2026-10-03T00:53:40.472Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "18",
+                        "n_mod_since_analyze": "9",
+                        "reltuples": 9,
+                        "relpages": 1,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "site_connection_bindings",
+                        "last_analyze": "2026-10-03T00:53:40.470Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "6",
+                        "n_mod_since_analyze": "3",
+                        "reltuples": 3,
+                        "relpages": 1,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_source",
+                        "relname": "extraction_runs",
+                        "last_analyze": "2026-10-03T00:53:40.449Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "1108",
+                        "n_mod_since_analyze": "915",
+                        "reltuples": 193,
+                        "relpages": 20,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_source",
+                        "relname": "field_catalog",
+                        "last_analyze": "2026-10-03T00:53:40.457Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "145",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 145,
+                        "relpages": 3,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_source",
+                        "relname": "payload_artifacts",
+                        "last_analyze": "2026-10-03T00:53:40.453Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "1108",
+                        "n_mod_since_analyze": "915",
+                        "reltuples": 193,
+                        "relpages": 12,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_source",
+                        "relname": "source_records",
+                        "last_analyze": "2026-10-03T00:53:40.446Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "1108",
+                        "n_mod_since_analyze": "915",
+                        "reltuples": 193,
+                        "relpages": 12,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "integration",
+                        "relname": "provider_connections",
+                        "last_analyze": "2026-10-03T00:53:40.480Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "6",
+                        "n_mod_since_analyze": "3",
+                        "reltuples": 3,
+                        "relpages": 1,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    }
+                ],
+                "maintenance": [],
+                "counts": {
+                    "factsets": "0",
+                    "runs": "0"
+                },
+                "loadavg": [
+                    14.16,
+                    16.21,
+                    16.98
+                ],
+                "at": "2026-10-03T00:54:28.527Z"
+            }
+        }
+    ],
+    "edges": [],
+    "checkpoints": [
+        {
+            "label": "reference_after_three_100",
+            "before": {
+                "tables": [
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "context_claim_observations",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "925",
+                        "n_mod_since_analyze": "925",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "device_observations",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "1850",
+                        "n_mod_since_analyze": "1850",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "event_observations",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "925",
+                        "n_mod_since_analyze": "925",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "fingerprint_context_snapshots",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "185",
+                        "n_mod_since_analyze": "185",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "geo_observations",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "2220",
+                        "n_mod_since_analyze": "2220",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "identifier_claim_observations",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "370",
+                        "n_mod_since_analyze": "370",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "identity_observations",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "1110",
+                        "n_mod_since_analyze": "1110",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "network_observations",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "1295",
+                        "n_mod_since_analyze": "1295",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "provider_seen_observations",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "185",
+                        "n_mod_since_analyze": "185",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "signal_observations",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "5920",
+                        "n_mod_since_analyze": "5920",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "velocity_observations",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "3885",
+                        "n_mod_since_analyze": "3885",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "analytics_configurations",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "3",
+                        "n_mod_since_analyze": "3",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "analytics_fact_sets",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "0",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "arrival_context_revisions",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "351",
+                        "n_mod_since_analyze": "351",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "arrival_page_sources",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "351",
+                        "n_mod_since_analyze": "351",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "arrivals",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "294",
+                        "n_mod_since_analyze": "294",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "attribution_observations",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "351",
+                        "n_mod_since_analyze": "351",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "page_versions",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "9",
+                        "n_mod_since_analyze": "9",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "site_connection_bindings",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "3",
+                        "n_mod_since_analyze": "3",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_source",
+                        "relname": "extraction_runs",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "185",
+                        "n_mod_since_analyze": "185",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_source",
+                        "relname": "field_catalog",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "0",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_source",
+                        "relname": "payload_artifacts",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "185",
+                        "n_mod_since_analyze": "185",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_source",
+                        "relname": "source_records",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "185",
+                        "n_mod_since_analyze": "185",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "integration",
+                        "relname": "provider_connections",
+                        "last_analyze": null,
+                        "last_autoanalyze": null,
+                        "n_live_tup": "3",
+                        "n_mod_since_analyze": "3",
+                        "reltuples": -1,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    }
+                ],
+                "maintenance": [],
+                "counts": {
+                    "factsets": "0",
+                    "runs": "0"
+                },
+                "loadavg": [
+                    13.76,
+                    16.5,
+                    17.11
+                ],
+                "at": "2026-10-03T00:53:40.208Z"
+            },
+            "after": {
+                "tables": [
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "context_claim_observations",
+                        "last_analyze": "2026-10-03T00:53:40.432Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "965",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 965,
+                        "relpages": 18,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "device_observations",
+                        "last_analyze": "2026-10-03T00:53:40.260Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "1930",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 1930,
+                        "relpages": 40,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "event_observations",
+                        "last_analyze": "2026-10-03T00:53:40.220Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "965",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 965,
+                        "relpages": 20,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "fingerprint_context_snapshots",
+                        "last_analyze": "2026-10-03T00:53:40.440Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "193",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 193,
+                        "relpages": 7,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "geo_observations",
+                        "last_analyze": "2026-10-03T00:53:40.316Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "2316",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 2316,
+                        "relpages": 57,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "identifier_claim_observations",
+                        "last_analyze": "2026-10-03T00:53:40.436Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "386",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 386,
+                        "relpages": 7,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "identity_observations",
+                        "last_analyze": "2026-10-03T00:53:40.235Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "1158",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 1158,
+                        "relpages": 28,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "network_observations",
+                        "last_analyze": "2026-10-03T00:53:40.277Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "1351",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 1351,
+                        "relpages": 27,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "provider_seen_observations",
+                        "last_analyze": "2026-10-03T00:53:40.426Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "193",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 193,
+                        "relpages": 5,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "signal_observations",
+                        "last_analyze": "2026-10-03T00:53:40.377Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "6176",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 6176,
+                        "relpages": 129,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_identity",
+                        "relname": "velocity_observations",
+                        "last_analyze": "2026-10-03T00:53:40.423Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "4053",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 4053,
+                        "relpages": 104,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "analytics_configurations",
+                        "last_analyze": "2026-10-03T00:53:40.477Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "3",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 3,
+                        "relpages": 1,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "analytics_fact_sets",
+                        "last_analyze": "2026-10-03T00:53:40.478Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "0",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 0,
+                        "relpages": 0,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "arrival_context_revisions",
+                        "last_analyze": "2026-10-03T00:53:40.465Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "359",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 359,
+                        "relpages": 9,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "arrival_page_sources",
+                        "last_analyze": "2026-10-03T00:53:40.468Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "359",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 359,
+                        "relpages": 9,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "arrivals",
+                        "last_analyze": "2026-10-03T00:53:40.461Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "300",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 300,
+                        "relpages": 9,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "attribution_observations",
+                        "last_analyze": "2026-10-03T00:53:40.475Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "359",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 359,
+                        "relpages": 8,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "page_versions",
+                        "last_analyze": "2026-10-03T00:53:40.472Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "9",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 9,
+                        "relpages": 1,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_journey",
+                        "relname": "site_connection_bindings",
+                        "last_analyze": "2026-10-03T00:53:40.470Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "3",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 3,
+                        "relpages": 1,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_source",
+                        "relname": "extraction_runs",
+                        "last_analyze": "2026-10-03T00:53:40.449Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "193",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 193,
+                        "relpages": 20,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_source",
+                        "relname": "field_catalog",
+                        "last_analyze": "2026-10-03T00:53:40.457Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "145",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 145,
+                        "relpages": 3,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_source",
+                        "relname": "payload_artifacts",
+                        "last_analyze": "2026-10-03T00:53:40.453Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "193",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 193,
+                        "relpages": 12,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "agrelli_source",
+                        "relname": "source_records",
+                        "last_analyze": "2026-10-03T00:53:40.446Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "193",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 193,
+                        "relpages": 12,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    },
+                    {
+                        "schemaname": "integration",
+                        "relname": "provider_connections",
+                        "last_analyze": "2026-10-03T00:53:40.480Z",
+                        "last_autoanalyze": null,
+                        "n_live_tup": "3",
+                        "n_mod_since_analyze": "0",
+                        "reltuples": 3,
+                        "relpages": 1,
+                        "reloptions": [
+                            "autovacuum_enabled=false"
+                        ]
+                    }
+                ],
+                "maintenance": [],
+                "counts": {
+                    "factsets": "0",
+                    "runs": "0"
+                },
+                "loadavg": [
+                    13.76,
+                    16.5,
+                    17.11
+                ],
+                "at": "2026-10-03T00:53:40.492Z"
+            }
+        }
+    ],
+    "machine": {
+        "cpu": "Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz",
+        "logical_cpus": 64,
+        "ram_bytes": 134917246976,
+        "free_ram_bytes": 10532667392,
+        "loadavg": [
+            13.41,
+            16.53,
+            17.13
+        ]
+    },
+    "budgets": {
+        "total_ms": 480000,
+        "statement_ms": 30000,
+        "ingestion_case_ms": 120000
+    },
+    "container": "deskcomm-test-db-3618504",
+    "inference": "standalone fixed statement under function owner/config approximates SPI; execution order and warmed cache confound latency; no SLA",
+    "environment_delta_since_D3": [
+        "supabase/migrations/20261002210000_0247_agrelli_journey_retained_runs.sql",
+        "tests/fixtures/agrelli-journey-capture-experiment.ts",
+        "tests/invariants/agrelli-journey-performance.test.ts",
+        "lib/agrelli/journey/analytics/run-store.ts",
+        "lib/agrelli/journey/analytics/evidence-store.ts",
+        "lib/agrelli/journey/analytics/cursor-store.ts"
+    ],
+    "function_context": {
+        "owner": "agrelli_fingerprint_owner",
+        "prosecdef": true,
+        "proconfig": [
+            "search_path=pg_catalog, agrelli_journey, extensions",
+            "TimeZone=UTC"
+        ]
+    },
+    "original_relations": {
+        "tables": [
+            {
+                "schemaname": "agrelli_identity",
+                "relname": "context_claim_observations",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_identity",
+                "relname": "device_observations",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_identity",
+                "relname": "event_observations",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_identity",
+                "relname": "fingerprint_context_snapshots",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_identity",
+                "relname": "geo_observations",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_identity",
+                "relname": "identifier_claim_observations",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_identity",
+                "relname": "identity_observations",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_identity",
+                "relname": "network_observations",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_identity",
+                "relname": "provider_seen_observations",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_identity",
+                "relname": "signal_observations",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_identity",
+                "relname": "velocity_observations",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_journey",
+                "relname": "analytics_configurations",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_journey",
+                "relname": "analytics_fact_sets",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_journey",
+                "relname": "arrival_context_revisions",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_journey",
+                "relname": "arrival_page_sources",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_journey",
+                "relname": "arrivals",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_journey",
+                "relname": "attribution_observations",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_journey",
+                "relname": "page_versions",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_journey",
+                "relname": "site_connection_bindings",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_source",
+                "relname": "extraction_runs",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_source",
+                "relname": "field_catalog",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_source",
+                "relname": "payload_artifacts",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "agrelli_source",
+                "relname": "source_records",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            },
+            {
+                "schemaname": "integration",
+                "relname": "provider_connections",
+                "last_analyze": null,
+                "last_autoanalyze": null,
+                "n_live_tup": "0",
+                "n_mod_since_analyze": "0",
+                "reltuples": -1,
+                "relpages": 0,
+                "reloptions": null
+            }
+        ],
+        "maintenance": [],
+        "counts": {
+            "factsets": "0",
+            "runs": "0"
+        },
+        "loadavg": [
+            13.41,
+            16.53,
+            17.13
+        ],
+        "at": "2026-10-03T00:53:29.621Z"
+    },
+    "status": "estimated_only_complete_no_statement_execution",
+    "elapsed_ms": 59048.847540999996,
+    "source_hashes_after": {
+        "supabase/migrations/20261002210000_0247_agrelli_journey_retained_runs.sql": "ddc4c61a29ca08966f8693028dfdd10f87bbbfd9d3bb6cdacdd01c8388b968bb",
+        "tests/fixtures/agrelli-journey-capture-experiment.ts": "e7506332c0a91cddb59ab7419e491367a1561fcd6d5302f6a8870e7395b60357",
+        "supabase/baseline.sql": "1a07f32d4bbab77eb4c16e4613dae13eef478d271e48b911d5be1c390cfbf2ad",
+        "scripts/test-db.sh": "cef916649d1b80bcdc57a6f1d88e201bdce99082ce6ec2f5f51ac0683f2c7532",
+        "vitest.db.config.ts": "8e2ac38b5908758e6e1085fe3e76f9262ae939d340aa946e6a5d55675ee02eac",
+        "tests/db/banco-limpo-por-arquivo.ts": "1bbd153db80f4710854a89a5a426185731beb12d02e5d18bf13d69fe2c787589",
+        "tests/invariants/agrelli-journey-performance.test.ts": "87586080294ad545f179f64861f96273be90c9fc5f0b919f652204994704dc2c",
+        "tests/fixtures/agrelli-journey-performance.ts": "f6ed5570968ca27d96b5ba2d6daf19f0099c1865a62111dd85d369ab4ebf0f9d",
+        "supabase/migrations/20261002230000_0249_agrelli_analytics_conversations.sql": "d8610d4b3e011cf197b1e23de483a353387b1951d5eb2c521d5a30befbd2cbf0",
+        "lib/agrelli/journey/analytics/contract.ts": "5c0f41a4ab245781f8471cb739e41ebae329dc03d27be108fb6923e0d20ba184",
+        "lib/agrelli/journey/analytics/time.ts": "2835f06ec6963e19b7a0cfc46b3bbc64a0f04a7be010843ee036b1d24f4281d0",
+        "lib/agrelli/journey/analytics/policy.ts": "fc8d1292b17ecfecb3d47f7d3c96e0bbb11eed17228274d2fbba4aa8086dbccd",
+        "lib/agrelli/journey/analytics/source.ts": "be09c17e42e03d8088abb09a1b5b5cdd320773bc192922e98d05628248e2a9c2",
+        "lib/agrelli/journey/analytics/episodes.ts": "5fdd02b033eb0a5fa559200546d9e85f76ab3853ade78a82306ed917345a18a7",
+        "lib/agrelli/journey/analytics/episodes-query.ts": "0ea854f1c3ed704143bfd6e1cf8bddd4ed7ecaf20a2bd94b61fbefa106f17533",
+        "lib/agrelli/journey/analytics/outcomes.ts": "955d6e0a37c9c51c02b5d5882165757d860f46ed2259e9403d3910ba3e3d9b2c",
+        "lib/agrelli/journey/analytics/outcomes-query.ts": "74b13c05c7b582b523d2dd566a60e9735eac8a45dd8b4ffae79fd7ac4cdddb55",
+        "lib/agrelli/journey/analytics/filters.ts": "5bb450bb0c3508dac9144adf52a97ac784a77392ad5e1463dc65d7e2a2ee51a8",
+        "lib/agrelli/journey/analytics/aggregation-query.ts": "ff8fae48a5b9a767e3b0b249c23ff471a2cf576cf9eb04a99650821780b40519",
+        "lib/agrelli/journey/analytics/configuration.ts": "4f603e147c97beb4cde7263b63da655dd5c6aca341afa7c5ec956968818a3f23",
+        "lib/agrelli/journey/analytics/configuration-contract.ts": "30132d947043f4c61dd65fdec0cad51197b176eb61709774a0ecf4c3fd3ddfc2",
+        "lib/agrelli/journey/analytics/fact-set-store.ts": "dedaa6e149f5a359fd942ed7dee5087cbc3283071a036a032b3edf40aee0b935",
+        "lib/agrelli/journey/analytics/run-store.ts": "09142ce362b9e34a108699736ec0d517336a66c03dd6945b5f6f60fa0315ea5c",
+        "lib/agrelli/journey/analytics/storage-query.ts": "77be9f9fd378da5d14826df8bbe6ddaba665243f6879257fc9c1445d206b30fa",
+        "lib/agrelli/journey/analytics/evidence-query.ts": "fde6c9182138432178437f137931e63f2c61ee06d80dfa768be10d83cf18c836",
+        "lib/agrelli/journey/analytics/evidence-store.ts": "ae2344fd65ae7aadeb6757b2d0b76c4aa7ce57775e5bbd2f7bed51461531e1cc",
+        "lib/agrelli/journey/analytics/cursor-store.ts": "70fd0a5b2d42bafc948b14e5f0803718d8f55eeca5c79d4097b6c9aeb1c3d21b",
+        "lib/agrelli/journey/analytics/investigator-contract.ts": "77af7e18c7495a3e0e39a8504f5772a1d76f60c9a7882c76885b6eb1bf1a983e",
+        "lib/agrelli/journey/analytics/transport.ts": "7b95ff5e9264aff47f706a2dbf2ac0420b6cdde183966feed6b3a3cdb174c4fb",
+        "lib/agrelli/fingerprint/360/ingest.ts": "a6e5eacafc669df5897f3f2cb438b825d147978612b5f1a8190cd5d1da9f7cd8",
+        "lib/agrelli/fingerprint/360/postgres.ts": "6f6e5a95f1e5d409688109df98dbcbcc72000112a909e995d4415af1dfe4885e",
+        "lib/agrelli/fingerprint/360/extract.ts": "2ae6137ab9af5f187272dbac7250f424e4dd086f7100ebee9e8f3781d6f735f1",
+        "lib/agrelli/fingerprint/360/catalog.ts": "022ae25f5c067dde3fa8be47c96ec368ad6cb5bd36d75ced8aaaf27648ca9212",
+        "lib/agrelli/fingerprint/360/artifact.ts": "f65c10ccd85b64b9e3ede42b9fdd4ebf894358b2a94aa4976610cdb3f41ca5ce"
+    },
+    "source_hashes_unchanged": true,
+    "p95_or_250k_proven": false,
+    "measurements": [
+        {
+            "scenario": "uniform",
+            "arrivals": 100,
+            "stage": "ingestion_total",
+            "status": "ok",
+            "elapsed_ms": 2122.245794,
+            "artifact_flush_ms_inside": 0,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "skew",
+            "arrivals": 100,
+            "stage": "ingestion_total",
+            "status": "ok",
+            "elapsed_ms": 1998.5673799999995,
+            "artifact_flush_ms_inside": 0,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 100,
+            "stage": "ingestion_total",
+            "status": "ok",
+            "elapsed_ms": 6257.4208,
+            "artifact_flush_ms_inside": 0,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "uniform",
+            "arrivals": 500,
+            "stage": "ingestion_total",
+            "status": "ok",
+            "elapsed_ms": 8639.810955,
+            "artifact_flush_ms_inside": 0,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "skew",
+            "arrivals": 500,
+            "stage": "ingestion_total",
+            "status": "ok",
+            "elapsed_ms": 8150.865786000002,
+            "artifact_flush_ms_inside": 0,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        },
+        {
+            "scenario": "long_chain",
+            "arrivals": 500,
+            "stage": "ingestion_total",
+            "status": "ok",
+            "elapsed_ms": 30121.965286000002,
+            "artifact_flush_ms_inside": 0,
+            "notice_processing_ms_inside": 0,
+            "instrumentation": "includes nested synchronous flush and controls; not SLA"
+        }
+    ],
+    "cases": [],
+    "plans": [],
+    "artifact_flush_total_ms_before_this_write": 10.778245000004972,
+    "notice_processing_total_ms": 0
+}

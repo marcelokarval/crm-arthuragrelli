@@ -1,0 +1,41 @@
+# Stack Portainer/Swarm: agrelli-crm-srh. Reutiliza o Redis existente de develop.
+# Variáveis fornecidas pelo Portainer; nunca colocar credenciais neste arquivo.
+version: "3.8"
+services:
+  srh:
+    image: hiett/serverless-redis-http@sha256:5b0bb9239fce53abf87b2018a7a0deb9ec7bd900c5360738fe5fbeeb426f9150
+    environment:
+      SRH_MODE: env
+      SRH_TOKEN: ${SRH_TOKEN}
+      SRH_CONNECTION_STRING: ${SRH_CONNECTION_STRING}
+      SRH_MAX_CONNECTIONS: "3"
+      ERL_FLAGS: "+S 2:2"
+    ports:
+      - target: 80
+        published: 8079
+        protocol: tcp
+        mode: host
+    networks:
+      - redis_shared
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.hostname == marcelo-karval-X99
+      resources:
+        limits:
+          memory: 512M
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 60s
+networks:
+  redis_shared:
+    external: true
+    name: portainer_agent_network

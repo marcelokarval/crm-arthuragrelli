@@ -1,0 +1,14 @@
+[
+    {
+        "kind": "container",
+        "id": "014c3c4f731f1b67c44572e1b611cfc1387f24bd95051a57363778c41af59985",
+        "absent": true,
+        "exit_code": 1
+    },
+    {
+        "kind": "volume",
+        "id": "409fc5b2d15b4bb918ef4ad4069a62386d2ada2761d8a0fd9f24a326b7518d0a",
+        "absent": true,
+        "exit_code": 1
+    }
+]

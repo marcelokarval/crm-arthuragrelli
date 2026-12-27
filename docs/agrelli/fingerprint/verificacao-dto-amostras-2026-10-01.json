@@ -1,0 +1,19 @@
+{
+    "scope": "offline adapters to report DTO; no database write; no provider fetch",
+    "results": [
+        {
+            "sample": "01-fingerprint-server-legacy.json",
+            "accepted": true,
+            "signals": 14,
+            "velocity": 21,
+            "errors": []
+        },
+        {
+            "sample": "02-fingerprint-server-v4.json",
+            "accepted": true,
+            "signals": 14,
+            "velocity": 21,
+            "errors": []
+        }
+    ]
+}

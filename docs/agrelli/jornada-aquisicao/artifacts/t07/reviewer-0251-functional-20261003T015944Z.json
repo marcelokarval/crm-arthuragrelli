@@ -1,0 +1,98 @@
+{
+    "command": [
+        "env",
+        "-u",
+        "T07_CAPTURE_CANDIDATE_PERFORMANCE",
+        "TEST_LOAD_LOCAL_ENV=false",
+        "pnpm",
+        "test:db",
+        "tests/invariants/agrelli-journey-capture-candidate.test.ts",
+        "--reporter=verbose"
+    ],
+    "exit_code": 0,
+    "source_hashes_before": {
+        "supabase/migrations/20261003010000_0251_agrelli_journey_capture_observations.sql": "44b420d10e846fe4f342fb5035b85276fcc2f0254926fa0e43dbef49c6e8b6f9",
+        "supabase/migrations/20261002210000_0247_agrelli_journey_retained_runs.sql": "ddc4c61a29ca08966f8693028dfdd10f87bbbfd9d3bb6cdacdd01c8388b968bb",
+        "supabase/baseline.sql": "d935ab115ca4423def077c9e3a400328a882eee8a579adc60286a0efd10355a2",
+        "scripts/test-db.sh": "cef916649d1b80bcdc57a6f1d88e201bdce99082ce6ec2f5f51ac0683f2c7532",
+        "vitest.db.config.ts": "8e2ac38b5908758e6e1085fe3e76f9262ae939d340aa946e6a5d55675ee02eac",
+        "tests/db/banco-limpo-por-arquivo.ts": "1bbd153db80f4710854a89a5a426185731beb12d02e5d18bf13d69fe2c787589",
+        "tests/invariants/agrelli-journey-capture-candidate.test.ts": "8ad763f6e88a3643bb4787a32140475f12455f12861f71f0c767ebae7ca6ba45",
+        "tests/fixtures/agrelli-journey-performance.ts": "f6ed5570968ca27d96b5ba2d6daf19f0099c1865a62111dd85d369ab4ebf0f9d",
+        "lib/agrelli/journey/analytics/run-store.ts": "09142ce362b9e34a108699736ec0d517336a66c03dd6945b5f6f60fa0315ea5c",
+        "lib/agrelli/journey/analytics/fact-set-store.ts": "dedaa6e149f5a359fd942ed7dee5087cbc3283071a036a032b3edf40aee0b935",
+        "lib/agrelli/journey/analytics/evidence-store.ts": "ae2344fd65ae7aadeb6757b2d0b76c4aa7ce57775e5bbd2f7bed51461531e1cc",
+        "lib/agrelli/journey/analytics/evidence-query.ts": "fde6c9182138432178437f137931e63f2c61ee06d80dfa768be10d83cf18c836",
+        "lib/agrelli/journey/analytics/cursor-store.ts": "70fd0a5b2d42bafc948b14e5f0803718d8f55eeca5c79d4097b6c9aeb1c3d21b",
+        "lib/agrelli/journey/analytics/storage-query.ts": "77be9f9fd378da5d14826df8bbe6ddaba665243f6879257fc9c1445d206b30fa",
+        "lib/agrelli/journey/analytics/configuration.ts": "4f603e147c97beb4cde7263b63da655dd5c6aca341afa7c5ec956968818a3f23",
+        "lib/agrelli/journey/analytics/source.ts": "be09c17e42e03d8088abb09a1b5b5cdd320773bc192922e98d05628248e2a9c2",
+        "lib/agrelli/journey/analytics/episodes.ts": "5fdd02b033eb0a5fa559200546d9e85f76ab3853ade78a82306ed917345a18a7",
+        "lib/agrelli/journey/analytics/episodes-query.ts": "0ea854f1c3ed704143bfd6e1cf8bddd4ed7ecaf20a2bd94b61fbefa106f17533",
+        "lib/agrelli/journey/analytics/transaction.ts": "252cedff25a7a563583b1362293b2325d49b954e9387bfe9bf6c54a8dd98ea89",
+        "lib/agrelli/journey/analytics/transaction-retention.ts": "81d127edf8df7c560af18b8309df97a513225c63c0cf29112deea2263723df4a"
+    },
+    "source_hashes_after": {
+        "supabase/migrations/20261003010000_0251_agrelli_journey_capture_observations.sql": "44b420d10e846fe4f342fb5035b85276fcc2f0254926fa0e43dbef49c6e8b6f9",
+        "supabase/migrations/20261002210000_0247_agrelli_journey_retained_runs.sql": "ddc4c61a29ca08966f8693028dfdd10f87bbbfd9d3bb6cdacdd01c8388b968bb",
+        "supabase/baseline.sql": "d935ab115ca4423def077c9e3a400328a882eee8a579adc60286a0efd10355a2",
+        "scripts/test-db.sh": "cef916649d1b80bcdc57a6f1d88e201bdce99082ce6ec2f5f51ac0683f2c7532",
+        "vitest.db.config.ts": "8e2ac38b5908758e6e1085fe3e76f9262ae939d340aa946e6a5d55675ee02eac",
+        "tests/db/banco-limpo-por-arquivo.ts": "1bbd153db80f4710854a89a5a426185731beb12d02e5d18bf13d69fe2c787589",
+        "tests/invariants/agrelli-journey-capture-candidate.test.ts": "8ad763f6e88a3643bb4787a32140475f12455f12861f71f0c767ebae7ca6ba45",
+        "tests/fixtures/agrelli-journey-performance.ts": "f6ed5570968ca27d96b5ba2d6daf19f0099c1865a62111dd85d369ab4ebf0f9d",
+        "lib/agrelli/journey/analytics/run-store.ts": "09142ce362b9e34a108699736ec0d517336a66c03dd6945b5f6f60fa0315ea5c",
+        "lib/agrelli/journey/analytics/fact-set-store.ts": "dedaa6e149f5a359fd942ed7dee5087cbc3283071a036a032b3edf40aee0b935",
+        "lib/agrelli/journey/analytics/evidence-store.ts": "ae2344fd65ae7aadeb6757b2d0b76c4aa7ce57775e5bbd2f7bed51461531e1cc",
+        "lib/agrelli/journey/analytics/evidence-query.ts": "fde6c9182138432178437f137931e63f2c61ee06d80dfa768be10d83cf18c836",
+        "lib/agrelli/journey/analytics/cursor-store.ts": "70fd0a5b2d42bafc948b14e5f0803718d8f55eeca5c79d4097b6c9aeb1c3d21b",
+        "lib/agrelli/journey/analytics/storage-query.ts": "77be9f9fd378da5d14826df8bbe6ddaba665243f6879257fc9c1445d206b30fa",
+        "lib/agrelli/journey/analytics/configuration.ts": "4f603e147c97beb4cde7263b63da655dd5c6aca341afa7c5ec956968818a3f23",
+        "lib/agrelli/journey/analytics/source.ts": "be09c17e42e03d8088abb09a1b5b5cdd320773bc192922e98d05628248e2a9c2",
+        "lib/agrelli/journey/analytics/episodes.ts": "5fdd02b033eb0a5fa559200546d9e85f76ab3853ade78a82306ed917345a18a7",
+        "lib/agrelli/journey/analytics/episodes-query.ts": "0ea854f1c3ed704143bfd6e1cf8bddd4ed7ecaf20a2bd94b61fbefa106f17533",
+        "lib/agrelli/journey/analytics/transaction.ts": "252cedff25a7a563583b1362293b2325d49b954e9387bfe9bf6c54a8dd98ea89",
+        "lib/agrelli/journey/analytics/transaction-retention.ts": "81d127edf8df7c560af18b8309df97a513225c63c0cf29112deea2263723df4a"
+    },
+    "source_hashes_unchanged": true,
+    "container": {
+        "id": "8214063bb14f961c552ab069354c83a09a4df99f430bf636b46e9747898012a1",
+        "name": "/deskcomm-test-db-19533",
+        "mounts": [
+            {
+                "Destination": "/var/lib/postgresql/data",
+                "Driver": "local",
+                "Mode": "",
+                "Name": "8a0994c6e902b1b8d828c58983699a8cc4772b58cc6fccab61ad902beb4b0200",
+                "Propagation": "",
+                "RW": true,
+                "Source": "/home/usuario-local/docker-data/volumes/8a0994c6e902b1b8d828c58983699a8cc4772b58cc6fccab61ad902beb4b0200/_data",
+                "Type": "volume"
+            }
+        ],
+        "image": "sha256:f115a941954a11bc65040aa0295a4b1849c5ff553df0bb5c7be5e01c6271338a",
+        "labels": {
+            "deskcomm.branch": "main",
+            "deskcomm.harness": "test-db",
+            "deskcomm.worktree": "/home/usuario-local/Backup/Projetos/agrelli/crm-arthuragrelli"
+        }
+    },
+    "cleanup": [
+        {
+            "kind": "container",
+            "id": "8214063bb14f961c552ab069354c83a09a4df99f430bf636b46e9747898012a1",
+            "absent": true,
+            "exit_code": 1,
+            "error": "Error response from daemon: No such container: 8214063bb14f961c552ab069354c83a09a4df99f430bf636b46e9747898012a1"
+        },
+        {
+            "kind": "volume",
+            "id": "8a0994c6e902b1b8d828c58983699a8cc4772b58cc6fccab61ad902beb4b0200",
+            "absent": true,
+            "exit_code": 1,
+            "error": "Error response from daemon: volume 8a0994c6e902b1b8d828c58983699a8cc4772b58cc6fccab61ad902beb4b0200 not found"
+        }
+    ],
+    "performance_opt_in": "removed",
+    "historical_baseline_note": "0250 authorized correction; 0251 suffix unchanged"
+}

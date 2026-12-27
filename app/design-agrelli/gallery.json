@@ -1,0 +1,1024 @@
+[
+  {
+    "src": "/design-agrelli/01-referencias--01-executivo-nao-selecionado.png",
+    "title": "01 executivo nao selecionado",
+    "group": "Conceitos",
+    "status": "Não selecionado",
+    "kind": "Referência visual",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [
+      "Marca histórica"
+    ],
+    "note": "Lettering anterior preservado como histórico; marca vigente AGX Media 03A."
+  },
+  {
+    "src": "/design-agrelli/01-referencias--02-analitico-APROVADO.png",
+    "title": "02 analitico APROVADO",
+    "group": "Conceitos",
+    "status": "Direção aprovada",
+    "kind": "Referência visual",
+    "approval": "Direção aprovada",
+    "historicalAspects": [
+      "Shell histórico",
+      "Marca histórica"
+    ],
+    "note": "Ler a aprovação por aspecto: sidebar 02 e marca AGX Media 03A substituem shell e lettering anteriores."
+  },
+  {
+    "src": "/design-agrelli/01-referencias--03-editorial-nao-selecionado.png",
+    "title": "03 editorial nao selecionado",
+    "group": "Conceitos",
+    "status": "Não selecionado",
+    "kind": "Referência visual",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [
+      "Marca histórica"
+    ],
+    "note": "Lettering anterior preservado como histórico; marca vigente AGX Media 03A."
+  },
+  {
+    "src": "/design-agrelli/03-propostas-telas--01-jornada-quatro-estados.png",
+    "title": "01 jornada quatro estados",
+    "group": "Telas aprovadas",
+    "status": "Aprovada",
+    "kind": "Referência visual",
+    "approval": "Composição aprovada",
+    "historicalAspects": [
+      "Shell histórico",
+      "Marca histórica"
+    ],
+    "note": "Ler a aprovação por aspecto: sidebar 02 e marca AGX Media 03A substituem shell e lettering anteriores."
+  },
+  {
+    "src": "/design-agrelli/03-propostas-telas--02-atendimento-quatro-estados.png",
+    "title": "02 atendimento quatro estados",
+    "group": "Telas aprovadas",
+    "status": "Aprovada",
+    "kind": "Referência visual",
+    "approval": "Composição aprovada",
+    "historicalAspects": [
+      "Shell histórico",
+      "Marca histórica"
+    ],
+    "note": "Ler a aprovação por aspecto: sidebar 02 e marca AGX Media 03A substituem shell e lettering anteriores."
+  },
+  {
+    "src": "/design-agrelli/03-propostas-telas--03-comercial-quatro-estados.png",
+    "title": "03 comercial quatro estados",
+    "group": "Telas aprovadas",
+    "status": "Aprovada",
+    "kind": "Referência visual",
+    "approval": "Composição aprovada",
+    "historicalAspects": [
+      "Shell histórico",
+      "Marca histórica"
+    ],
+    "note": "Ler a aprovação por aspecto: sidebar 02 e marca AGX Media 03A substituem shell e lettering anteriores."
+  },
+  {
+    "src": "/design-agrelli/03-propostas-telas--04-administracao-quatro-estados.png",
+    "title": "04 administracao quatro estados",
+    "group": "Telas aprovadas",
+    "status": "Aprovada",
+    "kind": "Referência visual",
+    "approval": "Composição aprovada",
+    "historicalAspects": [
+      "Shell histórico",
+      "Marca histórica"
+    ],
+    "note": "Ler a aprovação por aspecto: sidebar 02 e marca AGX Media 03A substituem shell e lettering anteriores."
+  },
+  {
+    "src": "/design-agrelli/04-componentes-exploded--01-estrutura.png",
+    "title": "01 estrutura",
+    "group": "Exploded",
+    "status": "Aprovada",
+    "kind": "Referência visual",
+    "approval": "Estrutura aprovada",
+    "historicalAspects": [
+      "Shell histórico",
+      "Marca histórica"
+    ],
+    "note": "Ler a aprovação por aspecto: sidebar 02 e marca AGX Media 03A substituem shell e lettering anteriores."
+  },
+  {
+    "src": "/design-agrelli/04-componentes-exploded--02-controles.png",
+    "title": "02 controles",
+    "group": "Exploded",
+    "status": "Aprovada",
+    "kind": "Referência visual",
+    "approval": "Controles aprovados",
+    "historicalAspects": [
+      "Marca histórica"
+    ],
+    "note": "Lettering anterior preservado como histórico; marca vigente AGX Media 03A."
+  },
+  {
+    "src": "/design-agrelli/04-componentes-exploded--03-dados-estados.png",
+    "title": "03 dados estados",
+    "group": "Exploded",
+    "status": "Aprovada",
+    "kind": "Referência visual",
+    "approval": "Dados e estados aprovados",
+    "historicalAspects": [
+      "Marca histórica"
+    ],
+    "note": "Lettering anterior preservado como histórico; marca vigente AGX Media 03A."
+  },
+  {
+    "src": "/design-agrelli/05-propostas-jornada--01-canvas-cockpit-investigacao.png",
+    "title": "Jornada · composição 01 · marca histórica",
+    "group": "Telas aprovadas",
+    "status": "Aprovada",
+    "kind": "Referência visual",
+    "approval": "Composição aprovada",
+    "historicalAspects": [
+      "Marca histórica"
+    ],
+    "note": "Lettering anterior preservado como histórico; marca vigente AGX Media 03A."
+  },
+  {
+    "src": "/design-agrelli/05-propostas-jornada--02-ia-conversacional-e-templates.png",
+    "title": "Jornada · complemento funcional · conversa e templates",
+    "group": "Conceitos",
+    "status": "Complemento funcional",
+    "kind": "Referência visual",
+    "approval": "Complemento funcional",
+    "historicalAspects": [
+      "Marca histórica"
+    ],
+    "note": "Lettering anterior preservado como histórico; marca vigente AGX Media 03A."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--001-login-atual.jpg",
+    "title": "001 login atual",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-activities--dark--sidebar-aberta.jpg",
+    "title": "app activities · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-activities--light--sidebar-aberta.jpg",
+    "title": "app activities · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ads-meta--dark--sidebar-aberta.jpg",
+    "title": "app ads meta · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-agenda--light--sidebar-aberta.jpg",
+    "title": "app agenda · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai--dark--sidebar-aberta.jpg",
+    "title": "app ai · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai--light--sidebar-aberta.jpg",
+    "title": "app ai · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai-agents--dark--sidebar-aberta.jpg",
+    "title": "app ai agents · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai-agents--light--sidebar-aberta.jpg",
+    "title": "app ai agents · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai-agents-new--dark--sidebar-aberta.jpg",
+    "title": "app ai agents new · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai-cases--dark--sidebar-aberta.jpg",
+    "title": "app ai cases · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai-cases--light--sidebar-aberta.jpg",
+    "title": "app ai cases · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai-credentials--dark--sidebar-aberta.jpg",
+    "title": "app ai credentials · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai-evolution--dark--sidebar-aberta.jpg",
+    "title": "app ai evolution · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai-evolution--light--sidebar-aberta.jpg",
+    "title": "app ai evolution · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai-followups--dark--sidebar-aberta.jpg",
+    "title": "app ai followups · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai-followups--light--sidebar-aberta.jpg",
+    "title": "app ai followups · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai-inbox--dark--sidebar-aberta.jpg",
+    "title": "app ai inbox · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai-knowledge-sources--dark--sidebar-aberta.jpg",
+    "title": "app ai knowledge sources · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai-memory--dark--sidebar-aberta.jpg",
+    "title": "app ai memory · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai-memory--light--sidebar-aberta.jpg",
+    "title": "app ai memory · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai-proposals--dark--sidebar-aberta.jpg",
+    "title": "app ai proposals · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai-proposals--light--sidebar-aberta.jpg",
+    "title": "app ai proposals · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai-providers--dark--sidebar-aberta.jpg",
+    "title": "app ai providers · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai-providers--light--sidebar-aberta.jpg",
+    "title": "app ai providers · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai-routers--dark--sidebar-aberta.jpg",
+    "title": "app ai routers · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai-runs--dark--sidebar-aberta.jpg",
+    "title": "app ai runs · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-ai-skills--dark--sidebar-aberta.jpg",
+    "title": "app ai skills · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-analise--dark--sidebar-aberta.jpg",
+    "title": "app analise · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-audit--dark--sidebar-aberta.jpg",
+    "title": "app audit · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-audit--light--sidebar-aberta.jpg",
+    "title": "app audit · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-connections--dark--sidebar-aberta.jpg",
+    "title": "app connections · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-contacts--dark--sidebar-aberta.jpg",
+    "title": "app contacts · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-contacts--light--sidebar-aberta.jpg",
+    "title": "app contacts · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-crm--dark--sidebar-aberta.jpg",
+    "title": "app crm · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-crm--light--sidebar-aberta.jpg",
+    "title": "app crm · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-inbox--dark--sidebar-aberta.jpg",
+    "title": "app inbox · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-inbox--dark--sidebar-fechada.jpg",
+    "title": "app inbox · dark · sidebar fechada",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-inbox--dark--tentativa-recolher-sem-efeito.jpg",
+    "title": "app inbox · dark · tentativa recolher sem efeito",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-inbox--light--sidebar-aberta.jpg",
+    "title": "app inbox · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-inbox--light--sidebar-fechada.jpg",
+    "title": "app inbox · light · sidebar fechada",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-inbox--light--tentativa-recolher-sem-efeito.jpg",
+    "title": "app inbox · light · tentativa recolher sem efeito",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-integrations-nuvemshop--dark--sidebar-aberta.jpg",
+    "title": "app integrations nuvemshop · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-journey--dark--sidebar-aberta.jpg",
+    "title": "app journey · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-journey--light--sidebar-aberta.jpg",
+    "title": "app journey · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-journey-fingerprint--dark--sidebar-aberta.jpg",
+    "title": "app journey fingerprint · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-journey-fingerprint--light--sidebar-aberta.jpg",
+    "title": "app journey fingerprint · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-kanban--dark--sidebar-aberta.jpg",
+    "title": "app kanban · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-kanban--light--sidebar-aberta.jpg",
+    "title": "app kanban · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-kanban--light--sidebar-fechada.jpg",
+    "title": "app kanban · light · sidebar fechada",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-lgpd-requests--dark--sidebar-aberta.jpg",
+    "title": "app lgpd requests · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-metrics--dark--sidebar-aberta.jpg",
+    "title": "app metrics · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-metrics--light--sidebar-aberta.jpg",
+    "title": "app metrics · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-pipelines-bb2481b9-b2c7-4415-a285-bb281246e561--dark--sidebar-aberta.jpg",
+    "title": "app pipelines bb2481b9 b2c7 4415 a285 bb281246e561 · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-pipelines-bb2481b9-b2c7-4415-a285-bb281246e561--light--sidebar-aberta.jpg",
+    "title": "app pipelines bb2481b9 b2c7 4415 a285 bb281246e561 · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-products--dark--sidebar-aberta.jpg",
+    "title": "app products · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-radar--dark--sidebar-aberta.jpg",
+    "title": "app radar · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-radar--dark--tentativa-recolher-sem-efeito.jpg",
+    "title": "app radar · dark · tentativa recolher sem efeito",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-radar--light--sidebar-aberta.jpg",
+    "title": "app radar · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-radar--light--tentativa-recolher-sem-efeito.jpg",
+    "title": "app radar · light · tentativa recolher sem efeito",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-settings--dark--sidebar-aberta.jpg",
+    "title": "app settings · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-settings--dark--sidebar-fechada.jpg",
+    "title": "app settings · dark · sidebar fechada",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-settings--light--sidebar-aberta.jpg",
+    "title": "app settings · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-settings--light--sidebar-fechada.jpg",
+    "title": "app settings · light · sidebar fechada",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-settings-atendimento--dark--sidebar-aberta.jpg",
+    "title": "app settings atendimento · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-settings-atendimento--light--sidebar-aberta.jpg",
+    "title": "app settings atendimento · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-settings-atualizacao--dark--sidebar-aberta.jpg",
+    "title": "app settings atualizacao · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-settings-billing--dark--sidebar-aberta.jpg",
+    "title": "app settings billing · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-settings-canal-oficial--dark--sidebar-aberta.jpg",
+    "title": "app settings canal oficial · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-settings-canal-oficial--light--sidebar-aberta.jpg",
+    "title": "app settings canal oficial · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-settings-conversoes--dark--sidebar-aberta.jpg",
+    "title": "app settings conversoes · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-settings-marca--dark--sidebar-aberta.jpg",
+    "title": "app settings marca · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-settings-marca--light--sidebar-aberta.jpg",
+    "title": "app settings marca · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-settings-meta-ads--dark--sidebar-aberta.jpg",
+    "title": "app settings meta ads · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-settings-notifications--dark--sidebar-aberta.jpg",
+    "title": "app settings notifications · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-settings-notifications--light--sidebar-aberta.jpg",
+    "title": "app settings notifications · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-settings-templates--dark--sidebar-aberta.jpg",
+    "title": "app settings templates · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-settings-tenant-agenda--dark--sidebar-aberta.jpg",
+    "title": "app settings tenant agenda · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-settings-tenant-agenda--light--sidebar-aberta.jpg",
+    "title": "app settings tenant agenda · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-tasks--dark--sidebar-aberta.jpg",
+    "title": "app tasks · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-team--dark--sidebar-aberta.jpg",
+    "title": "app team · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-templates--dark--sidebar-aberta.jpg",
+    "title": "app templates · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-templates--light--sidebar-aberta.jpg",
+    "title": "app templates · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-webhooks--dark--sidebar-aberta.jpg",
+    "title": "app webhooks · dark · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/02-capturas-atuais--app-webhooks--light--sidebar-aberta.jpg",
+    "title": "app webhooks · light · sidebar aberta",
+    "group": "Capturas históricas",
+    "status": "Captura histórica",
+    "kind": "Captura real arquivada",
+    "approval": "Sem aprovação visual",
+    "historicalAspects": [],
+    "note": "Registro arquivado; não demonstra o runtime atual nem cobertura completa."
+  },
+  {
+    "src": "/design-agrelli/09-sidebar-unificada--02-modulos-expansiveis.png",
+    "title": "Sidebar 02 — Módulos expansíveis",
+    "group": "Referências vigentes",
+    "status": "Aprovada",
+    "kind": "Referência visual",
+    "approval": "Navegação vigente",
+    "historicalAspects": [
+      "Marca histórica"
+    ],
+    "note": "Navegação unificada aprovada; lettering anterior é histórico, substituído por AGX Media 03A."
+  },
+  {
+    "src": "/design-agrelli/03A-final--apresentacao.png",
+    "title": "AGX Media 03A — Apresentação vetorial",
+    "group": "Referências vigentes",
+    "status": "Aprovada",
+    "kind": "Referência visual",
+    "approval": "Marca vigente",
+    "historicalAspects": [],
+    "note": "Apresentação do pacote vetorial aprovado; preserva a geometria canônica da marca."
+  }
+]

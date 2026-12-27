@@ -1,0 +1,18 @@
+{
+    "task": "T06-C",
+    "status": "candidate_under_independent_review",
+    "files": {
+        "lib/agrelli/journey/analytics/configuration-catalog.ts": "b085fc815ef8bd32483e42f3e037a8a02c2e32e8d31a42a77d69395931e391e5",
+        "lib/agrelli/journey/analytics/configuration-catalog.test.ts": "5f5be15b0e91f3e351bc9a50cfa8c23f0106bde956b429d3e2c9c727aa488d7c",
+        "lib/agrelli/journey/analytics/configuration-catalog-contract.ts": "6370728a14c4953d4c4106a40b315e185c9e33bb4e955c49d108ab99e74d59b3",
+        "lib/agrelli/journey/analytics/configuration-contract.ts": "30132d947043f4c61dd65fdec0cad51197b176eb61709774a0ecf4c3fd3ddfc2",
+        "lib/agrelli/journey/analytics/configuration.ts": "4f603e147c97beb4cde7263b63da655dd5c6aca341afa7c5ec956968818a3f23",
+        "lib/agrelli/journey/analytics/episodes.ts": "5fdd02b033eb0a5fa559200546d9e85f76ab3853ade78a82306ed917345a18a7",
+        "supabase/migrations/20261002220000_0248_agrelli_journey_configuration_catalog.sql": "de25e700cf502a8435627f3735f43821dad0fffd17d1d0eef54aa4ef66b04e8e",
+        "supabase/baseline.sql": "4e1eaee18cca1ef457d7879abcd80109b314bb152579082231376dc48c05ad2f",
+        "supabase/migrations/MANIFEST.md": "b495c3b7a1bd3be0d36dc18f27ddc6ba83a7bb0ec0af05540cc4d535a2989275",
+        "lib/database.types.ts": "09f10df30702f031a00be884eed7272688e226565c15dd1c35e05788d80a0334",
+        "tests/invariants/agrelli-journey-configuration-catalog.test.ts": "c8b537cbb214402e95ae084859a59019bd99fc93cb7b0207be4d21ae1d43871f",
+        "docs/agrelli/jornada-aquisicao/T06-CONFIGURACOES.md": "91ea8e013b930b8769827ed8680d9d6bd1148b129d3f7033b6431148ea451e63"
+    }
+}

@@ -1,0 +1,40 @@
+/* Superfícies fora dos shells: o marcador ativa os mesmos tokens e primitives.
+ * Guards, formulários e idioma permanecem nos respectivos owners. */
+[data-ui="analytic-external"] {
+  min-width: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+[data-ui="analytic-external"] h1 {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+[data-ui="analytic-external"] h2 {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+}
+main[data-ui="analytic-external"] {
+  padding: 24px;
+}
+[data-ui="analytic-external"] :is(a, button):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+@media (width < 768px) {
+  main[data-ui="analytic-external"] {
+    padding: 16px;
+  }
+  [data-ui="analytic-external"] article,
+  [data-ui="analytic-external"] [data-ui="card"] {
+    padding: 24px 16px;
+  }
+  [data-ui="analytic-external"] .flex.justify-center {
+    flex-wrap: wrap;
+  }
+}

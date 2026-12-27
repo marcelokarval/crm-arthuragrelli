@@ -1,0 +1,1190 @@
+{
+    "experiment": "0251-full-capture",
+    "source_hashes_before": {
+        "supabase/migrations/20261003010000_0251_agrelli_journey_capture_observations.sql": "44b420d10e846fe4f342fb5035b85276fcc2f0254926fa0e43dbef49c6e8b6f9",
+        "supabase/migrations/20261002210000_0247_agrelli_journey_retained_runs.sql": "ddc4c61a29ca08966f8693028dfdd10f87bbbfd9d3bb6cdacdd01c8388b968bb",
+        "supabase/baseline.sql": "72be3cb1f37a7270e13456ae363572b0bdff61a51d8add2e93e253512dae376c",
+        "scripts/test-db.sh": "cef916649d1b80bcdc57a6f1d88e201bdce99082ce6ec2f5f51ac0683f2c7532",
+        "vitest.db.config.ts": "8e2ac38b5908758e6e1085fe3e76f9262ae939d340aa946e6a5d55675ee02eac",
+        "tests/db/banco-limpo-por-arquivo.ts": "1bbd153db80f4710854a89a5a426185731beb12d02e5d18bf13d69fe2c787589",
+        "tests/invariants/agrelli-journey-capture-candidate.test.ts": "8ad763f6e88a3643bb4787a32140475f12455f12861f71f0c767ebae7ca6ba45",
+        "tests/fixtures/agrelli-journey-performance.ts": "f6ed5570968ca27d96b5ba2d6daf19f0099c1865a62111dd85d369ab4ebf0f9d",
+        "lib/agrelli/journey/analytics/run-store.ts": "09142ce362b9e34a108699736ec0d517336a66c03dd6945b5f6f60fa0315ea5c",
+        "lib/agrelli/journey/analytics/fact-set-store.ts": "dedaa6e149f5a359fd942ed7dee5087cbc3283071a036a032b3edf40aee0b935",
+        "lib/agrelli/journey/analytics/evidence-store.ts": "ae2344fd65ae7aadeb6757b2d0b76c4aa7ce57775e5bbd2f7bed51461531e1cc",
+        "lib/agrelli/journey/analytics/evidence-query.ts": "fde6c9182138432178437f137931e63f2c61ee06d80dfa768be10d83cf18c836",
+        "lib/agrelli/journey/analytics/cursor-store.ts": "70fd0a5b2d42bafc948b14e5f0803718d8f55eeca5c79d4097b6c9aeb1c3d21b",
+        "lib/agrelli/journey/analytics/storage-query.ts": "77be9f9fd378da5d14826df8bbe6ddaba665243f6879257fc9c1445d206b30fa",
+        "lib/agrelli/journey/analytics/configuration.ts": "4f603e147c97beb4cde7263b63da655dd5c6aca341afa7c5ec956968818a3f23",
+        "lib/agrelli/journey/analytics/source.ts": "be09c17e42e03d8088abb09a1b5b5cdd320773bc192922e98d05628248e2a9c2",
+        "lib/agrelli/journey/analytics/episodes.ts": "5fdd02b033eb0a5fa559200546d9e85f76ab3853ade78a82306ed917345a18a7",
+        "lib/agrelli/journey/analytics/episodes-query.ts": "0ea854f1c3ed704143bfd6e1cf8bddd4ed7ecaf20a2bd94b61fbefa106f17533",
+        "lib/agrelli/journey/analytics/transaction.ts": "252cedff25a7a563583b1362293b2325d49b954e9387bfe9bf6c54a8dd98ea89",
+        "lib/agrelli/journey/analytics/transaction-retention.ts": "81d127edf8df7c560af18b8309df97a513225c63c0cf29112deea2263723df4a"
+    },
+    "loadavg_start": [
+        13.24,
+        14.53,
+        16.39
+    ],
+    "query_guard_ms": 10000,
+    "total_budget_ms": 480000,
+    "percentile_claim": "none",
+    "container": "deskcomm-test-db-4022954",
+    "stats_checkpoint": [
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "context_claim_observations",
+            "last_analyze": "2026-10-03T01:39:51.680Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "1195"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "device_observations",
+            "last_analyze": "2026-10-03T01:39:51.472Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "2390"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "event_observations",
+            "last_analyze": "2026-10-03T01:39:51.428Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "1195"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "fingerprint_context_snapshots",
+            "last_analyze": "2026-10-03T01:39:51.689Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "239"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "geo_observations",
+            "last_analyze": "2026-10-03T01:39:51.521Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "2868"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "identifier_claim_observations",
+            "last_analyze": "2026-10-03T01:39:51.685Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "478"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "identity_observations",
+            "last_analyze": "2026-10-03T01:39:51.444Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "1434"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "network_observations",
+            "last_analyze": "2026-10-03T01:39:51.488Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "1673"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "provider_seen_observations",
+            "last_analyze": "2026-10-03T01:39:51.672Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "239"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "signal_observations",
+            "last_analyze": "2026-10-03T01:39:51.584Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "7648"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "velocity_observations",
+            "last_analyze": "2026-10-03T01:39:51.668Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "5019"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "analytics_configurations",
+            "last_analyze": "2026-10-03T01:39:51.723Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "5"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "analytics_fact_sets",
+            "last_analyze": "2026-10-03T01:39:51.725Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "1"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "arrival_context_revisions",
+            "last_analyze": "2026-10-03T01:39:51.712Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "405"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "arrival_page_sources",
+            "last_analyze": "2026-10-03T01:39:51.715Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "405"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "arrivals",
+            "last_analyze": "2026-10-03T01:39:51.708Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "336"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "attribution_observations",
+            "last_analyze": "2026-10-03T01:39:51.722Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "405"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "page_versions",
+            "last_analyze": "2026-10-03T01:39:51.719Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "15"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "site_connection_bindings",
+            "last_analyze": "2026-10-03T01:39:51.717Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "5"
+        },
+        {
+            "schemaname": "agrelli_source",
+            "relname": "extraction_runs",
+            "last_analyze": "2026-10-03T01:39:51.697Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "239"
+        },
+        {
+            "schemaname": "agrelli_source",
+            "relname": "field_catalog",
+            "last_analyze": "2026-10-03T01:39:51.704Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "145"
+        },
+        {
+            "schemaname": "agrelli_source",
+            "relname": "payload_artifacts",
+            "last_analyze": "2026-10-03T01:39:51.701Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "239"
+        },
+        {
+            "schemaname": "agrelli_source",
+            "relname": "source_records",
+            "last_analyze": "2026-10-03T01:39:51.694Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "239"
+        },
+        {
+            "schemaname": "integration",
+            "relname": "provider_connections",
+            "last_analyze": "2026-10-03T01:39:51.728Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "5"
+        }
+    ],
+    "stats_old_before": [
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "context_claim_observations",
+            "last_analyze": "2026-10-03T01:39:51.680Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "4455",
+            "n_live_tup": "5650"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "device_observations",
+            "last_analyze": "2026-10-03T01:39:51.472Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "8910",
+            "n_live_tup": "11300"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "event_observations",
+            "last_analyze": "2026-10-03T01:39:51.428Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "4455",
+            "n_live_tup": "5650"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "fingerprint_context_snapshots",
+            "last_analyze": "2026-10-03T01:39:51.689Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "891",
+            "n_live_tup": "1130"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "geo_observations",
+            "last_analyze": "2026-10-03T01:39:51.521Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "10692",
+            "n_live_tup": "13560"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "identifier_claim_observations",
+            "last_analyze": "2026-10-03T01:39:51.685Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "1782",
+            "n_live_tup": "2260"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "identity_observations",
+            "last_analyze": "2026-10-03T01:39:51.444Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "5346",
+            "n_live_tup": "6780"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "network_observations",
+            "last_analyze": "2026-10-03T01:39:51.488Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "6237",
+            "n_live_tup": "7910"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "provider_seen_observations",
+            "last_analyze": "2026-10-03T01:39:51.672Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "891",
+            "n_live_tup": "1130"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "signal_observations",
+            "last_analyze": "2026-10-03T01:39:51.584Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "28512",
+            "n_live_tup": "36160"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "velocity_observations",
+            "last_analyze": "2026-10-03T01:39:51.668Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "18711",
+            "n_live_tup": "23730"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "analytics_configurations",
+            "last_analyze": "2026-10-03T01:39:51.723Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "3",
+            "n_live_tup": "8"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "analytics_fact_sets",
+            "last_analyze": "2026-10-03T01:39:51.725Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "1"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "arrival_context_revisions",
+            "last_analyze": "2026-10-03T01:39:51.712Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "1784",
+            "n_live_tup": "2189"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "arrival_page_sources",
+            "last_analyze": "2026-10-03T01:39:51.715Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "1784",
+            "n_live_tup": "2189"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "arrivals",
+            "last_analyze": "2026-10-03T01:39:51.708Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "1487",
+            "n_live_tup": "1823"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "attribution_observations",
+            "last_analyze": "2026-10-03T01:39:51.722Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "1784",
+            "n_live_tup": "2189"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "page_versions",
+            "last_analyze": "2026-10-03T01:39:51.719Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "9",
+            "n_live_tup": "24"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "site_connection_bindings",
+            "last_analyze": "2026-10-03T01:39:51.717Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "3",
+            "n_live_tup": "8"
+        },
+        {
+            "schemaname": "agrelli_source",
+            "relname": "extraction_runs",
+            "last_analyze": "2026-10-03T01:39:51.697Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "891",
+            "n_live_tup": "1130"
+        },
+        {
+            "schemaname": "agrelli_source",
+            "relname": "field_catalog",
+            "last_analyze": "2026-10-03T01:39:51.704Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "145"
+        },
+        {
+            "schemaname": "agrelli_source",
+            "relname": "payload_artifacts",
+            "last_analyze": "2026-10-03T01:39:51.701Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "891",
+            "n_live_tup": "1130"
+        },
+        {
+            "schemaname": "agrelli_source",
+            "relname": "source_records",
+            "last_analyze": "2026-10-03T01:39:51.694Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "891",
+            "n_live_tup": "1130"
+        },
+        {
+            "schemaname": "integration",
+            "relname": "provider_connections",
+            "last_analyze": "2026-10-03T01:39:51.728Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "3",
+            "n_live_tup": "8"
+        }
+    ],
+    "old_footprint": {
+        "retained_jsonb_text_bytes": 4956729,
+        "source_jsonb_text_bytes": 1521704,
+        "stored_column_bytes": 962248
+    },
+    "old_status": "ok",
+    "stats_old_after": [
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "context_claim_observations",
+            "last_analyze": "2026-10-03T01:39:51.680Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "4550",
+            "n_live_tup": "5745"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "device_observations",
+            "last_analyze": "2026-10-03T01:39:51.472Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "9100",
+            "n_live_tup": "11490"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "event_observations",
+            "last_analyze": "2026-10-03T01:39:51.428Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "4550",
+            "n_live_tup": "5745"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "fingerprint_context_snapshots",
+            "last_analyze": "2026-10-03T01:39:51.689Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "910",
+            "n_live_tup": "1149"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "geo_observations",
+            "last_analyze": "2026-10-03T01:39:51.521Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "10920",
+            "n_live_tup": "13788"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "identifier_claim_observations",
+            "last_analyze": "2026-10-03T01:39:51.685Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "1820",
+            "n_live_tup": "2298"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "identity_observations",
+            "last_analyze": "2026-10-03T01:39:51.444Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "5460",
+            "n_live_tup": "6894"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "network_observations",
+            "last_analyze": "2026-10-03T01:39:51.488Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "6370",
+            "n_live_tup": "8043"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "provider_seen_observations",
+            "last_analyze": "2026-10-03T01:39:51.672Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "910",
+            "n_live_tup": "1149"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "signal_observations",
+            "last_analyze": "2026-10-03T01:39:51.584Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "29120",
+            "n_live_tup": "36768"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "velocity_observations",
+            "last_analyze": "2026-10-03T01:39:51.668Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "19110",
+            "n_live_tup": "24129"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "analytics_configurations",
+            "last_analyze": "2026-10-03T01:39:51.723Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "3",
+            "n_live_tup": "8"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "analytics_fact_sets",
+            "last_analyze": "2026-10-03T01:39:51.725Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "1"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "arrival_context_revisions",
+            "last_analyze": "2026-10-03T01:39:51.712Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "1803",
+            "n_live_tup": "2208"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "arrival_page_sources",
+            "last_analyze": "2026-10-03T01:39:51.715Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "1803",
+            "n_live_tup": "2208"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "arrivals",
+            "last_analyze": "2026-10-03T01:39:51.708Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "1502",
+            "n_live_tup": "1838"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "attribution_observations",
+            "last_analyze": "2026-10-03T01:39:51.722Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "1803",
+            "n_live_tup": "2208"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "page_versions",
+            "last_analyze": "2026-10-03T01:39:51.719Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "9",
+            "n_live_tup": "24"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "site_connection_bindings",
+            "last_analyze": "2026-10-03T01:39:51.717Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "3",
+            "n_live_tup": "8"
+        },
+        {
+            "schemaname": "agrelli_source",
+            "relname": "extraction_runs",
+            "last_analyze": "2026-10-03T01:39:51.697Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "910",
+            "n_live_tup": "1149"
+        },
+        {
+            "schemaname": "agrelli_source",
+            "relname": "field_catalog",
+            "last_analyze": "2026-10-03T01:39:51.704Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "145"
+        },
+        {
+            "schemaname": "agrelli_source",
+            "relname": "payload_artifacts",
+            "last_analyze": "2026-10-03T01:39:51.701Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "910",
+            "n_live_tup": "1149"
+        },
+        {
+            "schemaname": "agrelli_source",
+            "relname": "source_records",
+            "last_analyze": "2026-10-03T01:39:51.694Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "910",
+            "n_live_tup": "1149"
+        },
+        {
+            "schemaname": "integration",
+            "relname": "provider_connections",
+            "last_analyze": "2026-10-03T01:39:51.728Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "3",
+            "n_live_tup": "8"
+        }
+    ],
+    "stats_fresh": [
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "context_claim_observations",
+            "last_analyze": "2026-10-03T01:40:43.717Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "5730"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "device_observations",
+            "last_analyze": "2026-10-03T01:40:43.051Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "11460"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "event_observations",
+            "last_analyze": "2026-10-03T01:40:42.937Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "5730"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "fingerprint_context_snapshots",
+            "last_analyze": "2026-10-03T01:40:43.747Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "1146"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "geo_observations",
+            "last_analyze": "2026-10-03T01:40:43.199Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "13752"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "identifier_claim_observations",
+            "last_analyze": "2026-10-03T01:40:43.735Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "2292"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "identity_observations",
+            "last_analyze": "2026-10-03T01:40:42.985Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "6876"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "network_observations",
+            "last_analyze": "2026-10-03T01:40:43.095Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "8022"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "provider_seen_observations",
+            "last_analyze": "2026-10-03T01:40:43.672Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "1146"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "signal_observations",
+            "last_analyze": "2026-10-03T01:40:43.421Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "36672"
+        },
+        {
+            "schemaname": "agrelli_identity",
+            "relname": "velocity_observations",
+            "last_analyze": "2026-10-03T01:40:43.663Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "24066"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "analytics_configurations",
+            "last_analyze": "2026-10-03T01:40:43.850Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "8"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "analytics_fact_sets",
+            "last_analyze": "2026-10-03T01:40:43.852Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "1"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "arrival_context_revisions",
+            "last_analyze": "2026-10-03T01:40:43.815Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "2205"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "arrival_page_sources",
+            "last_analyze": "2026-10-03T01:40:43.831Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "2205"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "arrivals",
+            "last_analyze": "2026-10-03T01:40:43.796Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "1836"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "attribution_observations",
+            "last_analyze": "2026-10-03T01:40:43.847Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "2205"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "page_versions",
+            "last_analyze": "2026-10-03T01:40:43.839Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "24"
+        },
+        {
+            "schemaname": "agrelli_journey",
+            "relname": "site_connection_bindings",
+            "last_analyze": "2026-10-03T01:40:43.836Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "8"
+        },
+        {
+            "schemaname": "agrelli_source",
+            "relname": "extraction_runs",
+            "last_analyze": "2026-10-03T01:40:43.773Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "1146"
+        },
+        {
+            "schemaname": "agrelli_source",
+            "relname": "field_catalog",
+            "last_analyze": "2026-10-03T01:40:43.787Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "145"
+        },
+        {
+            "schemaname": "agrelli_source",
+            "relname": "payload_artifacts",
+            "last_analyze": "2026-10-03T01:40:43.783Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "1146"
+        },
+        {
+            "schemaname": "agrelli_source",
+            "relname": "source_records",
+            "last_analyze": "2026-10-03T01:40:43.762Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "1146"
+        },
+        {
+            "schemaname": "integration",
+            "relname": "provider_connections",
+            "last_analyze": "2026-10-03T01:40:43.855Z",
+            "last_autoanalyze": null,
+            "n_mod_since_analyze": "0",
+            "n_live_tup": "8"
+        }
+    ],
+    "footprint": {
+        "retained_jsonb_text_bytes": 4956729,
+        "source_jsonb_text_bytes": 1521704,
+        "stored_column_bytes": 962248,
+        "cumulative_relation_bytes": "2220032",
+        "observations": 4200,
+        "retention": {
+            "hours": 1
+        }
+    },
+    "inference": "sidecar probes are not exclusive component costs; direct adapter counts omit nested calls; internal statements over100ms are sampled; old transaction rolled back after runtime guards, fresh wrappers committed",
+    "elapsed_ms": 68450.903122,
+    "source_hashes_after": {
+        "supabase/migrations/20261003010000_0251_agrelli_journey_capture_observations.sql": "44b420d10e846fe4f342fb5035b85276fcc2f0254926fa0e43dbef49c6e8b6f9",
+        "supabase/migrations/20261002210000_0247_agrelli_journey_retained_runs.sql": "ddc4c61a29ca08966f8693028dfdd10f87bbbfd9d3bb6cdacdd01c8388b968bb",
+        "supabase/baseline.sql": "72be3cb1f37a7270e13456ae363572b0bdff61a51d8add2e93e253512dae376c",
+        "scripts/test-db.sh": "cef916649d1b80bcdc57a6f1d88e201bdce99082ce6ec2f5f51ac0683f2c7532",
+        "vitest.db.config.ts": "8e2ac38b5908758e6e1085fe3e76f9262ae939d340aa946e6a5d55675ee02eac",
+        "tests/db/banco-limpo-por-arquivo.ts": "1bbd153db80f4710854a89a5a426185731beb12d02e5d18bf13d69fe2c787589",
+        "tests/invariants/agrelli-journey-capture-candidate.test.ts": "8ad763f6e88a3643bb4787a32140475f12455f12861f71f0c767ebae7ca6ba45",
+        "tests/fixtures/agrelli-journey-performance.ts": "f6ed5570968ca27d96b5ba2d6daf19f0099c1865a62111dd85d369ab4ebf0f9d",
+        "lib/agrelli/journey/analytics/run-store.ts": "09142ce362b9e34a108699736ec0d517336a66c03dd6945b5f6f60fa0315ea5c",
+        "lib/agrelli/journey/analytics/fact-set-store.ts": "dedaa6e149f5a359fd942ed7dee5087cbc3283071a036a032b3edf40aee0b935",
+        "lib/agrelli/journey/analytics/evidence-store.ts": "ae2344fd65ae7aadeb6757b2d0b76c4aa7ce57775e5bbd2f7bed51461531e1cc",
+        "lib/agrelli/journey/analytics/evidence-query.ts": "fde6c9182138432178437f137931e63f2c61ee06d80dfa768be10d83cf18c836",
+        "lib/agrelli/journey/analytics/cursor-store.ts": "70fd0a5b2d42bafc948b14e5f0803718d8f55eeca5c79d4097b6c9aeb1c3d21b",
+        "lib/agrelli/journey/analytics/storage-query.ts": "77be9f9fd378da5d14826df8bbe6ddaba665243f6879257fc9c1445d206b30fa",
+        "lib/agrelli/journey/analytics/configuration.ts": "4f603e147c97beb4cde7263b63da655dd5c6aca341afa7c5ec956968818a3f23",
+        "lib/agrelli/journey/analytics/source.ts": "be09c17e42e03d8088abb09a1b5b5cdd320773bc192922e98d05628248e2a9c2",
+        "lib/agrelli/journey/analytics/episodes.ts": "5fdd02b033eb0a5fa559200546d9e85f76ab3853ade78a82306ed917345a18a7",
+        "lib/agrelli/journey/analytics/episodes-query.ts": "0ea854f1c3ed704143bfd6e1cf8bddd4ed7ecaf20a2bd94b61fbefa106f17533",
+        "lib/agrelli/journey/analytics/transaction.ts": "252cedff25a7a563583b1362293b2325d49b954e9387bfe9bf6c54a8dd98ea89",
+        "lib/agrelli/journey/analytics/transaction-retention.ts": "81d127edf8df7c560af18b8309df97a513225c63c0cf29112deea2263723df4a"
+    },
+    "source_hashes_unchanged": true,
+    "metrics": [
+        {
+            "stage": "ingestion_total",
+            "status": "ok",
+            "elapsed_ms": 2105.4572610000005
+        },
+        {
+            "stage": "ingestion_total",
+            "status": "ok",
+            "elapsed_ms": 2098.072403000001
+        },
+        {
+            "stage": "ingestion_total",
+            "status": "ok",
+            "elapsed_ms": 6031.503078
+        },
+        {
+            "stage": "ingestion_total",
+            "status": "ok",
+            "elapsed_ms": 8863.533993
+        },
+        {
+            "stage": "ingestion_total",
+            "status": "ok",
+            "elapsed_ms": 8277.771340000003
+        },
+        {
+            "stage": "ingestion_total",
+            "status": "ok",
+            "elapsed_ms": 31093.302707000003
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "source",
+            "statement_sha256": "f9b9526e8a6c3e268690e6441363381bf9def27031784a441da9a4d0a5da82b2",
+            "duration_ms": 705.428
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "other",
+            "statement_sha256": "463a5ebb5512d4e0094500fb1e995055b338563bd7c585b977a6fd016c473e88",
+            "duration_ms": 219.249
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "observations",
+            "statement_sha256": "93519c430703f3e20669c00ced2563769654cf0f6bcedcb769441a3e954f05a3",
+            "duration_ms": 792.56
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "other",
+            "statement_sha256": "873af36bfb5dfe31fd58858292b00c74fa5d8125e7f710d8d9aa90554fcaa006",
+            "duration_ms": 136.308
+        },
+        {
+            "stage": "capture_complete_sql",
+            "status": "ok",
+            "elapsed_ms": 2159.4372390000062
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "other",
+            "statement_sha256": "a20f96b94ed673658faebe287a647aad7252fbbcad7e31fa7cf57e61b058f460",
+            "duration_ms": 2158.253
+        },
+        {
+            "stage": "finalize_sql",
+            "status": "ok",
+            "elapsed_ms": 489.5971700000082
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "other",
+            "statement_sha256": "8bfced93fbe16c836fa2c789c8675b75a55ab8e5adb82662d56f36eae6776ff9",
+            "duration_ms": 475.398
+        },
+        {
+            "stage": "read_run_full_hash_path",
+            "status": "ok",
+            "elapsed_ms": 84.14268599999195
+        },
+        {
+            "stage": "old:create_run_rolled_back_after_guard",
+            "status": "ok",
+            "elapsed_ms": 2826.338141
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "source",
+            "statement_sha256": "f9b9526e8a6c3e268690e6441363381bf9def27031784a441da9a4d0a5da82b2",
+            "duration_ms": 115.155
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "observations",
+            "statement_sha256": "93519c430703f3e20669c00ced2563769654cf0f6bcedcb769441a3e954f05a3",
+            "duration_ms": 185.658
+        },
+        {
+            "stage": "capture_complete_sql",
+            "status": "ok",
+            "elapsed_ms": 646.6338629999955
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "other",
+            "statement_sha256": "a20f96b94ed673658faebe287a647aad7252fbbcad7e31fa7cf57e61b058f460",
+            "duration_ms": 645.767
+        },
+        {
+            "stage": "finalize_sql",
+            "status": "ok",
+            "elapsed_ms": 458.9089390000008
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "other",
+            "statement_sha256": "8bfced93fbe16c836fa2c789c8675b75a55ab8e5adb82662d56f36eae6776ff9",
+            "duration_ms": 447.684
+        },
+        {
+            "stage": "read_run_full_hash_path",
+            "status": "ok",
+            "elapsed_ms": 81.53221499999927
+        },
+        {
+            "stage": "fresh:create_run",
+            "status": "ok",
+            "elapsed_ms": 1209.764120000007
+        },
+        {
+            "stage": "read_run_full_hash_path",
+            "status": "ok",
+            "elapsed_ms": 84.04315599999973
+        },
+        {
+            "stage": "read_run_full_hash_path",
+            "status": "ok",
+            "elapsed_ms": 104.32568199999514
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "other",
+            "statement_sha256": "055071bb30f5e731cfce365b6ae81b652b054dbb7bcadc1629235e101427ddb6",
+            "duration_ms": 103.521
+        },
+        {
+            "stage": "fresh:read_run",
+            "status": "ok",
+            "elapsed_ms": 195.70664000000397
+        },
+        {
+            "stage": "read_context_full_hash_path",
+            "status": "ok",
+            "elapsed_ms": 188.78131700000085
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "other",
+            "statement_sha256": "b7a9de133f58b4800c5922dee1a2a8fb5af58c2aeaddc3d3136c0d4b3c261b40",
+            "duration_ms": 187.772
+        },
+        {
+            "stage": "finalize_sql",
+            "status": "ok",
+            "elapsed_ms": 492.5749910000013
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "other",
+            "statement_sha256": "8bfced93fbe16c836fa2c789c8675b75a55ab8e5adb82662d56f36eae6776ff9",
+            "duration_ms": 480.522
+        },
+        {
+            "stage": "read_run_full_hash_path",
+            "status": "ok",
+            "elapsed_ms": 84.60449100000551
+        },
+        {
+            "stage": "fresh:replay",
+            "status": "ok",
+            "elapsed_ms": 786.7195030000003
+        },
+        {
+            "stage": "read_context_full_hash_path",
+            "status": "ok",
+            "elapsed_ms": 156.8848699999944
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "other",
+            "statement_sha256": "b7a9de133f58b4800c5922dee1a2a8fb5af58c2aeaddc3d3136c0d4b3c261b40",
+            "duration_ms": 155.968
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "other",
+            "statement_sha256": "81c5a5e9340b4fcb49c892d480c290f9df76fbdd92d83535ca638ccad3cdb88f",
+            "duration_ms": 351.598
+        },
+        {
+            "stage": "cursor_sql",
+            "status": "ok",
+            "elapsed_ms": 158.80857899998955
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "other",
+            "statement_sha256": "702dc78589bd38e19e6e6e592180391d0007707da8e1eb4683beb0a7073b2f44",
+            "duration_ms": 157.822
+        },
+        {
+            "stage": "read_run_full_hash_path",
+            "status": "ok",
+            "elapsed_ms": 78.8754340000014
+        },
+        {
+            "stage": "cursor_sql",
+            "status": "ok",
+            "elapsed_ms": 89.60043099999893
+        },
+        {
+            "stage": "fresh:evidence_first",
+            "status": "ok",
+            "elapsed_ms": 870.0555619999941
+        },
+        {
+            "stage": "read_context_full_hash_path",
+            "status": "ok",
+            "elapsed_ms": 178.4023359999992
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "other",
+            "statement_sha256": "b7a9de133f58b4800c5922dee1a2a8fb5af58c2aeaddc3d3136c0d4b3c261b40",
+            "duration_ms": 177.686
+        },
+        {
+            "stage": "cursor_sql",
+            "status": "ok",
+            "elapsed_ms": 100.40791599999648
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "other",
+            "statement_sha256": "81c5a5e9340b4fcb49c892d480c290f9df76fbdd92d83535ca638ccad3cdb88f",
+            "duration_ms": 440.515
+        },
+        {
+            "stage": "cursor_sql",
+            "status": "ok",
+            "elapsed_ms": 168.70765100000426
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "other",
+            "statement_sha256": "702dc78589bd38e19e6e6e592180391d0007707da8e1eb4683beb0a7073b2f44",
+            "duration_ms": 167.643
+        },
+        {
+            "stage": "read_run_full_hash_path",
+            "status": "ok",
+            "elapsed_ms": 100.98728400000255
+        },
+        {
+            "stage": "cursor_sql",
+            "status": "ok",
+            "elapsed_ms": 98.3650309999939
+        },
+        {
+            "stage": "cursor_sql",
+            "status": "ok",
+            "elapsed_ms": 80.0700380000053
+        },
+        {
+            "stage": "fresh:evidence_cursor",
+            "status": "ok",
+            "elapsed_ms": 1207.3866540000017
+        },
+        {
+            "stage": "read_context_full_hash_path",
+            "status": "ok",
+            "elapsed_ms": 158.41169199999422
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "other",
+            "statement_sha256": "b7a9de133f58b4800c5922dee1a2a8fb5af58c2aeaddc3d3136c0d4b3c261b40",
+            "duration_ms": 157.566
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "other",
+            "statement_sha256": "2cd48fa01fe393f84f3a3f3ba2291f26ed22a6e8005a01ac3625fa5bfce76559",
+            "duration_ms": 460.223
+        },
+        {
+            "stage": "cursor_sql",
+            "status": "ok",
+            "elapsed_ms": 169.14046300000336
+        },
+        {
+            "stage": "internal_statement",
+            "kind": "other",
+            "statement_sha256": "702dc78589bd38e19e6e6e592180391d0007707da8e1eb4683beb0a7073b2f44",
+            "duration_ms": 168.049
+        },
+        {
+            "stage": "read_run_full_hash_path",
+            "status": "ok",
+            "elapsed_ms": 83.44784300000174
+        },
+        {
+            "stage": "cursor_sql",
+            "status": "ok",
+            "elapsed_ms": 85.30417800000578
+        },
+        {
+            "stage": "fresh:episode_facts",
+            "status": "ok",
+            "elapsed_ms": 1003.1161819999979
+        },
+        {
+            "stage": "sidecar:jsonb_text_bytes",
+            "status": "ok",
+            "elapsed_ms": 64.8418410000013
+        },
+        {
+            "stage": "sidecar:jsonb_text_plus_sha256",
+            "status": "ok",
+            "elapsed_ms": 77.88474799999676
+        }
+    ],
+    "loadavg_end": [
+        12.68,
+        14.11,
+        16.11
+    ]
+}

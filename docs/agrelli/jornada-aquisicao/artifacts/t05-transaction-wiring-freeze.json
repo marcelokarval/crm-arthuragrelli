@@ -1,0 +1,156 @@
+{
+    "status": "candidate_pending_independent_review",
+    "root": "/home/usuario-local/Backup/Projetos/agrelli/crm-arthuragrelli",
+    "files": [
+        {
+            "path": "lib/agrelli/journey/analytics/run-store.ts",
+            "sha256": "09142ce362b9e34a108699736ec0d517336a66c03dd6945b5f6f60fa0315ea5c"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/run-store.test.ts",
+            "sha256": "0c7a73a4e388e46802b14d4f7ede79e05c978175d6881f225d3913053ff6669d"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/cursor-store.ts",
+            "sha256": "70fd0a5b2d42bafc948b14e5f0803718d8f55eeca5c79d4097b6c9aeb1c3d21b"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/evidence-store.ts",
+            "sha256": "ae2344fd65ae7aadeb6757b2d0b76c4aa7ce57775e5bbd2f7bed51461531e1cc"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/evidence-store.test.ts",
+            "sha256": "68b5a6fec27ee4b5842dbcd4fd547e069f33bc6c082b83a1a782e51644970f16"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/auth-adapters.ts",
+            "sha256": "0d56596740bb3801354f520e1c938d549ea201c8e008ec3b9b8161516bb48342"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/transaction-retention.ts",
+            "sha256": "81d127edf8df7c560af18b8309df97a513225c63c0cf29112deea2263723df4a"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/transaction-retention.test.ts",
+            "sha256": "cbdcaa02b34a1923fc63a9d0278914698c6545ea5c9c03e538aeedcc67b3fad0"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/configuration-catalog.test.ts",
+            "sha256": "635c87294cecacd24dcae1b7a613c6920c3eb9397a46a448a64f6f144c5b9d1a"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/transport.test.ts",
+            "sha256": "6cb794b10b9a617af96b4c2d046842ac086640f039887faa393dbb2f836d5d28"
+        },
+        {
+            "path": "lib/agent-engine/agent/analytics-conversation-store.ts",
+            "sha256": "04701247adbb57a506162c3b676447fc2d2e766d7e823affd9203fad346d21ab"
+        },
+        {
+            "path": "lib/agent-engine/agent/analytics-conversation-store.test.ts",
+            "sha256": "e6094331f5678bf83f096b62cbf9e5abf676269932d5035dee139cfc2567edd3"
+        },
+        {
+            "path": "app/api/v1/acquisition/journey/analytics/route.ts",
+            "sha256": "5d37940b0825e2067a88e6fb840755bd398cbcd2eab97002999ae290af95fbc8"
+        },
+        {
+            "path": "app/api/v1/acquisition/journey/analytics/route.test.ts",
+            "sha256": "bb10926a8210007faa00c2da6d9a05cae8ebd0f8b9a022a4e24701a0968fc0bd"
+        },
+        {
+            "path": "lib/mcp/types.ts",
+            "sha256": "ece4e81d3bb321a5163551095d26a3a57f44eff29c6dd58866a6438f994a6242"
+        },
+        {
+            "path": "lib/mcp/server.ts",
+            "sha256": "86c544a8d6a80e9b9b8f8c33836010cbd566ee365711cf61b9264d9d99993482"
+        },
+        {
+            "path": "lib/mcp/tools/journey-analytics.ts",
+            "sha256": "bfa9c3c39e423c7f5a9c0b1c455d4e3780c5ce155b474443bbcbde5763b2b654"
+        },
+        {
+            "path": "lib/mcp/tools/journey-analytics.test.ts",
+            "sha256": "84c15057031b2796c55d7a755389015f4ac5b9ffc2f25a153aaa2d6d3f7db6d0"
+        },
+        {
+            "path": "app/api/mcp/route.ts",
+            "sha256": "7550c16a12b8ecb91add4af703e65a1f15528e6ed6bb52abbbbdd7c38b6cb7bc"
+        },
+        {
+            "path": "tests/invariants/agrelli-analytics-transaction.test.ts",
+            "sha256": "43cd48aed9d9c2f3727c2d4eebc00cb9a736f076836a99c03ccc958b6b08d0dd"
+        },
+        {
+            "path": "tests/invariants/agrelli-analytics-conversation-store.test.ts",
+            "sha256": "6f8bbe672538a04dd69393261affef8bdd84e98830fda3951af74ecdd788e656"
+        },
+        {
+            "path": "docs/agrelli/jornada-aquisicao/T05-LIMITES-EXECUCAO.md",
+            "sha256": "e8fcc9f2a602b4358c3e8e715fe261da41fc6817fce049962d1c94e8487388dc"
+        }
+    ],
+    "dependency_references": [
+        {
+            "path": "lib/agrelli/journey/analytics/transaction.ts",
+            "sha256": "252cedff25a7a563583b1362293b2325d49b954e9387bfe9bf6c54a8dd98ea89"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/transaction.test.ts",
+            "sha256": "63607a5e64ae0b6149a7249a7682f9fac018d86cdd7ed756588a0a89d78fcde5"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/storage-query.ts",
+            "sha256": "77be9f9fd378da5d14826df8bbe6ddaba665243f6879257fc9c1445d206b30fa"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/episodes-query.ts",
+            "sha256": "0ea854f1c3ed704143bfd6e1cf8bddd4ed7ecaf20a2bd94b61fbefa106f17533"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/outcomes-query.ts",
+            "sha256": "74b13c05c7b582b523d2dd566a60e9735eac8a45dd8b4ffae79fd7ac4cdddb55"
+        },
+        {
+            "path": "lib/agrelli/journey/analytics/aggregation-query.ts",
+            "sha256": "ff8fae48a5b9a767e3b0b249c23ff471a2cf576cf9eb04a99650821780b40519"
+        },
+        {
+            "path": "supabase/baseline.sql",
+            "sha256": "1a07f32d4bbab77eb4c16e4613dae13eef478d271e48b911d5be1c390cfbf2ad"
+        },
+        {
+            "path": "lib/agent-engine/agent/analytics-contract.ts",
+            "sha256": "b5cfe58f9204548df772f4b132e21be4a06ebae2084bf081d952a31a1d7e741c"
+        },
+        {
+            "path": "lib/agent-engine/agent/analytics-turn.ts",
+            "sha256": "276a0f5ebf61b6d7cdae0c873bd771501b596d7cb1295fcd2d9d3b23db1a2baf"
+        },
+        {
+            "path": "lib/agent-engine/agent/analytics-channel.ts",
+            "sha256": "62608cd88058e2e1737df2c6b8bcc29d9564c5cc5f757663a9655319970e19a2"
+        },
+        {
+            "path": "lib/agent-engine/agent/analytics-channel.test.ts",
+            "sha256": "bb77545a38d7e84e960548d99b9c872ef33d0691695b0db3de216251074dfb17"
+        }
+    ],
+    "verification": {
+        "postgresql": "INSTALL/UPDATE, 33/33, exit 0",
+        "unit": "64/64 across 12 files, exit 0",
+        "eslint": "21 TypeScript files, exit 0",
+        "global_typecheck": "pending root final freeze"
+    },
+    "cleanup": {
+        "containers_absent": [
+            "deskcomm-test-db-3301401",
+            "deskcomm-test-db-3325847"
+        ],
+        "volumes_absent": [
+            "bf9ffc6ed3c23023282f50408d9ba06b07b3205a308b0a82886455f796cc2c09",
+            "eb517d4bc94ccc3933d4e35fb92604a7091ac06fb96e425cc3ddc1087e75e52a"
+        ]
+    }
+}

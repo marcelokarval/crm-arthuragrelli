@@ -1,0 +1,6 @@
+{
+    "same_event_reference": true,
+    "same_visitor_reference": true,
+    "same_environment": true,
+    "same_occurred_at": true
+}

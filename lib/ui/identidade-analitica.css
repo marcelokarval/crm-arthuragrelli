@@ -1,0 +1,248 @@
+@import "../../app/app/settings/analytic-administration.css";
+@import "./analytic-commercial.css";
+@import "../../components/inbox/inbox-analytic.css";
+@import "./analytic-shell.css";
+@import "./analytic-navigation.css";
+@import "./analytic-structure.css";
+@import "./analytic-controls.css";
+@import "./analytic-information.css";
+@import "./analytic-overlays.css";
+@import "./analytic-external.css";
+
+/* Identidade Analítica — fonte runtime de DESIGN.md, seções 3 e 4.
+ * O body leva os tokens aos portals; a vitrine reaplica o mesmo contrato no
+ * próprio nó/portal. Nenhum seletor muda :root ou uma rota legada.
+ * Branding personalizado deve emitir os papéis no mesmo body, com seletor
+ * analítico próprio; a herança do html não vence declarações neste elemento.
+ */
+body:has([data-visual-mode="analytic"]),
+.ag-review[data-theme] {
+  color-scheme: light;
+  --color-overlay: rgba(21, 34, 56, .42);
+  --shadow-overlay: 0 8px 24px rgba(21, 34, 56, .12);
+  --color-bg: #f5f7fa;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #eef2f6;
+  --color-text: #152238;
+  --color-text-muted: #526176;
+  --color-text-subtle: #606f82;
+  --color-border: #dce3ec;
+  --color-border-strong: #7c899b;
+  --color-accent: #155eef;
+  --color-accent-hover: #104bc5;
+  --color-accent-fg: #ffffff;
+  --color-accent-border: var(--color-focus);
+  --color-accent-soft: #eaf0ff;
+  --color-link: #104bc5;
+  --color-focus: #155eef;
+  --color-success: #187145;
+  --color-success-bg: #eaf7ef;
+  --color-success-fg: #16603d;
+  --color-success-border: #c1dcce;
+  --color-warning: #955a00;
+  --color-warning-bg: #fff4dd;
+  --color-warning-fg: #784800;
+  --color-warning-border: #ead6ad;
+  --color-error: #b42332;
+  --color-error-bg: #fff0f1;
+  --color-error-fg: #9d1c2b;
+  --color-error-border: #e8c3c8;
+  --color-info: #155eef;
+  --color-info-bg: #eaf0ff;
+  --color-info-fg: #104bc5;
+  --color-info-border: #c7d7f5;
+  --color-destructive: #b42332;
+  --color-destructive-fg: #ffffff;
+  --color-disabled-bg: var(--color-surface-elevated);
+  --color-disabled-fg: var(--color-text-muted);
+  --color-switch-thumb: #ffffff;
+  --color-switch-thumb-border: var(--color-switch-thumb);
+}
+html[data-theme="dark"] body:has([data-visual-mode="analytic"]),
+.ag-review[data-theme="dark"] {
+  color-scheme: dark;
+  --color-overlay: rgba(0, 0, 0, .56);
+  --shadow-overlay: 0 8px 24px rgba(0, 0, 0, .32);
+  --color-bg: #11151b;
+  --color-surface: #181f28;
+  --color-surface-elevated: #222c38;
+  --color-text: #f1f5fa;
+  --color-text-muted: #b3c0d1;
+  --color-text-subtle: #a1b0c4;
+  --color-border: #344252;
+  --color-border-strong: #70839a;
+  --color-accent: #155eef;
+  --color-accent-hover: #104bc5;
+  --color-accent-fg: #ffffff;
+  --color-accent-border: var(--color-focus);
+  --color-accent-soft: #1d3155;
+  --color-link: #91b8ff;
+  --color-focus: #91b8ff;
+  --color-success: #67d99f;
+  --color-success-bg: #153a2b;
+  --color-success-fg: #94e5b7;
+  --color-success-border: #315a45;
+  --color-warning: #f4c16a;
+  --color-warning-bg: #3d2c15;
+  --color-warning-fg: #ffd58e;
+  --color-warning-border: #68502d;
+  --color-error: #ff8993;
+  --color-error-bg: #451f29;
+  --color-error-fg: #ffb2ba;
+  --color-error-border: #733e48;
+  --color-info: #91b8ff;
+  --color-info-bg: #1d3155;
+  --color-info-fg: #b7cfff;
+  --color-info-border: #3a5682;
+  --color-destructive: #b42332;
+  --color-destructive-fg: #ffffff;
+  --color-disabled-bg: var(--color-surface-elevated);
+  --color-disabled-fg: var(--color-text-muted);
+  --color-switch-thumb: #ffffff;
+  --color-switch-thumb-border: var(--color-switch-thumb);
+}
+
+/* Aliases são declarados no mesmo elemento dos valores: herdá-los do html
+ * congelaria suas referências na paleta legada. --analytic-* são somente
+ * pontes para utilitários Tailwind com fallback legado, não outra paleta.
+ */
+body:has([data-visual-mode="analytic"]),
+.ag-review[data-theme] {
+  --background: var(--color-bg);
+  --foreground: var(--color-text);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-text);
+  --popover: var(--color-surface);
+  --popover-foreground: var(--color-text);
+  --primary: var(--color-accent);
+  --primary-foreground: var(--color-accent-fg);
+  --secondary: var(--color-surface-elevated);
+  --secondary-foreground: var(--color-text);
+  --muted: var(--color-surface-elevated);
+  --muted-foreground: var(--color-text-muted);
+  --accent: var(--color-accent-soft);
+  --accent-foreground: var(--color-text);
+  --destructive: var(--color-destructive);
+  --destructive-foreground: var(--color-destructive-fg);
+  --border: var(--color-border);
+  --input: var(--color-border-strong);
+  --ring: var(--color-focus);
+  --analytic-input: var(--color-border-strong);
+  --analytic-focus: var(--color-focus);
+  --analytic-destructive: var(--color-destructive);
+  --analytic-destructive-fg: var(--color-destructive-fg);
+  --analytic-font-sans: var(--font-analytic-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--analytic-font-sans);
+  font-family: var(--analytic-font-sans);
+  color: var(--color-text);
+
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-none: 0px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+  --radius-full: 9999px;
+  --radius: var(--radius-md);
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: var(--shadow-overlay);
+  --shadow-lg: var(--shadow-overlay);
+  --shadow-xl: var(--shadow-overlay);
+
+  --control-height: 36px;
+  --control-height-compact: 32px;
+  --control-height-large: 44px;
+  --touch-target: 44px;
+  --density-row: 44px;
+  --density-conversation-row: 72px;
+  --density-gap: 16px;
+  --density-px: 16px;
+  --density-py: 12px;
+  --page-padding: 24px;
+  --section-gap: 24px;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
+  --ease-out: cubic-bezier(.2, 0, 0, 1);
+  --ease-in-out: var(--ease-out);
+  --ease-spring: var(--ease-out);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 180ms;
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 10;
+  --z-header: 20;
+  --z-dropdown: 30;
+  --z-scrim: 40;
+  --z-modal: 50;
+  --z-tooltip: 60;
+  --z-toast: 70;
+}
+
+@media (max-width: 1023px), (pointer: coarse) {
+  body:has([data-visual-mode="analytic"]),
+  .ag-review[data-theme] {
+    --control-height: var(--touch-target);
+    --control-height-compact: var(--touch-target);
+  }
+}
+
+@media (max-width: 767px) {
+  body:has([data-visual-mode="analytic"]),
+  .ag-review[data-theme] {
+    --page-padding: 16px;
+  }
+}
+
+/* Metadados ainda usam utilitários antigos em detalhes/portals de várias
+ * famílias. O piso pertence à base, não a correções copiadas por página. */
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme])
+:is(.text-\[8px\], .text-\[10px\], .text-\[11px\]) {
+  font-size: 12px;
+  line-height: 16px;
+  min-height: 16px;
+}
+
+/* Consumidores operacionais ainda usam text-accent para links/ícones/posição
+ * de fila. Texto usa link, sem mudar accent do preenchimento ou sua rampa.
+ * Variantes de Badge/Button mantêm seus papéis mais específicos. */
+:is(body:has([data-visual-mode="analytic"]), .ag-review[data-theme]) .text-accent {
+  color: var(--color-link);
+}
+
+/* Os primitives passam a consumir estes tokens na F2. Nenhuma regra universal
+ * com !important ou remoção de animações funcionais de consumidores legados.
+ */
+@media (prefers-reduced-motion: reduce) {
+  body:has([data-visual-mode="analytic"]),
+  .ag-review[data-theme] {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}
+
+/* Compatibilidade das demonstrações existentes até a migração dos primitives
+ * (F2). São referências a papéis, não uma segunda rampa de marca; não mudam
+ * rampas operacionais ou personalizadas. Consumidores novos usam os papéis.
+ */
+.ag-review[data-theme] {
+  --color-accent-50: var(--color-accent-soft);
+  --color-accent-100: var(--color-accent-soft);
+  --color-accent-400: var(--color-focus);
+  --color-accent-500: var(--color-focus);
+  --color-accent-600: var(--color-accent);
+  --color-accent-700: var(--color-accent-hover);
+}

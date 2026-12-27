@@ -1,0 +1,68 @@
+{
+    "state": "equivalence_passed_plan_gate_failed",
+    "source_hashes_before": {
+        "lib/agrelli/journey/analytics/episodes-query.ts": "0ea854f1c3ed704143bfd6e1cf8bddd4ed7ecaf20a2bd94b61fbefa106f17533",
+        "tests/fixtures/agrelli-journey-walk-experiment.ts": "67201ba1285b4b663656262fbc48d1060419ba0c82427c97e6bb3d79997f1a1d",
+        "tests/invariants/agrelli-journey-walk-experiment.test.ts": "357f393edab0a41d0ac3b4526a0e23c96820db09ab43e7d1837fcc5834a7f076",
+        "supabase/baseline.sql": "b0efb217210785342e7c891a8e4ea84d74790c641ca013b3e25c0726eba3c99d",
+        "lib/agrelli/journey/analytics/storage-query.ts": "77be9f9fd378da5d14826df8bbe6ddaba665243f6879257fc9c1445d206b30fa",
+        "lib/agrelli/journey/analytics/aggregation-query.ts": "ff8fae48a5b9a767e3b0b249c23ff471a2cf576cf9eb04a99650821780b40519",
+        "lib/agrelli/journey/analytics/evidence-query.ts": "fde6c9182138432178437f137931e63f2c61ee06d80dfa768be10d83cf18c836",
+        "lib/agrelli/journey/analytics/episodes.ts": "5fdd02b033eb0a5fa559200546d9e85f76ab3853ade78a82306ed917345a18a7",
+        "lib/agrelli/journey/analytics/outcomes-query.ts": "74b13c05c7b582b523d2dd566a60e9735eac8a45dd8b4ffae79fd7ac4cdddb55",
+        "lib/agrelli/journey/analytics/filters.ts": "5bb450bb0c3508dac9144adf52a97ac784a77392ad5e1463dc65d7e2a2ee51a8",
+        "lib/agrelli/journey/analytics/run-store.ts": "09142ce362b9e34a108699736ec0d517336a66c03dd6945b5f6f60fa0315ea5c",
+        "lib/agrelli/journey/analytics/transaction.ts": "252cedff25a7a563583b1362293b2325d49b954e9387bfe9bf6c54a8dd98ea89",
+        "lib/agrelli/journey/analytics/transaction-retention.ts": "2c7a4a0c73fc377d17aec36b119c0378f259485d73b51ff664abfe5806d97203"
+    },
+    "source_hashes_after": {
+        "lib/agrelli/journey/analytics/episodes-query.ts": "0ea854f1c3ed704143bfd6e1cf8bddd4ed7ecaf20a2bd94b61fbefa106f17533",
+        "tests/fixtures/agrelli-journey-walk-experiment.ts": "67201ba1285b4b663656262fbc48d1060419ba0c82427c97e6bb3d79997f1a1d",
+        "tests/invariants/agrelli-journey-walk-experiment.test.ts": "357f393edab0a41d0ac3b4526a0e23c96820db09ab43e7d1837fcc5834a7f076",
+        "supabase/baseline.sql": "b0efb217210785342e7c891a8e4ea84d74790c641ca013b3e25c0726eba3c99d",
+        "lib/agrelli/journey/analytics/storage-query.ts": "77be9f9fd378da5d14826df8bbe6ddaba665243f6879257fc9c1445d206b30fa",
+        "lib/agrelli/journey/analytics/aggregation-query.ts": "ff8fae48a5b9a767e3b0b249c23ff471a2cf576cf9eb04a99650821780b40519",
+        "lib/agrelli/journey/analytics/evidence-query.ts": "fde6c9182138432178437f137931e63f2c61ee06d80dfa768be10d83cf18c836",
+        "lib/agrelli/journey/analytics/episodes.ts": "5fdd02b033eb0a5fa559200546d9e85f76ab3853ade78a82306ed917345a18a7",
+        "lib/agrelli/journey/analytics/outcomes-query.ts": "74b13c05c7b582b523d2dd566a60e9735eac8a45dd8b4ffae79fd7ac4cdddb55",
+        "lib/agrelli/journey/analytics/filters.ts": "5bb450bb0c3508dac9144adf52a97ac784a77392ad5e1463dc65d7e2a2ee51a8",
+        "lib/agrelli/journey/analytics/run-store.ts": "09142ce362b9e34a108699736ec0d517336a66c03dd6945b5f6f60fa0315ea5c",
+        "lib/agrelli/journey/analytics/transaction.ts": "252cedff25a7a563583b1362293b2325d49b954e9387bfe9bf6c54a8dd98ea89",
+        "lib/agrelli/journey/analytics/transaction-retention.ts": "2c7a4a0c73fc377d17aec36b119c0378f259485d73b51ff664abfe5806d97203"
+    },
+    "source_hashes_unchanged": true,
+    "equal_pairs": 240,
+    "plan_gate": {
+        "recursive_unions": 1,
+        "passed": false,
+        "repeated": [
+            {
+                "node_type": "CTE Scan",
+                "loops": 1152,
+                "rows": 48,
+                "cte_name": "successor_links"
+            }
+        ]
+    },
+    "files": {
+        "lib/agrelli/journey/analytics/episodes-query.ts": "0ea854f1c3ed704143bfd6e1cf8bddd4ed7ecaf20a2bd94b61fbefa106f17533",
+        "tests/fixtures/agrelli-journey-walk-experiment.ts": "67201ba1285b4b663656262fbc48d1060419ba0c82427c97e6bb3d79997f1a1d",
+        "tests/invariants/agrelli-journey-walk-experiment.test.ts": "357f393edab0a41d0ac3b4526a0e23c96820db09ab43e7d1837fcc5834a7f076",
+        "supabase/baseline.sql": "b0efb217210785342e7c891a8e4ea84d74790c641ca013b3e25c0726eba3c99d",
+        "lib/agrelli/journey/analytics/storage-query.ts": "77be9f9fd378da5d14826df8bbe6ddaba665243f6879257fc9c1445d206b30fa",
+        "lib/agrelli/journey/analytics/aggregation-query.ts": "ff8fae48a5b9a767e3b0b249c23ff471a2cf576cf9eb04a99650821780b40519",
+        "lib/agrelli/journey/analytics/evidence-query.ts": "fde6c9182138432178437f137931e63f2c61ee06d80dfa768be10d83cf18c836",
+        "lib/agrelli/journey/analytics/episodes.ts": "5fdd02b033eb0a5fa559200546d9e85f76ab3853ade78a82306ed917345a18a7",
+        "lib/agrelli/journey/analytics/outcomes-query.ts": "74b13c05c7b582b523d2dd566a60e9735eac8a45dd8b4ffae79fd7ac4cdddb55",
+        "lib/agrelli/journey/analytics/filters.ts": "5bb450bb0c3508dac9144adf52a97ac784a77392ad5e1463dc65d7e2a2ee51a8",
+        "lib/agrelli/journey/analytics/run-store.ts": "09142ce362b9e34a108699736ec0d517336a66c03dd6945b5f6f60fa0315ea5c",
+        "lib/agrelli/journey/analytics/transaction.ts": "252cedff25a7a563583b1362293b2325d49b954e9387bfe9bf6c54a8dd98ea89",
+        "lib/agrelli/journey/analytics/transaction-retention.ts": "2c7a4a0c73fc377d17aec36b119c0378f259485d73b51ff664abfe5806d97203",
+        "tests/fixtures/agrelli-journey-walk-experiment.test.ts": "5c19d4a6b27d040c4d3610003b22d18f317ec4501da88375551eaf978ef683ca",
+        "docs/agrelli/jornada-aquisicao/T07-PERFORMANCE.md": "3b96835996042f0c6bb63a3a2c1b18131e96b1fe239065442e9e305eba8b85b4",
+        "docs/agrelli/jornada-aquisicao/artifacts/t07/d7-2026-10-03T03-23-14-738Z.json": "554a4e4f7fc7725ff04df125af3109d21d8a0e1727154151ea0e846522c51b2a",
+        "docs/agrelli/jornada-aquisicao/artifacts/t07/d7-harness-01.log": "fc641e88c8c9f12bc9440634ba08d63c17b92cf0341856564e8d26c6433828da",
+        "docs/agrelli/jornada-aquisicao/artifacts/t07/d7-container-01.json": "2f924e9133c05378467d7e3e375005cb0e90f5f2470f3c1b434e13c3f4f35e66",
+        "docs/agrelli/jornada-aquisicao/artifacts/t07/d7-cleanup-01.json": "152ea54c57c74e66006fd99348220566bdffa332d2a63f9059cb43b4e64826db"
+    }
+}

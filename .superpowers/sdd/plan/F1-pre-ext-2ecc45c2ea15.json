@@ -1,0 +1,52 @@
+{
+  "candidate": "2ecc45c2ea15d5ae312781501ab8d44c6f7b267070ab55b13cd55d3555d24988",
+  "base": "b1de2084e21543a96a458cdefae30a4cbb7846ca",
+  "owner": "Thor/default",
+  "change": "consolidar-plataforma-agrelli",
+  "mandate": "Prosseguir na direção PGlite sem Supabase. Nenhuma dispensa do gate geral confirmada.",
+  "scope": "Rechecagem das entradas F1.01/F1.11 antes de F1.02; sem nova instalação e sem execução da F1.02.",
+  "verified": {
+    "focused": {
+      "cmd": "pnpm test:unit --no-cache --maxWorkers=1 --reporter=verbose tests/unit/agrelli/schema.test.ts tests/unit/agrelli/persistence/porta-dados.test.ts",
+      "exit": 0,
+      "checks": 45
+    },
+    "legacy_subset": {
+      "cmd": "pnpm test:unit --no-cache --maxWorkers=4 --reporter=dot docs/agent-references/agents-docs.test.mjs lib/agrelli/journey/analytics/evidence-store.test.ts lib/agrelli/journey/persisted-read-model.test.ts tests/unit/agenda-nao-traduz-o-nome-que-o-operador-deu.test.ts tests/unit/agrelli-runtime-config.test.ts tests/unit/assinatura-de-eventos-do-waha.test.ts tests/unit/branding-icone-da-aba.test.ts tests/unit/branding.test.ts tests/unit/callback-oauth-alcancavel.test.ts tests/unit/channel-adapter-zernio.test.ts tests/unit/documentacao-aponta-para-o-que-existe.test.ts tests/unit/env-template-sem-comentario-inline.test.ts tests/unit/evidencia-citada.test.ts tests/unit/fragmentos-de-release.test.ts tests/unit/handoff-avisa-o-lead.test.ts tests/unit/hidratacao-useState-nao-le-o-navegador.test.ts tests/unit/import-puro-sem-env.test.ts tests/unit/knobs-da-versao-publicada-sao-aplicados.test.ts tests/unit/mailmap-so-com-prova.test.ts tests/unit/marca-do-produto.test.tsx tests/unit/mensagem-editada-e-apagada.test.ts tests/unit/namespace-das-imagens.test.ts tests/unit/o-que-o-banco-guarda-fica-canonico.test.ts tests/unit/openrouter-alcance.test.ts tests/unit/orcamento-chave-de-emergencia.test.ts tests/unit/packaging-artefato-do-cliente.test.ts tests/unit/portas-do-compose.test.ts tests/unit/projecao-conversador.test.ts tests/unit/rotulo-do-contato.test.ts tests/unit/sem-marcador-de-conflito.test.ts tests/unit/skills-embutidas.test.ts tests/unit/suporte-cobertura-de-efeitos.test.ts tests/unit/tailwind-tokens.test.ts tests/unit/telas-sem-dado-de-mentira.test.ts tests/unit/triagem-termina-na-versao.test.ts tests/unit/varredura-anon-e-o-ultimo-bloco.test.ts tests/unit/waha-engine-config.test.ts",
+      "exit": 1,
+      "failed_files": 18,
+      "passed_files": 19,
+      "failed_cases": 32,
+      "failed_suites": 2,
+      "passed_cases": 411,
+      "affected": [
+        "docs/agent-references/agents-docs.test.mjs",
+        "lib/agrelli/journey/analytics/evidence-store.test.ts",
+        "lib/agrelli/journey/persisted-read-model.test.ts",
+        "tests/unit/agrelli-runtime-config.test.ts",
+        "tests/unit/branding-icone-da-aba.test.ts",
+        "tests/unit/branding.test.ts",
+        "tests/unit/channel-adapter-zernio.test.ts",
+        "tests/unit/documentacao-aponta-para-o-que-existe.test.ts",
+        "tests/unit/env-template-sem-comentario-inline.test.ts",
+        "tests/unit/import-puro-sem-env.test.ts",
+        "tests/unit/marca-do-produto.test.tsx",
+        "tests/unit/namespace-das-imagens.test.ts",
+        "tests/unit/orcamento-chave-de-emergencia.test.ts",
+        "tests/unit/skills-embutidas.test.ts",
+        "tests/unit/suporte-cobertura-de-efeitos.test.ts",
+        "tests/unit/tailwind-tokens.test.ts",
+        "tests/unit/telas-sem-dado-de-mentira.test.ts",
+        "tests/unit/varredura-anon-e-o-ultimo-bloco.test.ts"
+      ]
+    }
+  },
+  "digests": {
+    "legado.log": "d3a575426e1c8d978579268e32bff9b21e574ade65406cbc6770fd728e2ab0b5",
+    "schema-porta.json": "e24f8fb1ade785c7cc5039f0527fabe650c9f2590e90a4beb57966a04f72a0e6",
+    "schema-porta.log": "687d6b0d590ea215ff6df400e67ba315fea2adaa89039462c2dcd75d0a8efbc4",
+    "legado.json": "5ba7d7eb47aed06e47a063f5247b0e1ed1ba197cfd54c6e6e754088933fa7523"
+  },
+  "original_logs": "/home/usuario-local/.hermes/cache/scratch/agrelli-ext-6mefuh93",
+  "limits": "Não houve prova de suíte inteira verde. Rede bloqueada, fontes em leitura, índice Git real sem histórico ou credenciais. O teste separado node:test não foi executado: limite do analisador de comandos."
+}
