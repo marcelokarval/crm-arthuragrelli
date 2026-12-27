@@ -13,6 +13,14 @@
 5. **PostgreSQL via PGlite.** O [SDD de origem](../../../docs/agrelli/infraestrutura/SDD.md) registra o legado Supabase. A exigência de um servidor adicional durante o desenvolvimento foi corrigida por Marcelo: [um único PGlite persistente](../../../docs/agrelli/plataforma/ADR-PGLITE.md). A porta comum preserva a possibilidade de mudar a hospedagem no futuro. WebSocket ou equivalente conecta processos ao serviço, não dois bancos.
 6. **Primeiro valor: assistência privada.** Um humano assume o atendimento público e ainda pede ajuda. A sugestão permanece privada; uma resposta externa exige objeto, versão e decisão próprios. Chatwoot é destino de mensageria, não dono do relacionamento. WAHA/WaCalls permanecem desligados.
 
+## Evolução aprovada em 27/12/2026 — agentes de atendimento
+
+Marcelo pediu incorporar o estudo do OpenCode às especificações do CRM. Revisão feita no OpenCode com as skills `brainstorming`, `openspec-update-change` e `writing-plans`, na mudança existente. A decisão de produto cobre a gestão de perfis, skills, ferramentas, memória, triagem Jev, especialistas, avaliações e observabilidade. A operação continua sujeita às autorizações de cada ambiente.
+
+**O que já existe.** Na base `46afad88`, `app/app/ai/agents/new/page.tsx` abre o formulário de agentes da origem. `app/api/v1/ai/agents/route.ts` cria registros e rascunhos no modelo legado. `lib/agent-engine/agent/intent-classifier.ts` sugere uma intenção e confiança. `lib/agent-engine/runtimes/registry.ts` distingue a ajuda privada da Yasmim. Nenhuma dessas observações demonstra provisionamento no OpenCode ou classificação Jev em operação.
+
+**Escolha de desenho.** Manter só uma persona simplifica o piloto, mas deixa a equipe sem gestão de competências distintas. Dar a cada especialista acesso ao histórico integral e ao canal mistura audiências e permite respostas concorrentes. A [extensão D5](design.md#d5--especialistas-de-atendimento-no-opencode) preserva o piloto e acrescenta perfis independentes com uma única decisão de encaminhamento por turno. Exemplo: em “Quero me matricular usando meu crédito”, guardar as duas intenções, resolver primeiro o que depende de consulta autorizada e preservar a pergunta sobre matrícula. Um saldo positivo por si só não permite abatimento.
+
 ## O que não foi decidido
 
 Provedor de identidade, limites de carga e recuperação, política comercial não documentada, retenção por classe e janelas reais não se deduzem da aprovação geral. [Desenho e responsáveis](design.md) localizam essas fronteiras. Provar cenários em isolamento não concede ativação.

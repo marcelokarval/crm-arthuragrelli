@@ -36,6 +36,21 @@ Provas pendentes de [D4](../../../openspec/changes/consolidar-plataforma-agrelli
 
 Na composição, repetir separadamente a seleção das demais rotas (incluindo a ponte F8.03 onde Hermes governa), os controles comuns e a recusa da ponte para pedido destinado à rota direta. Uma menção a Yasmim em outra rota não troca o executor; ausência do adapter direto não muda as demais rotas. Conferir separação de audiência, revalidação, exclusividade e ausência de entrega ou fallback indevidos conforme [protocolo](HERMES.md#protocolo-lógico-proposto) e [permissões](PERMISSOES.md#verificação-no-servidor). Prova em dublê não substitui qualificação da interface nem prova paridade das rotas.
 
+## Especialistas privados no OpenCode
+
+Matriz futura de [D5](../../../openspec/changes/consolidar-plataforma-agrelli/design.md#d5--especialistas-de-atendimento-no-opencode). F8.22 compara revisões com entradas sintéticas e respostas controladas. F8.25 exige também a interface instalada, sob autorização específica e com receptor isolado. Fixar antes do ensaio os rótulos, as revisões, o modelo de decisão e o de geração, a política, os limites por intenção e o conjunto reservado para regressão. Registrar quem revisou cada divergência.
+
+| Caso sintético | Resultado esperado |
+|---|---|
+| Matrícula com crédito | Duas intenções; a política de teste prioriza Financeiro e conserva Comercial. Consulta concedida distingue zero de indisponibilidade; nenhum abatimento. |
+| Pedido de humano e simples menção | Controle humano, zero chamadas de classificação e geração. |
+| Empate sem precedência ou resposta incompleta | Abstenção explicada; nenhuma escolha por ordem do catálogo. Nova evidência só permite reavaliação dentro da cota. |
+| A/B/A, correção e mudança para Suporte | Reabrir a sessão compatível; corrigir o resumo, isolar B e também a nova sessão de Suporte. Conferir o que chegou ao modelo. |
+| Pausa, queda e retorno tardio | Recuperar a mesma obrigação, preservar pausa e impedir nova oferta, uso da peça e qualquer entrega. |
+| Skill revogada depois do teste | Vetar publicação ou suspender o uso afetado. Reverter somente após conferir a versão anterior e a concessão atual. |
+
+Comparar por intenção os verdadeiros positivos, falsos positivos e falsos negativos; derivar precisão e cobertura com denominadores visíveis. Separar acerto da rota, acerto da abstenção e resolução pelo humano. Para cada versão informar tamanho da amostra, latência por etapa, custo observado e parcela sem medida. Denominador vazio significa ausência de evidência. **Qualquer violação de isolamento, chamada sem permissão, duplicação de turno ou tentativa de entrega reprova a revisão**, independentemente da média. G7 mantém os limites quantitativos pendentes de decisão.
+
 ## Contratos e recuperação no PGlite
 
 Usar a mesma versão fixada de PGlite em diretório temporário privado, sem credenciais reais. Registrar identidade da base, schema, extensões e resultado por caso. Instalação limpa, atualização e reabertura são provas distintas. O oráculo é o efeito esperado, não outro banco. Uma fábrica instrumentada prova apenas a composição.
