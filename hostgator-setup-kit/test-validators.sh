@@ -1391,26 +1391,28 @@ montar_vps() {
   # aconteceu — o elo mais fácil de quebrar sem ninguém ver.
   cp install.sh update.sh backup.sh _common.sh marca-emails.sh "$raiz/"
   : > "$VPS_PROJ/docker-compose.prod.yml"
-  cat > "$raiz/bin/docker"
-  # Só o v_supabase_url exige resposta online (000 reprova); os outros toleram.
-  #
-  # O dublê fala DOIS protocolos porque o install.sh passou a sondar o GHCR
-  # antes de pinar as imagens (`ghcr_status`/`trio_publicado` no _common.sh): o
-  # endpoint de token devolve JSON, o de manifest devolve o código HTTP. Um
-  # dublê que respondesse `200` para tudo faria o `sed` do token sair vazio, a
-  # sonda devolver `000`, e a suíte passaria a exercitar o ramo de fallback
-  # achando que exercita o normal — verde medindo outra coisa.
-  #
-  # `DUBLE_GHCR` permite ao teste escolher o cenário: vazio/`200` = as três
-  # imagens publicadas; `403` = pacote privado; `404` = não existe.
-  cat > "$raiz/bin/curl" <<'STUBCURL'
+  cat > "$raiz/bin/docker.real"
+  cat > "$raiz/bin/docker" <<'STUBDOCKER'
 #!/usr/bin/env bash
-case "$*" in
-  *ghcr.io/token*) printf '{"token":"dublê"}' ;;
-  *ghcr.io/v2/*)   printf '%s' "${DUBLE_GHCR:-200}" ;;
-  *)               printf 200 ;;
-esac
-STUBCURL
+if [[ $1 == manifest && $2 == inspect ]]; then
+  echo "$*" >> "$DOCKER_LOG"
+  [[ ${DUBLE_GHCR:-200} == 200 ]]
+  exit $?
+fi
+exec bash "${0}.real" "$@"
+STUBDOCKER
+  # Repositório sintético para as instalações; o teste do pin usa git real local.
+  cat > "$raiz/bin/git" <<'STUBGIT'
+#!/usr/bin/env bash
+if [[ $1 == ls-remote && $* == *github.com* ]]; then
+  printf 'fake\trefs/tags/v1.10.0\n'
+  exit 0
+fi
+exec "$GIT_REAL_KIT" "$@"
+STUBGIT
+  export GIT_REAL_KIT="$(command -v git)"
+  chmod +x "$raiz/bin/git"
+  printf '#!/usr/bin/env bash\nprintf 200\n' > "$raiz/bin/curl"
   # O install.sh e o update.sh vão até o fim, e no fim eles AGENDAM CRON. Sem
   # dublê a suíte escreveria no crontab de quem a roda — apontando para um
   # diretório temporário que ela mesma apaga em seguida. Teste que suja a máquina
@@ -1594,7 +1596,7 @@ STUB
   # sobrevive aos dois caminhos, com rede e sem.
   img_app="$(valor_no_env "$VPS_PROJ/.env" APP_IMAGE)"
   tag_app="${img_app##*:}"
-  for par in "WORKER_IMAGE:deskcomm-worker" "SCHEDULER_IMAGE:deskcomm-scheduler"; do
+  for par in "WORKER_IMAGE:karval-worker" "SCHEDULER_IMAGE:karval-scheduler"; do
     chave="${par%%:*}"; repo="${par##*:}"
     if [ "$(valor_no_env "$VPS_PROJ/.env" "$chave")" != "${IMG_NS}/${repo}:${tag_app}" ]; then
       printf '  ✗ %s não acompanha a versão do app (%s): %s\n' "$chave" "$tag_app" \
@@ -1778,7 +1780,7 @@ STUB
   rodar install.sh --yes >/dev/null
   unset REPO_URL
 
-  for par in "APP_IMAGE:deskcommcrm" "WORKER_IMAGE:deskcomm-worker" "SCHEDULER_IMAGE:deskcomm-scheduler"; do
+  for par in "APP_IMAGE:karval-crm" "WORKER_IMAGE:karval-worker" "SCHEDULER_IMAGE:karval-scheduler"; do
     chave="${par%%:*}"; repo="${par##*:}"
     if [ "$(valor_no_env "$VPS_PROJ/.env" "$chave")" != "${IMG_NS}/${repo}:1.10.0" ]; then
       printf '  ✗ %s não foi pinado na versão resolvida (1.10.0): %s\n' "$chave" \
@@ -1796,7 +1798,7 @@ rm -rf "$TMP_PIN"
 
 echo "packaging: a tag do git não basta — as imagens têm de existir"
 # A tag nasce minutos antes das imagens, e as do worker/scheduler só passaram a
-# existir depois das releases que já estão publicadas: `deskcomm-worker:1.2.1`
+# existir depois das releases que já estão publicadas: `karval-worker:1.2.1`
 # nunca vai existir, porque a v1.2.1 é passado. Sem sondar o registry, o .env do
 # cliente receberia referências impossíveis e o kit as construiria aqui EM
 # SILÊNCIO, do topo da main — app de uma release, worker de outro código.
@@ -1817,18 +1819,11 @@ STUB
   saida="$(rodar install.sh --yes)"
   unset DUBLE_GHCR
 
-  if ! printf '%s' "$saida" | grep -q "construídas neste servidor"; then
-    printf '  ✗ com as imagens inalcançáveis, o instalador não avisou que ia construir aqui\n'
-    printf '     silêncio aqui é o defeito: o dono não descobre que duas peças saíram do fonte local.\n'
+  if ! grep -q 'docker login ghcr.io' <<<"$saida" || grep -q ' up -d' "$VPS_LOG"; then
+    printf '  ✗ acesso ao GHCR negado deve parar a instalação antes de subir serviços\n'
     exit 1
   fi
-  printf '  ✓ imagens inalcançáveis (403): avisa que vai construir no servidor, em vez de calar\n'
-
-  # E ainda assim a instalação COMPLETA — construir é lento, não é impedimento.
-  if ! grep -qE "^APP_IMAGE=" "$VPS_PROJ/.env"; then
-    printf '  ✗ a instalação não chegou a escrever o .env\n'; exit 1
-  fi
-  printf '  ✓ e mesmo assim conclui a instalação (constrói é lento, não é impedimento)\n'
+  printf '  ✓ acesso negado interrompe o instalador sem build local\n'
 ) || fail=1
 rm -rf "$TMP_PRIV"
 
@@ -2078,7 +2073,7 @@ STUB
 
   # 1. Recusa. O sintoma do defeito era instalar em silêncio; qualquer coisa que
   #    não seja parar aqui é o defeito de volta.
-  if ! printf '%s' "$saida" | grep -q 'Já existe um DeskcommCRM NO AR'; then
+  if ! printf '%s' "$saida" | grep -q 'Já existe um Karval CRM NO AR'; then
     printf '  ✗ NÃO recusou a instalação por cima da que está no ar\n'
     printf '     últimas linhas: %s\n' "$(printf '%s' "$saida" | tail -3 | tr '\n' ' ')"; exit 1
   fi

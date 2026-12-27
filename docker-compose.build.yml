@@ -1,7 +1,7 @@
 # Override OPCIONAL para buildar a imagem localmente em vez de puxar do registry.
 # Uso (avançado — requer VPS >=4GB RAM ou swap; build leva ~15-25min num VPS):
 #   docker compose -f docker-compose.prod.yml -f docker-compose.build.yml build
-#   docker compose -f docker-compose.prod.yml up -d
+#   docker compose -f docker-compose.prod.yml -f docker-compose.build.yml up -d
 #
 # O caminho normal (leigo) NÃO usa este arquivo — puxa a imagem pronta do GHCR.
 
@@ -17,24 +17,24 @@ services:
       # não veio de release nenhuma.
       args:
         APP_VERSION: ${APP_VERSION:-local}
-    image: ${APP_IMAGE:-deskcomm-app:local}
+    image: karval-crm:local
     pull_policy: never
 
-  # O worker e o scheduler já têm `build:` no compose de produção (é o escape
-  # que mantém a mudança aditiva). O que este override acrescenta é o
-  # `pull_policy: never`: sem ele, um `up -d` iria ao registry e substituiria a
-  # imagem local em silêncio — o mesmo modo de falha que o runbook descreve
-  # para o app, e que já mordeu uma vez.
+  # Os nomes locais não devem sobrescrever tags de produção.
   worker:
     build:
+      context: .
+      dockerfile: Dockerfile.worker
       args:
         APP_VERSION: ${APP_VERSION:-local}
-    image: ${WORKER_IMAGE:-deskcomm-worker:local}
+    image: karval-worker:local
     pull_policy: never
 
   scheduler:
     build:
+      context: .
+      dockerfile: Dockerfile.scheduler
       args:
         APP_VERSION: ${APP_VERSION:-local}
-    image: ${SCHEDULER_IMAGE:-deskcomm-scheduler:local}
+    image: karval-scheduler:local
     pull_policy: never

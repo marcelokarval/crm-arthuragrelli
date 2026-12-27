@@ -12,6 +12,7 @@ playwright.config.ts
 *.log
 .lina
 docs
+!docs/agrelli/jornada-aquisicao/examples/analytics-golden-v1.json
 tasks
 scratchpad
 .vercel

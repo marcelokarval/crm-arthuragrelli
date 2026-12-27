@@ -1,5 +1,5 @@
-# DeskcommCRM — stack de produção self-host (VPS HostGator).
-# Sobe: caddy (HTTPS) → app (Next standalone) + waha + redis+srh + scheduler.
+# Karval CRM — stack de produção self-host (VPS HostGator).
+# Sobe: caddy (HTTPS) → app (Next standalone) + worker + redis + srh + scheduler.
 # Só o Caddy publica portas (80/443). Todo o resto vive na rede interna.
 #
 #   docker compose -f docker-compose.prod.yml --env-file .env up -d
@@ -32,14 +32,12 @@ services:
     # default é quem NÃO tem APP_IMAGE no .env — avaliação, ou um .env que
     # perdeu a chave. Nenhum desses casos quer código não lançado; quem quiser o
     # topo da main pede `APP_IMAGE=…:latest` explicitamente.
-    image: ${APP_IMAGE:-ghcr.io/melgarafael/deskcommcrm:stable}
+    image: ${APP_IMAGE:-ghcr.io/marcelokarval/karval-crm:stable}
     pull_policy: ${APP_PULL_POLICY:-always}
     restart: unless-stopped
     env_file: .env
     depends_on:
       srh:
-        condition: service_started
-      waha:
         condition: service_started
     healthcheck:
       # Probe TCP puro (node existe na imagem; curl/nc não). NÃO usar /api/v1/health:
@@ -75,25 +73,9 @@ services:
     # reconstruía — o runtime do agente de IA congelava no código do dia da
     # instalação e atravessava todas as atualizações seguintes.
     #
-    # O `build:` continua abaixo de propósito: com os dois presentes, o Compose
-    # usa a imagem quando ela existe e CONSTRÓI quando não existe (medido). É o
-    # que mantém a mudança aditiva — registry fora do ar, ou versão anterior à
-    # primeira publicação, caem no comportamento antigo em vez de quebrar.
-    #
-    # O default é `:stable` (a última RELEASE), não `:latest`, e a diferença é
-    # concreta para o parque instalado. Numa VPS que atualiza pela primeira vez
-    # depois desta mudança, quem executa é o `update.sh` VELHO — o que está no
-    # disco —, e ele só sabe gravar APP_IMAGE. O `git checkout` da tag já trocou
-    # ESTE arquivo, então worker e scheduler caem no default daqui. Com
-    # `:latest`, esse default seria o TOPO DA MAIN (o canal segue a branch
-    # default): o app pinado numa release e o runtime do agente de
-    # IA rodando código não lançado, sobre o banco da release. `:stable` é a
-    # última release publicada — pareia com o app em vez de correr na frente.
-    image: ${WORKER_IMAGE:-ghcr.io/melgarafael/deskcomm-worker:stable}
+    # Builds locais só no override docker-compose.build.yml.
+    image: ${WORKER_IMAGE:-ghcr.io/marcelokarval/karval-worker:stable}
     pull_policy: ${WORKER_PULL_POLICY:-always}
-    build:
-      context: .
-      dockerfile: Dockerfile.worker
     restart: unless-stopped
     env_file: .env
     environment:
@@ -108,6 +90,7 @@ services:
       retries: 3
       start_period: 20s
   waha:
+    profiles: ["waha"]
     # Teto de memória — 893 MiB de pico MEDIDO nesta VPS.
     #
     # Sem ele o contêiner é ilimitado, e numa VPS de 3,8 GB isso não é teoria:
@@ -209,11 +192,8 @@ services:
     # serviço `restart: unless-stopped`, isso significa que o cron do cliente só
     # voltava se a VPS tivesse internet e o mirror do Alpine estivesse de pé,
     # justamente no momento em que a máquina está se recuperando de algo.
-    image: ${SCHEDULER_IMAGE:-ghcr.io/melgarafael/deskcomm-scheduler:stable}
+    image: ${SCHEDULER_IMAGE:-ghcr.io/marcelokarval/karval-scheduler:stable}
     pull_policy: ${SCHEDULER_PULL_POLICY:-always}
-    build:
-      context: .
-      dockerfile: Dockerfile.scheduler
     restart: unless-stopped
     depends_on:
       app:

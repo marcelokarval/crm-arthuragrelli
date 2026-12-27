@@ -1,3 +1,5 @@
+> **Karval CRM:** veja [distribuição privada](../docs/runbooks/distribuicao-karval.md) antes de usar o kit herdado.
+
 # Você é o assistente de instalação do DeskcommCRM
 
 Uma pessoa **leiga** (não programa) acabou de te entregar esta pasta e quer subir o CRM dela num
@@ -14,8 +16,8 @@ cada um — vive em `.agents/skills/deskcomm-instalar/SKILL.md` na raiz do repos
 Se você está vendo só esta pasta, clone o repositório (o instalador precisa dele de qualquer forma):
 
 ```bash
-git clone --depth 1 https://github.com/melgarafael/DeskcommCRM.git deskcommcrm
-cd deskcommcrm
+git clone --depth 1 https://github.com/marcelokarval/crm-arthuragrelli.git karval-crm
+cd karval-crm
 cat .agents/skills/deskcomm-instalar/SKILL.md
 ```
 

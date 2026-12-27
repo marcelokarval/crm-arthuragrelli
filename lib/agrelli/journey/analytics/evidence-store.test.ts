@@ -45,8 +45,8 @@ function dependencies() {
     query: vi.fn(async (sql: string, _values?: unknown[]) => ({
       rows: sql.includes("read_run_context")
         ? [{ result: { result, configuration } }]
-        : sql.includes("read_run_v1")
-          ? [{ result }]
+        : sql.includes("check_run_live_v1")
+          ? [{ valid: true }]
           : [],
     })),
     release: vi.fn(),
@@ -89,7 +89,7 @@ it("uses one RR and final TTL gate for the empty last page; releases exactly onc
     "begin isolation level repeatable read",
     "set local role agrelli_worker",
     "select agrelli_journey.read_run_context_v1($1::uuid,$2::uuid) result",
-    "select agrelli_journey.read_run_v1($1::uuid,$2::uuid) result",
+    "select agrelli_journey.check_run_live_v1($1::uuid,$2::uuid,$3::uuid,$4::text,$5::text) valid",
     "commit",
   ]);
   expect(d.client.release).toHaveBeenCalledOnce();
@@ -103,7 +103,7 @@ it("uses one RR and final TTL gate for the empty last page; releases exactly onc
 it("expiry during the long query rolls back even without a next cursor", async () => {
   const d = dependencies();
   d.client.query.mockImplementation(async (sql) => {
-    if (sql.includes("read_run_v1")) throw new Error("run_expired");
+    if (sql.includes("check_run_live_v1")) throw new Error("run_expired");
     return {
       rows: sql.includes("read_run_context") ? [{ result: { result, configuration } }] : [],
     };
@@ -180,7 +180,7 @@ it("episode facts carry retained digests, separate view/episode binding and fina
     result_digest: run.result_digest,
     matched_total: 0,
   });
-  expect(d.client.query.mock.calls.at(-2)?.[0]).toContain("read_run_v1");
+  expect(d.client.query.mock.calls.at(-2)?.[0]).toContain("check_run_live_v1");
   expect(queryJourneyEpisodeFactsInTransaction).toHaveBeenCalledWith(
     expect.objectContaining({ query: expect.any(Function) }),
     expect.anything(),

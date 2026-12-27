@@ -1,3 +1,5 @@
+> **Referência histórica do DeskcommCRM.** Para Karval, siga a [distribuição privada](distribuicao-karval.md). A publicação é manual, sem canal `latest`. Não use comandos ou endereços do upstream nesta instalação.
+
 # Runbook — o worker congelado: diagnóstico e remediação
 
 > ## Estado do ensaio: **U6-b EXECUTADO em 2026-08-13, com uma ressalva que muda o procedimento**

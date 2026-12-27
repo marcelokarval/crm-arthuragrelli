@@ -56,8 +56,8 @@ nome_do_projeto_atual() {
 #
 # Duas cópias do repo na mesma VPS — o clone de produção e um de teste ao lado —
 # recebem o MESMO nome de projeto compose: o docker o deriva do basename do
-# diretório, e `/root/DeskcommCRM` e `/root/apagar6/DeskcommCRM` dão os dois
-# `deskcommcrm`. Os contêineres são UM conjunto só; os `.env` são dois. Cada
+# diretório, e `/root/karval-crm` e `/root/apagar6/Karval CRM` dão os dois
+# `karval-crm`. Os contêineres são UM conjunto só; os `.env` são dois. Cada
 # `up -d` recria o parque com as credenciais da SUA árvore, e a outra fica
 # falando com um transporte que não a reconhece mais.
 #
@@ -378,7 +378,7 @@ load_env() {
 # Vai pro diretório do projeto (onde está o compose) e carrega o .env.
 enter_project() {
   if [ -f "$COMPOSE" ]; then :;
-  elif [ -f "deskcommcrm/$COMPOSE" ]; then cd deskcommcrm;
+  elif [ -f "karval-crm/$COMPOSE" ]; then cd karval-crm;
   else die "Não achei $COMPOSE. Rode a partir da pasta do projeto."; fi
   [ -f .env ] || die "Falta o .env (rode install.sh primeiro)."
   load_env .env
@@ -433,10 +433,10 @@ psql_run() { docker run --rm -i postgres:17-alpine psql "$(url_do_schema)" -v ON
 # `docker-compose.prod.yml`, `.env.hostgator.example` e a matriz de
 # `publish-image.yml` digam o mesmo. Se você é um fork, é lá que está a lista do
 # que trocar junto.
-IMG_NS="ghcr.io/melgarafael"
-IMG_APP="${IMG_NS}/deskcommcrm"
-IMG_WORKER="${IMG_NS}/deskcomm-worker"
-IMG_SCHEDULER="${IMG_NS}/deskcomm-scheduler"
+IMG_NS="ghcr.io/marcelokarval"
+IMG_APP="${IMG_NS}/karval-crm"
+IMG_WORKER="${IMG_NS}/karval-worker"
+IMG_SCHEDULER="${IMG_NS}/karval-scheduler"
 
 # A última versão publicada (ex.: "1.2.1"), ou vazio se não deu para saber.
 #
@@ -445,70 +445,25 @@ IMG_SCHEDULER="${IMG_NS}/deskcomm-scheduler"
 # nasceria em `latest` sem ninguém perceber — que é justamente o defeito que
 # esta função existe para consertar.
 #
-# Falha ABERTA de propósito: sem rede, sem git ou sem tag no remoto ela devolve
-# vazio e quem chama cai no canal móvel, como era antes. Travar a instalação de
-# alguém porque não deu para resolver um número de versão seria trocar um
-# problema de previsibilidade por um de disponibilidade.
 ultima_versao_publicada() {
-  local url="${1:-https://github.com/melgarafael/DeskcommCRM.git}" ref
+  local url="${1:-https://github.com/marcelokarval/crm-arthuragrelli.git}" ref
   command -v git >/dev/null 2>&1 || return 0
   # `grep -v -- -` descarta PRERELEASE (v1.11.0-rc1, v1.1.1-jmpo.1 — esta última
   # existe de verdade neste repo). O `--sort=-v:refname` do git põe o prerelease
   # ACIMA do release final quando `versionsort.suffix` não está configurado, e
   # uma instalação nova nasceria num release candidate sem ninguém pedir.
   ref="$(git ls-remote --tags --refs --sort=-v:refname "$url" 'v*' 2>/dev/null \
-        | awk '{print $2}' | grep -v -- '-' | head -1)" || return 0
+        | awk '$2 ~ /^refs\/tags\/v[0-9]+\.[0-9]+\.[0-9]+$/ && !found++ {print $2}')" || return 0
   [ -n "$ref" ] || return 0
   printf '%s' "${ref#refs/tags/v}"
 }
 
-# Código HTTP do manifest de uma referência nossa no GHCR, anonimamente.
-#   200 = existe e é pública | 404 = não existe | 403 = pacote PRIVADO | 000 = sem rede
-#
-# 403 é o caso que mais engana: pacote recém-criado no GHCR nasce privado, e
-# repositório público não muda isso. Enquanto ninguém trocar a visibilidade na
-# mão, o `docker compose pull` de toda VPS é negado — e como `pull` de serviço
-# com `image:` falha a operação inteira, a instalação morre no passo de subir.
-#
-# ⚠️ O DONO E O REGISTRO SAEM DO `IMG_NS`, NUNCA DE UM LITERAL. Achado por
-# @galeonel no PR #605: as duas URLs abaixo tinham `melgarafael` cravado. Num
-# fork que troca o `IMG_NS`, isso faz o pré-voo conferir os pacotes do UPSTREAM
-# enquanto `gravar_imagens` escreve no `.env` do cliente as referências do FORK
-# — a sonda mede um caminho e o usuário usa outro, que é a falha-em-verde do
-# passe 5 da triagem.
-#
-# E o literal escapava da catraca por acidente: `namespace-das-imagens.test.ts`
-# procura a string contígua `ghcr.io/melgarafael`, e a URL do token a parte em
-# `ghcr.io/token?scope=repository:melgarafael/`.
-ghcr_status() {
-  local img="$1" tag="$2" tok registry owner
-  registry="${IMG_NS%%/*}"
-  owner="${IMG_NS#*/}"
-  tok="$(curl -fsS --max-time 6 \
-          "https://${registry}/token?scope=repository:${owner}/${img}:pull&service=${registry}" 2>/dev/null \
-        | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')" || true
-  if [ -z "$tok" ]; then printf '000'; return 0; fi
-  curl -s -o /dev/null --max-time 6 -w '%{http_code}' \
-    -H "Authorization: Bearer $tok" \
-    -H 'Accept: application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.docker.distribution.manifest.v2+json' \
-    "https://${registry}/v2/${owner}/${img}/manifests/${tag}" 2>/dev/null || printf '000'
-}
-
-# As TRÊS imagens existem e são públicas nesta referência?
-#
-# Perguntar pelas três juntas, e não só pela do app, é o ponto: `deskcomm-worker`
-# e `deskcomm-scheduler` nasceram depois das releases que já existem, então
-# `deskcomm-worker:1.2.1` nunca vai existir — a v1.2.1 é passado. Pinar as três
-# numa versão sem conferir gravaria no .env do cliente duas referências
-# impossíveis, e o kit as construiria na VPS **em silêncio**, do topo da main:
-# app de uma release + worker/scheduler de outro código. Exatamente a mistura de
-# versões que a doutrina existe para proibir, no caminho de primeira impressão.
+# Usa a sessão do Docker do operador, inclusive para pacotes privados.
 trio_publicado() {
   local tag="$1" i
-  for i in deskcommcrm deskcomm-worker deskcomm-scheduler; do
-    [ "$(ghcr_status "$i" "$tag")" = "200" ] || return 1
+  for i in karval-crm karval-worker karval-scheduler; do
+    docker manifest inspect "${IMG_NS}/${i}:${tag}" >/dev/null 2>&1 || return 1
   done
-  return 0
 }
 
 # O .env está com pin PELA METADE? (app fixado numa versão, worker/scheduler não)
@@ -587,7 +542,7 @@ completar_pin_ausente() {  # completar_pin_ausente [envfile]
   # e o `.env` original chega intacto do outro lado, com as customizações.
   [ -w "$envfile" ] || return 0
 
-  for par in "WORKER_IMAGE:worker:deskcomm-worker" "SCHEDULER_IMAGE:scheduler:deskcomm-scheduler"; do
+  for par in "WORKER_IMAGE:worker:karval-worker" "SCHEDULER_IMAGE:scheduler:karval-scheduler"; do
     chave="${par%%:*}"; svc="$(printf '%s' "$par" | cut -d: -f2)"; repo="${par##*:}"
 
     # LACUNA apenas. Valor explícito (mesmo em canal móvel) é intocável.
@@ -843,7 +798,7 @@ setup_update_agent_cron() {
 
   # `cd` explícito: o agent.sh chama enter_project(), que acha o projeto pelo
   # DIRETÓRIO CORRENTE. No cron o CWD é o home do dono do crontab — sem o cd,
-  # a linha só funciona por acidente (instalação padrão em /root/deskcommcrm) e
+  # a linha só funciona por acidente (instalação padrão em /root/karval-crm) e
   # morre calada a cada 5 minutos em qualquer REPO_DIR customizado ou /opt.
   # A assinatura legada inclui o PROJECT_DIR: é o que distingue a linha desta
   # instalação da linha de uma vizinha, que roda o mesmo agent.sh em outra pasta.

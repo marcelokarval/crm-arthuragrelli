@@ -34,7 +34,7 @@ describe("nenhuma tag publica sem estar contida na main", () => {
     },
   );
 
-  it("a trava aceita EXATAMENTE `identical` e `behind`, e nada mais", () => {
+  it("a trava aceita somente a versão atual da main", () => {
     const t = job(publish, "a-tag-veio-da-main");
     expect(t).toContain("compare/main...");
 
@@ -45,7 +45,7 @@ describe("nenhuma tag publica sem estar contida na main", () => {
     // exigir o conjunto não deixa nenhuma.
     const ramo = /^\s*([a-z|]+)\)\s*echo "ok:/m.exec(t);
     expect(ramo, "não achei o ramo de aceitação do `case` — a trava mudou de forma").not.toBeNull();
-    expect(ramo?.[1]?.split("|").sort()).toEqual(["behind", "identical"]);
+    expect(ramo?.[1]?.split("|")).toEqual(["identical"]);
   });
 
   it("a trava NÃO tem `if:` de job — pulada, ela vira `skipped` e o imagens-ok lê isso como reprovação", () => {
@@ -73,16 +73,12 @@ describe("a tag nasce no CI, e nunca do GITHUB_TOKEN", () => {
     expect(escritas, "escrita pelo GITHUB_TOKEN: quem escreve aqui tem que ser o App").toEqual([]);
   });
 
-  it("o corte da tag prova que as imagens saíram — a falha aqui é silenciosa por natureza", () => {
-    const t = job(release, "cortar-tag");
-    // A sonda prende o COMPORTAMENTO (consultar o manifesto no registro público),
-    // não o nome da função — que já mudou uma vez, quando a conferência passou a
-    // comparar digest em vez de código de status (issue #488).
-    expect(t, "o corte não consulta mais o registro").toMatch(/ghcr\.io\/v2\//);
-    for (const img of ["deskcommcrm", "deskcomm-worker", "deskcomm-scheduler"]) {
-      expect(t, `a conferência não cobre ${img}`).toContain(img);
-    }
-    expect(t).toMatch(/::error::/);
+  it("a publicação verifica tag e commit antes de enviar as três imagens", () => {
+    const t = job(publish, "a-tag-veio-da-main");
+    expect(t).toContain("GITHUB_SHA");
+    expect(t).toContain("commits/${TAG}");
+    expect(t).toContain("releases/tags/${TAG}");
+    expect(job(publish, "promover-stable")).toContain("docker push");
   });
 
   it("a tag exige que o push tenha CONSUMIDO fragmentos, não só que haja versão nova no CHANGELOG", () => {
@@ -102,11 +98,12 @@ describe("a tag nasce no CI, e nunca do GITHUB_TOKEN", () => {
     // O ramo que RECUSA precisa existir: zero removidos não é corte.
     expect(t).toMatch(/removidos[^\n]*-eq 0/);
     // E a condição que a guarda antiga NÃO tinha: só o App da release corta.
-    expect(t).toMatch(/deskcomm-release\[bot\]/);
+    expect(t).toMatch(/karval-release\[bot\]/);
   });
 
-  it("a tag só é criada em push na main, nunca num dispatch de branch qualquer", () => {
-    expect(job(release, "cortar-tag")).toMatch(/if:\s*github\.event_name == 'push'/);
-    expect(release).toMatch(/push:\s*\n\s*branches:\s*\[main\]/);
+  it("só um dispatch explícito na main cria a tag", () => {
+    expect(job(release, "cortar-tag")).toContain("inputs.acao == 'cortar-tag'");
+    expect(release).not.toMatch(/^  push:/m);
+    expect(release).toContain("github.ref == 'refs/heads/main'");
   });
 });
