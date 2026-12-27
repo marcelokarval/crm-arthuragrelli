@@ -155,32 +155,14 @@ describe("o init do cliente honra a política", () => {
   });
 });
 
-/**
- * A SUÍTE NÃO FALA COM O SENTRY DE PRODUÇÃO.
- *
- * Mesma família do e2e que escrevia no banco de produção: o default é a coisa
- * mais perigosa quando o default é "manda para o nosso servidor de verdade".
- * `resolveSentryDsn("")` cai no DSN da comunidade — então a AUSÊNCIA da chave no
- * ambiente da suíte é o que mandava dado de teste para lá.
- */
-describe("o ambiente da suíte desliga a telemetria", () => {
+describe("telemetria privada Karval", () => {
   it("o gerador do .env.e2e escreve SENTRY_DSN=off", () => {
-    const gerador = readFileSync(
-      path.join(process.cwd(), "scripts/gerar-env-e2e.sh"),
-      "utf8",
-    );
-    expect(
-      /^SENTRY_DSN=off$/m.test(gerador),
-      "o ambiente da suíte voltou a ficar sem SENTRY_DSN. Sem a chave, " +
-        "`resolveSentryDsn` cai no DSN da comunidade e a suíte passa a MANDAR DADO " +
-        "para o Sentry de produção do projeto — e a cor do CI volta a depender do " +
-        "estado de cobrança de um terceiro.",
-    ).toBe(true);
+    const gerador = readFileSync(path.join(process.cwd(), "scripts/gerar-env-e2e.sh"), "utf8");
+    expect(gerador).toMatch(/^SENTRY_DSN=off$/m);
   });
 
-  it("e `off` de fato desliga — a guarda acima não vale nada se o valor não desligasse", () => {
-    expect(resolveSentryDsn("off")).toBeUndefined();
-    // Controle: o vazio NÃO desliga, e é por isso que a linha acima é obrigatória.
-    expect(isCommunityDsn(resolveSentryDsn(""))).toBe(true);
+  it.each([undefined, null, "", "   ", "off"])("%s não seleciona um Sentry externo", (value) => {
+    expect(resolveSentryDsn(value)).toBeUndefined();
+    expect(isCommunityDsn(resolveSentryDsn(value))).toBe(false);
   });
 });

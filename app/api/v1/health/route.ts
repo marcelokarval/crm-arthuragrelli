@@ -171,7 +171,11 @@ async function checkRedis(): Promise<Check> {
 async function checkWaha(): Promise<Check> {
   const t0 = Date.now();
   const base = env.WAHA_API_BASE_URL;
-  if (!base) {
+  // No Compose Karval o host interno só existe com o perfil waha ativo.
+  // Instalações externas continuam verificando o endereço que configuraram.
+  const profiles = process.env.KARVAL_COMPOSE_PROFILES?.split(",").map((p) => p.trim());
+  const inactive = profiles && !profiles.includes("waha") && !profiles.includes("*");
+  if (!base || (inactive && /^http:\/\/waha:3000\/?$/.test(base))) {
     return { status: "degraded", latency_ms: 0, error: "not_configured", reason: "nao_configurado" };
   }
   try {

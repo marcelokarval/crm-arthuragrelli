@@ -59,7 +59,7 @@ beforeAll(async () => {
   endpoint = join(directory, "service.sock");
   child = fork(resolve("tests/unit/agrelli/persistence/fixtures/data-service-ipc-child.ts"), [directory], {
     execArgv: ["--v8-pool-size=1", "--import", "tsx"], stdio: ["ignore", "ignore", "pipe", "ipc"],
-    env: { PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR,
+    env: { NODE_ENV: "test", PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR,
       XDG_CACHE_HOME: process.env.XDG_CACHE_HOME, UV_THREADPOOL_SIZE: "2", TEST_LOAD_LOCAL_ENV: "false" },
   });
   child.stderr?.setEncoding("utf8").on("data", (data: string) => { childErrors += data; });

@@ -5,6 +5,12 @@ node_modules
 .git
 .env
 .env.*
+.pglite
+.waha-data
+.e2e-*.json
+backups
+.qa-backups
+*.dump
 test-results
 tests
 playwright.config.ts

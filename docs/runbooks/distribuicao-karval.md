@@ -26,4 +26,6 @@ Deploy exige autorização separada. Acesse o Git privado e autentique o Docker 
 
 Guarde o SHA, os digests anteriores e um backup restaurável antes de alterar a instalação. Confira versão, saúde dos três serviços e domínio após implantação. Em falha, suspenda a atualização e recoloque o conjunto anterior somente se o schema continuar compatível; se necessário, restaure o backup em procedimento autorizado. Nunca remova os volumes para reverter uma versão.
 
+O Sentry fica desligado quando o DSN está ausente, vazio ou em `off`. Confira o destino antes de reutilizar um `.env`. O monitor de saúde consulta o WAHA interno somente com `COMPOSE_PROFILES` incluindo `waha`; sem o perfil, ele informa integração não configurada (`degraded`).
+
 O kit VPS mantém a arquitetura de origem. Para desenvolvimento use [PGlite](../agrelli/plataforma/README.md). WAHA e WaCalls ficam fora dos perfis padrão; ativação de canais, migração e operação dos agentes OpenCode seguem decisões próprias no [SDD](../agrelli/infraestrutura/SDD.md).

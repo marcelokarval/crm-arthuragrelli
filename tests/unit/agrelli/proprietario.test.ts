@@ -98,7 +98,7 @@ function serviceChild(path: string, script: string) {
     ${script}
   `, path, JSON.stringify(expected)], {
     timeout: 20_000,
-    env: { PATH: "/usr/bin:/bin", HOME: tmpdir(), TMPDIR: tmpdir(), TEST_LOAD_LOCAL_ENV: "false", GOMAXPROCS: "2" },
+    env: { NODE_ENV: "test", PATH: "/usr/bin:/bin", HOME: tmpdir(), TMPDIR: tmpdir(), TEST_LOAD_LOCAL_ENV: "false", GOMAXPROCS: "2" },
   });
 }
 

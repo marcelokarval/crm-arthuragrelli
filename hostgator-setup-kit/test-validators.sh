@@ -433,7 +433,7 @@ if [ ! -f "$EXEMPLO" ]; then
   # pulo silencioso é indistinguível de teste que passou.
   printf '  — pulado: %s não existe (kit fora do repositório)\n' "$EXEMPLO"
 else
-  GRAVA="$(grep -oE '^[[:space:]]*envq [A-Z_0-9]+' install.sh | awk '{print $2}' | sort -u)"
+  GRAVA="$(awk '/^[[:space:]]*envq [A-Z_0-9]+/ && !seen[$2]++ {print $2}' install.sh)"
   # VACUIDADE — a lista de escrita é a régua deste caso, e uma régua CURTA acusa
   # o inocente. `$GRAVA` sai de um pipeline de três estágios; quando a máquina
   # está saturada ele às vezes volta truncado, e o efeito não é um teste que
@@ -460,7 +460,7 @@ else
   else
   novas=""
   for k in $(grep -oE '^[A-Z_0-9]+=' "$EXEMPLO" | tr -d '=' | sort -u); do
-    printf '%s\n' "$GRAVA" | grep -qx "$k" && continue
+    grep -Fxq "$k" <<< "$GRAVA" && continue
     case " $DIVIDA " in *" $k "*) continue ;; esac
     novas="$novas $k"
   done
@@ -474,7 +474,7 @@ else
   fi
   estagnada=""
   for k in $DIVIDA; do
-    printf '%s\n' "$GRAVA" | grep -qx "$k" && estagnada="$estagnada $k"
+    grep -Fxq "$k" <<< "$GRAVA" && estagnada="$estagnada $k"
   done
   if [ -n "$estagnada" ]; then
     printf '  ✗ já é gravada pelo install.sh — tire da lista DÍVIDA deste teste:%s\n' "$estagnada"
@@ -1490,7 +1490,7 @@ chegou_na_deteccao() {
 # proxy (o que se testa aqui), depois os 7 campos que o BASE_ENV deixa vazios de
 # propósito (APP_IMAGE, OPENAI_API_KEY, APP_NAME, APP_ACCENT_HEX, SUPPORT_EMAIL,
 # RESEND_API_KEY, RESEND_FROM_EMAIL — todos com Enter), a tela de conferência,
-# a telemetria e o aviso de DNS ('c' = seguir assim mesmo).
+# e o aviso de DNS ('c' = seguir assim mesmo).
 # As respostas que vêm DEPOIS da do proxy reverso, na ordem em que o install.sh
 # as consome. É uma fila posicional: pergunta nova no meio do script desloca
 # tudo daqui para baixo, e o sintoma NÃO aponta para cá — o cenário simplesmente
@@ -1507,7 +1507,7 @@ chegou_na_deteccao() {
 #   printf '%s' "${RESTO_DAS_PERGUNTAS%%c*}" | grep -c ''
 # → era 9 antes de APP_ACCENT_HEX entrar em FIELDS, 10 depois dela, e é 11
 #   desde que APP_LOCALE (o idioma da instalação) entrou logo após APP_NAME.
-RESTO_DAS_PERGUNTAS=$'\n\n\n\n\n\n\n\n\n\n\n\nc\n'
+RESTO_DAS_PERGUNTAS=$'\n\n\n\n\n\n\n\n\n\n\nc\n'
 
 # A posição da cor DENTRO da fila acima — SUPABASE_ACCESS_TOKEN + 1 provedor +
 # APP_IMAGE + OPENAI + APP_NAME + APP_LOCALE e ela é a 7ª. Fica numa variável porque a fila com a cor RESPONDIDA

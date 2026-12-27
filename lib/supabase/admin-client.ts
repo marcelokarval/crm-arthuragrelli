@@ -11,6 +11,6 @@ export function createAdminClientWithCredentials(
       persistSession: false,
       detectSessionInUrl: false,
     },
-    global: { headers: { "X-Client-Info": "deskcomm-crm/admin" } },
+    global: { headers: { "X-Client-Info": "karval-crm/admin" } },
   });
 }

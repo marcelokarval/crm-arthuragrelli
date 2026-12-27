@@ -22,7 +22,7 @@ it("factory canônica conserva flags de Auth/header sem ambiente ou singleton pr
     "synthetic-explicit-key",
     {
       auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
-      global: { headers: { "X-Client-Info": "deskcomm-crm/admin" } },
+      global: { headers: { "X-Client-Info": "karval-crm/admin" } },
     },
   );
 });
@@ -35,7 +35,7 @@ it("admin existente preserva singleton e usa a mesma factory/flags", () => {
     "synthetic-key-only",
     {
       auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
-      global: { headers: { "X-Client-Info": "deskcomm-crm/admin" } },
+      global: { headers: { "X-Client-Info": "karval-crm/admin" } },
     },
   );
 });
