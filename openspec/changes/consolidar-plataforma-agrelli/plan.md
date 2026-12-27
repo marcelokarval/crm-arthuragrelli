@@ -3307,7 +3307,8 @@ Rule readiness: ready
 
 ## Task 8.17: Perfis e provisionamento de especialistas
 
-- Depends on: 8.02, 2.05, 3.08, 1.05
+- Depends on: 8.02, 2.05, 3.08, 1.05, 2.12
+- Needs: 2.12 => entrada-dev-autenticada
 - Needs: 8.02 => externo
 - Needs: 2.05 => tenant
 - Needs: 3.08 => recibo
@@ -3317,13 +3318,13 @@ Rule scenario: BR-PERFIL-OC => AC-PERFIL-OC-2
 Rule readiness: ready
 
 - Outcome: Persistir e reler a revisão desejada de cada especialista e o estado do pedido de provisionamento.
-- Owner/resolver: Plataforma CRM grava o cadastro; responsável pelo executor confirma aplicação e identidade do perfil.
+- Owner/resolver: Plataforma CRM recebe de F2.12 o registro normal da DataPort e grava o cadastro; responsável pelo executor confirma aplicação e identidade do perfil.
 - Inputs: dois administradores sintéticos em organizações distintas, modelos sem segredos, revisões concorrentes e confirmação simulada.
 - Produces: perfis-oc
 - Write paths: lib/agent-engine/opencode/profiles.ts, lib/persistence/migrations/agent-profiles.sql, lib/persistence/module-bindings.ts, tests/unit/agrelli/perfis-oc.test.ts
 - Exclusions: supabase, lib/channels, docs, openspec
 - Shared resources: persistencia:ddl, data:service, pglite:fixture
-- Acceptance: AC-PERFIL-OC-1/2. Criar e copiar perfis, comparar revisões, recusar edição obsoleta e recuperar um único pedido após reinício, sem concessão herdada nem alteração do cadastro da Yasmim.
+- Acceptance: AC-PERFIL-OC-1/2. Criar e copiar perfis, comparar revisões, recusar edição obsoleta e recuperar um único pedido após reinício, sem concessão herdada nem alteração do cadastro da Yasmim. Em F8.17, F8.20 e F8.21, cada produtor prova primeiro o catálogo descartável e entrega à Plataforma CRM as operações, migração, versão e digest de seu recorte. A Plataforma registra cada grupo em `module-bindings.ts` na tarefa respectiva, com um escritor por vez e devolução à Lead. F8.22 recebe os três registros.
 - Stop: Sem escopo autorizado, revisão esperada ou confirmação compatível, vedar a transição afetada.
 - Resume: Reler a revisão pela mesma chave na organização correta e conferir cópia, repetição e divergência.
 - RED/GREEN futuros: `TEST_LOAD_LOCAL_ENV=false pnpm exec vitest run tests/unit/agrelli/perfis-oc.test.ts`.
@@ -3436,17 +3437,18 @@ Rule readiness: ready
 - Owner/resolver: Atendimento rotula os casos antes do ensaio, Governança aprova os limites e o executor confirma a versão.
 - Inputs: [matriz de ensaio](../../../docs/agrelli/plataforma/TESTES.md#especialistas-privados-no-opencode), revisões fixadas, relógio e orçamento sintéticos, confirmação simulada.
 - Produces: avaliacao-oc
-- Write paths: lib/agent-engine/opencode/evaluation.ts, lib/agent-engine/opencode/publication.ts, tests/unit/agrelli/fixtures/especialistas.json, tests/unit/agrelli/avaliacao-oc.test.ts
+- Write paths: lib/agent-engine/opencode/evaluation.ts, lib/agent-engine/opencode/publication.ts, lib/persistence/migrations/agent-publication.sql, lib/persistence/module-bindings.ts, tests/unit/agrelli/fixtures/especialistas.json, tests/unit/agrelli/avaliacao-oc.test.ts
 - Exclusions: supabase, lib/channels, docs, openspec
 - Shared resources: data:service, pglite:fixture
-- Acceptance: AC-AVALIACAO-OC-1/2. Contrastar primeira versão, regressão crítica e divergência após teste. Verificar recibo e versão ativa após reabertura, suspensão, reativação e reversão. Uma aprovação simulada vale apenas na fixture.
+- Acceptance: AC-AVALIACAO-OC-1/2. Contrastar primeira versão, regressão crítica e divergência após teste. Plataforma CRM registra publicação, adesão e recibos na mesma composição sob a reserva exclusiva de F2.12 já devolvida. Pela entrada normal autenticada e DataPort por socket, reabrir o volume após reinício e conferir perfis, vínculos de memória, consumo, adesão, recibo e versão ativa após suspensão, reativação e reversão. Entregar o registro e a prova a F8.23/24. Um catálogo injetado é insuficiente. Uma aprovação simulada vale apenas na fixture.
 - Stop: Sem critérios prévios, decisão humana ou correspondência da revisão, vetar publicação e indicar o motivo.
 - Resume: Fixar novo candidato e repetir o conjunto rotulado antes de outra decisão.
 - RED/GREEN futuros: `TEST_LOAD_LOCAL_ENV=false pnpm exec vitest run tests/unit/agrelli/avaliacao-oc.test.ts`.
 
 ## Task 8.23: Seleção de especialista privado
 
-- Depends on: 8.22, 8.11, 8.12, 9.12, 9.13
+- Depends on: 8.22, 8.11, 8.12, 9.12, 9.13, 9.08
+- Needs: 9.08 => rascunho
 - Needs: 8.22 => avaliacao-oc
 - Needs: 8.11 => despacho
 - Needs: 8.12 => rota-direta-yasmim
@@ -3454,16 +3456,17 @@ Rule readiness: ready
 - Needs: 9.13 => veto-entrega-piloto
 Rule scenario: BR-ESPECIALISTA => AC-ESPECIALISTA-1
 Rule scenario: BR-ESPECIALISTA => AC-ESPECIALISTA-2
+Rule scenario: BR-ESPECIALISTA => AC-ESPECIALISTA-5
 Rule readiness: blocked
 
 - Outcome: Admitir e reconciliar o turno D5 pela porta comum, com um especialista fixado por geração e sem contingência por outro motor.
 - Owner/resolver: Atendimento, dono do executor e Marcelo resolvem G7. Plataforma implementa a seleção e a recuperação.
 - Inputs: decisões G7 documentadas, D4 qualificado, duas revisões efetivas, transportes controlados e contadores de admissão e entrega.
 - Produces: rota-especialista
-- Write paths: lib/agent-engine/runtimes/registry.ts, lib/agent-engine/opencode/dispatch.ts, workers/agent-worker/main.ts, lib/atendimento/collaboration/specialist.ts, components/inbox/StaffChat.tsx, app/api/v1/ai/collaboration/route.ts, tests/unit/agrelli/rota-especialista.test.ts
+- Write paths: lib/agent-engine/runtimes/registry.ts, lib/agent-engine/opencode/dispatch.ts, workers/agent-worker/main.ts, lib/atendimento/collaboration/specialist.ts, lib/atendimento/collaboration/review.ts, lib/persistence/service/specialist-private-draft.ts, lib/persistence/module-bindings.ts, lib/persistence/migrations/specialist-private-draft.sql, app/api/v1/ai/replies, components/inbox/composer/ReplyReviewPanel.tsx, components/inbox/StaffChat.tsx, app/api/v1/ai/collaboration/route.ts, tests/unit/agrelli/rota-especialista.test.ts
 - Exclusions: supabase, lib/channels, docs, openspec
 - Shared resources: ui:piloto, executor:yasmim-sintetico, pglite:fixture
-- Acceptance: AC-ESPECIALISTA-1/2. Na Inbox, oferecer pedido privado explícito, motivo do encaminhamento, pendências, pausa e retomada sob concessão. Fixar escopo antes do prompt, tratar interrupção e perda de resposta após admissão; provar uma única execução e zero entrega. Repetir AC-RUNTIME-1–4 e o veto do piloto no candidato.
+- Acceptance: AC-ESPECIALISTA-1/2/5. Iniciar desativado. Antes de Jev, da geração e do uso do retorno, exigir no servidor adesão explícita vigente da organização e escopo autorizado. Sem adesão ou após revogação, provar zero classificação e geração para novo pedido e invalidar retornos pendentes. Até qualificar, só admitir o ensaio autorizado em F8.25. Na Inbox, oferecer pedido privado explícito, motivo do encaminhamento, pendências, pausa e retomada sob concessão. Fixar escopo antes do prompt, tratar interrupção e perda de resposta após admissão; provar uma única execução e zero entrega. Estender a revisão de F9.08 para D5: gerar por pedido explícito em projeção e sessão distintas do conselho. Plataforma CRM registra a operação privada própria de D5 na DataPort sob reserva exclusiva. Pelo painel e pela API, recusar entrega da referência D5 vigente e obsoleta antes de criar trabalho. Preservar a operação exclusiva de Yasmim. Repetir AC-RUNTIME-1–4 e o veto do piloto no candidato.
 - Stop: G7 em aberto, ausência de prova do piloto ou impossibilidade de distinguir sessão, versão e geração impedem ativar a seleção.
 - Resume: Registrar a resolução de G7 no desenho e na regra, revalidar as dependências e ensaiar o retorno tardio sem redespacho.
 - RED/GREEN futuros: `TEST_LOAD_LOCAL_ENV=false pnpm exec vitest run tests/unit/agrelli/{rota-especialista,runtime,revisao-piloto}.test.ts`.
@@ -3485,7 +3488,7 @@ Rule readiness: ready
 - Write paths: app/app/ai/agents, app/app/ai/runs, app/api/v1/ai/agents, app/api/v1/ai/runs, tests/unit/agrelli/painel-oc.test.ts, tests/e2e/agrelli/painel-oc.spec.ts
 - Exclusions: supabase, lib/channels, docs, openspec
 - Shared resources: ui:piloto, data:service, pglite:fixture
-- Acceptance: AC-PAINEL-OC-1/2. Conferir no navegador cadastro, diferenças, teste, decisão, suspensão, reversão, indisponibilidade e recarga. Contrastar URL, API e tela aberta após revogação. Nenhuma admissão real.
+- Acceptance: AC-PAINEL-OC-1/2. Conferir no navegador adesão explícita e revogação por organização, cadastro, diferenças, teste, decisão, suspensão, reversão, indisponibilidade e recarga. Contrastar URL, API e tela aberta após revogação. Nenhuma admissão real.
 - Stop: Se a UI permitir contornar a autorização ou confundir simulação e publicação, bloquear a operação.
 - Resume: Revalidar por recurso no servidor e repetir as duas identidades no mesmo candidato.
 - RED/GREEN futuros: `TEST_LOAD_LOCAL_ENV=false pnpm exec vitest run tests/unit/agrelli/painel-oc.test.ts` e, em DEV isolado, `pnpm exec playwright test tests/e2e/agrelli/painel-oc.spec.ts`.
@@ -3509,7 +3512,7 @@ Rule readiness: blocked
 - Write paths: tests/e2e/agrelli/especialistas-privados.spec.ts
 - Exclusions: lib, app, components, workers, docs, openspec
 - Shared resources: ui:piloto, pglite:fixture, executor:yasmim-sintetico
-- Acceptance: AC-ESPECIALISTA-3/4. Do painel à Inbox, comprovar duas intenções, mudança de perfil só no turno seguinte, A/B/A, pausa, reinício, resposta tardia, isolamento e zero trabalho de entrega, despacho e envio. Repetir o piloto D4 no mesmo candidato.
+- Acceptance: AC-ESPECIALISTA-3/4. Limitar a admissão ao ensaio autorizado em DEV, sem ativação regular. Conferir o veto sobre a peça D5 vigente e obsoleta até o receptor controlado. Do painel à Inbox, comprovar duas intenções, mudança de perfil só no turno seguinte, A/B/A, pausa, reinício, resposta tardia, isolamento e zero trabalho de entrega, despacho e envio. Repetir o piloto D4 no mesmo candidato.
 - Stop: G7 aberto, permissões ausentes, divergência de versão ou prova apenas com dublê mantêm a qualificação pendente.
 - Resume: Reconciliar G7 e a instalação, retornar defeitos à tarefa proprietária e repetir o percurso inteiro sob autorização vigente.
 - Prova futura: `pnpm exec playwright test tests/e2e/agrelli/{especialistas-privados,copiloto-privado}.spec.ts` com o alvo DEV isolado conferido antes da execução.

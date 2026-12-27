@@ -42,6 +42,8 @@ Matriz futura de [D5](../../../openspec/changes/consolidar-plataforma-agrelli/de
 
 | Caso sintético | Resultado esperado |
 |---|---|
+| Perfil publicado e operador autorizado, sem adesão ou após revogação da organização | Bloqueio no servidor antes de Jev; zero classificações e gerações. |
+| Conselho e rascunho D5 vigente ou obsoleto | Projeções e sessões distintas; pelo painel e pela API, nenhuma referência privada admite entrega. Conferir a recusa até o receptor. |
 | Matrícula com crédito | Duas intenções; a política de teste prioriza Financeiro e conserva Comercial. Consulta concedida distingue zero de indisponibilidade; nenhum abatimento. |
 | Pedido de humano e simples menção | Controle humano, zero chamadas de classificação e geração. |
 | Empate sem precedência ou resposta incompleta | Abstenção explicada; nenhuma escolha por ordem do catálogo. Nova evidência só permite reavaliação dentro da cota. |

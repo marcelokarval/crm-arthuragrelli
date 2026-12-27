@@ -548,7 +548,7 @@ Scenario ID: AC-AVALIACAO-OC-2
 Rule: BR-ESPECIALISTA
 Decision: blocked
 
-A plataforma SHALL admitir exatamente um especialista OpenCode por turno privado de D5 com vínculo explícito, autoridade vigente, memória isolada e versão conferida. [G7](../../design.md#open-questions) exige decisão operacional e prova da interface pelo responsável. A prova de D4 não habilita outro perfil.
+D5 SHALL admitir um único especialista OpenCode por turno privado, com vínculo, autoridade, memória isolada e versão conferida. O servidor exige adesão explícita vigente da organização antes de Jev, da geração e do uso do retorno. F8.23 inicia desativada. D4 não habilita D5. Após [G7](../../design.md#open-questions), admitir só o ensaio autorizado de F8.25 em DEV até a qualificação, sem ativação regular automática.
 
 #### Scenario: Encaminhamento entre especialistas em turnos diferentes
 
@@ -564,12 +564,19 @@ Scenario ID: AC-ESPECIALISTA-2
 - **WHEN** há duas rotas igualmente aplicáveis, perfil suspenso, permissão insuficiente, perda de resposta ou apenas menção a um especialista em outra rota
 - **THEN** preservar a rota original para a menção; nos demais casos manter revisão humana ou obrigação incerta sob a correlação original. Não despachar novamente nem recorrer ao motor nativo, Hermes, OpenBot ou outra sessão como contingência.
 
+#### Scenario: Organização sem adesão vigente
+
+Scenario ID: AC-ESPECIALISTA-5
+
+- **WHEN** o perfil está publicado e o operador autorizado, mas a organização nunca aderiu ou revogou a adesão
+- **THEN** recusar o turno no servidor antes de Jev, com zero chamadas de classificação e geração. Após revogação, invalidar também o retorno em trânsito.
+
 #### Scenario: Ensaio integrado de dois perfis em DEV
 
 Scenario ID: AC-ESPECIALISTA-3
 
 - **WHEN** o administrador habilita duas revisões para o ensaio autorizado, o operador pede ajuda, recebe uma orientação e pede uma peça revisável na Inbox
-- **THEN** comprovar na interface e nos recibos a decisão da triagem, o especialista único, as lacunas e pendências, o vínculo real da sessão e a separação do rascunho. Conferir o veto de entrega no CRM e no receptor controlado e repetir as rotas anteriores sem mudança de executor.
+- **THEN** comprovar na interface e nos recibos a decisão da triagem, o especialista único, as lacunas e pendências, o vínculo real da sessão e a separação do rascunho. Gerar a peça por pedido explícito em projeção e sessão distintas do conselho. Conferir pelo painel e pela API o veto de entrega da própria referência privada D5, vigente e obsoleta, no CRM e no receptor controlado e repetir as rotas anteriores sem mudança de executor.
 
 #### Scenario: Intervenção durante a geração
 
