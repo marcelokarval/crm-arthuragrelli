@@ -1,7 +1,10 @@
+import { randomUUID } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
 import { test, expect, type Page } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
+import { credenciaisSupabaseDeTeste } from "../../scripts/lib/env-de-teste";
 
 /**
  * RESPONDER "EM CIMA" DE UMA MENSAGEM — pela tela, como o atendente faz.
@@ -26,6 +29,7 @@ import { test, expect, type Page } from "@playwright/test";
  */
 
 interface E2ECreds {
+  org_id: string;
   password: string;
   users: Record<string, { id: string; email: string; role: string }>;
 }
@@ -51,42 +55,72 @@ async function login(page: Page, email: string): Promise<void> {
   await page.waitForURL(/\/app\//);
 }
 
-/**
- * Abre o inbox e entra numa conversa que TENHA mensagens.
- *
- * Devolve `false` quando o ambiente não tem nenhuma — e o caso é pulado em vez
- * de falhar. Um teste que exige dado semeado por outra spec quebra por ordem de
- * execução, não por defeito, e ensina a ignorar o vermelho.
- */
-async function abrirConversaComMensagens(page: Page): Promise<boolean> {
+// Duas conversas identificáveis, inclusive quando a suíte roda sozinha.
+const env = credenciaisSupabaseDeTeste();
+if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(env.url).hostname)) {
+  throw new Error("A prova de citação exige Supabase local descartável.");
+}
+const db = createClient(env.url, env.serviceRole, { auth: { persistSession: false } });
+const org = creds.org_id;
+const canal = randomUUID();
+const conversas = ["Primeira mensagem para citar", "Outra conversa aberta"].map((body) => ({
+  contato: randomUUID(), id: randomUUID(), body,
+}));
+
+test.beforeAll(async () => {
+  await db.from("channel_sessions").insert({
+    organization_id: org, id: canal, waha_session_name: `citacao-${canal}`,
+    webhook_secret_encrypted: "\\x00", status: "WORKING",
+  }).throwOnError();
+  for (const { contato, id, body } of conversas) {
+    await db.from("contacts").insert({ organization_id: org, id: contato, display_name: `Citação ${id.slice(0, 8)}` }).throwOnError();
+    const base = { organization_id: org, channel_session_id: canal, contact_id: contato };
+    const agora = new Date().toISOString();
+    await db.from("conversations").insert({
+      ...base, id, status: "open", assignee_kind: "user", assigned_to_user_id: creds.users.agent!.id,
+      last_inbound_at: agora, last_message_at: agora, last_message_preview: body,
+    }).throwOnError();
+    await db.from("messages").insert({
+      ...base, conversation_id: id, body, sent_at: agora, type: "text",
+      direction: "inbound", status: "delivered", sent_via: "external_device",
+    }).throwOnError();
+  }
+});
+
+test.afterAll(async () => {
+  for (const tabela of ["messages", "conversations"]) {
+    await db.from(tabela).delete().eq("organization_id", org).eq("channel_session_id", canal).throwOnError();
+  }
+  await db.from("contacts").delete().eq("organization_id", org).in("id", conversas.map((c) => c.contato)).throwOnError();
+  await db.from("channel_sessions").delete().eq("organization_id", org).eq("id", canal).throwOnError();
+});
+
+async function abrirConversa(page: Page, conversa: (typeof conversas)[number]) {
+  const item = page.locator(`[data-ui="inbox-list-item"][data-conversation-id="${conversa.id}"]`);
+  await item.click();
+  await expect(item).toHaveAttribute("aria-current", "true");
+  const mensagem = page.getByTestId("chat-thread").getByText(conversa.body, { exact: true });
+  await expect(mensagem).toBeVisible();
+  return mensagem;
+}
+
+async function citar(page: Page) {
+  await login(page, creds.users.agent!.email);
   await page.goto("/app/inbox?filter=all");
-  const bolhas = page.locator("[class*='rounded-2xl']");
-  const primeira = page.locator("li, [role='listitem']").first();
-  if (await primeira.count()) await primeira.click();
-  await expect(bolhas.first())
-    .toBeVisible({ timeout: 8000 })
-    .catch(() => undefined);
-  return (await bolhas.count()) > 0;
+  const mensagem = await abrirConversa(page, conversas[0]!);
+  await mensagem.hover();
+  const responder = page.getByTestId("chat-thread").getByRole("button", { name: "Responder a esta mensagem" });
+  await expect(responder).toHaveCSS("opacity", "1");
+  await responder.click();
+  const cancelar = page.getByRole("button", { name: "Cancelar resposta" });
+  await expect(cancelar).toBeVisible();
+  await expect(cancelar.locator("..")).toContainText(conversas[0]!.body);
+  return cancelar;
 }
 
 test.describe("responder citando", () => {
   test("o botão de responder revela a faixa, e o × a desfaz", async ({ page }) => {
-    await login(page, creds.users.agent!.email);
-    const temMensagens = await abrirConversaComMensagens(page);
-    test.skip(!temMensagens, "ambiente sem conversa com mensagens — nada a citar");
-
-    const responder = page.getByRole("button", { name: /Responder a esta mensagem/i }).first();
-
-    // O botão vive em `opacity-0` até o hover. `toBeVisible` do Playwright
-    // considera opacidade 0 como visível, então o hover é o que prova de
-    // verdade que ele é alcançável — e o clique, que é clicável.
-    await page.locator("[class*='rounded-2xl']").first().hover();
-    await expect(responder).toBeVisible();
-    await responder.click();
-
-    // A faixa aparece acima do campo, com o botão de cancelar.
-    const cancelar = page.getByRole("button", { name: /Cancelar resposta/i });
-    await expect(cancelar).toBeVisible();
+    const cancelar = await citar(page);
     await page.screenshot({
       path: path.join(EVIDENCE, "responder-citando-faixa.png"),
       fullPage: false,
@@ -99,21 +133,12 @@ test.describe("responder citando", () => {
   test("trocar de conversa LIMPA a citação", async ({ page }) => {
     // Sem isto a resposta sairia citando a mensagem de outro cliente — o pior
     // desfecho possível desta feature, e invisível até acontecer com alguém.
-    await login(page, creds.users.agent!.email);
-    const temMensagens = await abrirConversaComMensagens(page);
-    test.skip(!temMensagens, "ambiente sem conversa com mensagens");
-
-    await page.locator("[class*='rounded-2xl']").first().hover();
-    const responder = page.getByRole("button", { name: /Responder a esta mensagem/i }).first();
-    await responder.click();
-    await expect(page.getByRole("button", { name: /Cancelar resposta/i })).toBeVisible();
-
-    // Volta para a lista e entra em OUTRA conversa.
-    await page.goto("/app/inbox?filter=all");
-    await page.waitForTimeout(1200);
+    const cancelar = await citar(page);
+    // Troca na mesma tela, sem recarregar e perder o estado do compositor.
+    await abrirConversa(page, conversas[1]!);
 
     await expect(
-      page.getByRole("button", { name: /Cancelar resposta/i }),
+      cancelar,
       "a citação sobreviveu à troca de conversa",
     ).toHaveCount(0);
   });

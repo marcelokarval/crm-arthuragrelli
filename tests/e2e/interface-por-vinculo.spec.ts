@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { test, expect, type Page } from "@playwright/test";
 import { credenciaisSupabaseDeTeste } from "../../scripts/lib/env-de-teste";
+import { expandirModulo, sidebar as nav } from "./helpers/navegacao";
 const credentials = credenciaisSupabaseDeTeste();
 const db = createClient(credentials.url, credentials.serviceRole, {
   auth: { persistSession: false },
@@ -16,7 +17,6 @@ async function login(page: Page, email: string) {
   await page.getByRole("button", { name: /entrar/i }).click();
   await page.waitForURL(/\/app\//, { timeout: 60_000 });
 }
-const nav = (page: Page) => page.getByRole("navigation", { name: "Navegação principal" });
 async function customize(page: Page, email: string, only?: string) {
   await page.getByRole("button", { name: `Interface de ${email}`, exact: true }).click();
   const dialog = page.getByRole("dialog");
@@ -95,12 +95,15 @@ test("interface por membro atualiza ao vivo, preserva formulário e convite apli
     await member.goto("/app/settings/profile");
     await member.getByLabel("Nome completo").fill("Rascunho não salvo");
     await login(other, emails[2]!);
+    await expandirModulo(member, "Atendimento");
+    await expandirModulo(other, "Atendimento");
     await expect(nav(member).getByRole("link", { name: "Radar", exact: true })).toBeVisible();
     const framesBefore = realtime.length;
     await customize(page, emails[1]!);
     // Evento real precisa chegar; polling não pode aprovar a observação em tempo real.
     await expect.poll(() => realtime.length, { timeout: 15_000 }).toBeGreaterThan(framesBefore);
-    await expect(nav(member).getByRole("link", { name: "Radar", exact: true })).toHaveCount(0);
+    await expect(nav(member).locator('a[href="/app/radar"]')).toHaveCount(0);
+    await expect(nav(member).getByRole("link", { name: "Inbox", exact: true })).toBeVisible();
     await expect(nav(other).getByRole("link", { name: "Radar", exact: true })).toBeVisible();
     await expect(member.getByLabel("Nome completo")).toHaveValue("Rascunho não salvo");
     expect(member.url()).toContain("/app/settings/profile");
@@ -118,12 +121,14 @@ test("interface por membro atualiza ao vivo, preserva formulário e convite apli
     await expect(member.getByRole("heading", { name: /Radar/ }).first()).toBeVisible();
     await member.goto("/app/settings/profile");
     await customize(page, emails[1]!, "Produtos");
-    await expect(nav(member).getByRole("link", { name: "Inbox", exact: true })).toHaveCount(0);
+    await expect(nav(member).locator('a[href="/app/inbox"]')).toHaveCount(0);
+    await expect(nav(member).locator('a[href="/app/products"]')).toHaveCount(1);
     await member.goto("/app");
     await member.waitForURL("**/app/products");
-    await nav(member).getByRole("link", { name: "Ver tudo em CRM" }).click();
-    await expect(member.getByRole("link", { name: /Produtos/ }).last()).toBeVisible();
-    await expect(member.getByRole("link", { name: /Contatos/ })).toHaveCount(0);
+    await nav(member).getByRole("link", { name: "Comercial", exact: true }).click();
+    await expect(member).toHaveURL(/\/app\/crm$/);
+    await expect(member.getByRole("main").getByRole("link", { name: /Produtos/ })).toBeVisible();
+    await expect(member.locator('a[href="/app/contacts"]')).toHaveCount(0);
     await member.keyboard.press("ControlOrMeta+k");
     await expect(member.getByRole("option").filter({ hasText: "Produtos" })).toBeVisible();
     await expect(member.getByRole("option").filter({ hasText: "Inbox" })).toHaveCount(0);
@@ -132,7 +137,8 @@ test("interface por membro atualiza ao vivo, preserva formulário e convite apli
     await member.screenshot({ path: `${evidence}/interface-hub-only.png` });
     await member.setViewportSize({ width: 390, height: 844 });
     await member.getByRole("button", { name: "Abrir navegação" }).click();
-    await expect(member.getByRole("link", { name: "Ver tudo em CRM" }).last()).toBeVisible();
+    const comercial = await expandirModulo(member, "Comercial");
+    await expect(comercial.getByRole("link", { name: "Produtos", exact: true })).toBeVisible();
     expect(
       await member.evaluate(
         () => document.body.scrollWidth <= document.documentElement.clientWidth + 1,
@@ -154,7 +160,7 @@ test("interface por membro atualiza ao vivo, preserva formulário e convite apli
     await guest.goto(link);
     await guest.getByRole("button", { name: /aceitar/i }).click();
     await guest.waitForURL("**/app/tasks");
-    await expect(nav(guest).getByRole("link", { name: "Inbox", exact: true })).toHaveCount(0);
+    await expect(nav(guest).locator('a[href="/app/inbox"]')).toHaveCount(0);
     await expect(nav(guest).getByRole("link", { name: "Tarefas", exact: true })).toBeVisible();
     await expect(guest.getByRole("heading", { name: "Tarefas", exact: true })).toBeVisible();
     await expect(guest.getByText("Nenhuma tarefa por aqui", { exact: true })).toBeVisible();

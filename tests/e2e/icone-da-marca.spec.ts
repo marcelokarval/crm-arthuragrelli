@@ -39,13 +39,17 @@ test.describe("o ícone e o título carregam a marca da instalação", () => {
     page,
   }) => {
     await page.goto("/login");
-    const href = await page
-      .locator('link[rel~="icon"]')
-      .first()
-      .getAttribute("href");
-    expect(href, "nenhum <link rel=icon> no <head>").toBeTruthy();
-    // `/icon` com ou sem query de cache-busting do Next.
-    expect(new URL(href ?? "", "http://x").pathname).toBe("/icon");
+    for (const size of [16, 32, 48, 64]) {
+      // O cliente acrescenta outro ícone 32x32 para o tema após hidratar.
+      const icon = page.locator(`head link[rel~="icon"][sizes="${size}x${size}"][type="image/png"]:not([data-ui="theme-favicon"])`);
+      await expect(icon).toHaveAttribute("href", new RegExp(`^/brand-icon/${size}\\?v=agx-03a-\\d+$`));
+      const res = await page.request.get((await icon.getAttribute("href"))!, { maxRedirects: 0 });
+      expect(res.status()).toBe(200);
+      expect(res.headers()["content-type"]).toMatch(/^image\/png/);
+      const png = await res.body();
+      expect([...png.subarray(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47]);
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([size, size]);
+    }
   });
 
   test("o título da aba herda a marca resolvida, e é a MESMA que a tela mostra", async ({

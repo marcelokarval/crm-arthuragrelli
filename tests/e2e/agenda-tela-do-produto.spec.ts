@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { lerCreds, loginComoAdmin } from "./helpers/login-admin";
+import { expandirModulo } from "./helpers/navegacao";
 
 /**
  * A PROVA NA TELA DO PRODUTO — e ela existe porque a outra estava na tela errada.
@@ -39,7 +40,8 @@ test.describe("a Agenda como o dono do produto a usa", () => {
     await page.goto("/app");
     // O item vive no grupo "Atendimento", junto do Inbox — decisão registrada
     // no `registry.ts`: a Agenda é onde o dia acontece, não onde se configura.
-    const item = page.getByRole("link", { name: "Agenda", exact: true }).first();
+    const atendimento = await expandirModulo(page, "Atendimento");
+    const item = atendimento.getByRole("link", { name: "Agenda", exact: true });
     await expect(item).toBeVisible({ timeout: ESPERA });
     await item.click();
 
@@ -195,8 +197,11 @@ test.describe("a Agenda como o dono do produto a usa", () => {
     const cartoes = () => page.getByTestId("grade-da-agenda").getByRole("button", { name: /\d{2}:\d{2} às \d{2}:\d{2}/ });
     const todos = await cartoes().count();
 
-    const primeira = filtro.getByRole("button").first();
-    await primeira.click();
+    await expect(filtro).toHaveAttribute("data-isolada", "todos");
+    const primeira = filtro.getByTestId(/^botao-pessoa-/).first();
+    const id = (await primeira.getAttribute("data-testid"))!.slice("botao-pessoa-".length);
+    await primeira.click({ timeout: ESPERA });
+    await expect(filtro).toHaveAttribute("data-isolada", id);
     const isolado = await cartoes().count();
     expect(
       isolado,
@@ -207,7 +212,9 @@ test.describe("a Agenda como o dono do produto a usa", () => {
       "true",
     );
 
-    await page.getByTestId("botao-todos").click();
+    await filtro.getByTestId("botao-todos").click({ timeout: ESPERA });
+    await expect(filtro).toHaveAttribute("data-isolada", "todos");
+    await expect(primeira).toHaveAttribute("aria-pressed", "false");
     await expect
       .poll(() => cartoes().count(), { message: "\"Todos\" não desfez o isolamento" })
       .toBe(todos);

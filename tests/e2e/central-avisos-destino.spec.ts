@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { test, expect, type Page, type TestInfo } from "@playwright/test";
 import { credenciaisSupabaseDeTeste } from "../../scripts/lib/env-de-teste";
+import { sidebar } from "./helpers/navegacao";
 const credentials = credenciaisSupabaseDeTeste();
 const db = createClient(credentials.url, credentials.serviceRole, { auth: { persistSession: false } });
 const password = `Local-${randomUUID()}!`;
@@ -88,8 +89,9 @@ test("agent abre contexto, volta ainda aberto, resolve e reabre; RLS e menu ocul
   test.setTimeout(180_000);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await login(page, "agent"); await central(page);
-  const navigation = page.getByRole("navigation", { name: "Navegação principal" });
-  await expect(navigation.getByRole("link", { name: "Inbox", exact: true })).toHaveCount(0);
+  const navigation = sidebar(page);
+  await expect(navigation.locator('a[href="/app/ai/inbox"]')).toBeVisible();
+  await expect(navigation.locator('a[href="/app/inbox"]')).toHaveCount(0);
   for (const prefix of ["Conversa", "Negócio"]) {
     await expect(row(page, `${prefix} própria`).getByRole("link")).toBeVisible();
     await expect(row(page, `${prefix} sem responsável`).getByRole("link")).toBeVisible();
