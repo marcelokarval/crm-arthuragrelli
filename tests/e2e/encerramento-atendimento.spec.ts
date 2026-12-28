@@ -37,11 +37,17 @@ async function insert(table: string, values: Record<string, unknown>) {
  * flakinesses: é o mesmo defeito de espera, e é a SEGUNDA vez que esta classe
  * morde este repositório.
  *
- * O conserto NÃO relaxa asserção nenhuma — nenhum timeout foi aumentado. Ele
- * apenas espera o que é determinístico (a URL final) antes de começar a medir.
+ * A URL final ainda precede a consulta do resumo. Aguardar também a resposta
+ * do contato desta conversa antes de conferir o conteúdo da terceira coluna.
  */
-async function abrirConversa(page: Page, conversation: string): Promise<void> {
-  await page.goto(`/app/inbox/${conversation}`);
+async function abrirConversa(page: Page, conversation: string, contact: string, recarregar = false): Promise<void> {
+  const [resumo] = await Promise.all([
+    page.waitForResponse((r) => new URL(r.url()).pathname === `/api/v1/contacts/${contact}/crm-summary`
+      && r.request().method() === "GET", { timeout: 30_000 }),
+    recarregar ? page.reload() : page.goto(`/app/inbox/${conversation}`),
+  ]);
+  expect(resumo.status()).toBe(200);
+  await resumo.finished();
   await page.waitForURL(new RegExp(`/app/inbox\\?id=${conversation}`));
 }
 
@@ -165,7 +171,7 @@ test("fechar canal preserva demanda, desfecho explícito e nova entrada volta à
     await page.getByLabel(/senha/i).fill(password);
     await page.getByRole("button", { name: /entrar/i }).click();
     await page.waitForURL(/\/app(?:\/|$)/);
-    await abrirConversa(page, conversation);
+    await abrirConversa(page, conversation, contact);
     const panel = page.getByTestId("inbox-demandas");
     await expect(panel.getByText("Demanda vigente neste canal")).toBeVisible();
     await expect(page.getByTestId("inbox-memoria")).toContainText("Preferência de horário");
@@ -247,11 +253,11 @@ test("fechar canal preserva demanda, desfecho explícito e nova entrada volta à
     await expect(page.getByRole("heading", { name: "Central de avisos" })).toBeVisible();
     await expect(page.getByTestId("inbox-item")).toContainText("Resposta registrada; atendimento mudou");
     await page.screenshot({ path: `${evidence}/task4-caso-obsoleto-aviso.png`, fullPage: true });
-    await abrirConversa(page, conversation);
+    await abrirConversa(page, conversation, contact);
     await expect(page.getByTestId("inbox-memoria")).toContainText("Histórico encerrado");
     const language = await db.auth.admin.updateUserById(user, { user_metadata: { locale: "es" } });
     if (language.error) throw language.error;
-    await page.reload();
+    await abrirConversa(page, conversation, contact, true);
     await expect(page.getByTestId("inbox-memoria")).toContainText("Historial cerrado — sin tareas pendientes");
     await expect(page.getByTestId("inbox-memoria")).toContainText("Resuelta");
     await page.screenshot({ path: `${evidence}/task4-historico-es.png`, fullPage: true });

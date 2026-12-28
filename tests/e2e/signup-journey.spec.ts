@@ -38,13 +38,15 @@ test("criar conta: signup → e-mail de confirmação → onboarding → re-logi
 
   // 3. Abre o e-mail real no Mailpit e segue o link
   const html = await waitForEmail(email, "Confirme seu e-mail");
-  const link = extractAuthConfirmLink(html, baseURL!);
+  const link = extractAuthConfirmLink(html, baseURL!, "signup");
   await page.goto(link);
 
   // 4. Autenticado no onboarding — tenant provisionado
   await expect(page).toHaveURL(/\/onboarding\/welcome/);
-  await expect(page.getByText("Boas-vindas ao DeskcommCRM")).toBeVisible();
-  await expect(page.getByText("Loja E2E Signup")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Boas-vindas ao AGX Media", exact: true })).toBeVisible();
+  const empresa = page.getByLabel("Como se chama o seu negócio?", { exact: true });
+  await expect(empresa).toBeVisible();
+  await expect(empresa).toHaveValue("Loja E2E Signup");
 
   // 5. Sai (limpa sessão) e entra de novo com as credenciais criadas
   await context.clearCookies();

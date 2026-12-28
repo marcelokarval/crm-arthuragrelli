@@ -48,6 +48,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 
 import { carregarEnvLocal } from "../../scripts/lib/env-de-teste";
+import { expandirModulo } from "./helpers/navegacao";
 
 const CREDS_PATH = path.join(process.cwd(), ".e2e-creds.json");
 const EVIDENCIA =
@@ -85,7 +86,9 @@ async function login(page: Page, email: string, senha: string): Promise<void> {
   await page.locator("#email").fill(email);
   await page.locator("#password").fill(senha);
   await page.getByRole("button", { name: /entrar/i }).click();
-  await page.waitForURL(/\/app/, { timeout: 60_000 });
+  // /app ainda redireciona para a home do vínculo. Essa troca de rota
+  // reabre o módulo ativo e pode fechar Jornada entre a expansão e o clique.
+  await page.waitForURL((url) => /^\/app\/.+/.test(url.pathname), { timeout: 60_000 });
 }
 
 async function captura(page: Page, nome: string): Promise<void> {
@@ -282,25 +285,13 @@ test.describe("Relatório de atividades — o período, pela tela", () => {
 
     await login(page, creds.users.manager!.email, creds.password);
 
-    const sidebar = page.getByRole("navigation", { name: "Navegação principal" });
-    const item = sidebar.getByRole("link", { name: "Atividades", exact: true });
+    const jornada = await expandirModulo(page, "Jornada");
+    const grupo = jornada.getByRole("region", { name: "Análise", exact: true });
+    const item = grupo.getByRole("link", { name: "Atividades", exact: true });
     await expect(item, "tela sem porta é tela que só existe para quem digita a URL").toBeVisible({
       timeout: 30_000,
     });
     expect(await item.getAttribute("href")).toBe("/app/activities");
-
-    // O grupo importa: "Atividades" é irmã de Desempenho e Audit Log, não de
-    // Inbox. Ir parar no grupo errado é a diferença entre achar e caçar.
-    const grupo = await item.evaluate((a) => {
-      let el: Element | null = a;
-      while (el && el.previousElementSibling === null) el = el.parentElement;
-      // sobe até achar o cabeçalho de grupo mais próximo acima
-      const titulos = [...document.querySelectorAll('nav[aria-label="Navegação principal"] h2')];
-      const y = a.getBoundingClientRect().top;
-      const acima = titulos.filter((h) => h.getBoundingClientRect().top < y);
-      return (acima[acima.length - 1]?.textContent ?? "").trim();
-    });
-    expect(grupo, "Atividades pertence ao grupo Análise").toMatch(/an[áa]lise/i);
 
     await item.click();
     await page.waitForURL(/\/app\/activities/, { timeout: 30_000 });
@@ -434,8 +425,8 @@ test.describe("Relatório de atividades — o período, pela tela", () => {
     // A porta aparece para viewer — o item não declara `minRole`, e o piso da
     // rota é `viewer` de propósito: um piso mais alto esconderia da pessoa as
     // atividades dela mesma.
-    const sidebar = page.getByRole("navigation", { name: "Navegação principal" });
-    await expect(sidebar.getByRole("link", { name: "Atividades", exact: true })).toBeVisible({
+    const jornada = await expandirModulo(page, "Jornada");
+    await expect(jornada.getByRole("link", { name: "Atividades", exact: true })).toBeVisible({
       timeout: 30_000,
     });
 

@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
  * Colar imagem no composer (Ctrl/Cmd+V), padrão WhatsApp.
@@ -108,6 +108,17 @@ describe("Composer — colar imagem", () => {
   beforeEach(() => {
     uploadMock.mockClear();
     sendMock.mockClear();
+  });
+
+  afterEach(async () => {
+    const dialogo = screen.queryByRole("dialog");
+    if (!dialogo) return;
+    // O FocusScope do Radix dispara o evento em um timer após a desmontagem.
+    // Se o jsdom já fechou, o CustomEvent do Node é incompatível com o diálogo.
+    const focoLiberado = vi.fn();
+    dialogo.addEventListener("focusScope.autoFocusOnUnmount", focoLiberado, { once: true });
+    cleanup();
+    await waitFor(() => expect(focoLiberado).toHaveBeenCalledOnce());
   });
 
   it("colar imagem abre o preview e enviar dispara upload + send", async () => {

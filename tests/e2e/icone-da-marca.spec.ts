@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 
+import { PNG_AGX } from "@/lib/branding/icone-agx-assets";
+
 /**
  * A aba do navegador — o único pedaço da marca que aparece em TODA tela,
  * inclusive antes de existir sessão, e o único que nenhum teste vigiava.
@@ -39,13 +41,36 @@ test.describe("o ícone e o título carregam a marca da instalação", () => {
     page,
   }) => {
     await page.goto("/login");
-    const href = await page
-      .locator('link[rel~="icon"]')
-      .first()
-      .getAttribute("href");
-    expect(href, "nenhum <link rel=icon> no <head>").toBeTruthy();
-    // `/icon` com ou sem query de cache-busting do Next.
-    expect(new URL(href ?? "", "http://x").pathname).toBe("/icon");
+    for (const size of [16, 32, 48, 64]) {
+      // O cliente acrescenta outro ícone 32x32 para o tema após hidratar.
+      const icon = page.locator(`head link[rel~="icon"][sizes="${size}x${size}"][type="image/png"]:not([data-ui="theme-favicon"])`);
+      await expect(icon).toHaveAttribute("href", new RegExp(`^/brand-icon/${size}\\?v=agx-03a-\\d+$`));
+      const res = await page.request.get((await icon.getAttribute("href"))!, { maxRedirects: 0 });
+      expect(res.status()).toBe(200);
+      expect(res.headers()["content-type"]).toMatch(/^image\/png/);
+      const png = await res.body();
+      expect([...png.subarray(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47]);
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([size, size]);
+    }
+  });
+
+  test("a aba acompanha o tema do sistema com um único favicon AGX 03A", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/login");
+    const icon = page.locator('head link[data-ui="theme-favicon"]');
+    for (const theme of ["light", "dark", "light"] as const) {
+      await page.emulateMedia({ colorScheme: theme });
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await expect(icon).toHaveCount(1);
+      await expect(icon).toHaveAttribute("rel", "icon");
+      await expect(icon).toHaveAttribute("href", new RegExp(`/brand-icon/32\\?theme=${theme}&v=agx-03a-\\d+$`));
+      const href = new URL((await icon.getAttribute("href"))!, page.url());
+      expect(href.origin).toBe(new URL(page.url()).origin);
+      const res = await page.request.get(href.href, { maxRedirects: 0 });
+      expect(res.status()).toBe(200);
+      expect(res.headers()["content-type"]).toMatch(/^image\/png/);
+      expect((await res.body()).equals(Buffer.from(PNG_AGX[theme][32], "base64"))).toBe(true);
+    }
   });
 
   test("o título da aba herda a marca resolvida, e é a MESMA que a tela mostra", async ({

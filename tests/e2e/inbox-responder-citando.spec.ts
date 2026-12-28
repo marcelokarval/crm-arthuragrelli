@@ -1,7 +1,9 @@
-import * as fs from "node:fs";
+import { randomUUID } from "node:crypto";
 import * as path from "node:path";
 
 import { test, expect, type Page } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
+import { credenciaisSupabaseDeTeste } from "../../scripts/lib/env-de-teste";
 
 /**
  * RESPONDER "EM CIMA" DE UMA MENSAGEM — pela tela, como o atendente faz.
@@ -25,13 +27,8 @@ import { test, expect, type Page } from "@playwright/test";
  * adapter, e o teste de tela não deve fingir que mede isso.
  */
 
-interface E2ECreds {
-  password: string;
-  users: Record<string, { id: string; email: string; role: string }>;
-}
-
-const CREDS_PATH = path.join(process.cwd(), ".e2e-creds.json");
-const creds = JSON.parse(fs.readFileSync(CREDS_PATH, "utf8")) as E2ECreds;
+const email = `citacao-${randomUUID()}@invariant.test`;
+const password = `Local-${randomUUID()}!`;
 const EVIDENCE = path.join(process.cwd(), ".superpowers/evidence");
 
 /**
@@ -43,50 +40,104 @@ const EVIDENCE = path.join(process.cwd(), ".superpowers/evidence");
  * armadilha já pegou gente antes. As demais specs de inbox usam `agent`, que
  * tem o acesso que estes casos precisam.
  */
-async function login(page: Page, email: string): Promise<void> {
+async function login(page: Page): Promise<void> {
   await page.goto("/login");
   await page.locator("#email").fill(email);
-  await page.locator("#password").fill(creds.password);
+  await page.locator("#password").fill(password);
   await page.getByRole("button", { name: /entrar/i }).click();
   await page.waitForURL(/\/app\//);
 }
 
-/**
- * Abre o inbox e entra numa conversa que TENHA mensagens.
- *
- * Devolve `false` quando o ambiente não tem nenhuma — e o caso é pulado em vez
- * de falhar. Um teste que exige dado semeado por outra spec quebra por ordem de
- * execução, não por defeito, e ensina a ignorar o vermelho.
- */
-async function abrirConversaComMensagens(page: Page): Promise<boolean> {
+// Duas conversas identificáveis, inclusive quando a suíte roda sozinha.
+const env = credenciaisSupabaseDeTeste();
+if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(env.url).hostname)) {
+  throw new Error("A prova de citação exige Supabase local descartável.");
+}
+const db = createClient(env.url, env.serviceRole, { auth: { persistSession: false } });
+let org: string | undefined;
+let agente: string | undefined;
+const canal = randomUUID();
+const conversas = ["Primeira mensagem para citar", "Outra conversa aberta"].map((body) => ({
+  contato: randomUUID(), id: randomUUID(), body,
+}));
+
+test.beforeAll(async () => {
+  // Uma organização própria também isola os eventos gerados pelos triggers.
+  const conta = await db.auth.admin.createUser({ email, password, email_confirm: true });
+  if (conta.error) throw conta.error;
+  agente = conta.data.user.id;
+  const empresa = await db.from("organizations").insert({
+    slug: `citacao-${canal}`, display_name: "Citação local", legal_name: "Citação local",
+    onboarded_at: new Date().toISOString(),
+  }).select("id").single().throwOnError();
+  org = empresa.data.id;
+  await db.from("user_organizations").insert({
+    organization_id: org, user_id: agente, role: "agent", accepted_at: new Date().toISOString(),
+  }).throwOnError();
+  await db.from("channel_sessions").insert({
+    organization_id: org, id: canal, waha_session_name: `citacao-${canal}`,
+    webhook_secret_encrypted: "\\x00", status: "WORKING",
+  }).throwOnError();
+  for (const { contato, id, body } of conversas) {
+    await db.from("contacts").insert({ organization_id: org, id: contato, display_name: `Citação ${id.slice(0, 8)}` }).throwOnError();
+    const base = { organization_id: org, channel_session_id: canal, contact_id: contato };
+    const agora = new Date().toISOString();
+    await db.from("conversations").insert({
+      ...base, id, status: "open", assignee_kind: "user", assigned_to_user_id: agente,
+      last_inbound_at: agora, last_message_at: agora, last_message_preview: body,
+    }).throwOnError();
+    await db.from("messages").insert({
+      ...base, conversation_id: id, body, sent_at: agora, type: "text",
+      direction: "inbound", status: "delivered", sent_via: "external_device",
+    }).throwOnError();
+  }
+  const eventos = await db.from("event_log").select("id", { count: "exact", head: true })
+    .eq("organization_id", org).eq("event_type", "message.received").throwOnError();
+  expect(eventos.count).toBe(conversas.length);
+});
+
+test.afterAll(async () => {
+  try {
+    if (org) {
+      await db.from("organizations").delete().eq("id", org).select("id").single().throwOnError();
+      const restantes = await db.from("event_log").select("id", { count: "exact", head: true })
+        .eq("organization_id", org).throwOnError();
+      expect(restantes.count).toBe(0);
+    }
+  } finally {
+    if (agente) {
+      const { error } = await db.auth.admin.deleteUser(agente);
+      if (error) throw error;
+    }
+  }
+});
+
+async function abrirConversa(page: Page, conversa: (typeof conversas)[number]) {
+  const item = page.locator(`[data-ui="inbox-list-item"][data-conversation-id="${conversa.id}"]`);
+  await item.click();
+  await expect(item).toHaveAttribute("aria-current", "true");
+  const mensagem = page.getByTestId("chat-thread").getByText(conversa.body, { exact: true });
+  await expect(mensagem).toBeVisible();
+  return mensagem;
+}
+
+async function citar(page: Page) {
+  await login(page);
   await page.goto("/app/inbox?filter=all");
-  const bolhas = page.locator("[class*='rounded-2xl']");
-  const primeira = page.locator("li, [role='listitem']").first();
-  if (await primeira.count()) await primeira.click();
-  await expect(bolhas.first())
-    .toBeVisible({ timeout: 8000 })
-    .catch(() => undefined);
-  return (await bolhas.count()) > 0;
+  const mensagem = await abrirConversa(page, conversas[0]!);
+  await mensagem.hover();
+  const responder = page.getByTestId("chat-thread").getByRole("button", { name: "Responder a esta mensagem" });
+  await expect(responder).toHaveCSS("opacity", "1");
+  await responder.click();
+  const cancelar = page.getByRole("button", { name: "Cancelar resposta" });
+  await expect(cancelar).toBeVisible();
+  await expect(cancelar.locator("..")).toContainText(conversas[0]!.body);
+  return cancelar;
 }
 
 test.describe("responder citando", () => {
   test("o botão de responder revela a faixa, e o × a desfaz", async ({ page }) => {
-    await login(page, creds.users.agent!.email);
-    const temMensagens = await abrirConversaComMensagens(page);
-    test.skip(!temMensagens, "ambiente sem conversa com mensagens — nada a citar");
-
-    const responder = page.getByRole("button", { name: /Responder a esta mensagem/i }).first();
-
-    // O botão vive em `opacity-0` até o hover. `toBeVisible` do Playwright
-    // considera opacidade 0 como visível, então o hover é o que prova de
-    // verdade que ele é alcançável — e o clique, que é clicável.
-    await page.locator("[class*='rounded-2xl']").first().hover();
-    await expect(responder).toBeVisible();
-    await responder.click();
-
-    // A faixa aparece acima do campo, com o botão de cancelar.
-    const cancelar = page.getByRole("button", { name: /Cancelar resposta/i });
-    await expect(cancelar).toBeVisible();
+    const cancelar = await citar(page);
     await page.screenshot({
       path: path.join(EVIDENCE, "responder-citando-faixa.png"),
       fullPage: false,
@@ -99,21 +150,12 @@ test.describe("responder citando", () => {
   test("trocar de conversa LIMPA a citação", async ({ page }) => {
     // Sem isto a resposta sairia citando a mensagem de outro cliente — o pior
     // desfecho possível desta feature, e invisível até acontecer com alguém.
-    await login(page, creds.users.agent!.email);
-    const temMensagens = await abrirConversaComMensagens(page);
-    test.skip(!temMensagens, "ambiente sem conversa com mensagens");
-
-    await page.locator("[class*='rounded-2xl']").first().hover();
-    const responder = page.getByRole("button", { name: /Responder a esta mensagem/i }).first();
-    await responder.click();
-    await expect(page.getByRole("button", { name: /Cancelar resposta/i })).toBeVisible();
-
-    // Volta para a lista e entra em OUTRA conversa.
-    await page.goto("/app/inbox?filter=all");
-    await page.waitForTimeout(1200);
+    const cancelar = await citar(page);
+    // Troca na mesma tela, sem recarregar e perder o estado do compositor.
+    await abrirConversa(page, conversas[1]!);
 
     await expect(
-      page.getByRole("button", { name: /Cancelar resposta/i }),
+      cancelar,
       "a citação sobreviveu à troca de conversa",
     ).toHaveCount(0);
   });
