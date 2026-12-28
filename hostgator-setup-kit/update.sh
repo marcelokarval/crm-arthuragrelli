@@ -174,7 +174,7 @@ if [ -f supabase/baseline.sql ]; then
   if [ -n "$unexpected" ]; then
     c_ylw "⚠ Apareceram avisos no banco que NÃO são os esperados:"
     printf '%s\n' "$unexpected" | head -20
-    c_ylw "  O app pode ainda funcionar. Se algo estiver errado, restaure o backup (restore.sh)."
+    c_ylw "  Suspenda a atualização. Se necessário, restaure o backup em banco vazio e isolado (restore.sh)."
     case "$unexpected" in
       *permission\ denied*|*must\ be\ owner*|*permissão\ negada*)
         c_ylw "  Os erros são de PERMISSÃO: a conexão do .env não é o dono do banco. Num Supabase"

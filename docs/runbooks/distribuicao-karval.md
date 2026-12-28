@@ -26,7 +26,7 @@ Se a VPS usa o kit DeskcommCRM, **não execute o atualizador instalado nem peça
 
 1. Obtenha autorização de migração e uma janela de manutenção. Suspenda o agendamento de atualizações no host durante toda a janela, inclusive se o kit recriar a entrada de cron. Confirme que não existe operação em andamento. Registre o SHA anterior, a origem Git, os perfis, o proxy, o nome do projeto Compose, os volumes e os digests. Guarde uma cópia protegida do `.env` e um backup restaurável do banco e das sessões ativas.
 2. Na **raiz da instalação existente**, preserve o diretório e o projeto Compose. Verifique se os arquivos rastreados estão sem alterações, inclusive no índice. Preserve os arquivos operacionais locais, como `.update.lock` e `.deskcomm-site-url-avisado`. Em caso de colisão no checkout, interrompa a migração sem forçar a troca nem apagar arquivos. Confirme que `origin` aponta para `https://github.com/marcelokarval/crm-arthuragrelli.git`. Se precisar trocar a origem, preserve a anterior e faça a troca no escopo da migração aprovada. Interrompa se houver tags conflitantes ou histórico divergente. Confirme o acesso ao GHCR, os três digests da versão e a compatibilidade do schema. Revise `COMPOSE_PROFILES` e o DSN antes da troca.
-3. Use a tag e o SHA completo aprovados na release privada. O bloco abaixo seleciona o próprio kit Karval antes de executar qualquer script que altere o banco. Substitua os dois valores e execute em Bash na raiz verificada:
+3. Use a tag e o SHA completo aprovados na release Karval. O bloco abaixo seleciona o próprio kit Karval antes de executar qualquer script que altere o banco. Substitua os dois valores e execute em Bash na raiz verificada:
 
 ```bash
 (
@@ -45,11 +45,11 @@ Se a VPS usa o kit DeskcommCRM, **não execute o atualizador instalado nem peça
 )
 ```
 
-4. Em clone raso, complete a história da origem privada antes da verificação de ancestralidade. Se uma verificação falhar, pare e reconcilie a origem, a tag e o checkout antes de repetir. Se o checkout já mudou, mantenha o cron suspenso e não execute `compose up` com os pins antigos. Após sucesso, confira no `.env` e no Compose as três referências numéricas Karval, os IDs em execução, os volumes, o domínio e a saúde. Só então retome os agendamentos autorizados.
+4. Em clone raso, complete a história da origem Karval antes da verificação de ancestralidade. Se uma verificação falhar, pare e reconcilie a origem, a tag e o checkout antes de repetir. Se o checkout já mudou, mantenha o cron suspenso e não execute `compose up` com os pins antigos. Após sucesso, confira no `.env` e no Compose as três referências numéricas Karval, os IDs em execução, os volumes, o domínio e a saúde. Só então retome os agendamentos autorizados.
 
 ## Operação e reversão
 
-Deploy exige autorização separada. Acesse o Git privado e autentique o Docker em `ghcr.io` com leitura de pacotes. Confira a origem do clone e os overrides existentes antes de qualquer atualização: valores explícitos prevalecem sobre os defaults `:stable`. Fixe `X.Y.Z` nos três serviços com política `missing` e valide `docker compose -f docker-compose.prod.yml config --images`. Preserve o projeto Compose, volumes e configuração do proxy. Com Traefik, inclua também `-f docker-compose.traefik.yml` em todas as operações. O override `docker-compose.build.yml` é exclusivo para builds locais `:local`.
+Deploy exige autorização separada. O repositório Git é público. Autentique o Docker em `ghcr.io` com leitura dos pacotes privados. Confira a origem do clone e os overrides existentes antes de qualquer atualização: valores explícitos prevalecem sobre os defaults `:stable`. Fixe `X.Y.Z` nos três serviços com política `missing` e valide `docker compose -f docker-compose.prod.yml config --images`. Preserve o projeto Compose, volumes e configuração do proxy. Com Traefik, inclua também `-f docker-compose.traefik.yml` em todas as operações. O override `docker-compose.build.yml` é exclusivo para builds locais `:local`.
 
 Guarde o SHA, os digests anteriores e um backup restaurável antes de alterar a instalação. Confira versão, saúde dos três serviços e domínio após implantação. Em falha, suspenda a atualização e recoloque o conjunto anterior somente se o schema continuar compatível; se necessário, restaure o backup em procedimento autorizado. Nunca remova os volumes para reverter uma versão.
 
@@ -62,3 +62,11 @@ O instalador aceita um pin numérico explícito ou resolve `stable` para a maior
 O atualizador interrompe a operação se o download ou o backup falhar. Corrija a causa e repita com a mesma versão aprovada. Mantenha o backup habilitado durante a migração.
 
 A fonte Inter vem de `@fontsource-variable/inter` fixada no lockfile, com a licença original em `public/inter-OFL.txt`. Ao trocar a versão, confira a licença e os intervalos Unicode do CSS. Outras famílias ainda usam `next/font/google` no build.
+
+## Restaurar o banco
+
+1. Preserve a instalação e o banco de origem. Use uma cópia isolada do kit e um destino vazio, com papéis e extensões compatíveis. Confira a conexão de schema efetiva (`SUPABASE_DB_ADMIN_URL`, ou `SUPABASE_DB_URL` na ausência dela) sem expor a senha. O endereço público da aplicação pode apontar para outro destino.
+2. Use somente o dump confiável gerado pelo `backup.sh`. Reserve em `TMPDIR` espaço privado para o SQL descompactado. Execute `bash hostgator-setup-kit/restore.sh backups/db-AAAAMMDD-HHMMSS.sql.gz` e confirme com `RESTAURAR`. O kit verifica o gzip e os marcadores do dump e executa o SQL em uma transação. Em caso de erro, mantenha a conexão original e investigue antes de repetir em destino limpo.
+3. Compare os dados por organização e valide a aplicação sob as permissões esperadas. O dump usa `--no-owner --no-privileges`: reconcilie donos, concessões e políticas de acesso antes de liberar o destino. Sessões WAHA e arquivos externos têm recuperação separada. A troca de conexão requer autorização e validação de compatibilidade do trio anterior.
+
+Na CI, `PG_MAJOR=15 bash scripts/test-update-com-dados.sh` e a variante com `17` exercitam o kit com PostgreSQL descartável, extensões e dados sintéticos. A prova cobre a recuperação lógica de oito tabelas e falhas de exportação, gzip e SQL. A restauração em Supabase gerenciado, o retorno das imagens e a retomada dos canais exigem ensaios próprios.

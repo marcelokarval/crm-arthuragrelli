@@ -1,4 +1,4 @@
-> **Karval CRM · Arthur Agrelli** — [Distribuição privada, versões e atualização](docs/runbooks/distribuicao-karval.md). A documentação do DeskcommCRM abaixo descreve a origem do código. Os comandos de VPS exigem acesso ao Git privado e ao GHCR.
+> **Karval CRM · Arthur Agrelli** — [Imagens privadas, versões e atualização](docs/runbooks/distribuicao-karval.md). O código é público. A VPS precisa de acesso de leitura às imagens privadas no GHCR. A documentação do DeskcommCRM abaixo descreve a origem do código.
 
 <div align="center">
 
@@ -144,7 +144,7 @@ Jogue a pasta `hostgator-setup-kit/` no chat do **Claude Code** rodando dentro d
 
 **VPS com o kit antigo ou imagens DeskcommCRM:** siga a [primeira migração para Karval](docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). Mantenha o agente de atualização suspenso durante a migração. O script antigo grava as referências do upstream mesmo depois de trocar de versão.
 
-**Instalação já migrada:** após autorização de deploy, confirme o backup, a tag publicada e os três digests no [procedimento Karval](docs/runbooks/distribuicao-karval.md). Na raiz da instalação, com o Git privado e o GHCR autenticados, substitua `vX.Y.Z` pela tag aprovada:
+**Instalação já migrada:** após autorização de deploy, confirme o backup, a tag publicada e os três digests no [procedimento Karval](docs/runbooks/distribuicao-karval.md). Na raiz da instalação, com o Docker autenticado no GHCR, substitua `vX.Y.Z` pela tag aprovada:
 
 ```bash
 bash hostgator-setup-kit/update.sh --to vX.Y.Z
@@ -159,7 +159,7 @@ O kit baixa as imagens dos serviços ativos conforme o Compose da tag, faz o bac
 | `install.sh` | Instala tudo (idempotente — pode rodar de novo) |
 | `update.sh` | Atualiza pra versão nova, com backup automático |
 | `backup.sh` | Backup do banco + sessões de WhatsApp |
-| `restore.sh` | Restaura um backup |
+| `restore.sh` | Restaura o dump SQL em banco vazio e isolado; [pré-requisitos](docs/runbooks/distribuicao-karval.md#restaurar-o-banco) |
 | `reset-password.sh` | Redefine a senha de um usuário |
 | `reset-mfa.sh` | Remove o MFA de quem perdeu o celular |
 | `healthcheck.sh` | Diagnóstico de todos os serviços de uma vez |

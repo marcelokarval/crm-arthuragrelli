@@ -144,7 +144,7 @@ declare `REVERSE_PROXY=traefik` no `.env` — aí a escolha é sua e ele segue s
 | `install.sh` | Instala tudo (idempotente) |
 | `update.sh` | Atualiza pra versão nova |
 | `backup.sh` | Backup do banco + sessões WhatsApp |
-| `restore.sh` | Restaura um backup |
+| `restore.sh` | Restaura o dump SQL em banco vazio e isolado; [pré-requisitos](../docs/runbooks/distribuicao-karval.md#restaurar-o-banco) |
 | `reset-password.sh` | Redefine senha de um usuário |
 | `reset-mfa.sh` | Remove o MFA de um usuário travado |
 | `healthcheck.sh` | Diagnóstico dos serviços |

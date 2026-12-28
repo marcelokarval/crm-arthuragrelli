@@ -1286,7 +1286,7 @@ NEXT_PUBLIC_ADMIN_URL="https://${DOMAIN}"
 
 # ── 4. Geração de segredos (idempotente: só gera o que falta) ────────────────
 if [[ "$APP_IMAGE" == "$IMAGEM_APP_DEFAULT" ]]; then
-  TAG_ALVO="$(ultima_versao_publicada "$REPO_URL")" || die "Nenhum trio Karval disponível. Confira o Git privado e o acesso com docker login ghcr.io."
+  TAG_ALVO="$(ultima_versao_publicada "$REPO_URL")" || die "Nenhum trio Karval disponível. Confira a origem Git e o acesso com docker login ghcr.io."
   APP_IMAGE="${IMG_APP}:${TAG_ALVO}"
 else
   TAG_ALVO="${APP_IMAGE##*:}"

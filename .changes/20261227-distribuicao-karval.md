@@ -8,4 +8,4 @@ O CRM, o worker e o agendador usam o registro privado da Karval. A instalação 
 
 ## Requer atenção
 
-Confirme o acesso ao repositório privado e autentique o Docker no ghcr.io com permissão de leitura. Revise as três referências de imagem e fixe a mesma versão publicada antes de atualizar. Preserve o nome do projeto Compose e os volumes da instalação existente. Consulte docs/runbooks/distribuicao-karval.md para a migração e o retorno à versão anterior.
+Confirme a origem do código e autentique o Docker no ghcr.io com permissão de leitura das imagens privadas. Revise as três referências de imagem e fixe a mesma versão publicada antes de atualizar. Preserve o nome do projeto Compose e os volumes da instalação existente. Consulte docs/runbooks/distribuicao-karval.md para a migração e o retorno à versão anterior.
