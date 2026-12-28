@@ -3439,7 +3439,7 @@ Rule readiness: ready
 - Produces: avaliacao-oc
 - Write paths: lib/agent-engine/opencode/evaluation.ts, lib/agent-engine/opencode/publication.ts, lib/persistence/migrations/agent-publication.sql, lib/persistence/module-bindings.ts, tests/unit/agrelli/fixtures/especialistas.json, tests/unit/agrelli/avaliacao-oc.test.ts
 - Exclusions: supabase, lib/channels, docs, openspec
-- Shared resources: data:service, pglite:fixture
+- Shared resources: persistencia:ddl, data:service, pglite:fixture
 - Acceptance: AC-AVALIACAO-OC-1/2. Contrastar primeira versão, regressão crítica e divergência após teste. Plataforma CRM registra publicação, adesão e recibos na mesma composição sob a reserva exclusiva de F2.12 já devolvida. Pela entrada normal autenticada e DataPort por socket, reabrir o volume após reinício e conferir perfis, vínculos de memória, consumo, adesão, recibo e versão ativa após suspensão, reativação e reversão. Entregar o registro e a prova a F8.23/24. Um catálogo injetado é insuficiente. Uma aprovação simulada vale apenas na fixture.
 - Stop: Sem critérios prévios, decisão humana ou correspondência da revisão, vetar publicação e indicar o motivo.
 - Resume: Fixar novo candidato e repetir o conjunto rotulado antes de outra decisão.
@@ -3465,7 +3465,7 @@ Rule readiness: blocked
 - Produces: rota-especialista
 - Write paths: lib/agent-engine/runtimes/registry.ts, lib/agent-engine/opencode/dispatch.ts, workers/agent-worker/main.ts, lib/atendimento/collaboration/specialist.ts, lib/atendimento/collaboration/review.ts, lib/persistence/service/specialist-private-draft.ts, lib/persistence/module-bindings.ts, lib/persistence/migrations/specialist-private-draft.sql, app/api/v1/ai/replies, components/inbox/composer/ReplyReviewPanel.tsx, components/inbox/StaffChat.tsx, app/api/v1/ai/collaboration/route.ts, tests/unit/agrelli/rota-especialista.test.ts
 - Exclusions: supabase, lib/channels, docs, openspec
-- Shared resources: ui:piloto, executor:yasmim-sintetico, pglite:fixture
+- Shared resources: persistencia:ddl, data:service, ui:piloto, executor:yasmim-sintetico, pglite:fixture
 - Acceptance: AC-ESPECIALISTA-1/2/5. Iniciar desativado. Antes de Jev, da geração e do uso do retorno, exigir no servidor adesão explícita vigente da organização e escopo autorizado. Sem adesão ou após revogação, provar zero classificação e geração para novo pedido e invalidar retornos pendentes. Até qualificar, só admitir o ensaio autorizado em F8.25. Na Inbox, oferecer pedido privado explícito, motivo do encaminhamento, pendências, pausa e retomada sob concessão. Fixar escopo antes do prompt, tratar interrupção e perda de resposta após admissão; provar uma única execução e zero entrega. Estender a revisão de F9.08 para D5: gerar por pedido explícito em projeção e sessão distintas do conselho. Plataforma CRM registra a operação privada própria de D5 na DataPort sob reserva exclusiva. Pelo painel e pela API, recusar entrega da referência D5 vigente e obsoleta antes de criar trabalho. Preservar a operação exclusiva de Yasmim. Repetir AC-RUNTIME-1–4 e o veto do piloto no candidato.
 - Stop: G7 em aberto, ausência de prova do piloto ou impossibilidade de distinguir sessão, versão e geração impedem ativar a seleção.
 - Resume: Registrar a resolução de G7 no desenho e na regra, revalidar as dependências e ensaiar o retorno tardio sem redespacho.
