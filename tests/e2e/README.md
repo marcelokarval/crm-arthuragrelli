@@ -65,4 +65,4 @@ O botão do e-mail deve levar a `http://localhost:<porta>/auth/confirm` com
 de e-mail e o endereço recebido. Se mudar a porta, repita a inicialização em um
 ambiente descartável limpo, gere o ambiente e refaça o build. `pnpm e2e:env`
 sozinho não altera o GoTrue já em execução. Para as demais jornadas, consulte os
-[seeds por spec na seção 3](../../.claude/skills/deskcomm-contribuir/references/receita-e2e-local.md).
+[seeds por spec na seção 3](../../.agents/skills/deskcomm-contribuir/references/receita-e2e-local.md).
