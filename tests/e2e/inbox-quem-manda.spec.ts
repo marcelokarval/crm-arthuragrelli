@@ -222,6 +222,7 @@ test.describe("Inbox — quem manda nesta conversa", () => {
     page,
   }) => {
     const atendente = creds.users.agent!;
+    await page.setViewportSize({ width: 1280, height: 720 });
     await login(page, atendente.email, creds.password);
 
     // -----------------------------------------------------------------
@@ -274,15 +275,20 @@ test.describe("Inbox — quem manda nesta conversa", () => {
     // Sem `if`: com o negócio semeado a linha TEM de aparecer. Uma asserção
     // condicional aqui passaria calada justamente no caso em que a feature não
     // funciona — que é o modo de falha que esta entrega existe para acabar.
-    await expect(page.getByText("Atividade", { exact: true }).first()).toBeVisible({
+    // Nesta largura a coluna fixa fica oculta e a ficha abre em uma gaveta.
+    await page.getByRole("button", { name: "Ficha", exact: true }).click();
+    const ficha = page.getByRole("dialog", { name: "Ficha do contato" });
+    await expect(ficha.getByRole("heading", { name: "Atividade", exact: true })).toBeVisible({
       timeout: 30_000,
     });
-    await expect(page.getByText(/Assumiu a conversa/i).first()).toBeVisible({
+    await expect(ficha.getByText(/Assumiu a conversa/i)).toBeVisible({
       timeout: 30_000,
     });
     // E com o NOME de quem agiu, não "Você/time" — é a diferença entre saber que
     // uma pessoa mexeu e saber QUAL pessoa.
-    await expect(page.getByText(/Você\/time/).first()).toHaveCount(0);
+    await expect(ficha.getByText(/Você\/time/)).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(ficha).toBeHidden();
 
     // -----------------------------------------------------------------
     // (6) A VOLTA existe e funciona — o interruptor tem os dois lados.

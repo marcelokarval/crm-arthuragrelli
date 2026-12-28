@@ -403,17 +403,18 @@ test.describe("ciclo de vida do convite (ponta a ponta + adversarial)", () => {
    * revogar funcionam — com a revogação barrando o token ainda dentro do prazo.
    */
   const FRESH_EMAIL = `convite.pendente.${randomUUID().slice(0, 8)}@deskcomm.test`;
+  let convidadoId: string;
 
   test.beforeAll(async () => {
-    // Conta para o convidado do caso 16 (aceite do link revogado). Sufixo
-    // aleatório + banco fresco no CI = sem colisão; em rerun local, ignora o
-    // "já registrado".
-    const { error } = await svc.auth.admin.createUser({
+    // O caso 15 precisa consultar o vínculo do convidado exato, mesmo quando
+    // a conta recém-criada está fora da primeira página da lista de usuários.
+    const { data, error } = await svc.auth.admin.createUser({
       email: FRESH_EMAIL,
       password: base.password,
       email_confirm: true,
     });
-    if (error && !/already/i.test(error.message)) throw error;
+    if (error) throw error;
+    convidadoId = data.user.id;
   });
 
   test("13. convite pendente aparece na aba Membros, com status e quem convidou", async ({
@@ -462,7 +463,7 @@ test.describe("ciclo de vida do convite (ponta a ponta + adversarial)", () => {
   });
 
   test("15. admin revoga; o token deixa de valer mesmo dentro do prazo", async ({ browser }) => {
-    const adminCtx = await browser.newContext();
+    const adminCtx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
     const adminPage = await adminCtx.newPage();
     await loginAdminTotp(adminPage);
 
@@ -476,18 +477,24 @@ test.describe("ciclo de vida do convite (ponta a ponta + adversarial)", () => {
 
     await adminPage.goto("/app/team");
     const row = adminPage.getByRole("row", { name: new RegExp(FRESH_EMAIL, "i") });
-    await row.getByRole("button", { name: /Ações/i }).click();
-    await adminPage.getByRole("menuitem", { name: /Revogar/i }).click();
+    // Com a linha na borda inferior o último item do menu ficava fora da tela.
+    const acoes = row.getByRole("button", { name: /Ações/i });
+    await acoes.evaluate((botao) => botao.scrollIntoView({ block: "center", inline: "nearest" }));
+    await acoes.click();
+    const revogar = adminPage.getByRole("menuitem", { name: "Revogar", exact: true });
+    await expect(revogar).toBeInViewport();
+    await revogar.click();
     await adminPage.getByRole("button", { name: /^Revogar$/ }).click();
     await expect(adminPage.getByText(/Convite revogado/i)).toBeVisible();
 
-    const { data } = await svc
+    const { data, error } = await svc
       .from("team_invites")
       .select("revoked_at")
       .eq("organization_id", inv.org_id)
       .eq("email", FRESH_EMAIL)
       .single();
-    expect((data as { revoked_at: string | null }).revoked_at).not.toBeNull();
+    if (error) throw error;
+    expect(data.revoked_at).toBeTruthy();
     await adminCtx.close();
 
     // o convidado tenta aceitar o link antigo → recusado, apesar de assinado e no prazo
@@ -532,18 +539,10 @@ test.describe("ciclo de vida do convite (ponta a ponta + adversarial)", () => {
     // E o outro lado, que é o que o caso existe para provar: NÃO entrou.
     // Sem isto, um alerta visível junto com um aceite bem-sucedido passaria.
     await expect(ip).toHaveURL(/\/team\/accept-invite\//);
-    expect(
-      (
-        await svc
-          .from("user_organizations")
-          .select("user_id")
-          .eq("organization_id", inv.org_id)
-          .eq("user_id", (await svc.auth.admin.listUsers()).data.users.find(
-            (u) => (u.email ?? "").toLowerCase() === FRESH_EMAIL.toLowerCase(),
-          )?.id ?? "00000000-0000-4000-8000-000000000000")
-      ).data ?? [],
-      "o convite revogado criou vínculo mesmo assim",
-    ).toEqual([]);
+    const vinculos = await svc.from("user_organizations").select("user_id")
+      .eq("organization_id", inv.org_id).eq("user_id", convidadoId);
+    if (vinculos.error) throw vinculos.error;
+    expect(vinculos.data, "o convite revogado criou vínculo mesmo assim").toEqual([]);
     await inviteeCtx.close();
   });
 });

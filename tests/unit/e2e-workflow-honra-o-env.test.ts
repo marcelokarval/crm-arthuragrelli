@@ -69,6 +69,68 @@ const GERA_ENV = /pnpm (e2e:env|exec .*gerar-env-e2e)|bash scripts\/gerar-env-e2
 const CONSOME_ENV = /pnpm (test:e2e|e2e:build)|playwright test/;
 
 describe("o workflow do e2e honra o contrato de ambiente que a suíte exige", () => {
+  it("fixa uma CLI Supabase compatível com o serviço de e-mail local antes do start", () => {
+    const setup = primeiroIndice(/^- uses: supabase\/setup-cli@/);
+    expect(setup).toBeGreaterThan(-1);
+    expect(primeiroIndice(/^supabase start$/)).toBeGreaterThan(setup);
+    expect(COMANDOS[setup + 1]).toBe("with:");
+    const toml = fs.readFileSync(path.join(RAIZ, "supabase/config.toml"), "utf8");
+    // A CLI 3 removeu [inbucket]. Uma versão flutuante já parou as três partes da suíte.
+    expect(COMANDOS[setup + 2]).toMatch(
+      /^\[inbucket\]$/m.test(toml) ? /^version: 2\.\d+\.\d+$/ : /^version: \d+\.\d+\.\d+$/,
+    );
+  });
+
+  it("configura a origem do navegador antes do GoTrue iniciar, com confirmação por e-mail", () => {
+    const toml = fs.readFileSync(path.join(RAIZ, "supabase/config.toml"), "utf8");
+    expect(toml.match(/^site_url = .*$/gm)).toHaveLength(1);
+    expect(toml).toMatch(/^enable_confirmations = true$/m);
+    expect(config).toContain('const PORT = process.env.E2E_PORT ?? "3001"');
+    expect(config).toContain('const BASE_URL = `http://localhost:${PORT}`');
+    const origem = primeiroIndice(/^sed -i .*site_url.*http:\/\/localhost:\$\{E2E_PORT:-3001\}.* supabase\/config\.toml$/);
+    expect(origem).toBeGreaterThan(-1);
+    expect(origem).toBeLessThan(primeiroIndice(/^supabase start$/));
+    expect(COMANDOS.join("\n")).not.toMatch(/enable_confirmations\s*=\s*false/);
+  });
+
+  it("aplica o esquema original como postgres e reserva o dono local ao apêndice Agrelli", () => {
+    const sql = fs.readFileSync(path.join(RAIZ, "supabase/baseline.sql"), "utf8");
+    const marker = "-- 0239 — Agrelli M4:";
+    expect(sql.split(marker)).toHaveLength(2);
+    expect(sql.indexOf(marker)).toBeLessThan(sql.indexOf("authorization agrelli_application_owner"));
+    const commands = COMANDOS.join("\n");
+    expect(commands).toContain(`supabase/baseline.sql '/^${marker}/'`);
+    expect(commands).toContain("postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres");
+    expect(commands).toContain(`-c 'SET ROLE postgres' -f "\${prefix}00"`);
+    expect(commands).toContain(`-c 'RESET ROLE' -f "\${prefix}01"`);
+    expect(commands.match(/supabase_admin/g)).toHaveLength(1);
+  });
+
+  it("restaura e confere dono e modo de execução de Fingerprint e dos triggers de Jornada", () => {
+    const fim = primeiroIndice(/^-c 'RESET ROLE' -f .*01"/);
+    expect(fim).toBeGreaterThan(-1);
+    const verificacao = COMANDOS.slice(fim, primeiroIndice(/^docker restart /)).join("\n");
+    for (const assinatura of [
+      "agrelli_identity.store_fingerprint_context_v1(uuid,uuid,jsonb)",
+      "public.agrelli_fingerprint_report_v1(uuid,timestamptz,timestamptz,integer)",
+      "agrelli_journey.record_page_version_v1()",
+      "agrelli_journey.reject_source_rewrite_v1()",
+    ]) {
+      expect(verificacao).toContain(`ALTER FUNCTION ${assinatura} OWNER TO postgres;`);
+      expect(verificacao).toContain(`'${assinatura}'::regprocedure`);
+    }
+    expect(verificacao).toContain("proowner = 'postgres'::regrole");
+    expect(verificacao).toContain("NOT prosecdef");
+    expect(verificacao).toContain("prorettype = 'trigger'::regtype");
+    expect(verificacao).toContain("RAISE EXCEPTION");
+  });
+
+  it("o agregador consegue ler o checkout privado para conferir a cobertura", () => {
+    const job = workflow.split("\n  e2e:\n")[1]!.replace(/^ *#.*$/gm, "");
+    expect(job).toMatch(/^      - uses: actions\/checkout@/m);
+    expect(job).toMatch(/^    permissions:\n      contents: read\n    steps:/m);
+  });
+
   it("a suíte de fato exige o .env.e2e (guarda de vacuidade)", () => {
     // Sem isto, o dia em que `playwright.config.ts` parar de exigir o arquivo,
     // os casos abaixo continuariam verdes vigiando uma regra que não existe

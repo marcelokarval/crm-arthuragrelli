@@ -5,28 +5,13 @@ name: e2e
 #
 # NÃO conte aqui quantas são: o summary do job CONTA em vez de afirmar, e
 # `tests/unit/e2e-cobertura-completa.test.ts` reprova o build quando uma spec do
-# disco não está em nenhuma das três listas abaixo. Um número escrito nesta linha
-# é a quarta fonte da mesma verdade, e as três anteriores já divergiram — este
-# cabeçalho dizia "29 de 33" quando o disco tinha 45 e o job rodava 44.
+# disco não está em nenhuma das listas abaixo. Este cabeçalho já dizia "29 de 33"
+# quando o disco tinha 45 e o job rodava 44.
 #
-# A execução é dividida em DUAS invocações do playwright de propósito: o
-# limitador de login do produto é por IP (60/300s) e no CI todos os specs vêm do
-# mesmo 127.0.0.1. Ver o comentário do passo "E2E — parte 1 de 3".
+# Cada parte executa o Playwright em um runner separado. Ver o passo E2E.
 #
-# É CHECK OBRIGATÓRIO. A régua, para reconferir em vez de acreditar nesta linha:
-#   $ gh api repos/marcelokarval/crm-arthuragrelli/branches/main/protection \
-#       --jq '.required_status_checks.contexts|join(", ")'
-#   verify, build-and-size, invariants, e2e, imagens-ok   # medido em 2026-08-14
-#
-# São CINCO. A versão anterior deste bloco colava a saída de 2026-08-12, com
-# quatro — `imagens-ok` virou obrigatório em 2026-08-13, um dia depois. Trocar
-# uma afirmação vencida por outra vencida é o mesmo defeito, e o commit
-# bcd88c30 desta branch existe justamente por causa dele: quem lê aqui para
-# saber contra o que medir concluiria que imagem quebrada não segura merge.
-# Este cabeçalho afirmou o contrário ("NÃO-BLOQUEANTE por ausência… quando N
-# execuções seguidas passarem limpas, adicionar aos obrigatórios") por tempo
-# demais depois de a promoção ter acontecido — e quem lesse isso mediria o custo
-# de uma mudança contra a régua errada.
+# Conferir o check agregado `e2e` antes do merge. A proteção da branch depende
+# da configuração do repositório e do plano GitHub.
 #
 # O job falha honestamente: a primeira versão usava `continue-on-error: true` no
 # job inteiro e reportou VERDE com o `supabase start` quebrado e zero teste
@@ -57,7 +42,11 @@ permissions:
   contents: read
 
 jobs:
-  # AS DUAS PARTES RODAM EM PARALELO, e o motivo é medido, não estético.
+  # Cinco partes em paralelo, cada uma com banco próprio e um worker.
+  # Nos runs 52213300974 e 52214110490, a parte 1 bateu 30 min e a 3
+  # chegou a 29–30 min. A 4 separa navegação e provedores (logins com
+  # TOTP); a 5 separa os fluxos longos de Agenda e suas fixtures.
+  # As medições de duas e três partes abaixo são históricas.
   #
   # Elas rodavam como dois passos do MESMO job, então somavam contra um único
   # teto de 30 min. Medido no run 33125422531, o último verde antes deste
@@ -93,7 +82,7 @@ jobs:
       # uma rodada por parte.
       fail-fast: false
       matrix:
-        parte: [1, 2, 3]
+        parte: [1, 2, 3, 4, 5]
     # ─────────────────────────────────────────────────────────────────────────
     # A COBERTURA DEIXA DE SER PROSA DIGITADA À MÃO.
     #
@@ -287,19 +276,11 @@ jobs:
         confirmar-dado-do-contato.spec.ts
         credenciais-de-ia.spec.ts
         risk-radar.spec.ts invite-lifecycle.spec.ts system-update.spec.ts
-        agente-papeis-operador.spec.ts prova-painel-provedores.spec.ts
+        agente-papeis-operador.spec.ts
         followup-linguagem.spec.ts followup-ramos.spec.ts
-        wizard-do-funcionario.spec.ts mfa-opcional.spec.ts inbox-responder-citando.spec.ts
-        agenda-tela-do-produto.spec.ts
+        wizard-do-funcionario.spec.ts mfa-opcional.spec.ts
         notificacoes-diz-o-que-falta.spec.ts
         relogio-http-cron-externo.spec.ts
-        j20-elegibilidade-respondi.spec.ts j20-elegibilidade-followup.spec.ts
-        j20-elegibilidade-atendimento-manual.spec.ts
-        navegacao.spec.ts
-        juntar-contatos-duplicados.spec.ts
-        lote-no-quadro-do-funil.spec.ts
-        importar-leads-planilha.spec.ts
-        relatorio-de-atividades.spec.ts
       # ⚠️ A ORDEM DESTA LISTA NÃO DECIDE A ORDEM DE EXECUÇÃO. O Playwright
       # ordena os arquivos por CAMINHO, não pela ordem em que são passados na
       # linha de comando. Medido no run 31838253496: `marca-logo.spec.ts` estava
@@ -574,20 +555,9 @@ jobs:
         autonomia-assistida.spec.ts
         roteamento-por-canal.spec.ts
         central-avisos-destino.spec.ts
-        agenda-presenca-recuperacao.spec.ts
-        agenda-google-sync.spec.ts
-        agenda-google-meet.spec.ts
         encerramento-atendimento.spec.ts
         interface-por-vinculo.spec.ts
-        olhar-telas-do-epico.spec.ts
-        pipelines-gestao.spec.ts
-        qa-agente-usa-as-maos.spec.ts
-        qa-selo-no-funil-usado.spec.ts
-        qa-telas-descobertas-w4.spec.ts
-        retorno-anti-morte.spec.ts
-        webhooks.spec.ts
         marca-logo.spec.ts
-        historico-de-captacao.spec.ts
         inbox-quem-manda.spec.ts
         inbox-rotulo-de-origem.spec.ts
         troca-de-organizacao-tem-volta.spec.ts
@@ -599,6 +569,29 @@ jobs:
         zona-de-perigo-apaga-dados-de-teste.spec.ts
         central-avisos-resolver-em-lote.spec.ts
         voz-desligada-por-padrao.spec.ts
+      SPECS_PARTE_4: >-
+        navegacao.spec.ts
+        prova-painel-provedores.spec.ts
+        relatorio-de-atividades.spec.ts
+        inbox-responder-citando.spec.ts
+        j20-elegibilidade-respondi.spec.ts j20-elegibilidade-followup.spec.ts
+        j20-elegibilidade-atendimento-manual.spec.ts
+        juntar-contatos-duplicados.spec.ts
+        lote-no-quadro-do-funil.spec.ts
+        importar-leads-planilha.spec.ts
+        pipelines-gestao.spec.ts
+      SPECS_PARTE_5: >-
+        agenda-tela-do-produto.spec.ts
+        agenda-presenca-recuperacao.spec.ts
+        agenda-google-sync.spec.ts
+        agenda-google-meet.spec.ts
+        olhar-telas-do-epico.spec.ts
+        qa-agente-usa-as-maos.spec.ts
+        qa-selo-no-funil-usado.spec.ts
+        qa-telas-descobertas-w4.spec.ts
+        retorno-anti-morte.spec.ts
+        webhooks.spec.ts
+        historico-de-captacao.spec.ts
 
       FORA_DO_CI: >-
         vps-fresh-onboarding.spec.ts
@@ -614,7 +607,8 @@ jobs:
 
       - uses: supabase/setup-cli@v3
         with:
-          version: latest
+          # Mesma CLI dos ensaios Agrelli. A v3 rejeita [inbucket] antes de subir o stack.
+          version: 2.117.0
 
       # Sobe Postgres + Auth (GoTrue) + PostgREST + Storage. Auth de verdade é
       # requisito: os specs de login exercitam o GoTrue, não um mock.
@@ -628,6 +622,10 @@ jobs:
         run: |
           mv supabase/migrations /tmp/migrations-off
           mkdir -p supabase/migrations
+          # Só no checkout descartável: o GoTrue aceita os redirects da origem
+          # do site. Sem ela, o fallback perde /auth/confirm?type=... no e-mail.
+          sed -i "s|^site_url = .*|site_url = \"http://localhost:${E2E_PORT:-3001}\"|" supabase/config.toml
+          grep -Fxq "site_url = \"http://localhost:${E2E_PORT:-3001}\"" supabase/config.toml
           supabase start
 
       # O baseline é um dump `--schema-only`: ele USA os tipos das extensões
@@ -647,9 +645,47 @@ jobs:
           SQL
 
       - name: Aplicar o baseline.sql (o mesmo que o install.sh do kit aplica)
+        shell: bash
         run: |
-          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
-            -v ON_ERROR_STOP=1 -q -f supabase/baseline.sql
+          set -euo pipefail
+          # Na instância descartável da CLI, postgres é o dono dos objetos legados.
+          # A partir da 0239, CREATE SCHEMA AUTHORIZATION exige o administrador
+          # local. Manter a sessão preserva os SET do dump, sem conceder novos
+          # papéis ao login usado pelo app nem alterar o SQL versionado.
+          prefix="$RUNNER_TEMP/baseline-"
+          csplit -s -f "$prefix" supabase/baseline.sql '/^-- 0239 — Agrelli M4:/'
+          cat "${prefix}00" "${prefix}01" | cmp - supabase/baseline.sql
+          psql "postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres" \
+            -X -v ON_ERROR_STOP=1 -q \
+            -c 'SET ROLE postgres' -f "${prefix}00" \
+            -c 'RESET ROLE' -f "${prefix}01" -f - <<'SQL'
+          -- A 0244 deixa o dono destas duas SECURITY DEFINER implícito. A 0245
+          -- substitui o relatório preservando o dono escolhido na criação.
+          ALTER FUNCTION agrelli_identity.store_fingerprint_context_v1(uuid,uuid,jsonb) OWNER TO postgres;
+          ALTER FUNCTION public.agrelli_fingerprint_report_v1(uuid,timestamptz,timestamptz,integer) OWNER TO postgres;
+          -- Os dois triggers da Jornada também herdam o dono da criação, mas
+          -- executam com os privilégios de quem disparou o trigger.
+          ALTER FUNCTION agrelli_journey.record_page_version_v1() OWNER TO postgres;
+          ALTER FUNCTION agrelli_journey.reject_source_rewrite_v1() OWNER TO postgres;
+          DO $$
+          BEGIN
+            IF (SELECT count(*) FROM pg_catalog.pg_proc
+                WHERE oid IN (
+                  'agrelli_identity.store_fingerprint_context_v1(uuid,uuid,jsonb)'::regprocedure,
+                  'public.agrelli_fingerprint_report_v1(uuid,timestamptz,timestamptz,integer)'::regprocedure
+                ) AND prosecdef AND proowner = 'postgres'::regrole) <> 2 THEN
+              RAISE EXCEPTION 'Dono ou modo de execução incorreto nas funções de Fingerprint';
+            END IF;
+            IF (SELECT count(*) FROM pg_catalog.pg_proc
+                WHERE oid IN (
+                  'agrelli_journey.record_page_version_v1()'::regprocedure,
+                  'agrelli_journey.reject_source_rewrite_v1()'::regprocedure
+                ) AND NOT prosecdef AND prorettype = 'trigger'::regtype
+                  AND proowner = 'postgres'::regrole) <> 2 THEN
+              RAISE EXCEPTION 'Dono ou modo de execução incorreto nos triggers da Jornada';
+            END IF;
+          END $$;
+          SQL
 
       # ⚠️ O REALTIME PRECISA REINICIAR DEPOIS DO BASELINE — senão ele assina e
       # não entrega, em silêncio.
@@ -797,8 +833,7 @@ jobs:
           # sorte do ambiente em vez da tela.
           pnpm exec tsx scripts/seed-e2e-catalogo-openrouter.ts
 
-      # O que ficou DE FORA (e por quê) é declarado no passo de summary —
-      # cobertura parcial silenciosa se lê como cobertura total.
+      # O resumo lista as exclusões; os motivos ficam documentados neste workflow.
       #
       # `next start` roda com NODE_ENV=production, e aí toda var marcada
       # `required()` no lib/env.ts vira obrigatória, inclusive as de serviço que
@@ -828,10 +863,10 @@ jobs:
       # workers, dois specs gerando o mesmo código no mesmo intervalo de 30s
       # fazem o segundo ser recusado como replay. Foi o que derrubava a
       # `reset-password-mfa` (issue #80): ela passa sozinha e falha em paralelo.
-      - name: E2E — parte ${{ matrix.parte }} de 3
+      - name: E2E — parte ${{ matrix.parte }} de ${{ strategy.job-total }}
         run: |
           set -euo pipefail
-          # A lista sai da matrix, e as duas variáveis continuam existindo no
+          # A lista sai da matrix, e as variáveis continuam existindo no
           # `env:` do job porque é DELAS que `e2e-cobertura-completa.test.ts` lê
           # a cobertura. Ler por indireção aqui e não duplicar a lista mantém
           # UMA fonte por parte.
@@ -839,6 +874,8 @@ jobs:
             1) LISTA="$SPECS_PARTE_1" ;;
             2) LISTA="$SPECS_PARTE_2" ;;
             3) LISTA="$SPECS_PARTE_3" ;;
+            4) LISTA="$SPECS_PARTE_4" ;;
+            5) LISTA="$SPECS_PARTE_5" ;;
             *) echo "::error::parte ${{ matrix.parte }} sem lista"; exit 1 ;;
           esac
           # Falha alto se a variável vier vazia: sem isto, um typo no nome faria
@@ -882,22 +919,14 @@ jobs:
             test-results/
           retention-days: 7
 
-  # O NOME DESTE JOB É O CHECK OBRIGATÓRIO, e é por isso que ele existe.
-  #
-  # A branch protection da `main` exige um check chamado exatamente `e2e`
-  # (medido: verify, build-and-size, invariants, e2e, imagens-ok). Jobs de
-  # matrix se chamam `e2e-parte (1)` e `e2e-parte (2)` — se o job das partes
-  # tivesse ficado com o nome `e2e`, a proteção passaria a esperar para sempre
-  # um check que nenhum run produz, e NENHUM PR mergearia. Este agregador é o
-  # mesmo padrão do `imagens-ok` em `publish-image.yml`.
+  # Manter o nome do check agregado estável quando a matriz mudar.
   e2e:
     if: always()
     needs: [e2e-parte]
     runs-on: ubuntu-latest
-    # Nenhuma permissão: este job só lê o resultado de `needs` e escreve o
-    # summary. Sem o bloco, o token herdaria o default do REPOSITÓRIO, que vive
-    # fora do repo e muda num clique.
-    permissions: {}
+    # O resumo compara as listas do workflow com os arquivos do repositório privado.
+    permissions:
+      contents: read
     steps:
       - name: Falhar se qualquer parte não passou
         run: |
@@ -909,6 +938,8 @@ jobs:
 
       - uses: actions/checkout@v7
         if: always()
+        with:
+          persist-credentials: false
 
       - name: Declarar o que este job ainda NÃO cobre
         if: always()
@@ -957,13 +988,13 @@ jobs:
                       dentro { exit }
                     ' .github/workflows/e2e.yml | grep -oE "[a-z0-9-]+\.spec\.ts" | sort -u; }
           NO_DISCO=$(ls tests/e2e/*.spec.ts | wc -l | tr -d " ")
-          RODOU=$( { bloco SPECS_PARTE_1; bloco SPECS_PARTE_2; bloco SPECS_PARTE_3; } | sort -u | wc -l | tr -d " ")
+          RODOU=$( { bloco SPECS_PARTE_1; bloco SPECS_PARTE_2; bloco SPECS_PARTE_3; bloco SPECS_PARTE_4; bloco SPECS_PARTE_5; } | sort -u | wc -l | tr -d " ")
           FORA_LISTA=$(bloco FORA_DO_CI)
           FORA=$(echo "$FORA_LISTA" | grep -c . || true)
           # E o recorte passa a ter CONTROLE, não só um piso.
           #
           # `tests/unit/e2e-cobertura-completa.test.ts` já garante que toda spec
-          # do disco está em exatamente uma das três listas, sem duplicata e sem
+          # do disco está em exatamente uma das listas, sem duplicata e sem
           # fantasma. Logo `RODOU + FORA` TEM de dar `NO_DISCO` — e quando não
           # der, o recorte leu a mais ou a menos. Sem esta linha, ler a mais é
           # invisível: o passo imprime um número maior e segue verde, que é
@@ -978,11 +1009,11 @@ jobs:
           {
             echo "## E2E — cobertura deste job"
             echo ""
-            echo "**Rodou: ${RODOU} de ${NO_DISCO} specs**, em partes paralelas."
+            echo "**Selecionadas para a matriz: ${RODOU} de ${NO_DISCO} specs**. Consulte cada parte para ver o resultado da execução."
             echo ""
-            echo "**Não rodou (${FORA}):**"
-            for s in $FORA_LISTA; do echo "- \`${s}\` — precisa de WAHA + Redis + Resend + Nuvemshop (P0 da doutrina de QA Visual)"; done
+            echo "**Fora da matriz (${FORA}):**"
+            for s in $FORA_LISTA; do echo "- \`${s}\`"; done
             echo ""
             echo "A soma é conferida mecanicamente por \`tests/unit/e2e-cobertura-completa.test.ts\`:"
-            echo "spec no disco que não esteja em nenhuma das três listas reprova o build."
+            echo "Cada spec deve aparecer em uma única parte ou na lista de exclusões."
           } >> "$GITHUB_STEP_SUMMARY"

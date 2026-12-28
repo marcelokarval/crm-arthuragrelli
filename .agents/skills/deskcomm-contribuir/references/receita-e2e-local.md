@@ -1,7 +1,7 @@
 # Rodar uma spec de tela na sua máquina — a receita do CI, passo a passo
 
 O CI (`.github/workflows/e2e.yml`) sobe um Supabase local, aplica o `baseline.sql` (o mesmo que o
-`install.sh` aplica numa VPS), constrói o app em modo produção e roda as specs Playwright em três
+`install.sh` aplica numa VPS), constrói o app em modo produção e roda as specs Playwright em cinco
 partes. Esta página é a mesma receita, para uma pessoa, uma spec de cada vez. Nenhum documento do
 repositório a descrevia fora do próprio workflow — se algo aqui divergir do `e2e.yml`, vale o
 workflow.
@@ -9,7 +9,7 @@ workflow.
 ## O que precisa estar instalado
 
 - Docker de pé (`docker ps` responde);
-- Supabase CLI (`supabase --version`; ou `npx supabase`, mais lento);
+- Supabase CLI 2.117.0 (`supabase --version`), compatível com `[inbucket]`;
 - Node 22 (`.nvmrc`), pnpm 9.15.9 (`packageManager` do `package.json`), `psql`;
 - Chromium do Playwright: `pnpm exec playwright install --with-deps chromium`.
 
@@ -26,23 +26,9 @@ Symlink de `node_modules` o Turbopack recusa; `/tmp` é limpo no meio da sessão
 
 ## 2. Supabase local (a cadeia de migrations não sobe do zero — o baseline sim)
 
-```bash
-mv supabase/migrations /tmp/migrations-off && mkdir -p supabase/migrations   # a cadeia quebra na 0010; o baseline é a fonte
-supabase start
-psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 <<'SQL'
-create extension if not exists "uuid-ossp" with schema extensions;
-create extension if not exists pgcrypto with schema extensions;
-create extension if not exists vector with schema public;
-create extension if not exists citext with schema public;
-create extension if not exists pg_trgm with schema public;
-SQL
-psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -q -f supabase/baseline.sql
-docker restart $(docker ps -q --filter name=supabase_realtime)     # a publication nasceu no passo anterior
-mv /tmp/migrations-off/* supabase/migrations/ && rmdir /tmp/migrations-off  # devolva: 4 testes de unit reprovam com a pasta vazia
-```
-
-`supabase/config.toml` fixa a major do Postgres; o `baseline.sql` usa privilégios que exigem
-pg15+ — não troque a versão.
+Siga [Supabase local e links do Mailpit](../../../../tests/e2e/README.md#supabase-local-e-links-do-mailpit)
+até a verificação do Realtime. Defina `E2E_PORT` (padrão `3001`) antes de `supabase start`
+para o GoTrue preservar a rota e o tipo no botão do e-mail. Mantenha a mesma porta nos passos seguintes.
 
 ## 3. O ambiente da suíte — nunca o `.env.local`
 

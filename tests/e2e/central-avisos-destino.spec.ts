@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { test, expect, type Page, type TestInfo } from "@playwright/test";
 import { credenciaisSupabaseDeTeste } from "../../scripts/lib/env-de-teste";
+import { sidebar } from "./helpers/navegacao";
 const credentials = credenciaisSupabaseDeTeste();
 const db = createClient(credentials.url, credentials.serviceRole, { auth: { persistSession: false } });
 const password = `Local-${randomUUID()}!`;
@@ -88,8 +89,9 @@ test("agent abre contexto, volta ainda aberto, resolve e reabre; RLS e menu ocul
   test.setTimeout(180_000);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await login(page, "agent"); await central(page);
-  const navigation = page.getByRole("navigation", { name: "Navegação principal" });
-  await expect(navigation.getByRole("link", { name: "Inbox", exact: true })).toHaveCount(0);
+  const navigation = sidebar(page);
+  await expect(navigation.locator('a[href="/app/ai/inbox"]')).toBeVisible();
+  await expect(navigation.locator('a[href="/app/inbox"]')).toHaveCount(0);
   for (const prefix of ["Conversa", "Negócio"]) {
     await expect(row(page, `${prefix} própria`).getByRole("link")).toBeVisible();
     await expect(row(page, `${prefix} sem responsável`).getByRole("link")).toBeVisible();
@@ -100,11 +102,20 @@ test("agent abre contexto, volta ainda aberto, resolve e reabre; RLS e menu ocul
   const patches: string[] = [];
   page.on("request", req => { if (req.method() === "PATCH" && req.url().includes("/ai/inbox/")) patches.push(req.url()); });
   await evidence(page, info, "desktop");
-  await row(page, "Conversa própria").getByRole("link", { name: "Abrir conversa" }).click();
-  await expect(page).toHaveURL(new RegExp(`id=${conversations[0]}`));
-  await expect(page.getByText("Mensagem de contexto da Central", { exact: true }).first()).toBeVisible();
-  await page.reload();
-  await expect(page.getByText("Mensagem de contexto da Central", { exact: true }).first()).toBeVisible();
+  // A URL chega antes das mensagens, inclusive na recarga sem cache do React Query.
+  async function conferirConversa(navegar: () => Promise<unknown>) {
+    const [mensagens] = await Promise.all([
+      page.waitForResponse((r) => r.request().method() === "GET" &&
+        new URL(r.url()).pathname === `/api/v1/conversations/${conversations[0]}/messages`, { timeout: 30_000 }),
+      navegar(),
+    ]);
+    expect(mensagens.status()).toBe(200);
+    await mensagens.finished();
+    await expect(page).toHaveURL(new RegExp(`id=${conversations[0]}`));
+    await expect(page.getByTestId("chat-thread").getByText("Mensagem de contexto da Central", { exact: true })).toBeVisible();
+  }
+  await conferirConversa(() => row(page, "Conversa própria").getByRole("link", { name: "Abrir conversa" }).click());
+  await conferirConversa(() => page.reload());
   await page.goBack();
   await expect(row(page, "Conversa própria")).toBeVisible(); expect(patches).toHaveLength(0);
   await row(page, "Conversa própria").getByRole("button", { name: "Marcar resolvido" }).click();

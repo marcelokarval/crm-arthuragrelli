@@ -281,9 +281,13 @@ test("Inbox marca cliente/conversa; detalhe antigo confirma presença com evidê
   const f = await fixture(),
     p = await person(f);
   await inbound(f, p, "Preciso marcar uma consulta");
+  await page.setViewportSize({ width: 1280, height: 720 });
   await login(page, f.email);
   await page.goto(`/app/inbox/${p.conversation}`);
-  await page.getByRole("link", { name: "Marcar compromisso", exact: true }).click();
+  await page.waitForURL(`**/app/inbox?id=${p.conversation}`);
+  await page.getByRole("button", { name: "Ficha", exact: true }).click({ timeout: 30_000 });
+  const ficha = page.getByRole("dialog", { name: "Ficha do contato" });
+  await ficha.getByRole("link", { name: "Marcar compromisso", exact: true }).click();
   const panel = page.getByTestId("painel-de-marcacao");
   await expect(panel).toBeVisible();
   await expect(page.getByLabel("Quem será atendido")).toHaveValue(p.contact);
