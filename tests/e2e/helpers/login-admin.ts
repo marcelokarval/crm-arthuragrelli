@@ -27,9 +27,8 @@ import { generateTotp, msUntilNextTotpWindow } from "../utils/totp";
 const CREDS_PATH = path.join(process.cwd(), ".e2e-creds.json");
 
 export interface CredsE2E {
-  org_id: string;
   password: string;
-  users: Record<string, { id?: string; email: string }>;
+  users: Record<string, { email: string }>;
   admin_totp?: { secret: string; factor_id?: string };
   /**
    * O agente que o seed de credenciais cria. **É um `rag_bot`** — a tela de
@@ -95,6 +94,16 @@ async function tentarMfa(page: Page, secret: string, tentativas: number): Promis
   return false;
 }
 
+/** Login pela tela sem reexecutar o seed compartilhado em caso de falha. */
+export async function loginComFator(page: Page, email: string, senha: string, secret: string) {
+  await page.goto("/login");
+  await page.locator("#email").fill(email);
+  await page.locator("#password").fill(senha);
+  await page.getByRole("button", { name: /entrar/i }).click();
+  await page.waitForURL((url) => url.pathname === "/login/mfa", { timeout: 30_000 });
+  return tentarMfa(page, secret, 3);
+}
+
 /**
  * Loga como admin. Devolve as credenciais em vigor — que podem ter sido
  * re-semeadas no meio do caminho, e nesse caso são diferentes das que o chamador
@@ -104,13 +113,7 @@ export async function loginComoAdmin(page: Page, creds: CredsE2E): Promise<Creds
   let atuais = creds;
 
   for (let volta = 0; volta < 2; volta++) {
-    await page.goto("/login");
-    await page.locator("#email").fill(atuais.users.admin!.email);
-    await page.locator("#password").fill(atuais.password);
-    await page.getByRole("button", { name: /entrar/i }).click();
-    await page.waitForURL(/\/login\/mfa/, { timeout: 30_000 });
-
-    if (await tentarMfa(page, atuais.admin_totp!.secret, 3)) return atuais;
+    if (await loginComFator(page, atuais.users.admin!.email, atuais.password, atuais.admin_totp!.secret)) return atuais;
 
     if (volta === 0) {
       // O segredo em disco não vale mais: outra sessão rodou o seed. Re-semeia

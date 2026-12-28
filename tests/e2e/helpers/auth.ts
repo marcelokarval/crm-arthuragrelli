@@ -3,6 +3,7 @@
  * Supabase local + parsing do link /auth/confirm dos templates.
  */
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
 
 const MAILPIT_URL = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
@@ -60,7 +61,15 @@ export async function waitForEmail(
 
 /** Segue o endereço entregue pelo GoTrue. Corrigi-lo aqui esconderia erros de configuração. */
 export function extractAuthConfirmLink(html: string, baseUrl: string, tipo: "signup" | "recovery"): string {
-  const href = html.match(/\bhref="([^"]*token_hash=[^"]*)"/)?.[1]?.replace(/&amp;/g, "&");
+  // O Playwright executa este helper no Node. O fragmento não executa scripts
+  // nem carrega recursos e o parser já decodifica as entidades do atributo.
+  const { JSDOM } = createRequire(join(process.cwd(), "package.json"))("jsdom") as {
+    JSDOM: { fragment(source: string): DocumentFragment };
+  };
+  const rotulo = tipo === "signup" ? "Confirmar e-mail" : "Redefinir senha";
+  const botoes = Array.from(JSDOM.fragment(html).querySelectorAll("a"))
+    .filter((a) => a.textContent.trim() === rotulo);
+  const href = botoes.length === 1 ? botoes[0]?.getAttribute("href") : null;
   // Não incluir o link no erro, mesmo quando o endereço não pode ser analisado.
   const invalido = new Error(`Link de ${tipo} inválido no e-mail.`);
   if (!href || !URL.canParse(href)) throw invalido;

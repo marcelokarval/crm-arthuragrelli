@@ -4,8 +4,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 
 import { credenciaisSupabaseDeTeste } from "../../scripts/lib/env-de-teste";
-import { lerCreds, loginComoAdmin } from "./helpers/login-admin";
+import { loginComFator } from "./helpers/login-admin";
 import { expandirModulo } from "./helpers/navegacao";
+import { generateTotp, msUntilNextTotpWindow } from "./utils/totp";
 
 /**
  * A PROVA NA TELA DO PRODUTO — e ela existe porque a outra estava na tela errada.
@@ -28,56 +29,87 @@ const ESPERA = 60_000;
 test.describe.configure({ mode: "serial", timeout: 180_000 });
 
 function bancoDaAgenda() {
-  const { url, serviceRole } = credenciaisSupabaseDeTeste();
+  const { url, serviceRole, anonKey } = credenciaisSupabaseDeTeste();
   if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname)) {
     throw new Error("A Agenda exige Supabase local descartável.");
   }
-  return createClient(url, serviceRole, { auth: { persistSession: false } });
+  const options = { auth: { persistSession: false, autoRefreshToken: false } };
+  return { db: createClient(url, serviceRole, options), anon: createClient(url, anonKey, options) };
 }
 
-// A grade consulta o primeiro tipo ativo por nome mesmo com o painel fechado.
-// Sem jornada, cada troca de visão gera 422 e os avisos cobrem os avatares.
-async function prepararJornada(org: string) {
-  const db = bancoDaAgenda();
-  const tipo = await db.from("calendar_event_types").select("id, default_owner_user_id")
-    .eq("organization_id", org).eq("is_active", true).order("name").limit(1).single();
-  if (tipo.error) throw tipo.error;
-  const dono = tipo.data.default_owner_user_id;
-  if (!dono) throw new Error("O tipo inicial da Agenda precisa de responsável.");
-  const escopo = { organization_id: org, user_id: dono };
-  const anterior = await db.from("attendant_availability").select("schedule").match(escopo).maybeSingle();
-  if (anterior.error) throw anterior.error;
-  const schedule = {
-    timezone: "America/Sao_Paulo",
-    windows: [1, 2, 3, 4, 5].map((dow) => ({ dow, start: "09:00", end: "18:00" })),
-  };
-  const { error } = await db.from("attendant_availability").upsert({ ...escopo, schedule },
-    { onConflict: "organization_id,user_id" });
-  if (error) throw error;
-  return async () => {
-    const resultado = anterior.data
-      ? await db.from("attendant_availability").update({ schedule: anterior.data.schedule }).match(escopo).select("id").single()
-      : await db.from("attendant_availability").delete().match(escopo).select("id").single();
-    if (resultado.error) throw resultado.error;
-  };
+async function cadastrarFator(anon: ReturnType<typeof bancoDaAgenda>["anon"], email: string, password: string) {
+  const login = await anon.auth.signInWithPassword({ email, password });
+  if (login.error) throw login.error;
+  const fator = await anon.auth.mfa.enroll({ factorType: "totp", friendlyName: "agenda-e2e" });
+  if (fator.error) throw fator.error;
+  const secret = fator.data.totp.secret;
+  const code = generateTotp(secret);
+  const prova = await anon.auth.mfa.challengeAndVerify({ factorId: fator.data.id, code });
+  if (prova.error) throw prova.error;
+  const saida = await anon.auth.signOut();
+  if (saida.error) throw saida.error;
+  return { secret, code };
 }
 
 test.describe("a Agenda como o dono do produto a usa", () => {
   let page: Page;
-  let restaurarJornada: (() => Promise<void>) | undefined;
+  let db: ReturnType<typeof bancoDaAgenda>["db"];
+  let org_id: string;
+  const usuarios: string[] = [];
 
   test.beforeAll(async ({ browser }) => {
     test.setTimeout(240_000);
+    // Alterar a jornada reativa o roteamento de TODA a organização. Restaurar
+    // o horário depois não desfaz os eventos da fila compartilhada.
+    const banco = bancoDaAgenda();
+    db = banco.db;
+    const slug = `agenda-${randomUUID()}`;
+    const empresa = await db.from("organizations").insert({
+      slug, display_name: "Agenda local", legal_name: "Agenda local", onboarded_at: new Date().toISOString(),
+    }).select("id").single().throwOnError();
+    org_id = empresa.data.id;
+    const password = `Local-${randomUUID()}!`;
+    const papeis = ["admin", "manager", "agent", "viewer", "admin"];
+    const email = (i: number) => `${slug}-${i}@invariant.test`;
+    // O primeiro vínculo ativo adota os tipos de agendamento da organização.
+    for (const [i, role] of papeis.entries()) {
+      const conta = await db.auth.admin.createUser({
+        email: email(i), password, email_confirm: true, user_metadata: { full_name: `Agenda ${i + 1}` },
+      });
+      if (conta.error) throw conta.error;
+      usuarios.push(conta.data.user.id);
+      await db.from("user_organizations").insert({
+        organization_id: org_id, user_id: conta.data.user.id, role, accepted_at: new Date().toISOString(),
+      }).throwOnError();
+    }
+    await db.from("attendant_availability").insert({
+      organization_id: org_id, user_id: usuarios[0], schedule: {
+        timezone: "America/Sao_Paulo",
+        windows: [1, 2, 3, 4, 5].map((dow) => ({ dow, start: "09:00", end: "18:00" })),
+      },
+    }).throwOnError();
+    const { secret, code } = await cadastrarFator(banco.anon, email(0), password);
     page = await browser.newPage();
-    const creds = await loginComoAdmin(page, lerCreds());
-    restaurarJornada = await prepararJornada(creds.org_id);
+    // A confirmação do cadastro já consumiu o código dessa janela.
+    if (generateTotp(secret) === code) await page.waitForTimeout(msUntilNextTotpWindow() + 300);
+    expect(await loginComFator(page, email(0), password, secret)).toBe(true);
   });
 
   test.afterAll(async () => {
     try {
       await page?.close();
     } finally {
-      await restaurarJornada?.();
+      try {
+        if (org_id) {
+          await db.from("organizations").delete().eq("id", org_id).select("id").single().throwOnError();
+          const fila = await db.from("event_log").select("id", { count: "exact", head: true })
+            .eq("organization_id", org_id).throwOnError();
+          expect(fila.count).toBe(0);
+        }
+      } finally {
+        const resultados = await Promise.all(usuarios.map((id) => db.auth.admin.deleteUser(id)));
+        for (const { error } of resultados) if (error) throw error;
+      }
     }
   });
 
@@ -112,9 +144,9 @@ test.describe("a Agenda como o dono do produto a usa", () => {
     const filtro = page.getByTestId("filtro-de-pessoas");
     const avatares = page.locator('[data-testid^="avatar-pessoa-"]');
 
-    // O seed do E2E tem admin, manager, agent, viewer e dono — mais de uma
-    // pessoa, então o filtro TEM de aparecer.
+    // Os cinco vínculos da organização descartável devem aparecer no filtro.
     await expect(filtro).toBeVisible({ timeout: ESPERA });
+    for (const id of usuarios) await expect(filtro.getByTestId(`botao-pessoa-${id}`)).toBeVisible();
     const quantas = await avatares.count();
     expect(quantas, "o filtro apareceu mas sem avatares").toBeGreaterThan(1);
 
@@ -234,10 +266,7 @@ test.describe("a Agenda como o dono do produto a usa", () => {
   });
 
   test("o filtro por pessoa ISOLA de verdade — clicando, no produto", async () => {
-    const db = bancoDaAgenda();
-    const { org_id, users } = lerCreds();
-    const admin = users.admin?.id;
-    const gerente = users.manager?.id;
+    const [admin, gerente] = usuarios;
     if (!org_id || !admin || !gerente || admin === gerente) {
       throw new Error("A Agenda exige uma organização com dois responsáveis distintos no seed.");
     }
