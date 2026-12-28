@@ -81,6 +81,19 @@ describe("o workflow do e2e honra o contrato de ambiente que a suíte exige", ()
     );
   });
 
+  it("aplica o esquema original como postgres e reserva o dono local ao apêndice Agrelli", () => {
+    const sql = fs.readFileSync(path.join(RAIZ, "supabase/baseline.sql"), "utf8");
+    const marker = "-- 0239 — Agrelli M4:";
+    expect(sql.split(marker)).toHaveLength(2);
+    expect(sql.indexOf(marker)).toBeLessThan(sql.indexOf("authorization agrelli_application_owner"));
+    const commands = COMANDOS.join("\n");
+    expect(commands).toContain(`supabase/baseline.sql '/^${marker}/'`);
+    expect(commands).toContain("postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres");
+    expect(commands).toContain(`-c 'SET ROLE postgres' -f "\${prefix}00"`);
+    expect(commands).toContain(`-c 'RESET ROLE' -f "\${prefix}01"`);
+    expect(commands.match(/supabase_admin/g)).toHaveLength(1);
+  });
+
   it("o agregador consegue ler o checkout privado para conferir a cobertura", () => {
     const job = workflow.split("\n  e2e:\n")[1]!.replace(/^ *#.*$/gm, "");
     expect(job).toMatch(/^      - uses: actions\/checkout@/m);

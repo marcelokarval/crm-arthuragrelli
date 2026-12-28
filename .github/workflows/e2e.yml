@@ -648,9 +648,20 @@ jobs:
           SQL
 
       - name: Aplicar o baseline.sql (o mesmo que o install.sh do kit aplica)
+        shell: bash
         run: |
-          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
-            -v ON_ERROR_STOP=1 -q -f supabase/baseline.sql
+          set -euo pipefail
+          # Na instância descartável da CLI, postgres é o dono dos objetos legados.
+          # A partir da 0239, CREATE SCHEMA AUTHORIZATION exige o administrador
+          # local. Manter a sessão preserva os SET do dump, sem conceder novos
+          # papéis ao login usado pelo app nem alterar o SQL versionado.
+          prefix="$RUNNER_TEMP/baseline-"
+          csplit -s -f "$prefix" supabase/baseline.sql '/^-- 0239 — Agrelli M4:/'
+          cat "${prefix}00" "${prefix}01" | cmp - supabase/baseline.sql
+          psql "postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres" \
+            -X -v ON_ERROR_STOP=1 -q \
+            -c 'SET ROLE postgres' -f "${prefix}00" \
+            -c 'RESET ROLE' -f "${prefix}01"
 
       # ⚠️ O REALTIME PRECISA REINICIAR DEPOIS DO BASELINE — senão ele assina e
       # não entrega, em silêncio.
@@ -798,8 +809,7 @@ jobs:
           # sorte do ambiente em vez da tela.
           pnpm exec tsx scripts/seed-e2e-catalogo-openrouter.ts
 
-      # O que ficou DE FORA (e por quê) é declarado no passo de summary —
-      # cobertura parcial silenciosa se lê como cobertura total.
+      # O resumo lista as exclusões; os motivos ficam documentados neste workflow.
       #
       # `next start` roda com NODE_ENV=production, e aí toda var marcada
       # `required()` no lib/env.ts vira obrigatória, inclusive as de serviço que
