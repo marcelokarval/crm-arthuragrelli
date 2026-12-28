@@ -1,6 +1,9 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { POST } from "./route";
+import { requireSupportWrite } from "@/lib/impersonate/support";
+import { fail } from "@/lib/api/wrappers";
+vi.mock("@/lib/impersonate/support", () => ({ requireSupportWrite: vi.fn(async () => null) }));
 import { dispatchAnalytics } from "@/lib/agrelli/journey/analytics/transport";
 import { crmJourneyAnalytics } from "@/lib/mcp/tools/journey-analytics";
 import { sessionAnalyticsDependencies } from "@/lib/agrelli/journey/analytics/auth-adapters";
@@ -24,6 +27,15 @@ beforeEach(() => {
     dependencies: {} as never,
     denial: () => null,
   });
+});
+it.each([403, 503])("interrompe antes da consulta se a guarda de suporte devolve %i", async (status) => {
+  vi.mocked(requireSupportWrite).mockResolvedValueOnce(fail("forbidden", "Acesso negado", status));
+  const response = await POST(request());
+  expect(response.status).toBe(status);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(response.headers.get("x-request-id")).toBeTruthy();
+  expect((await response.json()).error.code).toBe(status === 403 ? "forbidden" : "unavailable");
+  expect(sessionAnalyticsDependencies).not.toHaveBeenCalled();
 });
 it("uses canonical wrappers and preserves service DTO with no-store/request id", async () => {
   const value = { run: input.run_id, totals: { episodes_total: 1000 } };

@@ -92,7 +92,7 @@ describe("o ícone carrega para quem NÃO entrou", () => {
     const layout = fs.readFileSync(path.join(RAIZ, "app/layout.tsx"), "utf8");
     expect(layout).toMatch(/icons:\s*\{/);
     expect(layout).toMatch(/\[16, 32, 48, 64\]\.map\(/);
-    expect(layout).toContain("`/brand-icon/${size}`");
+    expect(layout).toMatch(/`\/brand-icon\/\$\{size\}\?v=agx-03a-\d+`/);
     for (const tamanho of [16, 32, 48, 64]) {
       expect(isPublicPath(`/brand-icon/${tamanho}`)).toBe(true);
     }

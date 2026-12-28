@@ -231,6 +231,7 @@ describe("nenhum job pode ser desligado por uma condição — `skipped` conta c
     expect(partes).toEqual(partes.map((_, i) => i + 1));
     expect(unitarios).toContain("pnpm test:unit --shard=${{ matrix.parte }}/${{ strategy.job-total }}");
     expect(unitarios).toContain("fail-fast: false");
+    expect(job("qualidade")).toContain("run: node --test docs/agent-references/agents-docs.test.mjs");
     const verify = job("verify");
     expect(verify).toContain("needs: [qualidade, unitarios]");
     expect(verify).toContain('test "${{ needs.qualidade.result }}" = success');

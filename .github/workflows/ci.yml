@@ -49,6 +49,9 @@ jobs:
       - name: Channel provider leak
         run: pnpm lint:channels
 
+      - name: Referências dos agentes (node:test)
+        run: node --test docs/agent-references/agents-docs.test.mjs
+
       # Scripts do kit self-host num repo git descartável (docker/crontab
       # dublados). É o único gate que exercita o update.sh — um erro aqui
       # rebobina a instalação de quem hospeda, e nenhum teste TS o veria.

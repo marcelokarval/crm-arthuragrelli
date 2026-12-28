@@ -143,7 +143,7 @@ describe("o favicon segue a mesma regra", () => {
     expect(icone).toMatch(/renderizarIcone\(await marcaDaSaida\(null\), size\.width\)/);
     expect(renderer).toMatch(/marcaEhADoProduto\(\{ name: marca\.nome, logoUrl: marca\.logoUrl \}\)/);
     expect(renderer).toContain('marca.origens.nome === "padrao"');
-    expect(renderer).toContain("PNG_08A[tamanho]");
+    expect(renderer).toContain("PNG_AGX[tema][tamanho]");
     expect(renderer).toMatch(/letraDoIcone\(marca\.nome\)/);
     expect(renderer).not.toMatch(/\bfetch\s*\(/);
   });
