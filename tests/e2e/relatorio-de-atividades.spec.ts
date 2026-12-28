@@ -86,7 +86,9 @@ async function login(page: Page, email: string, senha: string): Promise<void> {
   await page.locator("#email").fill(email);
   await page.locator("#password").fill(senha);
   await page.getByRole("button", { name: /entrar/i }).click();
-  await page.waitForURL(/\/app/, { timeout: 60_000 });
+  // /app ainda redireciona para a home do vínculo. Essa troca de rota
+  // reabre o módulo ativo e pode fechar Jornada entre a expansão e o clique.
+  await page.waitForURL((url) => /^\/app\/.+/.test(url.pathname), { timeout: 60_000 });
 }
 
 async function captura(page: Page, nome: string): Promise<void> {
