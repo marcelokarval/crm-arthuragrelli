@@ -25,7 +25,7 @@ Antes da primeira release, o administrador deve confirmar a instalação do GitH
 Se a VPS usa o kit DeskcommCRM, **não execute o atualizador instalado nem peça a atualização pela tela**. O kit antigo carrega os nomes de imagem antes do checkout e pode gravá-los depois de aplicar o schema Karval.
 
 1. Obtenha autorização de migração e uma janela de manutenção. Suspenda o agendamento de atualizações no host durante toda a janela, inclusive se o kit recriar a entrada de cron. Confirme que não existe operação em andamento. Registre o SHA anterior, a origem Git, os perfis, o proxy, o nome do projeto Compose, os volumes e os digests. Guarde uma cópia protegida do `.env` e um backup restaurável do banco e das sessões ativas.
-2. Na **raiz da instalação existente**, preserve o diretório e o projeto Compose. Verifique se o checkout está limpo e se `origin` aponta para `https://github.com/marcelokarval/crm-arthuragrelli.git`. Se precisar trocar a origem, preserve a anterior e faça a troca no escopo da migração aprovada. Interrompa se houver tags conflitantes ou histórico divergente. Confirme o acesso ao GHCR, os três digests da versão e a compatibilidade do schema. Revise `COMPOSE_PROFILES` e o DSN antes da troca.
+2. Na **raiz da instalação existente**, preserve o diretório e o projeto Compose. Verifique se os arquivos rastreados estão sem alterações, inclusive no índice. Preserve os arquivos operacionais locais, como `.update.lock` e `.deskcomm-site-url-avisado`. Em caso de colisão no checkout, interrompa a migração sem forçar a troca nem apagar arquivos. Confirme que `origin` aponta para `https://github.com/marcelokarval/crm-arthuragrelli.git`. Se precisar trocar a origem, preserve a anterior e faça a troca no escopo da migração aprovada. Interrompa se houver tags conflitantes ou histórico divergente. Confirme o acesso ao GHCR, os três digests da versão e a compatibilidade do schema. Revise `COMPOSE_PROFILES` e o DSN antes da troca.
 3. Use a tag e o SHA completo aprovados na release privada. O bloco abaixo seleciona o próprio kit Karval antes de executar qualquer script que altere o banco. Substitua os dois valores e execute em Bash na raiz verificada:
 
 ```bash
@@ -34,11 +34,12 @@ Se a VPS usa o kit DeskcommCRM, **não execute o atualizador instalado nem peça
   tag='vX.Y.Z'
   sha='SHA_COMPLETO_APROVADO'
   test "$(git remote get-url origin)" = 'https://github.com/marcelokarval/crm-arthuragrelli.git'
-  test -z "$(git status --porcelain)"
+  alteracoes=$(git status --porcelain --untracked-files=no)
+  test -z "$alteracoes"
   git fetch --no-tags origin "refs/tags/$tag:refs/tags/$tag"
   test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$sha"
   git merge-base --is-ancestor HEAD "$sha"
-  git checkout --detach "$sha"
+  git checkout --detach --no-overwrite-ignore "$sha"
   grep -Fxq 'IMG_NS="ghcr.io/marcelokarval"' hostgator-setup-kit/_common.sh
   bash hostgator-setup-kit/update.sh --to "$tag"
 )
