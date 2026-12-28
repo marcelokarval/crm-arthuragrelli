@@ -13,7 +13,7 @@ In-transaction replay do mesmo lote confirmou contagens estáveis segundo import
 Análise→Jornada de aquisição no catálogo/sidebar. Página autenticada consulta events por activeOrg, read-only loopback PG, última revisão por ocorrência/event type, cap500. Sem fixture fallback. Grafo observado + timeline, campanha tokenizada; não são nomes de campanhas Meta.
 
 ## Provas
-Browser Chromium desktop: UI login de viewer local dedicado→clique real sidebar→4 nós/1 aresta rótulo6/100 linhas/métricas100,91,4,0. Zero console/page errors e zero HTTP local>=400. Rede externa bloqueada na prova; nenhuma tentativa HTTP externa,1 WS bloqueado. Usuários de prova removidos com readback. Ver evidence/agrelli-local-browser/proof.json e journey-populated-desktop.png. Screenshot inspecionado pelo root, graph renderizado.
+Browser Chromium desktop: UI login de viewer local dedicado→clique real sidebar→4 nós/1 aresta rótulo6/100 linhas/métricas100,91,4,0. Zero console/page errors e zero HTTP local>=400. Rede externa bloqueada na prova; nenhuma tentativa HTTP externa,1 WS bloqueado. Usuários de prova removidos com readback. Ver [registro da prova](agrelli-local-browser/proof.json), [captura desktop](agrelli-local-browser/journey-desktop.png) e [captura com dados](agrelli-local-browser/journey-populated-desktop.png). Screenshot inspecionado pelo root, graph renderizado.
 
 22 testes focados passaram; typecheck e diff-check passaram. HTTP login3020=200, CPV2 3021=200. Serviços gerenciados mantidos em execução. Sem commit/push/deploy.
 

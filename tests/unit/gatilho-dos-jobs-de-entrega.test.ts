@@ -99,9 +99,17 @@ const GATILHO_ESPERADO: Record<string, { condicao: string | null; efeito: string
   // --- os outros checks obrigatórios ------------------------------------------
   // Mesmo mecanismo, mesmo desfecho: `skipped` conta como check satisfeito.
   // Desligar qualquer um destes faz o PR entrar sem ter sido testado.
-  "ci.yml::verify": {
+  "ci.yml::qualidade": {
     condicao: null,
-    efeito: "Este é o check obrigatório `verify` (typecheck + lint + test:unit).",
+    efeito: "Typecheck, lint, canais e o kit de instalação rodam em toda alteração.",
+  },
+  "ci.yml::unitarios": {
+    condicao: null,
+    efeito: "Todas as partes do Vitest devem rodar, inclusive se outra parte falhar.",
+  },
+  "ci.yml::verify": {
+    condicao: "always()",
+    efeito: "O check obrigatório deve reprovar se qualidade ou a matriz de unitários não passar.",
   },
   "ci.yml::invariants": {
     condicao: null,
@@ -214,6 +222,24 @@ const chave = (j: JobLido) => `${j.arquivo}::${j.nome}`;
 const legivel = (c: string | null) => (c === null ? "SEM `if:` de job" : `if: ${c}`);
 
 describe("nenhum job pode ser desligado por uma condição — `skipped` conta como verde", () => {
+  it("verify exige qualidade e todas as partes da suíte unitária", () => {
+    const ci = readFileSync(join(DIR, "ci.yml"), "utf8").replace(/^\s*#.*$/gm, "");
+    const job = (nome: string) => ci.split(`\n  ${nome}:\n`)[1]!.split(/\n  [\w-]+:\n/)[0]!;
+    const unitarios = job("unitarios");
+    const partes = JSON.parse(unitarios.match(/^ +parte: (\[.*\])$/m)![1]!) as number[];
+    expect(partes.length).toBeGreaterThan(1);
+    expect(partes).toEqual(partes.map((_, i) => i + 1));
+    expect(unitarios).toContain("pnpm test:unit --shard=${{ matrix.parte }}/${{ strategy.job-total }}");
+    expect(unitarios).toContain("fail-fast: false");
+    const verify = job("verify");
+    expect(verify).toContain("needs: [qualidade, unitarios]");
+    expect(verify).toContain('test "${{ needs.qualidade.result }}" = success');
+    expect(verify).toContain('test "${{ needs.unitarios.result }}" = success');
+    for (const bloco of [verify, unitarios, job("qualidade")]) {
+      expect(bloco).not.toMatch(/continue-on-error:/);
+    }
+  });
+
   it("o instrumento está vivo: enxerga os jobs, e enxerga condição onde ela existe", () => {
     // Controle positivo. Sem ele, um recorte que parou de casar devolve lista
     // vazia, o mapa vira "todo elemento de nada", e o gate fica verde vigiando

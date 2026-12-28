@@ -66,12 +66,17 @@ function semCodigo(texto: string): string {
  * caminho entre crases. URL é descartada — quem cita prova aponta para arquivo do
  * repositório, não para host.
  */
-function referenciasBrutas(texto: string): string[] {
+function referencias(texto: string, dir: string): string[] {
   const limpo = semCodigo(texto);
   const achados: string[] = [];
   // Sintaxe de link/imagem: a intenção de CITAR é explícita, então vale para
   // qualquer caminho.
-  for (const m of limpo.matchAll(/!?\[[^\]]*\]\(([^)\s]+)\)/g)) achados.push(m[1]!);
+  for (const m of limpo.matchAll(/!?\[[^\]]*\]\(([^)\s]+)\)/g)) {
+    const alvo = m[1]!;
+    if (alvo.includes("://")) continue;
+    // Links Markdown partem do documento. Caminho absoluto local continua inválido.
+    achados.push(path.posix.isAbsolute(alvo) ? alvo : path.posix.join(dir, alvo));
+  }
 
   // Crase é AMBÍGUA NA ORIGEM: o time a usa para citar prova E para escrever
   // exemplo literal. Documentar os quatro ruídos deste extrator (`/api/files/gone.jpg`
@@ -106,8 +111,11 @@ function referenciasBrutas(texto: string): string[] {
     // O primeiro segmento tem que ser subpasta REAL: é o que separa
     // `wave3-pulso/x.png` de `org1/conv1/msg1.jpg`, que estruturalmente são
     // idênticos.
-    if (r.startsWith("evidence/") || !r.includes("/") || SUBPASTAS.has(r.split("/")[0]!))
-      achados.push(r);
+    // Só as citações em crase usam a convenção histórica dos handoffs.
+    const base = dir === "." || dir === "docs/handoffs" ? "evidence" : dir;
+    if (r.startsWith("evidence/")) achados.push(r);
+    else if (!r.includes("/")) achados.push(path.posix.join(base, r));
+    else if (SUBPASTAS.has(r.split("/")[0]!)) achados.push(path.posix.join("evidence", r));
   }
   return achados.filter(
     (r) =>
@@ -139,7 +147,7 @@ function referenciasBrutas(texto: string): string[] {
 // A árvore de trabalho pode conter remoções ainda não commitadas.
 // Referências aos arquivos removidos continuam verificadas pelo conjunto entregues.
 const DOCS = versionados("*.md").filter(d => fs.existsSync(path.join(RAIZ, d))).filter(
-  (d) => referenciasBrutas(fs.readFileSync(path.join(RAIZ, d), "utf8")).length > 0,
+  (d) => refsNormalizadas(d).length > 0,
 );
 
 
@@ -187,34 +195,21 @@ const LEGADO = new Set([
  */
 function refsNormalizadas(doc: string): string[] {
   const texto = fs.readFileSync(path.join(RAIZ, doc), "utf8");
-  const dir = path.posix.dirname(doc);
-  const refs = referenciasBrutas(texto);
-  return [
-    ...new Set(
-      refs.map((ref) => {
-        const limpa = ref.replace(/^\.\//, "");
-        // `docs/handoffs/` conta como raiz: são handoffs ARQUIVADOS que nasceram
-        // na raiz do repo e citam evidência sem prefixo, como todo doc de raiz.
-        // Arquivar o documento não move as imagens — elas seguem em `evidence/`.
-        // Sem este caso o guarda procuraria as imagens dentro de `docs/handoffs/`
-        // e reprovaria documento correto por um caminho que ele mesmo inventou —
-        // exatamente o defeito que o comentário acima já mandou não repetir.
-        const base = dir === "." || dir === "docs/handoffs" ? "evidence" : dir;
-        // Sem diretório → resolve contra a pasta do documento.
-        if (!limpa.includes("/")) return path.posix.join(base, limpa);
-        // Subpasta REAL de evidence/ → também resolve. Aceitar a referência sem
-        // normalizá-la deixaria `wave3-pulso/x.png` procurando na raiz do repo:
-        // o guarda aceitaria a citação e depois não acharia o arquivo — mudei um
-        // lado e o outro não acompanhou, que é o defeito desta wave inteira.
-        if (SUBPASTAS.has(limpa.split("/")[0]!)) return path.posix.join("evidence", limpa);
-        // Caminho próprio (fora de evidence/): respeita como está.
-        return limpa;
-      }),
-    ),
-  ];
+  return [...new Set(referencias(texto, path.posix.dirname(doc)))];
 }
 
 describe("evidência citada", () => {
+  it("resolve links a partir do documento sem converter URLs ou caminhos locais em provas", () => {
+    const texto = "[a](../prova/a.png) ![b](visuals/b.jpg) [c](/tmp/c.png) [d](https://example.org/d.png)";
+    expect(referencias(texto, "docs/area")).toEqual([
+      "docs/prova/a.png", "docs/area/visuals/b.jpg", "/tmp/c.png",
+    ]);
+  });
+  it("distingue o link relativo do nome em crase nos handoffs arquivados", () => {
+    expect(referencias("[figura](a.png) e `b.png`", "docs/handoffs")).toEqual([
+      "docs/handoffs/a.png", "evidence/b.png",
+    ]);
+  });
   it("a quarentena não guarda documento que saiu da cobertura", () => {
     // O anti-apodrecimento só dispara para documento que o teste ALCANÇA. Se um
     // item da quarentena deixa de ter citação nenhuma (ou some do repo), ele

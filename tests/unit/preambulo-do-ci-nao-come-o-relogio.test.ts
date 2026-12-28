@@ -48,9 +48,17 @@ const ACTION = join(process.cwd(), ".github/actions/preparar-node/action.yml");
  * quem o sobe tem de dizer por que o trabalho real (não o preâmbulo) cresceu.
  */
 const TETOS: Record<string, { minutos: number; razao: string }> = {
-  "ci.yml::verify": {
+  "ci.yml::qualidade": {
     minutos: 15,
-    razao: "trabalho real medido: p90 594s, máximo 609s em 51 verdes — folga de ~4m45",
+    razao: "mantém o teto anterior para preparação, typecheck, lint e kit",
+  },
+  "ci.yml::unitarios": {
+    minutos: 15,
+    razao: "run 52194620029: 295 arquivos em 759 s; dividir os 960 em seis partes",
+  },
+  "ci.yml::verify": {
+    minutos: 2,
+    razao: "somente agrega os resultados dos dois jobs",
   },
   "ci.yml::invariants": {
     minutos: 20,
@@ -144,7 +152,7 @@ describe("o preâmbulo do CI não come o orçamento dos testes", () => {
       if (teto) achados[`ci.yml::${m[1]!}`] = Number(teto[1]);
     }
 
-    // Controle positivo: o regex tem de achar os dois jobs de ci.yml.
+    // Controle positivo: o regex tem de achar todos os jobs de ci.yml.
     expect(Object.keys(achados).sort(), "jobs de ci.yml com teto declarado").toEqual(
       Object.keys(TETOS).sort(),
     );
