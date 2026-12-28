@@ -19,6 +19,8 @@
 # O conserto do outro lado é `scripts/lib/env-de-teste.ts`, que faz `process.env`
 # vencer. Os dois juntos é que fecham o caminho.
 #
+# Antes do start, alinhe site_url à porta do Playwright em um checkout
+# descartável. Veja tests/e2e/README.md para preparar o Supabase local.
 # Uso:
 #   pnpm e2e:env                      # (re)cria o .env.e2e
 #   pnpm e2e:build && pnpm test:e2e   # build embute NEXT_PUBLIC_*, ver e2e-build.sh
@@ -36,7 +38,7 @@ SUPABASE="supabase"
 command -v supabase >/dev/null 2>&1 || SUPABASE="npx supabase"
 
 if ! $SUPABASE status >/dev/null 2>&1; then
-  echo "==> O Supabase local não está de pé. Rode 'npx supabase start' antes." >&2
+  echo "==> Supabase local indisponível. Antes do start, configure site_url para http://localhost:${E2E_PORT:-3001} conforme tests/e2e/README.md." >&2
   exit 1
 fi
 
