@@ -27,8 +27,9 @@ import { generateTotp, msUntilNextTotpWindow } from "../utils/totp";
 const CREDS_PATH = path.join(process.cwd(), ".e2e-creds.json");
 
 export interface CredsE2E {
+  org_id: string;
   password: string;
-  users: Record<string, { email: string }>;
+  users: Record<string, { id?: string; email: string }>;
   admin_totp?: { secret: string; factor_id?: string };
   /**
    * O agente que o seed de credenciais cria. **É um `rag_bot`** — a tela de

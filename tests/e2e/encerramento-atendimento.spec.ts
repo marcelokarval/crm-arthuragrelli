@@ -40,11 +40,11 @@ async function insert(table: string, values: Record<string, unknown>) {
  * A URL final ainda precede a consulta do resumo. Aguardar também a resposta
  * do contato desta conversa antes de conferir o conteúdo da terceira coluna.
  */
-async function abrirConversa(page: Page, conversation: string, contact: string): Promise<void> {
+async function abrirConversa(page: Page, conversation: string, contact: string, recarregar = false): Promise<void> {
   const [resumo] = await Promise.all([
     page.waitForResponse((r) => new URL(r.url()).pathname === `/api/v1/contacts/${contact}/crm-summary`
       && r.request().method() === "GET", { timeout: 30_000 }),
-    page.goto(`/app/inbox/${conversation}`),
+    recarregar ? page.reload() : page.goto(`/app/inbox/${conversation}`),
   ]);
   expect(resumo.status()).toBe(200);
   await resumo.finished();
@@ -257,7 +257,7 @@ test("fechar canal preserva demanda, desfecho explícito e nova entrada volta à
     await expect(page.getByTestId("inbox-memoria")).toContainText("Histórico encerrado");
     const language = await db.auth.admin.updateUserById(user, { user_metadata: { locale: "es" } });
     if (language.error) throw language.error;
-    await page.reload();
+    await abrirConversa(page, conversation, contact, true);
     await expect(page.getByTestId("inbox-memoria")).toContainText("Historial cerrado — sin tareas pendientes");
     await expect(page.getByTestId("inbox-memoria")).toContainText("Resuelta");
     await page.screenshot({ path: `${evidence}/task4-historico-es.png`, fullPage: true });

@@ -81,6 +81,18 @@ describe("o workflow do e2e honra o contrato de ambiente que a suíte exige", ()
     );
   });
 
+  it("configura a origem do navegador antes do GoTrue iniciar, com confirmação por e-mail", () => {
+    const toml = fs.readFileSync(path.join(RAIZ, "supabase/config.toml"), "utf8");
+    expect(toml.match(/^site_url = .*$/gm)).toHaveLength(1);
+    expect(toml).toMatch(/^enable_confirmations = true$/m);
+    expect(config).toContain('const PORT = process.env.E2E_PORT ?? "3001"');
+    expect(config).toContain('const BASE_URL = `http://localhost:${PORT}`');
+    const origem = primeiroIndice(/^sed -i .*site_url.*http:\/\/localhost:\$\{E2E_PORT:-3001\}.* supabase\/config\.toml$/);
+    expect(origem).toBeGreaterThan(-1);
+    expect(origem).toBeLessThan(primeiroIndice(/^supabase start$/));
+    expect(COMANDOS.join("\n")).not.toMatch(/enable_confirmations\s*=\s*false/);
+  });
+
   it("aplica o esquema original como postgres e reserva o dono local ao apêndice Agrelli", () => {
     const sql = fs.readFileSync(path.join(RAIZ, "supabase/baseline.sql"), "utf8");
     const marker = "-- 0239 — Agrelli M4:";
@@ -94,18 +106,22 @@ describe("o workflow do e2e honra o contrato de ambiente que a suíte exige", ()
     expect(commands.match(/supabase_admin/g)).toHaveLength(1);
   });
 
-  it("restaura e confere no catálogo o dono das funções de Fingerprint após o apêndice", () => {
+  it("restaura e confere dono e modo de execução de Fingerprint e dos triggers de Jornada", () => {
     const fim = primeiroIndice(/^-c 'RESET ROLE' -f .*01"/);
     expect(fim).toBeGreaterThan(-1);
     const verificacao = COMANDOS.slice(fim, primeiroIndice(/^docker restart /)).join("\n");
     for (const assinatura of [
       "agrelli_identity.store_fingerprint_context_v1(uuid,uuid,jsonb)",
       "public.agrelli_fingerprint_report_v1(uuid,timestamptz,timestamptz,integer)",
+      "agrelli_journey.record_page_version_v1()",
+      "agrelli_journey.reject_source_rewrite_v1()",
     ]) {
       expect(verificacao).toContain(`ALTER FUNCTION ${assinatura} OWNER TO postgres;`);
       expect(verificacao).toContain(`'${assinatura}'::regprocedure`);
     }
     expect(verificacao).toContain("proowner = 'postgres'::regrole");
+    expect(verificacao).toContain("NOT prosecdef");
+    expect(verificacao).toContain("prorettype = 'trigger'::regtype");
     expect(verificacao).toContain("RAISE EXCEPTION");
   });
 

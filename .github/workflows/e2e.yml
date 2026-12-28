@@ -622,6 +622,10 @@ jobs:
         run: |
           mv supabase/migrations /tmp/migrations-off
           mkdir -p supabase/migrations
+          # Só no checkout descartável: o GoTrue aceita os redirects da origem
+          # do site. Sem ela, o fallback perde /auth/confirm?type=... no e-mail.
+          sed -i "s|^site_url = .*|site_url = \"http://localhost:${E2E_PORT:-3001}\"|" supabase/config.toml
+          grep -Fxq "site_url = \"http://localhost:${E2E_PORT:-3001}\"" supabase/config.toml
           supabase start
 
       # O baseline é um dump `--schema-only`: ele USA os tipos das extensões
@@ -659,6 +663,10 @@ jobs:
           -- substitui o relatório preservando o dono escolhido na criação.
           ALTER FUNCTION agrelli_identity.store_fingerprint_context_v1(uuid,uuid,jsonb) OWNER TO postgres;
           ALTER FUNCTION public.agrelli_fingerprint_report_v1(uuid,timestamptz,timestamptz,integer) OWNER TO postgres;
+          -- Os dois triggers da Jornada também herdam o dono da criação, mas
+          -- executam com os privilégios de quem disparou o trigger.
+          ALTER FUNCTION agrelli_journey.record_page_version_v1() OWNER TO postgres;
+          ALTER FUNCTION agrelli_journey.reject_source_rewrite_v1() OWNER TO postgres;
           DO $$
           BEGIN
             IF (SELECT count(*) FROM pg_catalog.pg_proc
@@ -667,6 +675,14 @@ jobs:
                   'public.agrelli_fingerprint_report_v1(uuid,timestamptz,timestamptz,integer)'::regprocedure
                 ) AND prosecdef AND proowner = 'postgres'::regrole) <> 2 THEN
               RAISE EXCEPTION 'Dono ou modo de execução incorreto nas funções de Fingerprint';
+            END IF;
+            IF (SELECT count(*) FROM pg_catalog.pg_proc
+                WHERE oid IN (
+                  'agrelli_journey.record_page_version_v1()'::regprocedure,
+                  'agrelli_journey.reject_source_rewrite_v1()'::regprocedure
+                ) AND NOT prosecdef AND prorettype = 'trigger'::regtype
+                  AND proowner = 'postgres'::regrole) <> 2 THEN
+              RAISE EXCEPTION 'Dono ou modo de execução incorreto nos triggers da Jornada';
             END IF;
           END $$;
           SQL

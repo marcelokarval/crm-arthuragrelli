@@ -1,5 +1,9 @@
-import { expect, test, type Page } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 
+import { expect, test, type Page } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
+
+import { credenciaisSupabaseDeTeste } from "../../scripts/lib/env-de-teste";
 import { lerCreds, loginComoAdmin } from "./helpers/login-admin";
 import { expandirModulo } from "./helpers/navegacao";
 
@@ -23,17 +27,58 @@ import { expandirModulo } from "./helpers/navegacao";
 const ESPERA = 60_000;
 test.describe.configure({ mode: "serial", timeout: 180_000 });
 
+function bancoDaAgenda() {
+  const { url, serviceRole } = credenciaisSupabaseDeTeste();
+  if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname)) {
+    throw new Error("A Agenda exige Supabase local descartável.");
+  }
+  return createClient(url, serviceRole, { auth: { persistSession: false } });
+}
+
+// A grade consulta o primeiro tipo ativo por nome mesmo com o painel fechado.
+// Sem jornada, cada troca de visão gera 422 e os avisos cobrem os avatares.
+async function prepararJornada(org: string) {
+  const db = bancoDaAgenda();
+  const tipo = await db.from("calendar_event_types").select("id, default_owner_user_id")
+    .eq("organization_id", org).eq("is_active", true).order("name").limit(1).single();
+  if (tipo.error) throw tipo.error;
+  const dono = tipo.data.default_owner_user_id;
+  if (!dono) throw new Error("O tipo inicial da Agenda precisa de responsável.");
+  const escopo = { organization_id: org, user_id: dono };
+  const anterior = await db.from("attendant_availability").select("schedule").match(escopo).maybeSingle();
+  if (anterior.error) throw anterior.error;
+  const schedule = {
+    timezone: "America/Sao_Paulo",
+    windows: [1, 2, 3, 4, 5].map((dow) => ({ dow, start: "09:00", end: "18:00" })),
+  };
+  const { error } = await db.from("attendant_availability").upsert({ ...escopo, schedule },
+    { onConflict: "organization_id,user_id" });
+  if (error) throw error;
+  return async () => {
+    const resultado = anterior.data
+      ? await db.from("attendant_availability").update({ schedule: anterior.data.schedule }).match(escopo).select("id").single()
+      : await db.from("attendant_availability").delete().match(escopo).select("id").single();
+    if (resultado.error) throw resultado.error;
+  };
+}
+
 test.describe("a Agenda como o dono do produto a usa", () => {
   let page: Page;
+  let restaurarJornada: (() => Promise<void>) | undefined;
 
   test.beforeAll(async ({ browser }) => {
     test.setTimeout(240_000);
     page = await browser.newPage();
-    await loginComoAdmin(page, lerCreds());
+    const creds = await loginComoAdmin(page, lerCreds());
+    restaurarJornada = await prepararJornada(creds.org_id);
   });
 
   test.afterAll(async () => {
-    await page.close();
+    try {
+      await page?.close();
+    } finally {
+      await restaurarJornada?.();
+    }
   });
 
   test("chego na Agenda CLICANDO no menu, não digitando a URL", async () => {
@@ -189,35 +234,65 @@ test.describe("a Agenda como o dono do produto a usa", () => {
   });
 
   test("o filtro por pessoa ISOLA de verdade — clicando, no produto", async () => {
-    // O isolamento era assertado só na vitrine. Aqui o teste é sobre o efeito:
-    // clicar numa pessoa muda o que a grade mostra, e "Todos" desfaz.
-    const filtro = page.getByTestId("filtro-de-pessoas");
-    await expect(filtro).toBeVisible({ timeout: ESPERA });
+    const db = bancoDaAgenda();
+    const { org_id, users } = lerCreds();
+    const admin = users.admin?.id;
+    const gerente = users.manager?.id;
+    if (!org_id || !admin || !gerente || admin === gerente) {
+      throw new Error("A Agenda exige uma organização com dois responsáveis distintos no seed.");
+    }
+    // Quarta-feira da semana exibida, no fuso do navegador.
+    const inicio = await page.evaluate(() => {
+      const dia = new Date();
+      dia.setDate(dia.getDate() + 3 - dia.getDay());
+      return dia.setHours(10, 0, 0, 0);
+    });
+    const compromissos = [admin, gerente].map((owner_user_id, i) => ({
+      id: randomUUID(), organization_id: org_id, owner_user_id,
+      title: `Filtro da agenda ${i + 1}`,
+      starts_at: new Date(inicio + i * 3_600_000).toISOString(),
+      ends_at: new Date(inicio + i * 3_600_000 + 1_800_000).toISOString(),
+    }));
+    const { error } = await db.from("calendar_appointments").insert(compromissos);
+    if (error) throw error;
+    try {
+      const [horarios] = await Promise.all([
+        page.waitForResponse((r) => new URL(r.url()).pathname === "/api/v1/agenda/horarios-livres"
+          && r.request().method() === "GET", { timeout: ESPERA }),
+        page.goto("/app/agenda"),
+      ]);
+      expect(horarios.status()).toBe(200);
+      const filtro = page.getByTestId("filtro-de-pessoas");
+      const grade = page.getByTestId("grade-da-agenda");
+      const cartoes = grade.getByRole("button", { name: /\d{2}:\d{2} às \d{2}:\d{2}/ });
+      const primeiro = grade.getByTestId(`agendamento-${compromissos[0]!.id}`);
+      const segundo = grade.getByTestId(`agendamento-${compromissos[1]!.id}`);
+      await expect(filtro).toHaveAttribute("data-isolada", "todos", { timeout: ESPERA });
+      await expect(primeiro).toBeVisible();
+      await expect(segundo).toBeVisible();
+      const todos = await cartoes.count();
+      expect(todos).toBeGreaterThanOrEqual(2);
 
-    const cartoes = () => page.getByTestId("grade-da-agenda").getByRole("button", { name: /\d{2}:\d{2} às \d{2}:\d{2}/ });
-    const todos = await cartoes().count();
+      const pessoa = filtro.getByTestId(`botao-pessoa-${admin}`);
+      await pessoa.click({ timeout: ESPERA });
+      await expect(filtro).toHaveAttribute("data-isolada", admin);
+      await expect(pessoa).toHaveAttribute("aria-pressed", "true");
+      await expect(segundo).toHaveCount(0);
+      await expect(primeiro).toBeVisible();
+      expect(await cartoes.count()).toBeLessThan(todos);
 
-    await expect(filtro).toHaveAttribute("data-isolada", "todos");
-    const primeira = filtro.getByTestId(/^botao-pessoa-/).first();
-    const id = (await primeira.getAttribute("data-testid"))!.slice("botao-pessoa-".length);
-    await primeira.click({ timeout: ESPERA });
-    await expect(filtro).toHaveAttribute("data-isolada", id);
-    const isolado = await cartoes().count();
-    expect(
-      isolado,
-      "isolar uma pessoa não pode mostrar MAIS do que a agenda inteira",
-    ).toBeLessThanOrEqual(todos);
-    await expect(primeira, "cliquei na pessoa e ela não ficou marcada").toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-
-    await filtro.getByTestId("botao-todos").click({ timeout: ESPERA });
-    await expect(filtro).toHaveAttribute("data-isolada", "todos");
-    await expect(primeira).toHaveAttribute("aria-pressed", "false");
-    await expect
-      .poll(() => cartoes().count(), { message: "\"Todos\" não desfez o isolamento" })
-      .toBe(todos);
+      await filtro.getByTestId("botao-todos").click({ timeout: ESPERA });
+      await expect(filtro).toHaveAttribute("data-isolada", "todos");
+      await expect(pessoa).toHaveAttribute("aria-pressed", "false");
+      await expect(primeiro).toBeVisible();
+      await expect(segundo).toBeVisible();
+      await expect(cartoes).toHaveCount(todos);
+    } finally {
+      const limpeza = await db.from("calendar_appointments").delete().eq("organization_id", org_id)
+        .in("id", compromissos.map((c) => c.id)).select("id");
+      if (limpeza.error) throw limpeza.error;
+      expect(limpeza.data).toHaveLength(2);
+    }
   });
 
   test("evidência visual da tela do produto", async () => {

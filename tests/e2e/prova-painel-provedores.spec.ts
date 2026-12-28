@@ -177,10 +177,18 @@ test("as duas telas têm porta na navegação — pelo hub de IA", async ({ page
   // Tela alcançável só por URL digitada é tela que não existe para o operador.
   //
   // A barra lateral também contém esses links. Aqui verificamos o hub.
-  await page.goto("/app/ai");
-  const hub = page.getByRole("main");
-  await expect(hub.getByRole("link", { name: /^Provedores\b/ })).toBeVisible();
-  await expect(hub.getByRole("link", { name: /^Execuções\b/ })).toBeVisible();
+  for (const [nome, rota, titulo, painel] of [
+    [/^Provedores\b/, "/app/ai/providers", "Provedores de IA", "painel-de-provedores"],
+    [/^Execuções\b/, "/app/ai/runs", "Execuções de IA", "execucoes-de-ia"],
+  ] as const) {
+    await page.goto("/app/ai");
+    const link = page.getByRole("main").getByRole("link", { name: nome });
+    await expect(link).toBeVisible();
+    await link.click();
+    await expect(page).toHaveURL(rota);
+    await expect(page.getByTestId(painel)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("heading", { name: titulo, exact: true })).toBeVisible();
+  }
 });
 
 test("instalação sem agente publicado: os dois pontos principais são EDITÁVEIS", async ({ page }) => {
