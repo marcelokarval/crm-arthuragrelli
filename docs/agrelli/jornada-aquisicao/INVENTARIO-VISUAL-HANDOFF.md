@@ -37,13 +37,13 @@ As marcas dessas capturas correspondem ao runtime daquele momento, não revogam 
 ## 3. Referências locais preexistentes que examinei visualmente
 
 Não foram geradas ou baixadas por mim nesta rodada:
-- /home/usuario-local/Backup/Projetos/agrelli/crm-arthuragrelli/evidence/mockups/proposta-1-funnel-velocity.png
-- /home/usuario-local/Backup/Projetos/agrelli/crm-arthuragrelli/evidence/mockups/proposta-2-lead-investigator.png
-- /home/usuario-local/Backup/Projetos/agrelli/crm-arthuragrelli/evidence/mockups/proposta-3-matriz-transicao.png
-- /home/usuario-local/Backup/Projetos/agrelli/crm-arthuragrelli/evidence/mockups/proposta-4-cockpit-unificado.png
+- [proposta-1-funnel-velocity.png](../../../evidence/mockups/proposta-1-funnel-velocity.png)
+- [proposta-2-lead-investigator.png](../../../evidence/mockups/proposta-2-lead-investigator.png)
+- [proposta-3-matriz-transicao.png](../../../evidence/mockups/proposta-3-matriz-transicao.png)
+- [proposta-4-cockpit-unificado.png](../../../evidence/mockups/proposta-4-cockpit-unificado.png)
 - /home/usuario-local/Backup/Projetos/agrelli/docs/crm/identidade-analitica/03-propostas-telas/01-jornada-quatro-estados.png
 
-Na mesma pasta evidence/mockups existem p1.html, p2.html, p3.html, p4.html e cockpit-v4-live-authenticated.png; foram localizados, não representam material gerado por mim nesta rodada. Os mockups possuem semânticas históricas como “alta intenção” que não devem virar regras de produto.
+Na mesma pasta evidence/mockups existem p1.html, p2.html, p3.html, p4.html e [captura do cockpit v4](../../../evidence/mockups/cockpit-v4-live-authenticated.png); foram localizados, não representam material gerado por mim nesta rodada. Os mockups possuem semânticas históricas como “alta intenção” que não devem virar regras de produto.
 
 ## 4. Acervos visuais existentes localizados — não atribuir sua autoria a esta sessão
 

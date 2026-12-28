@@ -8,10 +8,10 @@ Re-rodar:
 
 | Passo | Evidência | O que prova |
 |---|---|---|
-| 1 | [hub de configurações](evidence/canais/fase3a/tela/01-hub-settings.png) | O card **Templates do WhatsApp** existe no hub de configurações — a tela é alcançável clicando, não só por URL decorada. |
-| 2 | [a tela](evidence/canais/fase3a/tela/02-tela-templates.png) | A tela abre com o espelho da WABA e a contagem de templates. |
-| 3 | [parâmetros derivados](evidence/canais/fase3a/tela/03-parametros-derivados.png) | **O caso central.** O corpo aparece uma vez com todos os `{{n}}` destacados no lugar onde vivem; o header de mídia aparece como parâmetro **mesmo sem `{{n}}` nenhum**; e o carrossel mostra `card 1 › cabeçalho` / `card 2 › cabeçalho`. É o contrato derivado, visível. |
-| 4 | [sync executado](evidence/canais/fase3a/tela/04-sync-executado.png) | O botão **Sincronizar com a Meta** fez o que promete: `POST` 200 contra a Graph API real e toast com as contagens. |
+| 1 | [hub de configurações](tela/01-hub-settings.png) | O card **Templates do WhatsApp** existe no hub de configurações — a tela é alcançável clicando, não só por URL decorada. |
+| 2 | [a tela](tela/02-tela-templates.png) | A tela abre com o espelho da WABA e a contagem de templates. |
+| 3 | [parâmetros derivados](tela/03-parametros-derivados.png) | **O caso central.** O corpo aparece uma vez com todos os `{{n}}` destacados no lugar onde vivem; o header de mídia aparece como parâmetro **mesmo sem `{{n}}` nenhum**; e o carrossel mostra `card 1 › cabeçalho` / `card 2 › cabeçalho`. É o contrato derivado, visível. |
+| 4 | [sync executado](tela/04-sync-executado.png) | O botão **Sincronizar com a Meta** fez o que promete: `POST` 200 contra a Graph API real e toast com as contagens. |
 
 ## Dois defeitos que só apareceram OLHANDO
 

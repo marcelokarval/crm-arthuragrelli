@@ -389,6 +389,18 @@ it("retorno ao canvas invalida uma leitura de fatos pendente", async () => {
   expect(screen.queryByRole("region", { name: "Fatos retidos do episódio" })).toBeNull();
 });
 
+it("distingue conflitos de página e identidade sem afirmar navegação completa", () => {
+  const result = syntheticResult();
+  result.quality.reasons = [
+    { reason: "ambiguous_identity", count: 1 },
+    { reason: "ambiguous_page", count: 2 },
+  ];
+  render(<JourneyAnalytics {...props(analyticsResultSchema.parse(result))} />);
+  expect(screen.getByText("Identidade técnica ambígua: 1")).toBeVisible();
+  expect(screen.getByText("Página ambígua: 2")).toBeVisible();
+  expect(screen.getByText(/Observação parcial;.*não prova navegação completa/)).toBeVisible();
+});
+
 it("mantém taxa maturada, lacunas, qualidade e IA indisponível explícitas", () => {
   render(<JourneyAnalytics {...props()} />);
   expect(screen.getByText(/Taxa maturada: 28,6%/)).toBeTruthy();

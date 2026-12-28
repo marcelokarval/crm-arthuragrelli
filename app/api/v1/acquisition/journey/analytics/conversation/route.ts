@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";
 import { ok, fail } from "@/lib/api/wrappers";
+import { requireSupportWrite } from "@/lib/impersonate/support";
+import { awaitAnalyticsOperation } from "@/lib/agrelli/journey/analytics/operation-wait";
 import { env } from "@/lib/env";
 import { createRequestAnalyticsChannel } from "@/lib/agent-engine/agent/analytics-channel";
 import { ANALYTICS_CHANNEL_LIMITS as LIMITS } from "@/lib/agent-engine/agent/analytics-channel-contract";
@@ -61,6 +63,13 @@ export async function POST(request: NextRequest) {
     }
   } catch {
     return failure(signal.aborted ? "unavailable" : "invalid_query", signal.aborted ? 503 : 400);
+  }
+  try {
+    const supportDenied = await awaitAnalyticsOperation(signal, () => requireSupportWrite());
+    if (supportDenied)
+      return supportDenied.status === 403 ? failure("forbidden", 403) : failure("unavailable", 503);
+  } catch {
+    return failure("unavailable", 503);
   }
   const result = await createRequestAnalyticsChannel(requestId, signal)(input);
   if (signal.aborted) return failure("unavailable", 503);

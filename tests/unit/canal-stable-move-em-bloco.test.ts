@@ -12,10 +12,10 @@ import { describe, expect, it } from "vitest";
  * de DIGEST — a ingênua ("a tag `stable` existe?") devolve `200` nas três e não
  * prova nada, porque `stable` existe desde a 1.11.0:
  *
- *     deskcommcrm          1.12.0   404
- *     deskcommcrm          stable   sha256:0235d02b…   ← 1.11.0
- *     deskcomm-worker      stable   sha256:66c7bde4…   ← 1.12.0
- *     deskcomm-scheduler   stable   sha256:ac6b87cc…   ← 1.12.0
+ *     karval-crm          1.12.0   404
+ *     karval-crm          stable   sha256:0235d02b…   ← 1.11.0
+ *     karval-worker      stable   sha256:66c7bde4…   ← 1.12.0
+ *     karval-scheduler   stable   sha256:ac6b87cc…   ← 1.12.0
  *
  * Quem instalasse por `stable` naquela janela recebia **app 1.11.0 com worker e
  * scheduler 1.12.0**. Os três serviços saem do mesmo repositório e compartilham
@@ -46,7 +46,6 @@ import { describe, expect, it } from "vitest";
  */
 const RAIZ = process.cwd();
 const publish = readFileSync(join(RAIZ, ".github/workflows/publish-image.yml"), "utf8");
-const release = readFileSync(join(RAIZ, ".github/workflows/release.yml"), "utf8");
 
 /**
  * O corpo de um job, do cabeçalho até o próximo job.
@@ -75,7 +74,7 @@ function corpo(yml: string, nome: string): string {
     .join("\n");
 }
 
-const IMAGENS = ["deskcommcrm", "deskcomm-worker", "deskcomm-scheduler"];
+const IMAGENS = ["karval-crm", "karval-worker", "karval-scheduler"];
 
 describe("o canal `stable` move em bloco", () => {
   it("o instrumento está vivo: enxerga os jobs de publish-image.yml", () => {
@@ -123,15 +122,12 @@ describe("o canal `stable` move em bloco", () => {
     expect(corpo(publish, "promover-stable")).toMatch(/imagetools create/);
   });
 
-  it("o canal só se move num push de tag `vX.Y.Z`", () => {
+  it("a promoção exige autorização manual na main e versão explícita", () => {
     const cond = / {4}if:\s*(.+)/.exec(corpo(publish, "promover-stable"))?.[1] ?? "";
-    // As três condições, e cada uma barra um caminho medido: sem `push`, um
-    // dispatch numa release ANTIGA faria `stable` REGREDIR; sem `tag`, um
-    // dispatch numa branch moveria o canal; sem o `v`, uma tag de teste o move
-    // (o registro já tem uma `quebrada-teste`).
-    expect(cond).toContain("github.event_name == 'push'");
-    expect(cond).toContain("github.ref_type == 'tag'");
-    expect(cond).toContain("startsWith(github.ref_name, 'v')");
+    expect(cond).toContain("github.event_name == 'workflow_dispatch'");
+    expect(cond).toContain("github.ref == 'refs/heads/main'");
+    expect(cond).toContain("inputs.confirmar");
+    expect(corpo(publish, "build-and-push")).not.toMatch(/packages: write|login-action|docker push/);
   });
 
   it("a promoção declara o privilégio que ela usa, no menor escopo", () => {
@@ -141,9 +137,9 @@ describe("o canal `stable` move em bloco", () => {
 
 describe("o corte da release confere o CANAL, não só a existência da versão", () => {
   it("compara DIGEST — `stable` e a versão têm de ser o mesmo manifesto", () => {
-    const t = corpo(release, "cortar-tag");
+    const t = corpo(publish, "promover-stable");
     expect(t, "a conferência não lê digest: `200` na tag `stable` é satisfeito desde a 1.11.0").toContain(
-      "docker-content-digest",
+      "Manifest.Digest",
     );
     expect(t, "a conferência não olha o canal `stable`").toContain("stable");
     for (const img of IMAGENS) expect(t, `a conferência não cobre ${img}`).toContain(img);

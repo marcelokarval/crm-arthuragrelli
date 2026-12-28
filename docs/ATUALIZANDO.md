@@ -1,3 +1,5 @@
+> **Referência histórica do DeskcommCRM.** Para Karval, siga a [distribuição privada](runbooks/distribuicao-karval.md). A publicação é manual, sem canal `latest`. Não use comandos ou endereços do upstream nesta instalação.
+
 # Atualizando o DeskcommCRM na sua VPS
 
 Saiu uma versão nova? Atualizar é **um comando só**. Você não precisa saber se a

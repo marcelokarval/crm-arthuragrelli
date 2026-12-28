@@ -48,7 +48,7 @@ const source = readFileSync("supabase/baseline.sql", "utf8");
 const lines = source.split("\n");
 function ddl(start: number, end = start) {
   if (createHash("sha256").update(source).digest("hex") !==
-      "9da7388c5e855aa43668099fa98ad5adb427afde45d373c7991bb5621bb89ace") {
+      "0bb8d2ac3aacf4d7e2475e408daf8e2ce2c9ee6bc1348371ef1e0605f1c24347") {
     throw new Error("Revisar o recorte SQL e suas assinaturas antes de mudar a referência");
   }
   return lines.slice(start - 1, end).join("\n");

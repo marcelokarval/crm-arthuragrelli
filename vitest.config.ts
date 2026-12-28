@@ -33,6 +33,8 @@ export default defineConfig({
       "tests/e2e/**",
       "tests/invariants/**",
       "tests/journeys/**",
+      // Suíte node:test executada por `node --test` no job qualidade.
+      "docs/agent-references/agents-docs.test.mjs",
     ],
   },
   resolve: { alias: { "@": path.resolve(__dirname, ".") } },

@@ -89,6 +89,8 @@ const ingest = (p: unknown = fixture(), tenant = org, conn = connection) =>
     conn,
     JSON.stringify(p),
   ]);
+// O filtro usa o recebimento pelo PostgreSQL; occurred_at é a data histórica do provider.
+let receivedAt: number;
 const read = (grain = "fingerprint_event", tenant = org, filters: unknown[] = [], limit = 25) =>
   as(
     "authenticated",
@@ -97,8 +99,8 @@ const read = (grain = "fingerprint_event", tenant = org, filters: unknown[] = []
       tenant,
       JSON.stringify({
         grain,
-        from: "2026-10-01T00:00:00Z",
-        to: "2026-10-04T00:00:00Z",
+        from: new Date(receivedAt - 3600_000).toISOString(),
+        to: new Date(receivedAt + 3600_000).toISOString(),
         time_basis: "received",
         filters,
         limit,
@@ -107,6 +109,7 @@ const read = (grain = "fingerprint_event", tenant = org, filters: unknown[] = []
     user,
   );
 beforeAll(async () => {
+  receivedAt = (await pool.query("select clock_timestamp() as ts")).rows[0].ts.getTime();
   for (const id of [org, other])
     await pool.query(
       "insert into organizations(id,slug,legal_name,display_name) values($1,$2,'Synthetic','Synthetic')",

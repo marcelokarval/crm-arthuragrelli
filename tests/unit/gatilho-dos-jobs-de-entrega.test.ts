@@ -66,53 +66,25 @@ const DIR = join(process.cwd(), ".github/workflows");
 const GATILHO_ESPERADO: Record<string, { condicao: string | null; efeito: string }> = {
   // --- a cadeia que leva o conserto até a VPS ---------------------------------
   "release.yml::abrir-pr-de-release": {
-    condicao: "github.event_name == 'workflow_dispatch'",
-    efeito:
-      "Este job é quem monta o PR de release a partir dos fragmentos de `.changes/`. " +
-      "Desligá-lo faz nenhuma versão ser fechada — sem erro em lugar nenhum.",
+    condicao: "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.acao == 'abrir-pr'",
+    efeito: "Prepara o PR de versão sob demanda.",
   },
   "release.yml::cortar-tag": {
-    condicao: "github.event_name == 'push'",
-    efeito:
-      "Este job é quem CRIA E EMPURRA a tag `vX.Y.Z`, que é o gatilho da atualização " +
-      "do parque instalado inteiro. Desligá-lo faz a release parar em silêncio: nenhuma " +
-      "tag nasce, nenhuma imagem sai, `stable` congela, e a descoberta é um cliente " +
-      "rodando `update.sh` e não recebendo nada.",
+    condicao: "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.acao == 'cortar-tag'",
+    efeito: "Autoriza o corte manual após merge da release.",
   },
   "publish-image.yml::a-tag-veio-da-main": {
-    condicao: null,
-    efeito:
-      "Esta é a trava de procedência: nenhuma tag publica sem estar contida na `main`. " +
-      "Ela é SEM `if:` de propósito — pulada, ela deixaria `build-and-push` pulado junto " +
-      "e o `imagens-ok` leria `skipped` como reprovação.",
+    condicao: null, efeito: "Confere a procedência da versão solicitada.",
   },
   "publish-image.yml::build-and-push": {
-    condicao: null,
-    efeito:
-      "Este job PUBLICA as três imagens no GHCR — é o artefato que o self-hoster instala. " +
-      "Desligá-lo faz a tag existir sem imagem por trás dela.",
+    condicao: null, efeito: "Exercita os três builds sem escrita no GHCR.",
   },
   "publish-image.yml::imagem-do-app-sobe": {
-    condicao: null,
-    efeito:
-      "Este job prova que a imagem do app BOOTA, não só que ela constrói. Desligá-lo " +
-      "devolve o defeito que derrubou a produção: imagem publicada que morre no " +
-      "`docker compose up` da VPS.",
+    condicao: null, efeito: "Exercita o boot do app.",
   },
-  // A promoção do canal `stable`, que o PR #498 tirou de dentro da matriz: lá,
-  // cada uma das três imagens movia o canal sozinha ao terminar, e um `stable`
-  // podia apontar para um app novo com worker velho. Desligá-lo aqui não deixa
-  // rastro nenhum: o job vira `skipped`, as três imagens publicam, a tag sai, e
-  // o canal simplesmente NÃO ANDA — quem instala pelo default do compose fica na
-  // versão anterior sem que nada tenha ficado vermelho.
   "publish-image.yml::promover-stable": {
-    condicao:
-      "github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v')",
-    efeito:
-      "As três condições barram um caminho medido cada uma. Sem `push`, um dispatch numa " +
-      "release ANTIGA faria `stable` REGREDIR, e todo self-hoster no default do compose " +
-      "sofreria downgrade silencioso no próximo `up -d` — app velho sobre banco já migrado. " +
-      "Sem `tag`, um dispatch numa branch moveria o canal. Sem o `v`, uma tag de teste o move.",
+    condicao: "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirmar",
+    efeito: "Publica o trio privado e move stable somente com autorização.",
   },
 
   "publish-image.yml::imagens-ok": {
@@ -127,9 +99,17 @@ const GATILHO_ESPERADO: Record<string, { condicao: string | null; efeito: string
   // --- os outros checks obrigatórios ------------------------------------------
   // Mesmo mecanismo, mesmo desfecho: `skipped` conta como check satisfeito.
   // Desligar qualquer um destes faz o PR entrar sem ter sido testado.
-  "ci.yml::verify": {
+  "ci.yml::qualidade": {
     condicao: null,
-    efeito: "Este é o check obrigatório `verify` (typecheck + lint + test:unit).",
+    efeito: "Typecheck, lint, canais e o kit de instalação rodam em toda alteração.",
+  },
+  "ci.yml::unitarios": {
+    condicao: null,
+    efeito: "Todas as partes do Vitest devem rodar, inclusive se outra parte falhar.",
+  },
+  "ci.yml::verify": {
+    condicao: "always()",
+    efeito: "O check obrigatório deve reprovar se qualidade ou a matriz de unitários não passar.",
   },
   "ci.yml::invariants": {
     condicao: null,
@@ -242,6 +222,25 @@ const chave = (j: JobLido) => `${j.arquivo}::${j.nome}`;
 const legivel = (c: string | null) => (c === null ? "SEM `if:` de job" : `if: ${c}`);
 
 describe("nenhum job pode ser desligado por uma condição — `skipped` conta como verde", () => {
+  it("verify exige qualidade e todas as partes da suíte unitária", () => {
+    const ci = readFileSync(join(DIR, "ci.yml"), "utf8").replace(/^\s*#.*$/gm, "");
+    const job = (nome: string) => ci.split(`\n  ${nome}:\n`)[1]!.split(/\n  [\w-]+:\n/)[0]!;
+    const unitarios = job("unitarios");
+    const partes = JSON.parse(unitarios.match(/^ +parte: (\[.*\])$/m)![1]!) as number[];
+    expect(partes.length).toBeGreaterThan(1);
+    expect(partes).toEqual(partes.map((_, i) => i + 1));
+    expect(unitarios).toContain("pnpm test:unit --shard=${{ matrix.parte }}/${{ strategy.job-total }}");
+    expect(unitarios).toContain("fail-fast: false");
+    expect(job("qualidade")).toContain("run: node --test docs/agent-references/agents-docs.test.mjs");
+    const verify = job("verify");
+    expect(verify).toContain("needs: [qualidade, unitarios]");
+    expect(verify).toContain('test "${{ needs.qualidade.result }}" = success');
+    expect(verify).toContain('test "${{ needs.unitarios.result }}" = success');
+    for (const bloco of [verify, unitarios, job("qualidade")]) {
+      expect(bloco).not.toMatch(/continue-on-error:/);
+    }
+  });
+
   it("o instrumento está vivo: enxerga os jobs, e enxerga condição onde ela existe", () => {
     // Controle positivo. Sem ele, um recorte que parou de casar devolve lista
     // vazia, o mapa vira "todo elemento de nada", e o gate fica verde vigiando

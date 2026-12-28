@@ -138,7 +138,7 @@ async function inspectThroughPort(path: string, schemaVersion: number) {
       const state = await db.query("SELECT database_id, schema_version, marker FROM agrelli_persistence.volume_state");
       const indexes = await db.query(`SELECT indexname, indexdef FROM pg_catalog.pg_indexes
         WHERE schemaname = 'public' AND tablename = 'fixture_positions' ORDER BY indexname`);
-      return { status: "ok", requestId: ctx.requestId,
+      return { status: "ok", requestId: ctx.requestId, revision: String(schemaVersion),
         data: { facts: facts.rows, positions: positions.rows, history: history.rows, indexes: indexes.rows, state: state.rows } };
     },
     async lookupReceipt(_key, ctx) { return { status: "pending", requestId: ctx.requestId }; },

@@ -10,7 +10,7 @@
 - Atendimento quatro estados e exploded Controles em `../../../../docs/crm/identidade-analitica/`.
 - DESIGN.md 2.2 governa medidas, cores e comportamento; sidebar unificada e logo 08A são revisões aprovadas, não regressões em relação ao primeiro conceito.
 - Inspeção de CSS/tokens, primitives Button/Input/Card/Tabs, shell, Inbox, Jornada e NavHub; DOM autenticado de Jornada, Inbox, Configurações, busca global e formulário Meta Ads. Claro/escuro observados; capturas novas em 1440×960. Não é varredura de todas as rotas/estados.
-- Evidências: `../../../../docs/crm/identidade-analitica/10-auditoria-fidelidade/` (`jornada-real-light.png`, `inbox-real-light.png`, `configuracoes-real-light.png`). Somente telas sem registros de clientes.
+- Acervo externo ao clone, em `docs/crm/identidade-analitica/` do workspace: (`10-auditoria-fidelidade/jornada-real-light.png`, `10-auditoria-fidelidade/inbox-real-light.png`, `10-auditoria-fidelidade/configuracoes-real-light.png`). Somente telas sem registros de clientes.
 
 ## Achados
 

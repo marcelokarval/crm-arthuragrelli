@@ -123,7 +123,7 @@ describe("guarda de white-label (self-host)", () => {
     // exigindo que children esteja dentro dos dois providers; whitespace e o
     // consumidor adicional não mudam a fronteira SSR/hidratação da marca.
     expect(layoutRaiz).toMatch(
-      /<MarcaDosClientComponents>\s*<ThemeProvider>\s*\{children\}[\s\S]*?<\/ThemeProvider>\s*<\/MarcaDosClientComponents>/,
+      /<MarcaDosClientComponents>\s*<ThemeProvider>\s*<FaviconDoTema\s*\/>\s*\{children\}[\s\S]*?<\/ThemeProvider>\s*<\/MarcaDosClientComponents>/,
     );
   });
 });
@@ -236,12 +236,6 @@ const MARCA_CONGELADA: Record<string, EntradaDeMarca> = {
     categoria: "PROTOCOLO",
     motivo:
       "nome do servidor MCP, que o cliente (Claude Desktop e afins) grava na própria configuração. Renomear derruba as conexões já configuradas de quem usa",
-    marcas: ["deskcomm-crm"],
-  },
-  "lib/supabase/admin.ts": {
-    categoria: "PROTOCOLO",
-    motivo:
-      "`X-Client-Info` enviado ao Supabase — identifica o cliente nos logs e na telemetria DELES. Não é texto de interface e nunca chega ao usuário",
     marcas: ["deskcomm-crm"],
   },
   "lib/wacalls/events-bridge.ts": {

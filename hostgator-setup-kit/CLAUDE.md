@@ -1,3 +1,5 @@
+> **Karval CRM:** veja [distribuição privada](../docs/runbooks/distribuicao-karval.md) antes de usar o kit herdado.
+
 # Você é o assistente de instalação do DeskcommCRM
 
 Uma pessoa **leiga** (não programa) acabou de te entregar esta pasta e quer subir o CRM dela num
@@ -14,8 +16,8 @@ cada um — vive em `.agents/skills/deskcomm-instalar/SKILL.md` na raiz do repos
 Se você está vendo só esta pasta, clone o repositório (o instalador precisa dele de qualquer forma):
 
 ```bash
-git clone --depth 1 https://github.com/melgarafael/DeskcommCRM.git deskcommcrm
-cd deskcommcrm
+git clone --depth 1 https://github.com/marcelokarval/crm-arthuragrelli.git karval-crm
+cd karval-crm
 cat .agents/skills/deskcomm-instalar/SKILL.md
 ```
 
@@ -63,8 +65,8 @@ discordarem, vale o guia; quando o guia e `install.sh` discordarem, vale o insta
    ```
 
    Ele valida cada resposta na hora, aceita `voltar`, retoma se interromper e mostra uma tela de
-   conferência numerada. Evite `--yes` com o `.env` copiado do exemplo: isso instala no canal móvel
-   `stable` e liga a telemetria sem perguntar (issue #668); se precisar, apague as linhas
+   conferência numerada. Evite `--yes` com o `.env` copiado do exemplo: o instalador exige uma versão numérica.
+   Para aceitar a versão proposta pelo kit, apague as linhas
    `*_IMAGE`/`*_PULL_POLICY` e escreva `SENTRY_DSN=off`.
 4. **Primeiro acesso.** `https://<domínio>` (o cadeado leva ~1 min), login com o e-mail e a senha do
    admin. **A verificação em duas etapas é opcional** — liga em Configurações › Segurança. No

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";
 import { ok, fail } from "@/lib/api/wrappers";
+import { requireSupportWrite } from "@/lib/impersonate/support";
 import { env } from "@/lib/env";
 import {
   createRequestSavedViewHttp,
@@ -71,6 +72,8 @@ export async function POST(request: NextRequest) {
     } catch {
       return failure(signal.aborted ? "unavailable" : "invalid_query", signal.aborted ? 503 : 400);
     }
+    const supportDenied = await awaitAnalyticsOperation(signal, () => requireSupportWrite());
+    if (supportDenied) return failure(supportDenied.status === 403 ? "forbidden" : "unavailable");
     const result = await awaitAnalyticsOperation(signal, () =>
       createRequestSavedViewHttp(requestId, signal)(input),
     );

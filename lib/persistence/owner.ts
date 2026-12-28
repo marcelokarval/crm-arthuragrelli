@@ -56,7 +56,7 @@ export function acquireVolume(dataDir: string) {
   try {
     const original = fstatSync(fd, { bigint: true });
     const result = spawnSync("/usr/bin/python3", ["-I", "-S", "-B", "-c", lockAndInventory], {
-      stdio: ["ignore", "pipe", "pipe", fd], encoding: "utf8", env: {}, timeout: 5_000, maxBuffer: 8 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "pipe", fd], encoding: "utf8", env: { NODE_ENV: "production" }, timeout: 5_000, maxBuffer: 8 * 1024 * 1024,
     });
     if (result.status !== 0 || result.error) throw new DataServiceError("unavailable");
     const entries = JSON.parse(result.stdout) as VolumeEntry[];

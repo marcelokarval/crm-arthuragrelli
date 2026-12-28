@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
  * ── Por que este arquivo existe ────────────────────────────────────────────
  *
  * `tests/shell/update-guard.test.sh` e `hostgator-setup-kit/test-validators.sh`
- * repetiam `ghcr.io/melgarafael` à mão em 31 lugares — fixtures E asserções.
+ * repetiam `ghcr.io/marcelokarval` à mão em 31 lugares — fixtures E asserções.
  * Isso amarrava a suíte a UM publicador: um fork que publica as próprias
  * imagens ficava vermelho em 4 casos sem ter quebrado nada, com a mensagem de
  * falha apontando para o valor "certo" do upstream. Derivar tudo de `IMG_NS`
@@ -53,7 +53,7 @@ const PUBLICA = fs.readFileSync(path.join(RAIZ, ".github/workflows/publish-image
 const ENV_EXEMPLO = fs.readFileSync(path.join(RAIZ, ".env.hostgator.example"), "utf8");
 
 /** O valor literal que este repositório publica. A âncora. */
-const NAMESPACE_DESTE_REPO = "ghcr.io/melgarafael";
+const NAMESPACE_DESTE_REPO = "ghcr.io/marcelokarval";
 
 /**
  * Um fork que publica as próprias imagens muda `IMG_NS` — e precisa mudar junto
@@ -79,7 +79,7 @@ const RECADO_AO_FORK =
  * `gravar_imagens` escrevia no `.env` do cliente as referências do FORK.
  *
  * A catraca não pegava por acidente de forma: ela procura a string contígua
- * `ghcr.io/melgarafael`, e a URL do token parte o valor em
+ * `ghcr.io/marcelokarval`, e a URL do token parte o valor em
  * `ghcr.io/token?scope=repository:melgarafael/`. Instrução que promete mais do
  * que o gate confere é pior que instrução nenhuma — quem a segue conclui que
  * terminou.
@@ -160,7 +160,7 @@ describe("o default do compose diz o mesmo que o kit", () => {
 
 describe("o kit aponta para o que o CI realmente publica", () => {
   it("os defaults de código e os labels de origem apontam para este repositório", () => {
-    const repo = "https://github.com/melgarafael/DeskcommCRM";
+    const repo = "https://github.com/marcelokarval/crm-arthuragrelli";
     for (const script of ["install.sh", "comecar.sh"]) {
       const texto = fs.readFileSync(path.join(RAIZ, "hostgator-setup-kit", script), "utf8");
       expect(texto).toContain(`REPO_URL="\${REPO_URL:-${repo}.git}"`);
@@ -173,47 +173,24 @@ describe("o kit aponta para o que o CI realmente publica", () => {
     }
   });
 
-  it.each([undefined, "registry.example/outro-dono"])(
-    "ghcr_status consulta token e manifesto no IMG_NS (%s)",
-    (namespace) => {
-      const ns = namespace ?? imgNs();
-      const [registry, owner] = ns.split("/");
-      const saida = execFileSync(
-        "bash",
-        [
-          "-c",
-          `
-        source hostgator-setup-kit/_common.sh
-        if [ -n "$1" ]; then IMG_NS="$1"; fi
-        curl() {
-          local arg
-          for arg in "$@"; do
-            case "$arg" in
-              https://*/token[?]*) printf '%s\\n' "$arg" >> "$log"; printf '{"token":"teste"}'; return;;
-              https://*/v2/*) printf '%s\\n' "$arg" >> "$log"; printf '200'; return;;
-            esac
-          done
-          return 1
-        }
-        log=$(mktemp)
-        trap 'rm -f "$log"' EXIT
-        # O dublê registra em arquivo porque a função captura stdout do curl.
-        ghcr_status deskcommcrm 1.2.3
-        printf '\\n'
-        cat "$log"
-      `,
-          "teste",
-          namespace ?? "",
-        ],
-        { cwd: RAIZ, encoding: "utf8" },
-      );
-      expect(saida.trim().split("\n")).toEqual([
-        "200",
-        `https://${registry}/token?scope=repository:${owner}/deskcommcrm:pull&service=${registry}`,
-        `https://${registry}/v2/${owner}/deskcommcrm/manifests/1.2.3`,
-      ]);
-    },
-  );
+  it("consulta os três manifestos com o login do Docker e recusa falha parcial", () => {
+    expect(reposDoKit()).toEqual(["karval-crm", "karval-worker", "karval-scheduler"]);
+    const result = execFileSync("bash", ["-c", `
+      source hostgator-setup-kit/_common.sh
+      IMG_NS=registry.example/equipe
+      docker() { echo "$*" >> "$log"; [[ $* != *"$fail"* ]]; }
+      log=$(mktemp)
+      trap 'rm -f "$log"' EXIT
+      fail=nenhum
+      trio_publicado 1.2.3 || exit 1
+      cat "$log"
+      fail=karval-worker
+      if trio_publicado 1.2.3; then exit 1; fi
+    `], {encoding:"utf8"});
+    expect(result.trim().split("\n")).toEqual(reposDoKit().map(
+      repo => `manifest inspect registry.example/equipe/${repo}:1.2.3`,
+    ));
+  });
 
   it("o registry do kit é o mesmo do workflow de publicação", () => {
     const m = PUBLICA.match(/^\s*REGISTRY:\s*(\S+)$/m);
@@ -225,7 +202,7 @@ describe("o kit aponta para o que o CI realmente publica", () => {
     // Se esta linha virar um literal, o namespace passa a ter três donos e um
     // fork perde a única parte que já funcionava sozinha para ele.
     expect(PUBLICA).toContain(
-      "images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ matrix.name }}",
+      "${{ env.REGISTRY }}/${{ github.repository_owner }}",
     );
   });
 

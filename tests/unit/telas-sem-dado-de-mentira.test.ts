@@ -89,7 +89,8 @@ function arquivosDeTela(dir: string): string[] {
     const completo = path.join(dir, entrada);
     if (statSync(completo).isDirectory()) {
       achados.push(...arquivosDeTela(completo));
-    } else if (/\.tsx?$/.test(entrada)) {
+    } else if (/\.tsx?$/.test(entrada) && !/\.test\.tsx?$/.test(entrada)) {
+      // Só a lista de pontos de entrada exclui testes. A travessia segue todos os imports.
       achados.push(completo);
     }
   }
@@ -166,6 +167,14 @@ function cadeiaDeImports(arquivo: string, vistos = new Set<string>()): string[] 
 
 describe("tela alcançável não come dado de mentira", () => {
   const arquivos = arquivosDeTela(AREA_DO_TENANT);
+
+  it("teste colocalizado não é tela, mas sua cadeia continua detectável se importada", () => {
+    const teste = path.join(AREA_DO_TENANT, "journey/_components/analytics/JourneyAnalytics.test.tsx");
+    expect(arquivos).not.toContain(teste);
+    expect(cadeiaDeImports(teste)).toContain(
+      "app/app/journey/_components/analytics/JourneyAnalytics.test.tsx → ./test-fixture",
+    );
+  });
 
   it("a varredura enxerga a área do tenant (senão o verde não vale nada)", () => {
     // Um gate que varre zero arquivo passa sempre. Este número existe para a
