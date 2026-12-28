@@ -94,6 +94,21 @@ describe("o workflow do e2e honra o contrato de ambiente que a suíte exige", ()
     expect(commands.match(/supabase_admin/g)).toHaveLength(1);
   });
 
+  it("restaura e confere no catálogo o dono das funções de Fingerprint após o apêndice", () => {
+    const fim = primeiroIndice(/^-c 'RESET ROLE' -f .*01"/);
+    expect(fim).toBeGreaterThan(-1);
+    const verificacao = COMANDOS.slice(fim, primeiroIndice(/^docker restart /)).join("\n");
+    for (const assinatura of [
+      "agrelli_identity.store_fingerprint_context_v1(uuid,uuid,jsonb)",
+      "public.agrelli_fingerprint_report_v1(uuid,timestamptz,timestamptz,integer)",
+    ]) {
+      expect(verificacao).toContain(`ALTER FUNCTION ${assinatura} OWNER TO postgres;`);
+      expect(verificacao).toContain(`'${assinatura}'::regprocedure`);
+    }
+    expect(verificacao).toContain("proowner = 'postgres'::regrole");
+    expect(verificacao).toContain("RAISE EXCEPTION");
+  });
+
   it("o agregador consegue ler o checkout privado para conferir a cobertura", () => {
     const job = workflow.split("\n  e2e:\n")[1]!.replace(/^ *#.*$/gm, "");
     expect(job).toMatch(/^      - uses: actions\/checkout@/m);

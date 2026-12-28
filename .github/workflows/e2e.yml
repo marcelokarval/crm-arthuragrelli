@@ -661,7 +661,22 @@ jobs:
           psql "postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres" \
             -X -v ON_ERROR_STOP=1 -q \
             -c 'SET ROLE postgres' -f "${prefix}00" \
-            -c 'RESET ROLE' -f "${prefix}01"
+            -c 'RESET ROLE' -f "${prefix}01" -f - <<'SQL'
+          -- A 0244 deixa o dono destas duas SECURITY DEFINER implícito. A 0245
+          -- substitui o relatório preservando o dono escolhido na criação.
+          ALTER FUNCTION agrelli_identity.store_fingerprint_context_v1(uuid,uuid,jsonb) OWNER TO postgres;
+          ALTER FUNCTION public.agrelli_fingerprint_report_v1(uuid,timestamptz,timestamptz,integer) OWNER TO postgres;
+          DO $$
+          BEGIN
+            IF (SELECT count(*) FROM pg_catalog.pg_proc
+                WHERE oid IN (
+                  'agrelli_identity.store_fingerprint_context_v1(uuid,uuid,jsonb)'::regprocedure,
+                  'public.agrelli_fingerprint_report_v1(uuid,timestamptz,timestamptz,integer)'::regprocedure
+                ) AND prosecdef AND proowner = 'postgres'::regrole) <> 2 THEN
+              RAISE EXCEPTION 'Dono ou modo de execução incorreto nas funções de Fingerprint';
+            END IF;
+          END $$;
+          SQL
 
       # ⚠️ O REALTIME PRECISA REINICIAR DEPOIS DO BASELINE — senão ele assina e
       # não entrega, em silêncio.
