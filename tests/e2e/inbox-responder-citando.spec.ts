@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import * as fs from "node:fs";
 import * as path from "node:path";
 
 import { test, expect, type Page } from "@playwright/test";
@@ -28,14 +27,8 @@ import { credenciaisSupabaseDeTeste } from "../../scripts/lib/env-de-teste";
  * adapter, e o teste de tela não deve fingir que mede isso.
  */
 
-interface E2ECreds {
-  org_id: string;
-  password: string;
-  users: Record<string, { id: string; email: string; role: string }>;
-}
-
-const CREDS_PATH = path.join(process.cwd(), ".e2e-creds.json");
-const creds = JSON.parse(fs.readFileSync(CREDS_PATH, "utf8")) as E2ECreds;
+const email = `citacao-${randomUUID()}@invariant.test`;
+const password = `Local-${randomUUID()}!`;
 const EVIDENCE = path.join(process.cwd(), ".superpowers/evidence");
 
 /**
@@ -47,10 +40,10 @@ const EVIDENCE = path.join(process.cwd(), ".superpowers/evidence");
  * armadilha já pegou gente antes. As demais specs de inbox usam `agent`, que
  * tem o acesso que estes casos precisam.
  */
-async function login(page: Page, email: string): Promise<void> {
+async function login(page: Page): Promise<void> {
   await page.goto("/login");
   await page.locator("#email").fill(email);
-  await page.locator("#password").fill(creds.password);
+  await page.locator("#password").fill(password);
   await page.getByRole("button", { name: /entrar/i }).click();
   await page.waitForURL(/\/app\//);
 }
@@ -61,13 +54,26 @@ if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(env.url).hostname)) {
   throw new Error("A prova de citação exige Supabase local descartável.");
 }
 const db = createClient(env.url, env.serviceRole, { auth: { persistSession: false } });
-const org = creds.org_id;
+let org: string | undefined;
+let agente: string | undefined;
 const canal = randomUUID();
 const conversas = ["Primeira mensagem para citar", "Outra conversa aberta"].map((body) => ({
   contato: randomUUID(), id: randomUUID(), body,
 }));
 
 test.beforeAll(async () => {
+  // Uma organização própria também isola os eventos gerados pelos triggers.
+  const conta = await db.auth.admin.createUser({ email, password, email_confirm: true });
+  if (conta.error) throw conta.error;
+  agente = conta.data.user.id;
+  const empresa = await db.from("organizations").insert({
+    slug: `citacao-${canal}`, display_name: "Citação local", legal_name: "Citação local",
+    onboarded_at: new Date().toISOString(),
+  }).select("id").single().throwOnError();
+  org = empresa.data.id;
+  await db.from("user_organizations").insert({
+    organization_id: org, user_id: agente, role: "agent", accepted_at: new Date().toISOString(),
+  }).throwOnError();
   await db.from("channel_sessions").insert({
     organization_id: org, id: canal, waha_session_name: `citacao-${canal}`,
     webhook_secret_encrypted: "\\x00", status: "WORKING",
@@ -77,7 +83,7 @@ test.beforeAll(async () => {
     const base = { organization_id: org, channel_session_id: canal, contact_id: contato };
     const agora = new Date().toISOString();
     await db.from("conversations").insert({
-      ...base, id, status: "open", assignee_kind: "user", assigned_to_user_id: creds.users.agent!.id,
+      ...base, id, status: "open", assignee_kind: "user", assigned_to_user_id: agente,
       last_inbound_at: agora, last_message_at: agora, last_message_preview: body,
     }).throwOnError();
     await db.from("messages").insert({
@@ -85,14 +91,25 @@ test.beforeAll(async () => {
       direction: "inbound", status: "delivered", sent_via: "external_device",
     }).throwOnError();
   }
+  const eventos = await db.from("event_log").select("id", { count: "exact", head: true })
+    .eq("organization_id", org).eq("event_type", "message.received").throwOnError();
+  expect(eventos.count).toBe(conversas.length);
 });
 
 test.afterAll(async () => {
-  for (const tabela of ["messages", "conversations"]) {
-    await db.from(tabela).delete().eq("organization_id", org).eq("channel_session_id", canal).throwOnError();
+  try {
+    if (org) {
+      await db.from("organizations").delete().eq("id", org).select("id").single().throwOnError();
+      const restantes = await db.from("event_log").select("id", { count: "exact", head: true })
+        .eq("organization_id", org).throwOnError();
+      expect(restantes.count).toBe(0);
+    }
+  } finally {
+    if (agente) {
+      const { error } = await db.auth.admin.deleteUser(agente);
+      if (error) throw error;
+    }
   }
-  await db.from("contacts").delete().eq("organization_id", org).in("id", conversas.map((c) => c.contato)).throwOnError();
-  await db.from("channel_sessions").delete().eq("organization_id", org).eq("id", canal).throwOnError();
 });
 
 async function abrirConversa(page: Page, conversa: (typeof conversas)[number]) {
@@ -105,7 +122,7 @@ async function abrirConversa(page: Page, conversa: (typeof conversas)[number]) {
 }
 
 async function citar(page: Page) {
-  await login(page, creds.users.agent!.email);
+  await login(page);
   await page.goto("/app/inbox?filter=all");
   const mensagem = await abrirConversa(page, conversas[0]!);
   await mensagem.hover();

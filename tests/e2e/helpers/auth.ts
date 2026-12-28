@@ -58,22 +58,17 @@ export async function waitForEmail(
   throw new Error(`email para ${to} com assunto contendo "${subjectPart}" não chegou em ${timeoutMs}ms`);
 }
 
-/**
- * Extrai o link /auth/confirm do HTML do e-mail e reescreve a origin para a
- * baseURL sob teste (o SiteURL/RedirectTo do GoTrue pode apontar para outra
- * porta em dev — o token_hash é o que importa).
- */
-export function extractAuthConfirmLink(html: string, baseUrl: string): string {
-  // Se o redirect_to não está na allowlist do GoTrue, o link cai no site_url
-  // sem o path /auth/confirm — por isso ancoramos no token_hash e remontamos a
-  // URL contra a baseURL sob teste (o token é o que importa).
-  const m = html.match(/href="([^"]*token_hash=[^"]*)"/);
-  if (!m) throw new Error("link com token_hash não encontrado no e-mail");
-  const href = m[1]!.replace(/&amp;/g, "&");
+/** Segue o endereço entregue pelo GoTrue. Corrigi-lo aqui esconderia erros de configuração. */
+export function extractAuthConfirmLink(html: string, baseUrl: string, tipo: "signup" | "recovery"): string {
+  const href = html.match(/\bhref="([^"]*token_hash=[^"]*)"/)?.[1]?.replace(/&amp;/g, "&");
+  // Não incluir o link no erro, mesmo quando o endereço não pode ser analisado.
+  const invalido = new Error(`Link de ${tipo} inválido no e-mail.`);
+  if (!href || !URL.canParse(href)) throw invalido;
   const url = new URL(href);
-  const base = new URL(baseUrl);
-  url.protocol = base.protocol;
-  url.host = base.host;
-  url.pathname = "/auth/confirm";
-  return url.toString();
+  const tipos = url.searchParams.getAll("type");
+  const tokens = url.searchParams.getAll("token_hash");
+  if (url.origin !== new URL(baseUrl).origin || url.username || url.password ||
+      url.pathname !== "/auth/confirm" || tipos.length !== 1 || tipos[0] !== tipo ||
+      tokens.length !== 1 || !tokens[0]?.trim()) throw invalido;
+  return href;
 }
