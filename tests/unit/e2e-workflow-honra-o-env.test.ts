@@ -69,6 +69,24 @@ const GERA_ENV = /pnpm (e2e:env|exec .*gerar-env-e2e)|bash scripts\/gerar-env-e2
 const CONSOME_ENV = /pnpm (test:e2e|e2e:build)|playwright test/;
 
 describe("o workflow do e2e honra o contrato de ambiente que a suíte exige", () => {
+  it("fixa uma CLI Supabase compatível com o serviço de e-mail local antes do start", () => {
+    const setup = primeiroIndice(/^- uses: supabase\/setup-cli@/);
+    expect(setup).toBeGreaterThan(-1);
+    expect(primeiroIndice(/^supabase start$/)).toBeGreaterThan(setup);
+    expect(COMANDOS[setup + 1]).toBe("with:");
+    const toml = fs.readFileSync(path.join(RAIZ, "supabase/config.toml"), "utf8");
+    // A CLI 3 removeu [inbucket]. Uma versão flutuante já parou as três partes da suíte.
+    expect(COMANDOS[setup + 2]).toMatch(
+      /^\[inbucket\]$/m.test(toml) ? /^version: 2\.\d+\.\d+$/ : /^version: \d+\.\d+\.\d+$/,
+    );
+  });
+
+  it("o agregador consegue ler o checkout privado para conferir a cobertura", () => {
+    const job = workflow.split("\n  e2e:\n")[1]!.replace(/^ *#.*$/gm, "");
+    expect(job).toMatch(/^      - uses: actions\/checkout@/m);
+    expect(job).toMatch(/^    permissions:\n      contents: read\n    steps:/m);
+  });
+
   it("a suíte de fato exige o .env.e2e (guarda de vacuidade)", () => {
     // Sem isto, o dia em que `playwright.config.ts` parar de exigir o arquivo,
     // os casos abaixo continuariam verdes vigiando uma regra que não existe
