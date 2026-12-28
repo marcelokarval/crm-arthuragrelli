@@ -32,7 +32,7 @@ function pedido(): NextRequest {
   return new NextRequest("https://crm.exemplo.com.br/api/v1/health");
 }
 
-function comEnv(redisUrl: string, redisToken: string) {
+function comEnv(redisUrl: string, redisToken: string, wahaUrl = "") {
   vi.doMock("@/lib/env", () => ({
     env: {
       NEXT_PUBLIC_SUPABASE_URL: "https://projeto-do-cliente.supabase.co",
@@ -41,6 +41,7 @@ function comEnv(redisUrl: string, redisToken: string) {
       UPSTASH_REDIS_REST_TOKEN: redisToken,
       INTERNAL_CRON_SECRET: SEGREDO,
       INTERNAL_SECRET: "",
+      WAHA_API_BASE_URL: wahaUrl,
     },
   }));
 }
@@ -95,4 +96,31 @@ describe("GET /api/v1/health — o motivo aponta para o que precisa ser feito", 
     const corpo = JSON.stringify(await (await GET(pedido())).json());
     expect(corpo).not.toContain("fila-do-cliente.exemplo");
   });
+});
+
+
+it.each([
+  ["", "http://waha:3000", false],
+  ["voz", "http://waha:3000", false],
+  ["voz,waha", "http://waha:3000", true],
+  ["", "https://externo.example", true],
+] as const)("health: perfis %s e endereço %s", async (profiles, base, active) => {
+  vi.resetModules();
+  comEnv("http://srh:80", "teste", base);
+  vi.stubEnv("KARVAL_COMPOSE_PROFILES", profiles);
+  const fetcher = vi.fn(async (url: string) => new Response(null, {
+    status: url.startsWith(base) ? 503 : 200,
+  }));
+  vi.stubGlobal("fetch", fetcher);
+  try {
+    const { GET } = await import("@/app/api/v1/health/route");
+    const response = await GET(pedido());
+    expect(fetcher.mock.calls.some(([url]) => url.startsWith(base))).toBe(active);
+    expect(response.status).toBe(active ? 503 : 200);
+    expect((await response.json()).data.checks.waha.status).toBe(active ? "down" : "degraded");
+  } finally {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.doUnmock("@/lib/env");
+  }
 });

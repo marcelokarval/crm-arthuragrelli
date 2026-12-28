@@ -2,7 +2,7 @@
 # Backup: dump do banco (Supabase) + snapshot das sessões do WhatsApp.
 # Supabase free NÃO tem backup automático — rode isto num cron diário.
 #
-#   crontab -e →  0 3 * * *  cd /caminho/deskcommcrm && bash hostgator-setup-kit/backup.sh
+#   crontab -e →  0 3 * * *  cd /caminho/karval-crm && bash hostgator-setup-kit/backup.sh
 source "$(dirname "$0")/_common.sh"
 enter_project
 
@@ -20,16 +20,22 @@ docker run --rm postgres:17-alpine pg_dump "$(url_do_schema)" --no-owner --no-pr
   | gzip > "$BACKUP_DIR/db-$ts.sql.gz"
 c_grn "✓ banco: $(du -h "$BACKUP_DIR/db-$ts.sql.gz" | awk '{print $1}')"
 
-step "Snapshot das sessões do WhatsApp → $BACKUP_DIR/waha-$ts.tgz"
-vol="$(dc config --volumes 2>/dev/null | grep -m1 waha-data || echo '')"
-proj="$(basename "$PROJECT_DIR" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9')"
-docker run --rm -v "${proj}_waha-data:/data:ro" -v "$BACKUP_DIR:/out" alpine:3.20 \
-  tar czf "/out/waha-$ts.tgz" -C /data . 2>/dev/null \
-  && c_grn "✓ sessões WhatsApp salvas" \
-  || c_ylw "⚠ não achei o volume waha-data (nome pode variar). Ajuste manualmente se necessário."
+servicos="$(dc config --services)" || die "Não consegui verificar os serviços do Compose."
+if grep -Fxq waha <<< "$servicos"; then
+  step "Snapshot das sessões do WhatsApp → $BACKUP_DIR/waha-$ts.tgz"
+  cid="$(dc ps -aq waha)"
+  [[ -n "$cid" && "$cid" != *$'\n'* ]] || die "Contêiner WAHA ausente ou ambíguo."
+  vol="$(docker inspect --format '{{range .Mounts}}{{if and (eq .Destination "/app/.sessions") (eq .Type "volume")}}{{.Name}}{{end}}{{end}}' "$cid")"
+  [ -n "$vol" ] && docker volume inspect "$vol" >/dev/null || die "Volume de sessões WAHA indisponível."
+  docker run --rm -v "$vol:/data:ro" -v "$BACKUP_DIR:/out" alpine:3.20 \
+    tar czf "/out/waha-$ts.tgz" -C /data .
+  c_grn "✓ sessões WhatsApp salvas"
+fi
 
 # Retenção: mantém os 14 mais recentes de cada tipo.
 step "Limpando backups antigos (mantém 14)"
 ls -1t "$BACKUP_DIR"/db-*.sql.gz 2>/dev/null | tail -n +15 | xargs -r rm -f
-ls -1t "$BACKUP_DIR"/waha-*.tgz 2>/dev/null | tail -n +15 | xargs -r rm -f
+if compgen -G "$BACKUP_DIR/waha-*.tgz" >/dev/null; then
+  ls -1t "$BACKUP_DIR"/waha-*.tgz | tail -n +15 | xargs -r rm -f
+fi
 c_grn "✓ backup concluído em $BACKUP_DIR"

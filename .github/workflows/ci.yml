@@ -13,7 +13,7 @@ on:
 # nenhum passo `run:` enxerga o token — ele só entra no ambiente via
 # `secrets.GITHUB_TOKEN`, que não aparece em nenhum destes workflows.
 #
-# No topo, e não por job, porque os dois jobs precisam do mesmo escopo e job
+# No topo, porque os jobs com checkout precisam do mesmo escopo e job
 # acrescentado depois nasce restrito em vez de herdar o default do repositório.
 # Esse default hoje é `read` (medido em actions/permissions/workflow), então isto
 # não corrige vazamento em vigor: tira a garantia de uma configuração que muda
@@ -23,8 +23,10 @@ permissions:
   contents: read
 
 jobs:
-  verify:
+  qualidade:
     runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -47,9 +49,8 @@ jobs:
       - name: Channel provider leak
         run: pnpm lint:channels
 
-      - name: Unit tests
-        run: pnpm test:unit
-
+      - name: Referências dos agentes (node:test)
+        run: node --test docs/agent-references/agents-docs.test.mjs
 
       # Scripts do kit self-host num repo git descartável (docker/crontab
       # dublados). É o único gate que exercita o update.sh — um erro aqui
@@ -63,8 +64,38 @@ jobs:
       - name: Kit self-host (bash)
         run: pnpm test:shell
 
+  # O job único atingiu 15 min com cerca de 295 dos 960 arquivos executados.
+  unitarios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4, 5, 6]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      TEST_LOAD_LOCAL_ENV: 'false'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/preparar-node
+        timeout-minutes: 5
+      - name: Unit tests
+        run: pnpm test:unit --shard=${{ matrix.parte }}/${{ strategy.job-total }}
+
+  verify:
+    if: always()
+    needs: [qualidade, unitarios]
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Exigir sucesso do kit, lint, tipos e de toda a matriz
+        run: |
+          test "${{ needs.qualidade.result }}" = success
+          test "${{ needs.unitarios.result }}" = success
+
   # Gate de isolamento multi-tenant + invariantes de governança.
-  # Job separado de propósito: roda em paralelo ao verify (não atrasa o feedback
+  # Job separado de propósito: roda em paralelo aos testes (não atrasa o feedback
   # rápido) e vira um check nomeado, que é o que a doutrina de RLS exige provar.
   # scripts/test-db.sh sobe pgvector/pgvector:pg17, aplica supabase/baseline.sql
   # em modo install (ON_ERROR_STOP=1) e update (idempotência), e roda

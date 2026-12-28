@@ -669,7 +669,7 @@ it("real M/Q/S pages persist cursors, reauthorize and finish through the same PG
   };
   const first = await readJourneyEvidence(request, dependencies);
   expect(first.next_cursor).not.toBeNull();
-  expect(authorizations).toBe(1);
+  expect(authorizations).toBe(2);
   const secondResult = await dispatchAnalytics(
     { operation: "evidence", request: { ...request, cursor: first.next_cursor } },
     dependencies,
@@ -687,7 +687,7 @@ it("real M/Q/S pages persist cursors, reauthorize and finish through the same PG
     f.run.totals.episodes_total,
     f.run.totals.episodes_total,
   ]);
-  expect(authorizations).toBe(3);
+  expect(authorizations).toBe(6);
   const stored = await pool.query(
     "select count(*)::int n from agrelli_journey.analytics_cursors where organization_id=$1",
     [f.org],
@@ -728,15 +728,17 @@ it("real M/Q/S pages persist cursors, reauthorize and finish through the same PG
   } while (cursor);
   expect(calls).toBeGreaterThanOrEqual(3);
   expect(collected).toEqual(expectedFacts.items);
-  expect(authorizations).toBe(3 + calls);
-  for (const trace of traces) {
+  expect(authorizations).toBe(2 * (3 + calls));
+  for (const statements of traces) {
+    const trace = statements.filter((sql) => !sql.includes("set_config"));
     expect(trace[0]).toBe("begin isolation level repeatable read");
     expect(trace[1]).toBe("set local role agrelli_worker");
-    expect(trace.slice(-3)).toEqual([
-      "select agrelli_journey.read_run_v1($1::uuid,$2::uuid) result",
-      "commit",
-      "release",
-    ]);
+    expect(trace.slice(-2)).toEqual(["commit", "release"]);
+    const gate = trace.findIndex((sql) => sql.includes("check_run_live_v1"));
+    expect(gate).toBeGreaterThan(1);
+    const cursorGates = trace.slice(gate + 1, -2);
+    expect(cursorGates.length).toBeGreaterThanOrEqual(1);
+    for (const sql of cursorGates) expect(sql).toContain("check_cursor_live_v1");
     expect(trace.filter((s) => s.startsWith("begin"))).toHaveLength(1);
   }
   const before = authorizations;
@@ -799,7 +801,7 @@ it("real final TTL gate rejects a completed last-page query after fact-set expir
         return {
           query: async (sql: string, values?: unknown[]) => {
             trace.push(sql);
-            if (sql === "select agrelli_journey.read_run_v1($1::uuid,$2::uuid) result") {
+            if (sql.includes("check_run_live_v1")) {
               finalGate = true;
               expect(queried).toBe(true);
               await client.query(

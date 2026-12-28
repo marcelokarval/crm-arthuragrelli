@@ -14,7 +14,7 @@ name: e2e
 # mesmo 127.0.0.1. Ver o comentário do passo "E2E — parte 1 de 3".
 #
 # É CHECK OBRIGATÓRIO. A régua, para reconferir em vez de acreditar nesta linha:
-#   $ gh api repos/melgarafael/DeskcommCRM/branches/main/protection \
+#   $ gh api repos/marcelokarval/crm-arthuragrelli/branches/main/protection \
 #       --jq '.required_status_checks.contexts|join(", ")'
 #   verify, build-and-size, invariants, e2e, imagens-ok   # medido em 2026-08-14
 #
@@ -737,17 +737,9 @@ jobs:
       - name: Build de produção (com o ambiente do E2E)
         run: pnpm e2e:build
         env:
+          NODE_OPTIONS: --max-old-space-size=4096
           NEXT_TELEMETRY_DISABLED: "1"
-          # `off`, NÃO vazio. Vazio seleciona o Sentry DA COMUNIDADE — está
-          # escrito em lib/sentry/dsn.ts:8-10, e é o default de propósito num
-          # produto self-host. Só "off" desliga.
-          #
-          # Sem isto, o SDK do browser tuneliza por /monitoring (next.config.ts:71)
-          # para o Sentry real do projeto, que devolve 429 por cota. Os 429 caem
-          # no console, e `olhar-telas-do-epico` — a ÚNICA spec que afirma "não
-          # cospe erro no console" — reprova nas 7 telas de uma vez.
-          # Medido em 2026-08-10 capturando a URL: /monitoring?o=4509908078559232,
-          # que é o org id do DEFAULT_SENTRY_DSN (lib/sentry/dsn.ts:17).
+          # A CI desliga o transporte explicitamente, inclusive se o ambiente definir um DSN.
           SENTRY_DSN: "off"
 
       - name: Instalar o browser

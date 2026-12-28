@@ -231,17 +231,17 @@ Navegação posterior para `http://localhost:3020/design-agrelli#jornada`, sem a
 
 Composição limitada a360px pelo controle público: canvas326px de largura útil, scrollWidth=clientWidth, documento sem overflow horizontal. Seleção B abriu contexto40/0, mas investigação retornou indisponível, conforme limite explícito da fixture: somente duas páginas de A são fornecidas. Não corrigir esse limite como defeito de backend nem alegar paridade de B. Estado parcial altera apenas banner/coverage demonstrativa e conserva os números; não prova recomputação de denominador. Fatos retidos, filtros, refresh e IA não têm adapters nesta vitrine.
 
-Capturas JPEG no diretório canônico `/home/usuario-local/Backup/Projetos/agrelli/docs/crm/identidade-analitica/11-fidelidade/`:
+Capturas JPEG no acervo externo `docs/crm/identidade-analitica/` do workspace, ausentes do clone:
 
-- `t12-jornada-vitrine-hidratacao-pendente.jpg`: falha original127.
-- `t12-jornada-vitrine-canvas-localhost.jpg` e `t12-jornada-vitrine-canvas-localhost-completo.jpg`: componente hidratado e seleção.
-- `t12-jornada-vitrine-investigator-localhost.jpg`: detalhes do episódio sintético.
-- `t12-jornada-vitrine-360-localhost.jpg`: composição estreita e seleçãoB sem adapter.
-- `t12-jornada-vitrine-360-investigacao.jpg`: composição estreita e investigaçãoA suportada.
+- `11-fidelidade/t12-jornada-vitrine-hidratacao-pendente.jpg`: falha original127.
+- `11-fidelidade/t12-jornada-vitrine-canvas-localhost.jpg` e `11-fidelidade/t12-jornada-vitrine-canvas-localhost-completo.jpg`: componente hidratado e seleção.
+- `11-fidelidade/t12-jornada-vitrine-investigator-localhost.jpg`: detalhes do episódio sintético.
+- `11-fidelidade/t12-jornada-vitrine-360-localhost.jpg`: composição estreita e seleçãoB sem adapter.
+- `11-fidelidade/t12-jornada-vitrine-360-investigacao.jpg`: composição estreita e investigaçãoA suportada.
 
 Não são capturas de sessão autenticada, GoTrue/PostgREST, PG ativo, provider, conversa, aplicação de visão salva ou produção. A janela24h e os IDs/datas são da fixture publicada. Não houve leitura direta de env/credenciais; a página existente executa seu próprio layout de branding. Não se aplicou migration, fixture, grant ou mutação de dados da Jornada nesta etapa; o comportamento normal do layout existente, incluindo diagnóstico de branding, não foi desativado nem usado como prova do backend analítico.
 
-Complemento da discovery pública: seleção de tema pelo menu usando Enter alterou DOM para dark, mantendo quatro nós e seleçãoA120/0; preferência original Sistema foi restaurada pelo mesmo controle e conferida. Captura `t12-jornada-vitrine-dark-localhost.jpg` corresponde ao dark confirmado. Clique por automação na opção Escuro não havia produzido alteração; não foi tratado como prova de tema nem corrigido por mutação do DOM. As arestas de alcance têm stroke-dasharray none; as duas contribuições de ausência observada têm 6px,4px e não são selecionáveis, conforme inspeção do DOM renderizado. Esse recorte não aprova fidelidade completa nem substitui a trilha de identidade visual.
+Complemento da discovery pública: seleção de tema pelo menu usando Enter alterou DOM para dark, mantendo quatro nós e seleçãoA120/0; preferência original Sistema foi restaurada pelo mesmo controle e conferida. Captura `11-fidelidade/t12-jornada-vitrine-dark-localhost.jpg` corresponde ao dark confirmado. Clique por automação na opção Escuro não havia produzido alteração; não foi tratado como prova de tema nem corrigido por mutação do DOM. As arestas de alcance têm stroke-dasharray none; as duas contribuições de ausência observada têm 6px,4px e não são selecionáveis, conforme inspeção do DOM renderizado. Esse recorte não aprova fidelidade completa nem substitui a trilha de identidade visual.
 
 ## T13 — capacidade humana opt-in na preparação sintética (sem apply)
 

@@ -29,7 +29,7 @@ describe("jornada persistida pré-Typeform", () => {
       expect(text).not.toMatch(/SUPABASE_DB_URL|readPersistedJourney|createPool/);
     }
   });
-  it("fronteira server→client do grafo serializa somente páginas e transições", () => {
+  it("página entrega só o escopo autorizado; o grafo legado recebe só páginas e transições", () => {
     const propsOf = (file: string, tag: string) => {
       const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
       const matches: string[][] = [];
@@ -42,7 +42,8 @@ describe("jornada persistida pré-Typeform", () => {
       visit(source);
       return matches;
     };
-    expect(propsOf("app/app/journey/page.tsx", "ObservedJourneyGraphLoader")).toEqual([["pages", "transitions"]]);
+    expect(propsOf("app/app/journey/page.tsx", "AnalyticsWorkspaceClient")).toEqual([["organizationId", "actorId", "locale"]]);
+    expect(propsOf("app/app/journey/page.tsx", "ObservedJourneyGraphLoader")).toEqual([]);
     expect(propsOf("app/app/journey/_components/ObservedJourneyGraphLoader.tsx", "Graph")).toEqual([["pages", "transitions"]]);
     for (const component of ["ObservedJourneyGraphLoader", "ObservedJourneyGraph"]) {
       const source = readFileSync(`app/app/journey/_components/${component}.tsx`, "utf8");
@@ -179,9 +180,9 @@ describe("jornada persistida pré-Typeform", () => {
     expect(model.funnelStats).toBeNull();
     expect(model.pageConflictCount).toBeNull(); // não afirmar ausência de conflito com linha 501 oculta
     expect(model.observations[0]!.attributionQuality).toBe("unknown");
-    const ui = readFileSync("app/app/journey/page.tsx", "utf8");
-    expect(ui).toContain("Agregados, Radar, atribuição, transições e conflitos não foram avaliados");
-    expect(ui).toContain("Somente observações individuais pseudonimizadas");
+    expect(model.identityConflictCount).toBeNull();
+    expect(model.visitorCount).toBeNull();
+    expect(model.observations.every(item => item.identityAmbiguous === null && item.pageAmbiguous === null)).toBe(true);
   });
   it("não afirma primeira/última origem quando fatos simultâneos entram em conflito", () => {
     const model = buildPersistedJourneyModel([
@@ -240,7 +241,7 @@ describe("jornada persistida pré-Typeform", () => {
     expect(output).not.toContain("visitor-a");
     expect(output).not.toContain("visitor-b");
     expect(output).not.toContain("iPad");
-    expect(readFileSync("app/app/journey/page.tsx", "utf8")).toContain("Conflito técnico de identidade");
+    expect(model.observations.every(item => item.pageAmbiguous === false)).toBe(true);
   });
   it("linha sem ID só complementa grupo com um único ID e marca fontes mistas", () => {
     const noId = row("no-id", { visitor_identity_id: null, event_type: "page_requested", trust: "browser_observation", occurrence_id_hmac: "one", page_path: null, occurred_at: "2026-09-26T12:00:00Z", attributes: { device: { model: "Desktop" }, utm_source: "meta", security: { vpn: false } } });
@@ -285,7 +286,7 @@ describe("jornada persistida pré-Typeform", () => {
     expect(model.observations).toHaveLength(2);
     expect(model.observations.every(item => item.pageAmbiguous && !item.identityAmbiguous)).toBe(true);
     expect(model.observations[0]!.visitor).toMatch(/^Técnico #[a-f0-9]{12}$/);
-    expect(readFileSync("app/app/journey/page.tsx", "utf8")).toContain("Conflito técnico de página");
+    expect(model.observations.map(item => item.page).sort()).toEqual(["/aplicacao-form-v2", "/aplicacao-vsl-v2"]);
   });
   it.each([false, true])("conflito de página prevalece sobre IDs distintos e null (inverso=%s)", inverse => {
     const a = row("path-a", { visitor_identity_id: "a", occurrence_id_hmac: "same-request", page_path: "/aplicacao-vsl-v2" });
@@ -321,8 +322,8 @@ describe("jornada persistida pré-Typeform", () => {
   it("UI não contém números estáticos nem linguagem de conversão/score", () => {
     const page = readFileSync("app/app/journey/page.tsx", "utf8");
     const radar = readFileSync("app/app/journey/_components/JourneyRadarClient.tsx", "utf8");
-    expect(page + radar).not.toMatch(/93%|Min 3s|Max 22s|intentScore|Revisitou após 24h|Velocidade da Decisão|Taxa de avanço/i);
-    expect(page).toContain("Amostra truncada");
+    const cockpit = readFileSync("app/app/journey/_components/analytics/AnalyticsCockpit.tsx", "utf8");
+    expect(page + radar + cockpit).not.toMatch(/93%|Min 3s|Max 22s|intentScore|Revisitou após 24h|Velocidade da Decisão|Taxa de avanço/i);
     expect(radar).not.toContain("campaign-");
   });
 });

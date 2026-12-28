@@ -230,7 +230,7 @@ Os links abaixo são caminhos completos locais. Ler primeiro as entradas normati
 
 - [DESIGN.md](/home/usuario-local/Backup/Projetos/agrelli/crm-arthuragrelli/DESIGN.md)
 - [VISUAL.md](/home/usuario-local/Backup/Projetos/agrelli/crm-arthuragrelli/docs/agrelli/jornada-aquisicao/VISUAL.md)
-- [01-canvas-cockpit-investigacao.png](/home/usuario-local/Backup/Projetos/agrelli/crm-arthuragrelli/docs/agrelli/jornada-aquisicao/visuals/01-canvas-cockpit-investigacao.png)
+- [01-canvas-cockpit-investigacao.png](visuals/01-canvas-cockpit-investigacao.png)
 - [HANDOFF-identidade-visual.md](/home/usuario-local/Backup/Projetos/agrelli/crm-arthuragrelli/docs/agrelli/jornada-aquisicao/HANDOFF-identidade-visual.md)
 - [INVENTARIO-VISUAL-HANDOFF.md](/home/usuario-local/Backup/Projetos/agrelli/crm-arthuragrelli/docs/agrelli/jornada-aquisicao/INVENTARIO-VISUAL-HANDOFF.md)
 - [HANDOFF-diagnostico-tokens-2026-10-03.md](/home/usuario-local/Backup/Projetos/agrelli/crm-arthuragrelli/docs/agrelli/identidade-analitica/HANDOFF-diagnostico-tokens-2026-10-03.md)

@@ -46,7 +46,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
  */
 
 const RAIZ = process.cwd();
-const BOT = "deskcomm-release[bot]";
+const BOT = "karval-release[bot]";
 
 /** O bloco `run:` do passo que decide se este push foi um corte. */
 function bashDaGuarda(): string {
@@ -235,6 +235,18 @@ describe("a guarda reconhece o corte pela forma dele", () => {
     // A guarda antiga via `depois=1` aqui (o fragmento do concorrente) e
     // desistia. É o caso que a v1.11.1 encontrou, e o único que muda.
     expect(decisaoPara(mergeDaReleaseComCorrida)).toBe("sim");
+  });
+
+  it("retoma a release só quando a tag existente aponta para o corte", () => {
+    const tag = "v999.999.999";
+    try {
+      git(["tag", "-a", tag, "-m", tag, mergeDaReleaseComCorrida]);
+      expect(decisaoPara(mergeDaReleaseComCorrida)).toBe("retomar");
+      git(["tag", "-f", tag, commitDeFeature]);
+      expect(() => decisaoPara(mergeDaReleaseComCorrida)).toThrow(/outra revisão/);
+    } finally {
+      git(["tag", "-d", tag]);
+    }
   });
 
   it("o diretório NÃO fica vazio nesse merge — é o que enganava a guarda antiga", () => {

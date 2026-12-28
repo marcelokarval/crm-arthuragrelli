@@ -6,6 +6,9 @@ import nextPlugin from "@next/eslint-plugin-next";
 import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
+// Verificadores CommonJS arquivados. Preservar o texto usado no replay.
+const prova = "openspec/changes/archive/2026-12-15-reconstruir-baseline-identidade-analitica";
+
 export default defineConfig([
   // `.claude/worktrees/` são checkouts locais de outros agentes (com `.next/` e
   // `node_modules/` próprios) — nunca fonte deste repo; lintá-los explode o eslint
@@ -30,6 +33,19 @@ export default defineConfig([
       // effect é pré-existente em 14 componentes — warn até o mutirão de refactor.
       "react-hooks/set-state-in-effect": "warn",
     },
+  },
+  {
+    files: ["prova-documental", "replay-revisao", "rubrica-deltas"].map(nome => `${prova}/${nome}.cjs`),
+    rules: {
+      "@typescript-eslint/no-require-imports": ["error", {
+        allow: ["^node:", "^typescript$", "^\\./rubrica-deltas\\.cjs$"],
+      }],
+    },
+  },
+  {
+    // `module` é o objeto de navegação da fixture executada em VM, fora do Next.
+    files: [`${prova}/prova-documental.cjs`],
+    rules: { "@next/next/no-assign-module-variable": "off" },
   },
   {
     // Script CLI do gov-loop (roda via tsx, fora do bundle) — require() ok.

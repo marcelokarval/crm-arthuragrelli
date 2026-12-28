@@ -5,6 +5,12 @@ node_modules
 .git
 .env
 .env.*
+.pglite
+.waha-data
+.e2e-*.json
+backups
+.qa-backups
+*.dump
 test-results
 tests
 playwright.config.ts
@@ -12,6 +18,7 @@ playwright.config.ts
 *.log
 .lina
 docs
+!docs/agrelli/jornada-aquisicao/examples/analytics-golden-v1.json
 tasks
 scratchpad
 .vercel

@@ -137,7 +137,7 @@ function SavedViews({
             )}
           </p>
           <div className="space-y-2">
-            <label htmlFor={nameId} className="text-sm">
+            <label htmlFor={nameId} className="block text-sm">
               {t("Nome da visão")}
             </label>
             <Input

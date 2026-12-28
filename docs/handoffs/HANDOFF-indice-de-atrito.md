@@ -568,8 +568,8 @@ SOB FALHA (rota interceptada com 500):
   oferece "Tentar de novo": true
 ```
 
-Evidência: [caminho feliz](passo4-inbox-demandas.png) ·
-[sob falha](passo4-inbox-demandas-falha.png).
+Evidência: [caminho feliz](../../evidence/passo4-inbox-demandas.png) ·
+[sob falha](../../evidence/passo4-inbox-demandas-falha.png).
 
 ### Sabotagens — previsão antes de rodar
 
@@ -634,8 +634,8 @@ segue sem execução, e isso fica declarado.
 
 O achado da seção anterior virou trabalho. **Em 1280px o painel de CRM não
 existia na tela** — nem cortado, nem parcial: ausente. Ver
-[antes](inbox-antes-1280.png) e
-[depois](inbox-cabe-1280.png), mesma conversa, mesma largura.
+[antes](../../evidence/inbox-antes-1280.png) e
+[depois](../../evidence/inbox-cabe-1280.png), mesma conversa, mesma largura.
 
 ### A causa não era onde parecia
 
@@ -728,8 +728,8 @@ parar de repeti-la.
 ```
 
 Contra o antes: `fora` era 311/225/151/55/0 e `thread` era 707 travado.
-[1280px](inbox-cabe-1280.png) ·
-[1920px, o controle de que nada regrediu no largo](inbox-cabe-1920.png).
+[1280px](../../evidence/inbox-cabe-1280.png) ·
+[1920px, o controle de que nada regrediu no largo](../../evidence/inbox-cabe-1920.png).
 
 ### Duas camadas de guarda, e a limitação declarada
 
@@ -915,7 +915,7 @@ CICLO: statusPatch          200
        audit                1         ← demanda.proximo_passo_definido
 ```
 
-Evidência: [depois de marcar](passo4-inbox-proximo-passo.png). A confirmação vem
+Evidência: [depois de marcar](../../evidence/passo4-inbox-proximo-passo.png). A confirmação vem
 do **banco**, não de uma mensagem de sucesso na tela — é assim que o bug conhecido
 de `organizations` engana (PostgREST devolve 200 tendo casado zero linhas).
 

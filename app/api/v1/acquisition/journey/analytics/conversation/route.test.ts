@@ -1,6 +1,9 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { POST } from "./route";
+import { requireSupportWrite } from "@/lib/impersonate/support";
+import { fail } from "@/lib/api/wrappers";
+vi.mock("@/lib/impersonate/support", () => ({ requireSupportWrite: vi.fn(async () => null) }));
 import { createRequestAnalyticsChannel } from "@/lib/agent-engine/agent/analytics-channel";
 vi.mock("@/lib/env", () => ({ env: { NEXT_PUBLIC_APP_URL: "https://crm.example.test" } }));
 vi.mock("@/lib/agent-engine/agent/analytics-channel", () => ({
@@ -19,6 +22,15 @@ function request(body = "{}", headers: Record<string, string> = {}) {
     body,
   });
 }
+it.each([403, 503])("interrompe antes do canal se a guarda de suporte devolve %i", async (status) => {
+  vi.mocked(requireSupportWrite).mockResolvedValueOnce(fail("forbidden", "Acesso negado", status));
+  const response = await POST(request());
+  expect(response.status).toBe(status);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(response.headers.get("x-request-id")).toBeTruthy();
+  expect((await response.json()).error.code).toBe(status === 403 ? "forbidden" : "unavailable");
+  expect(createRequestAnalyticsChannel).not.toHaveBeenCalled();
+});
 it("uses configured origin, not request host, and no-store responses", async () => {
   const response = await POST(request());
   expect(response.status).toBe(200);

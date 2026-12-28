@@ -7,6 +7,9 @@ vi.mock("@/lib/agrelli/journey/saved-views/http-transport", () => ({
     code === "forbidden" ? 403 : code === "invalid_query" ? 422 : 503,
 }));
 import { POST } from "./route";
+import { requireSupportWrite } from "@/lib/impersonate/support";
+import { fail } from "@/lib/api/wrappers";
+vi.mock("@/lib/impersonate/support", () => ({ requireSupportWrite: vi.fn(async () => null) }));
 import { createRequestSavedViewHttp } from "@/lib/agrelli/journey/saved-views/http-transport";
 const value = { operation: "capabilities", value: { application: "unavailable" } };
 function request(
@@ -22,6 +25,15 @@ function request(
 afterEach(() => {
   vi.clearAllMocks();
   vi.useRealTimers();
+});
+it.each([403, 503])("interrompe antes das visões se a guarda de suporte devolve %i", async (status) => {
+  vi.mocked(requireSupportWrite).mockResolvedValueOnce(fail("forbidden", "Acesso negado", status));
+  const response = await POST(request());
+  expect(response.status).toBe(status);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(response.headers.get("x-request-id")).toBeTruthy();
+  expect((await response.json()).error.code).toBe(status === 403 ? "forbidden" : "unavailable");
+  expect(createRequestSavedViewHttp).not.toHaveBeenCalled();
 });
 it("wraps safe service DTO and uses canonical origin rather than request Host", async () => {
   const dispatch = vi.fn(async () => ({ ok: true, value }));

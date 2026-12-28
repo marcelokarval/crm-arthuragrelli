@@ -433,7 +433,7 @@ if [ ! -f "$EXEMPLO" ]; then
   # pulo silencioso é indistinguível de teste que passou.
   printf '  — pulado: %s não existe (kit fora do repositório)\n' "$EXEMPLO"
 else
-  GRAVA="$(grep -oE '^[[:space:]]*envq [A-Z_0-9]+' install.sh | awk '{print $2}' | sort -u)"
+  GRAVA="$(awk '/^[[:space:]]*envq [A-Z_0-9]+/ && !seen[$2]++ {print $2}' install.sh)"
   # VACUIDADE — a lista de escrita é a régua deste caso, e uma régua CURTA acusa
   # o inocente. `$GRAVA` sai de um pipeline de três estágios; quando a máquina
   # está saturada ele às vezes volta truncado, e o efeito não é um teste que
@@ -460,7 +460,7 @@ else
   else
   novas=""
   for k in $(grep -oE '^[A-Z_0-9]+=' "$EXEMPLO" | tr -d '=' | sort -u); do
-    printf '%s\n' "$GRAVA" | grep -qx "$k" && continue
+    grep -Fxq "$k" <<< "$GRAVA" && continue
     case " $DIVIDA " in *" $k "*) continue ;; esac
     novas="$novas $k"
   done
@@ -474,7 +474,7 @@ else
   fi
   estagnada=""
   for k in $DIVIDA; do
-    printf '%s\n' "$GRAVA" | grep -qx "$k" && estagnada="$estagnada $k"
+    grep -Fxq "$k" <<< "$GRAVA" && estagnada="$estagnada $k"
   done
   if [ -n "$estagnada" ]; then
     printf '  ✗ já é gravada pelo install.sh — tire da lista DÍVIDA deste teste:%s\n' "$estagnada"
@@ -1391,26 +1391,40 @@ montar_vps() {
   # aconteceu — o elo mais fácil de quebrar sem ninguém ver.
   cp install.sh update.sh backup.sh _common.sh marca-emails.sh "$raiz/"
   : > "$VPS_PROJ/docker-compose.prod.yml"
-  cat > "$raiz/bin/docker"
-  # Só o v_supabase_url exige resposta online (000 reprova); os outros toleram.
-  #
-  # O dublê fala DOIS protocolos porque o install.sh passou a sondar o GHCR
-  # antes de pinar as imagens (`ghcr_status`/`trio_publicado` no _common.sh): o
-  # endpoint de token devolve JSON, o de manifest devolve o código HTTP. Um
-  # dublê que respondesse `200` para tudo faria o `sed` do token sair vazio, a
-  # sonda devolver `000`, e a suíte passaria a exercitar o ramo de fallback
-  # achando que exercita o normal — verde medindo outra coisa.
-  #
-  # `DUBLE_GHCR` permite ao teste escolher o cenário: vazio/`200` = as três
-  # imagens publicadas; `403` = pacote privado; `404` = não existe.
-  cat > "$raiz/bin/curl" <<'STUBCURL'
+  cat > "$raiz/bin/docker.real"
+  cat > "$raiz/bin/docker" <<'STUBDOCKER'
 #!/usr/bin/env bash
-case "$*" in
-  *ghcr.io/token*) printf '{"token":"dublê"}' ;;
-  *ghcr.io/v2/*)   printf '%s' "${DUBLE_GHCR:-200}" ;;
-  *)               printf 200 ;;
+if [[ $1 == manifest && $2 == inspect ]]; then
+  echo "$*" >> "$DOCKER_LOG"
+  [[ ${DUBLE_GHCR:-200} == 200 && $3 != *"karval-scheduler:${VERSAO_INCOMPLETA:-nenhuma}" ]]
+  exit $?
+fi
+case " $* " in
+  *" ps -q app "*|*" ps -q worker "*|*" ps -q scheduler "*) echo "container-${!#}"; exit 0 ;;
+  *" image inspect --format {{.Id}} "*) echo 'sha256:instalada'; exit 0 ;;
+  *" inspect "*container-*) echo 'true sha256:instalada'; exit 0 ;;
 esac
-STUBCURL
+exec bash "${0}.real" "$@"
+STUBDOCKER
+  # Repositório sintético para as instalações; o teste do pin usa git real local.
+  cat > "$raiz/bin/git" <<'STUBGIT'
+#!/usr/bin/env bash
+if [[ $1 == ls-remote && $* == *github.com* ]]; then
+  printf 'fake\trefs/tags/v1.10.0\n'
+  exit 0
+fi
+# As VPS sem .git só simulam o provedor. O caso TMP_PIN usa clone e tag reais.
+if [[ ! -e .git ]]; then
+  case "$1" in
+    diff|checkout) exit 0 ;;
+    fetch) [[ $* == *github.com* ]] && exit 0 ;;
+  esac
+fi
+exec "$GIT_REAL_KIT" "$@"
+STUBGIT
+  export GIT_REAL_KIT="$(command -v git)"
+  chmod +x "$raiz/bin/git"
+  printf '#!/usr/bin/env bash\nprintf 200\n' > "$raiz/bin/curl"
   # O install.sh e o update.sh vão até o fim, e no fim eles AGENDAM CRON. Sem
   # dublê a suíte escreveria no crontab de quem a roda — apontando para um
   # diretório temporário que ela mesma apaga em seguida. Teste que suja a máquina
@@ -1488,7 +1502,7 @@ chegou_na_deteccao() {
 # proxy (o que se testa aqui), depois os 7 campos que o BASE_ENV deixa vazios de
 # propósito (APP_IMAGE, OPENAI_API_KEY, APP_NAME, APP_ACCENT_HEX, SUPPORT_EMAIL,
 # RESEND_API_KEY, RESEND_FROM_EMAIL — todos com Enter), a tela de conferência,
-# a telemetria e o aviso de DNS ('c' = seguir assim mesmo).
+# e o aviso de DNS ('c' = seguir assim mesmo).
 # As respostas que vêm DEPOIS da do proxy reverso, na ordem em que o install.sh
 # as consome. É uma fila posicional: pergunta nova no meio do script desloca
 # tudo daqui para baixo, e o sintoma NÃO aponta para cá — o cenário simplesmente
@@ -1505,7 +1519,7 @@ chegou_na_deteccao() {
 #   printf '%s' "${RESTO_DAS_PERGUNTAS%%c*}" | grep -c ''
 # → era 9 antes de APP_ACCENT_HEX entrar em FIELDS, 10 depois dela, e é 11
 #   desde que APP_LOCALE (o idioma da instalação) entrou logo após APP_NAME.
-RESTO_DAS_PERGUNTAS=$'\n\n\n\n\n\n\n\n\n\n\n\nc\n'
+RESTO_DAS_PERGUNTAS=$'\n\n\n\n\n\n\n\n\n\n\nc\n'
 
 # A posição da cor DENTRO da fila acima — SUPABASE_ACCESS_TOKEN + 1 provedor +
 # APP_IMAGE + OPENAI + APP_NAME + APP_LOCALE e ela é a 7ª. Fica numa variável porque a fila com a cor RESPONDIDA
@@ -1594,7 +1608,7 @@ STUB
   # sobrevive aos dois caminhos, com rede e sem.
   img_app="$(valor_no_env "$VPS_PROJ/.env" APP_IMAGE)"
   tag_app="${img_app##*:}"
-  for par in "WORKER_IMAGE:deskcomm-worker" "SCHEDULER_IMAGE:deskcomm-scheduler"; do
+  for par in "WORKER_IMAGE:karval-worker" "SCHEDULER_IMAGE:karval-scheduler"; do
     chave="${par%%:*}"; repo="${par##*:}"
     if [ "$(valor_no_env "$VPS_PROJ/.env" "$chave")" != "${IMG_NS}/${repo}:${tag_app}" ]; then
       printf '  ✗ %s não acompanha a versão do app (%s): %s\n' "$chave" "$tag_app" \
@@ -1724,6 +1738,7 @@ echo "packaging: a instalação resolve a última versão publicada"
     git push --quiet origin HEAD --tags 2>/dev/null
   )
 
+  trio_publicado() { return 0; } # só a ordenação Git neste caso
   achou="$(ultima_versao_publicada "$repo_falso/origem.git")"
   if [ "$achou" != "1.10.0" ]; then
     printf '  ✗ escolheu a versão errada: esperado 1.10.0, veio "%s"\n' "$achou"
@@ -1738,7 +1753,7 @@ echo "packaging: a instalação resolve a última versão publicada"
     printf '  ✗ remoto sem tag devia devolver vazio, veio "%s"\n' "$semtag"
     rm -rf "$repo_falso" "$trabalho" "$vazio"; exit 1
   fi
-  printf '  ✓ remoto sem tag nenhuma devolve vazio (o install cai no canal móvel e avisa)\n'
+  printf '  ✓ remoto sem tag nenhuma devolve vazio (instalação recusada)\n'
   rm -rf "$repo_falso" "$trabalho" "$vazio"
 ) || fail=1
 
@@ -1761,24 +1776,53 @@ TMP_PIN="$(mktemp -d)"
     git clone --quiet "$origem" w 2>/dev/null
     cd w || exit 1
     git config user.email t@t; git config user.name t
-    echo x > a; git add -A; git commit --quiet -m init
+    mkdir -p supabase
+    echo 'select 110;' > supabase/baseline.sql
+    echo 'services: {}' > docker-compose.prod.yml
+    git add -A; git commit --quiet -m release
     for t in v1.0.0 v1.9.0 v1.10.0; do git tag "$t"; done
+    echo 'select 111;' > supabase/baseline.sql
+    git commit -qam desenvolvimento
+    git tag v1.11.0
     git push --quiet origin HEAD --tags 2>/dev/null
   )
 
   montar_vps "$TMP_PIN/vps" "crmpin" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$DOCKER_LOG"
+if [[ $* == *' pull' ]]; then
+  echo "pins=$APP_IMAGE $WORKER_IMAGE $SCHEDULER_IMAGE" >> "$DOCKER_LOG"
+fi
 case "$1" in
   compose) case "$*" in *" exec "*) printf 'healthy\n{"data":{"status":"healthy"}}\n' ;; esac; exit 0 ;;
 esac
 exit 0
 STUB
-  export REPO_URL="$origem"
-  rodar install.sh --yes >/dev/null
-  unset REPO_URL
+  git clone --quiet "file://$origem" "$VPS_PROJ-clone"
+  VPS_PROJ="$VPS_PROJ-clone"
+  export REPO_URL="$origem" VERSAO_INCOMPLETA=1.11.0
+  rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.9.0" >/dev/null
+  grep -Fxq "pins=${IMG_APP}:1.9.0 ${IMG_WORKER}:1.9.0 ${IMG_SCHEDULER}:1.9.0" "$VPS_LOG" || { echo '  ✗ pin explícito bloqueado pela tag incompleta'; exit 1; }
+  if grep -q 'manifest inspect .*:1.11.0' "$VPS_LOG"; then echo '  ✗ pin explícito consultou outra versão'; exit 1; fi
+  # A entrevista testa a conexão com SELECT 1 antes de resolver a versão.
+  # Uma recusa deve preservar o schema e não iniciar nenhum serviço.
+  saida="$(rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.11.0")"
+  grep -q 'Versão Karval incompleta' <<< "$saida" || { echo '  ✗ pin inválido não foi recusado'; exit 1; }
+  grep -q 'manifest inspect .*karval-scheduler:1.11.0' "$VPS_LOG" || { echo '  ✗ não verificou scheduler'; exit 1; }
+  if grep -E ' pull| up -d|psql' "$VPS_LOG" | grep -qv -- "-tAc select 1"; then echo '  ✗ operação após recusa'; exit 1; fi
+  # Instalação nova, sem o rascunho da entrevista rejeitada.
+  git clone --quiet "file://$origem" "$VPS_PROJ-stable"
+  VPS_PROJ="$VPS_PROJ-stable"
+  rodar install.sh --yes "APP_IMAGE=${IMG_APP}:stable
+WORKER_IMAGE=${IMG_WORKER}:stable
+SCHEDULER_IMAGE=${IMG_SCHEDULER}:stable" >/dev/null
+  grep -Fxq "pins=${IMG_APP}:1.10.0 ${IMG_WORKER}:1.10.0 ${IMG_SCHEDULER}:1.10.0" "$VPS_LOG" || { echo '  ✗ compose recebeu imagens diferentes da tag'; exit 1; }
+  if ! grep -qx 'select 110;' "$VPS_PROJ/supabase/baseline.sql" || ! git -C "$VPS_PROJ" diff --quiet v1.10.0 -- docker-compose.prod.yml supabase/baseline.sql; then
+    printf '  ✗ instalação não usou os arquivos da tag publicada\n'; exit 1
+  fi
+  unset REPO_URL VERSAO_INCOMPLETA
 
-  for par in "APP_IMAGE:deskcommcrm" "WORKER_IMAGE:deskcomm-worker" "SCHEDULER_IMAGE:deskcomm-scheduler"; do
+  for par in "APP_IMAGE:karval-crm" "WORKER_IMAGE:karval-worker" "SCHEDULER_IMAGE:karval-scheduler"; do
     chave="${par%%:*}"; repo="${par##*:}"
     if [ "$(valor_no_env "$VPS_PROJ/.env" "$chave")" != "${IMG_NS}/${repo}:1.10.0" ]; then
       printf '  ✗ %s não foi pinado na versão resolvida (1.10.0): %s\n' "$chave" \
@@ -1790,13 +1834,13 @@ STUB
   if [ "$(valor_no_env "$VPS_PROJ/.env" APP_PULL_POLICY)" = "always" ]; then
     printf '  ✗ tag imutável com pull_policy=always: o CRM só sobe se o GHCR estiver de pé\n'; exit 1
   fi
-  printf '  ✓ com v1.0.0/v1.9.0/v1.10.0 no remoto, o .env nasce pinado em 1.10.0 (as três imagens)\n'
+  printf '  ✓ com v1.11.0 incompleta e pin explícito conferido, o .env nasce pinado em 1.10.0 (as três imagens)\n'
 ) || fail=1
 rm -rf "$TMP_PIN"
 
 echo "packaging: a tag do git não basta — as imagens têm de existir"
 # A tag nasce minutos antes das imagens, e as do worker/scheduler só passaram a
-# existir depois das releases que já estão publicadas: `deskcomm-worker:1.2.1`
+# existir depois das releases que já estão publicadas: `karval-worker:1.2.1`
 # nunca vai existir, porque a v1.2.1 é passado. Sem sondar o registry, o .env do
 # cliente receberia referências impossíveis e o kit as construiria aqui EM
 # SILÊNCIO, do topo da main — app de uma release, worker de outro código.
@@ -1817,18 +1861,11 @@ STUB
   saida="$(rodar install.sh --yes)"
   unset DUBLE_GHCR
 
-  if ! printf '%s' "$saida" | grep -q "construídas neste servidor"; then
-    printf '  ✗ com as imagens inalcançáveis, o instalador não avisou que ia construir aqui\n'
-    printf '     silêncio aqui é o defeito: o dono não descobre que duas peças saíram do fonte local.\n'
+  if ! grep -q 'docker login ghcr.io' <<<"$saida" || grep -q ' up -d' "$VPS_LOG"; then
+    printf '  ✗ acesso ao GHCR negado deve parar a instalação antes de subir serviços\n'
     exit 1
   fi
-  printf '  ✓ imagens inalcançáveis (403): avisa que vai construir no servidor, em vez de calar\n'
-
-  # E ainda assim a instalação COMPLETA — construir é lento, não é impedimento.
-  if ! grep -qE "^APP_IMAGE=" "$VPS_PROJ/.env"; then
-    printf '  ✗ a instalação não chegou a escrever o .env\n'; exit 1
-  fi
-  printf '  ✓ e mesmo assim conclui a instalação (constrói é lento, não é impedimento)\n'
+  printf '  ✓ acesso negado interrompe o instalador sem build local\n'
 ) || fail=1
 rm -rf "$TMP_PRIV"
 
@@ -2078,7 +2115,7 @@ STUB
 
   # 1. Recusa. O sintoma do defeito era instalar em silêncio; qualquer coisa que
   #    não seja parar aqui é o defeito de volta.
-  if ! printf '%s' "$saida" | grep -q 'Já existe um DeskcommCRM NO AR'; then
+  if ! printf '%s' "$saida" | grep -q 'Já existe um Karval CRM NO AR'; then
     printf '  ✗ NÃO recusou a instalação por cima da que está no ar\n'
     printf '     últimas linhas: %s\n' "$(printf '%s' "$saida" | tail -3 | tr '\n' ' ')"; exit 1
   fi
@@ -2340,6 +2377,30 @@ NEXT_PUBLIC_APP_URL='https://crm.exemplo.com.br'")"
 ) || fail=1
 rm -rf "$TMP_DDL_C"
 
+echo "backup: usa somente o volume de sessões montado pelo WAHA ativo"
+TMP_WAHA="$(mktemp -d)"
+(
+  montar_vps "$TMP_WAHA" "karval-crm" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$DOCKER_LOG"
+case "$*" in
+  *'config --services') echo app; [[ ${ATIVO:-} == sim ]] && echo waha ;;
+  *'ps -aq waha') echo waha-id ;;
+  'inspect '*waha-id) echo 'projeto-com-hifen_waha-data' ;;
+  'volume inspect '*) [[ ${VOLUME:-} == ausente ]] && exit 1 ;;
+esac
+exit 0
+STUB
+  rodar backup.sh "" >/dev/null
+  if grep -q 'tar czf' "$VPS_LOG"; then echo '  ✗ snapshot sem perfil'; exit 1; fi
+  ATIVO=sim VOLUME=ausente rodar backup.sh "" >/dev/null
+  if ! grep -q 'volume inspect' "$VPS_LOG" || grep -q 'tar czf' "$VPS_LOG"; then echo '  ✗ volume ausente'; exit 1; fi
+  ATIVO=sim rodar backup.sh "" >/dev/null
+  grep -q 'projeto-com-hifen_waha-data:/data:ro .*tar czf' "$VPS_LOG" || { echo '  ✗ snapshot não usou o volume efetivo'; exit 1; }
+  echo '  ✓ WAHA inativo, volume ausente e volume montado pelo projeto'
+) || fail=1
+rm -rf "$TMP_WAHA"
+
 echo "e-mails de acesso: quem JÁ instalou também é avisado — uma vez só"
 # A população realmente quebrada hoje é quem instalou ANTES de a entrevista pedir
 # o token: o Site URL do projeto dela está em `localhost:3000` e nada a alcança.
@@ -2437,6 +2498,7 @@ case "$1" in
 esac
 exit 0
 STUB
+  : > "$VPS_PROJ/docker-compose.traefik.yml"
   # O update.sh decide o que instalar por TAG: sem repositório com versão
   # publicada ele para antes de chegar ao `up -d`, e o teste passaria vazio.
   (cd "$VPS_PROJ" && git init -q -b main . \

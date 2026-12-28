@@ -1,3 +1,5 @@
+> **Karval CRM · Arthur Agrelli** — [Distribuição privada, versões e atualização](docs/runbooks/distribuicao-karval.md). A documentação do DeskcommCRM abaixo descreve a origem do código. Os comandos de VPS exigem acesso ao Git privado e ao GHCR.
+
 <div align="center">
 
 🇧🇷 Português · [🇺🇸 English](README.en.md) · [🇪🇸 Español](README.es.md)
@@ -18,7 +20,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript)](https://www.typescriptlang.org)
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres%2BAuth%2BStorage-3ecf8e?logo=supabase)](https://supabase.com)
 [![Self-hosted](https://img.shields.io/badge/self--hosted-1%20comando-orange)](hostgator-setup-kit/)
-[![CI](https://github.com/melgarafael/DeskcommCRM/actions/workflows/ci.yml/badge.svg)](https://github.com/melgarafael/DeskcommCRM/actions/workflows/ci.yml)
+[![CI](https://github.com/marcelokarval/crm-arthuragrelli/actions/workflows/ci.yml/badge.svg)](https://github.com/marcelokarval/crm-arthuragrelli/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 [**⚡ Instalar**](#-instalar-na-sua-vps-o-caminho-principal) · [**🔄 Atualizar**](#-atualizar) · [**🧭 Visão**](VISION.md) · [**🏗️ Arquitetura**](ARCHITECTURE.md) · [**🤝 Contribuir**](CONTRIBUTING.md) · [**🗺️ Roadmap**](#roadmap)
@@ -41,7 +43,9 @@
 > comando certo pro seu caso:
 >
 > ```bash
-> curl -fsSL https://raw.githubusercontent.com/melgarafael/DeskcommCRM/main/hostgator-setup-kit/comecar.sh | bash
+> git clone https://github.com/marcelokarval/crm-arthuragrelli.git karval-crm
+> cd karval-crm
+> bash hostgator-setup-kit/comecar.sh
 > ```
 >
 > *(prefere ler antes de executar? clone o repo e rode `bash hostgator-setup-kit/comecar.sh` —
@@ -74,8 +78,8 @@ travamento: é o terminal escondendo a senha. Digite (ou cole) e dê Enter.
 Já dentro da VPS:
 
 ```bash
-git clone https://github.com/melgarafael/DeskcommCRM.git
-cd DeskcommCRM
+git clone https://github.com/marcelokarval/crm-arthuragrelli.git karval-crm
+cd karval-crm
 bash hostgator-setup-kit/install.sh
 ```
 
@@ -138,59 +142,15 @@ Jogue a pasta `hostgator-setup-kit/` no chat do **Claude Code** rodando dentro d
 
 ## 🔄 Atualizar
 
-Saiu versão nova? Há dois caminhos, e o primeiro **não exige terminal**.
+**VPS com o kit antigo ou imagens DeskcommCRM:** siga a [primeira migração para Karval](docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). Mantenha o agente de atualização suspenso durante a migração. O script antigo grava as referências do upstream mesmo depois de trocar de versão.
 
-Com o repositório clonado, o **guia de instalação** já vem dentro — `.agents/skills/deskcomm-instalar/` —
-e carrega sozinho no Claude Code, Codex, Cursor, OpenCode ou Antigravity aberto na pasta. Diga só
-*"quero instalar o CRM na minha VPS"*. Há guias também para montar um cliente por nicho, analisar
-métricas, afinar o prompt do agente e contribuir (`AGENTS.md`, seção "Guias do assistente").
-
-### Pela tela (recomendado)
-
-Quando existe versão nova, o rodapé do menu lateral acende **"Nova versão"** — só pro dono do
-servidor, porque avisar quem não pode atualizar é ruído. Clique e você cai em
-**Configurações → Atualização**, que mostra o que muda, faz **backup do banco sozinha** e
-acompanha cada fase (backup → código → banco → no ar) até terminar. Nada de SSH.
-
-Se a versão nova subir quebrada, o agente **volta pra imagem anterior sozinho** e grava essa
-volta no `.env` — sem isso, o próximo restart traria o app quebrado de novo, em silêncio.
-
-> Por baixo: o app só registra o pedido; quem executa é o agente que o `install.sh` deixou na
-> sua VPS, num cron que confere **a cada 5 minutos** — então a atualização começa em até 5
-> minutos depois do clique. Se esse agente estiver fora do ar, a tela avisa
-> **"Atualização automática indisponível"** e mostra o comando abaixo — ela não finge que deu certo.
-
-### Pelo terminal
+**Instalação já migrada:** após autorização de deploy, confirme o backup, a tag publicada e os três digests no [procedimento Karval](docs/runbooks/distribuicao-karval.md). Na raiz da instalação, com o Git privado e o GHCR autenticados, substitua `vX.Y.Z` pela tag aprovada:
 
 ```bash
-cd /caminho/do/DeskcommCRM
-bash hostgator-setup-kit/update.sh
+bash hostgator-setup-kit/update.sh --to vX.Y.Z
 ```
 
-O comando faz, nesta ordem: (1) confere se há mesmo versão nova — se não houver, sai na hora;
-(2) **faz backup do banco antes de tocar em qualquer coisa**; (3) baixa o código novo;
-(4) atualiza o banco re-aplicando o `baseline.sql`, que é idempotente e **auto-curativo**
-(conserta sozinho dados bagunçados por versões antigas); (5) puxa a imagem nova do app;
-(6) confere a saúde no fim.
-
-**O alvo é a última versão publicada** (`v1.2.3`), não o topo da `main` — atualizar leva sempre
-a uma versão marcada e descrita no [`CHANGELOG.md`](CHANGELOG.md), nunca a um commit não testado.
-Ele **recusa** voltar pra uma versão anterior à instalada (isso desligaria coisas que você já tem);
-pra isso existe `--force`, de propósito.
-
-**Coisas normais que você vai ver:** um monte de `already exists` / `multiple primary keys` na
-parte do banco — **é esperado e inofensivo**, são coisas que já existiam. O script filtra esse
-ruído e mostra `✓ banco atualizado`. Se aparecer `⚠ avisos que não são os esperados`, aí sim
-guarde a mensagem.
-
-**Deu ruim?** `bash hostgator-setup-kit/restore.sh` volta pro backup.
-**Quer só diagnosticar?** `bash hostgator-setup-kit/healthcheck.sh`.
-
-> ⚠️ **Numa instalação antiga que ainda não tem o agente da tela**, rode `update.sh` **duas
-> vezes**: a primeira execução ainda é a do script velho (que baixa o novo); a segunda instala
-> o agente e liga o botão.
-
-Passo a passo em linguagem simples: [`docs/ATUALIZANDO.md`](docs/ATUALIZANDO.md).
+O kit baixa as imagens dos serviços ativos conforme o Compose da tag, faz o backup, troca o código e reaplica o schema. Confira a saúde do app, os três contêineres e o acesso pelo domínio. Em caso de falha, siga a [orientação de reversão](docs/runbooks/distribuicao-karval.md#operação-e-reversão).
 
 ### Outros comandos do kit
 
@@ -280,8 +240,8 @@ Detalhes: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 > Esta seção é pra quem vai mexer no código.
 
 ```bash
-git clone https://github.com/melgarafael/DeskcommCRM.git
-cd DeskcommCRM
+git clone https://github.com/marcelokarval/crm-arthuragrelli.git karval-crm
+cd karval-crm
 
 nvm use                     # Node 22
 npm install -g pnpm && pnpm install
@@ -351,7 +311,7 @@ pnpm test:e2e      # Playwright (requer dev server)
 **Estes checks são obrigatórios** pra mergear na `main`. A lista abaixo já disse "quatro" e depois "cinco" — **meça, não confie nela**:
 
 ```bash
-gh api repos/melgarafael/DeskcommCRM/branches/main/protection \
+gh api repos/marcelokarval/crm-arthuragrelli/branches/main/protection \
   --jq '.required_status_checks.contexts|join(", ")'
 # em 2026-08-14: verify, build-and-size, invariants, e2e, imagens-ok
 ```
@@ -424,9 +384,9 @@ o `imagens-ok` (constrói as três imagens Docker). Verde na sua máquina não �
 
 ## 🐛 Reportando bugs
 
-Abra uma [issue](https://github.com/melgarafael/DeskcommCRM/issues/new/choose) — o template pede o que precisamos (ambiente, `/api/v1/health`, steps). Rodar `bash hostgator-setup-kit/healthcheck.sh` e colar a saída ajuda muito.
+Abra uma [issue](https://github.com/marcelokarval/crm-arthuragrelli/issues/new/choose) — o template pede o que precisamos (ambiente, `/api/v1/health`, steps). Rodar `bash hostgator-setup-kit/healthcheck.sh` e colar a saída ajuda muito.
 
-Pra **vulnerabilidades de segurança**, **NÃO abra issue pública** — use o [relato privado de vulnerabilidades](https://github.com/melgarafael/DeskcommCRM/security/advisories/new). Detalhes em [`SECURITY.md`](SECURITY.md).
+Pra **vulnerabilidades de segurança**, **NÃO abra issue pública** — use o [relato privado de vulnerabilidades](https://github.com/marcelokarval/crm-arthuragrelli/security/advisories/new). Detalhes em [`SECURITY.md`](SECURITY.md).
 
 ---
 
@@ -459,8 +419,8 @@ Pra **vulnerabilidades de segurança**, **NÃO abra issue pública** — use o [
 
 ## 💬 Comunidade
 
-- **Discussões:** [GitHub Discussions](https://github.com/melgarafael/DeskcommCRM/discussions) — pra perguntas, ideias, showcase.
-- **Issues:** [GitHub Issues](https://github.com/melgarafael/DeskcommCRM/issues) — bugs e tasks.
+- **Discussões:** [GitHub Discussions](https://github.com/marcelokarval/crm-arthuragrelli/discussions) — pra perguntas, ideias, showcase.
+- **Issues:** [GitHub Issues](https://github.com/marcelokarval/crm-arthuragrelli/issues) — bugs e tasks.
 - **Instagram:** [@melgarafael](https://www.instagram.com/melgarafael)
 - **YouTube:** [youtube.com/@melgarafael](https://www.youtube.com/@melgarafael)
 
@@ -480,8 +440,8 @@ Este é um projeto **self-host**: cada pessoa roda o CRM na **própria infraestr
 (VPS, banco Supabase e chave de IA próprios). Isso implica:
 
 - **Suporte é comunitário e "as-is".** Dúvidas e bugs entram como
-  [Issues](https://github.com/melgarafael/DeskcommCRM/issues) ou
-  [Discussions](https://github.com/melgarafael/DeskcommCRM/discussions). Não há SLA nem
+  [Issues](https://github.com/marcelokarval/crm-arthuragrelli/issues) ou
+  [Discussions](https://github.com/marcelokarval/crm-arthuragrelli/discussions). Não há SLA nem
   suporte garantido — é open source mantido por boa vontade.
 - **Você é responsável pela sua instalação.** Atualizações não são automáticas (você clica
   ou roda `update.sh` quando quiser), e manter/backup do seu servidor é com você.

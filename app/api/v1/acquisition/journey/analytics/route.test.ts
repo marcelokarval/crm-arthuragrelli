@@ -1,6 +1,9 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { POST } from "./route";
+import { requireSupportWrite } from "@/lib/impersonate/support";
+import { fail } from "@/lib/api/wrappers";
+vi.mock("@/lib/impersonate/support", () => ({ requireSupportWrite: vi.fn(async () => null) }));
 import { dispatchAnalytics } from "@/lib/agrelli/journey/analytics/transport";
 import { crmJourneyAnalytics } from "@/lib/mcp/tools/journey-analytics";
 import { sessionAnalyticsDependencies } from "@/lib/agrelli/journey/analytics/auth-adapters";
@@ -24,6 +27,15 @@ beforeEach(() => {
     dependencies: {} as never,
     denial: () => null,
   });
+});
+it.each([403, 503])("interrompe antes da consulta se a guarda de suporte devolve %i", async (status) => {
+  vi.mocked(requireSupportWrite).mockResolvedValueOnce(fail("forbidden", "Acesso negado", status));
+  const response = await POST(request());
+  expect(response.status).toBe(status);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(response.headers.get("x-request-id")).toBeTruthy();
+  expect((await response.json()).error.code).toBe(status === 403 ? "forbidden" : "unavailable");
+  expect(sessionAnalyticsDependencies).not.toHaveBeenCalled();
 });
 it("uses canonical wrappers and preserves service DTO with no-store/request id", async () => {
   const value = { run: input.run_id, totals: { episodes_total: 1000 } };
@@ -156,6 +168,36 @@ it("preview HTTP preserva run e dá motivo humano mapeável às perguntas futura
   expect((await unavailable.json()).error.details).toEqual({
     reason: "observed_playback_intervals_unavailable",
   });
+});
+it("cancelamento durante a guarda interrompe a espera e impede a consulta tardia", async () => {
+  const controller = new AbortController();
+  const req = new NextRequest("http://localhost/api/v1/acquisition/journey/analytics", {
+    method: "POST", body: JSON.stringify(input), signal: controller.signal,
+  });
+  let release!: (value: null) => void;
+  const guard = new Promise<null>((resolve) => { release = resolve; });
+  vi.mocked(requireSupportWrite).mockReturnValueOnce(guard);
+  vi.useFakeTimers();
+  try {
+    const completed = vi.fn();
+    const pending = POST(req).then((response) => { completed(); return response; });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(requireSupportWrite).toHaveBeenCalledOnce();
+    controller.abort();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(completed).toHaveBeenCalledOnce();
+    const response = await pending;
+    expect(response.status).toBe(503);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("x-request-id")).toBeTruthy();
+    expect((await response.json()).error.code).toBe("unavailable");
+    release(null);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(sessionAnalyticsDependencies).not.toHaveBeenCalled();
+    expect(dispatchAnalytics).not.toHaveBeenCalled();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 it("passes request-owned AbortSignal to storage dependencies", async () => {
   vi.mocked(dispatchAnalytics).mockResolvedValueOnce({ ok: false, code: "unavailable" });

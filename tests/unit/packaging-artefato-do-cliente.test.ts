@@ -98,6 +98,7 @@ describe("packaging — o artefato que o cliente instala", () => {
 
   it.each(NOSSOS)("o serviço '%s' declara image: — nunca só build:", (nome) => {
     const bloco = servicos.get(nome);
+    expect(bloco).not.toMatch(/^    build:/m);
     expect(bloco, `serviço '${nome}' sumiu do compose de produção`).toBeDefined();
 
     const temImage = /^\s{4}image:\s*\S/m.test(bloco!);
@@ -108,6 +109,11 @@ describe("packaging — o artefato que o cliente instala", () => {
         `atualizado. Publique a imagem e declare image: (o build: pode ficar ao lado, ` +
         `como escape). Ver docs/doctrine/packaging.md, invariante 1.`,
     ).toBe(true);
+  });
+
+  it("o Compose Karval mantém os canais herdados fora da inicialização padrão", () => {
+    expect(servicos.get("waha")).toContain('profiles: ["waha"]');
+    expect(servicos.get("wacalls")).toContain('profiles: ["voz"]');
   });
 
   it("nenhum serviço de produção é build-only", () => {
@@ -231,7 +237,7 @@ describe("packaging — o artefato que o cliente instala", () => {
 
   it("o workflow publica as três imagens e injeta APP_VERSION", () => {
     const wf = fs.readFileSync(path.join(RAIZ, ".github/workflows/publish-image.yml"), "utf8");
-    for (const imagem of ["deskcommcrm", "deskcomm-worker", "deskcomm-scheduler"]) {
+    for (const imagem of ["karval-crm", "karval-worker", "karval-scheduler"]) {
       expect(wf, `publish-image.yml não publica '${imagem}'`).toContain(`name: ${imagem}`);
     }
     expect(wf, "publish-image.yml não passa APP_VERSION como build-arg").toContain(
@@ -270,11 +276,15 @@ describe("packaging — o artefato que o cliente instala", () => {
       ).not.toContain(proibido);
     }
 
-    // E o gatilho que precisa existir continua existindo — sem esta linha o
-    // teste passaria num workflow que não publica coisa nenhuma.
-    expect(semComentarios, "publish-image.yml deixou de reagir a push de tag").toMatch(
-      /tags:\s*\["?v\*/,
-    );
+    expect(semComentarios).toMatch(/^  workflow_dispatch:/m);
+    expect(semComentarios).toMatch(/^  pull_request:/m);
+    expect(semComentarios).toMatch(/^  push:\n    branches: \[main\]$/m);
+    expect(semComentarios).not.toMatch(/^ +tags:/m);
+    expect(wf).toContain("if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirmar");
+    expect(wf).not.toMatch(/^ +push: (?!false)/m);
+    expect(wf).toContain('visibility == "private"');
+    expect(wf).toContain('metadata.container.tags');
+    expect(wf).toContain("github.ref == 'refs/heads/main'");
   });
 });
 

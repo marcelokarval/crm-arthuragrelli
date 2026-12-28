@@ -1,3 +1,5 @@
+> **Referência histórica do DeskcommCRM.** Para Karval, siga a [distribuição privada](../runbooks/distribuicao-karval.md). A publicação é manual, sem canal `latest`. Não use comandos ou endereços do upstream nesta instalação.
+
 # Doutrina de Packaging e Distribuição
 
 > Lei de arquitetura para tudo que roda no disco de quem instalou o DeskcommCRM: imagens,
