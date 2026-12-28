@@ -41,7 +41,7 @@ Seguir [adaptação de schema e substituição de dependências](MIGRACAO.md#dev
 | [datacrazy-typescript](../../../openspec/changes/consolidar-plataforma-agrelli/specs/datacrazy-typescript/spec.md) | Transição do plugin para cliente e adapter próprios |
 | [chatwoot-typescript](../../../openspec/changes/consolidar-plataforma-agrelli/specs/chatwoot-typescript/spec.md) | Mensageria de destino com privacidade e mudança de responsabilidade |
 | [contexto-relacionamento](../../../openspec/changes/consolidar-plataforma-agrelli/specs/contexto-relacionamento/spec.md) | Projeções de contexto e memória por atendimento |
-| [agentes-governados](../../../openspec/changes/consolidar-plataforma-agrelli/specs/agentes-governados/spec.md) | Um executor por turno, admissão durável e escopo; rota direta só para o atendimento de Yasmim e preservação das demais rotas. |
+| [agentes-governados](../../../openspec/changes/consolidar-plataforma-agrelli/specs/agentes-governados/spec.md) | Um executor por turno. Piloto direto da Yasmim em D4; [especialistas privados em D5](../../../openspec/changes/consolidar-plataforma-agrelli/design.md#d5--especialistas-de-atendimento-no-opencode), com triagem Jev e [provas próprias](TESTES.md#especialistas-privados-no-opencode) ainda pendentes. |
 | [copiloto-yasmim](../../../openspec/changes/consolidar-plataforma-agrelli/specs/copiloto-yasmim/spec.md) | Colaboração privada, diagnóstico administrativo e aprovação |
 | [aplicacoes-typeform](../../../openspec/changes/consolidar-plataforma-agrelli/specs/aplicacoes-typeform/spec.md) | Submissão, reaplicação, qualificação e origem |
 | [agenda-google](../../../openspec/changes/consolidar-plataforma-agrelli/specs/agenda-google/spec.md) | Disponibilidade e reserva por calendário |

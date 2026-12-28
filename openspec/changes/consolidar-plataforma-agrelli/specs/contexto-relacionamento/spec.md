@@ -272,3 +272,24 @@ Scenario ID: AC-PROJECAO-4
 
 - **WHEN** após ajuda interna o operador pede um rascunho para o mesmo caso
 - **THEN** reconstruir somente a projeção publicável antes do modelo e após ferramentas, sem nota privada, score ou memória da sessão de equipe.
+
+### Requirement: Memória persistente por especialista e finalidade
+
+Rule: BR-MEMORIA-OC
+Decision: approved
+
+O CRM SHALL recompor a memória de D5 com `lead_context_packet`, `conversation_digest`, fontes e pendências autorizadas. Vincular organização, conta, canal, interlocutor confirmado, conversa, episódio, operador, audiência, finalidade e especialista à revisão, instância, projeto, diretório e sessão. Preservar autoria e data; distinguir fato, hipótese, proposta e entrega confirmada.
+
+#### Scenario: Retorno ao caso depois de reinício
+
+Scenario ID: AC-MEMORIA-OC-1
+
+- **WHEN** o operador alterna A/B/A, o serviço reinicia e o vínculo de A continua vigente e confirmado pelo executor
+- **THEN** retomar a sessão de A, sem fatos de B, com o último resumo válido e as novidades desde seu cursor. Preservar perguntas resolvidas, atualizar saldo volátil na fonte e reconciliar trabalho pendente antes de admitir outro turno.
+
+#### Scenario: Contexto anterior deixa de ser permitido
+
+Scenario ID: AC-MEMORIA-OC-2
+
+- **WHEN** muda especialista, operador, finalidade ou audiência, ou uma fonte é corrigida, anonimizada, revogada ou expira
+- **THEN** impedir a reutilização da memória incompatível, invalidar derivados e reconciliar pendências. Só iniciar nova sessão sob autorização atual, com projeção refeita e sem transcrição anterior. Sem prova de descarte ou isolamento do conteúdo revogado, suspender o uso afetado e encaminhar ao responsável pela retenção.

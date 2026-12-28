@@ -7,7 +7,7 @@ Decision: approved
 
 A plataforma SHALL selecionar exatamente um runtime por organização, agente, canal, domínio e finalidade.
 
-[D4](../../design.md#d4--colaboração-não-é-autonomia): um executor por turno. Só o atendimento de Yasmim usa OpenChamber/OpenCode direto, sem Hermes/OpenBot ou fallback. Preservar as demais rotas.
+[D4](../../design.md#d4--colaboração-não-é-autonomia): no piloto só Yasmim usa OpenChamber/OpenCode direto, sem Hermes/OpenBot ou fallback. Preservar as demais rotas. D5 exige [BR-ESPECIALISTA](#requirement-seleção-de-especialista-privado).
 
 Base: plano aceito por Marcelo, F8.01. A aprovação do contrato não concede execução externa.
 
@@ -428,3 +428,180 @@ Scenario ID: AC-DESPACHO-3
 
 - **WHEN** a rota direta é selecionada e um consumidor concorrente ou replay tenta assumir o pedido
 - **THEN** comprovar obrigação anterior ao despacho, no máximo uma execução direta e nenhuma admissão alternativa, mesmo com retorno incerto.
+
+### Requirement: Perfis de especialistas
+
+Rule: BR-PERFIL-OC
+Decision: approved
+
+O CRM SHALL manter perfis por organização e finalidade com identidade de serviço, autoria, revisões, diferenças e recibos de provisionamento. Fixar escopo, instruções, modelo, limites e versões de skills, ferramentas e fontes. Credenciais somente por referência opaca.
+
+Base: [D5](../../design.md#d5--especialistas-de-atendimento-no-opencode), F8.17–25. Cenários sintéticos, sem autorização de operação.
+
+#### Scenario: Provisionamento repetido após reabrir o serviço de dados
+
+Scenario ID: AC-PERFIL-OC-1
+
+- **WHEN** o administrador autorizado registra dois especialistas e repete o pedido de provisionamento de uma mesma revisão para o mesmo destino após reinício
+- **THEN** recuperar o mesmo vínculo e recibo por chave, sem duplicar perfil, publicar versão ou abrir sessão; sem confirmação do executor, manter o pedido pendente de conferência.
+
+#### Scenario: Cópia ou conflito de edição
+
+Scenario ID: AC-PERFIL-OC-2
+
+- **WHEN** o administrador duplica uma configuração ou tenta salvar sobre revisão já substituída
+- **THEN** a cópia autorizada recebe identidade nova e somente campos reutilizáveis, sem segredos, concessões, sessões, recibos ou aprovações; a edição obsoleta mantém o estado e exige revisão das diferenças. Impedir alteração da Yasmim ou de outra organização por esse caminho.
+
+### Requirement: Skills e ferramentas por operação
+
+Rule: BR-CATALOGO-OC
+Decision: approved
+
+O CRM SHALL restringir por especialista as skills versionadas e as [nove operações de D5](../../design.md#catálogo-de-operações-privadas). Validar a interseção de permissões no catálogo e no serviço, inclusive após revogação. A skill não concede acesso. Cada operação declara schema de entrada e saída, origem, finalidade, audiência, limites, classe de efeito e versão.
+
+#### Scenario: Consulta de saldo e proposta de acompanhamento
+
+Scenario ID: AC-CATALOGO-OC-1
+
+- **WHEN** o perfil financeiro autorizado consulta o saldo do caso e o comercial pode propor retorno
+- **THEN** resolver titular e oferta no servidor, devolver somente a projeção concedida e manter a proposta interna separada. Distinguir zero de indisponível e elegibilidade negativa de erro. Não aplicar crédito, agendar, alterar posse ou enviar.
+
+#### Scenario: Revogação entre anúncio e execução
+
+Scenario ID: AC-CATALOGO-OC-2
+
+- **WHEN** uma skill muda de versão, o recurso é revogado, o argumento indica outro titular ou o transporte não comprova o vínculo
+- **THEN** impedir o uso incompatível antes da consulta ou ação, invalidar a seleção afetada e registrar causa sanitizada. Nenhum caminho MCP, plugin ou instrução pode ampliar a concessão.
+
+### Requirement: Triagem Jev por entrada elegível
+
+Rule: BR-TRIAGEM-JEV
+Decision: approved
+
+O CRM SHALL exigir triagem de intenção por Jev System One antes da geração em D5. Deduplicar e conferir autoria, elegibilidade, audiência e posse antes do modelo. A política versionada escolhe o destino entre perfis concedidos; o classificador só fornece evidência. Registrar versão, intenções, confiança, custo conhecido e decisão por entrada, sem texto bruto no diagnóstico.
+
+#### Scenario: Compra com dúvida de crédito
+
+Scenario ID: AC-TRIAGEM-JEV-1
+
+- **WHEN** o pedido privado autorizado sobre “Posso usar meu crédito para comprar o curso?” recebe dois predicados válidos e a política sintética prioriza a verificação financeira
+- **THEN** indicar Financeiro, conservar Comercial como pendência e explicar a precedência ao operador. A repetição idêntica recupera a decisão sem nova chamada; conteúdo divergente sob a mesma chave exige conciliação.
+
+#### Scenario: Entrada inelegível ou decisão inconclusiva
+
+Scenario ID: AC-TRIAGEM-JEV-2
+
+- **WHEN** há pedido de atendimento humano, bloqueio de contato ou simples menção, ou uma entrada elegível recebe timeout, resposta parcial, pergunta repetida, probabilidade inválida, baixa confiança ou empate sem regra
+- **THEN** no primeiro grupo não chamar o classificador; no segundo reter a incerteza. Em ambos preservar controle humano e impedir geração automática, promoção comercial e fallback.
+
+#### Scenario: Fato novo durante o atendimento
+
+Scenario ID: AC-TRIAGEM-JEV-3
+
+- **WHEN** surge evidência nova e o perfil solicita `classify` com motivo permitido dentro do orçamento
+- **THEN** registrar avaliação adicional vinculada à anterior e propor encaminhamento posterior. Sem novidade, permissão ou saldo de tentativas, negar nova chamada. Nunca trocar o executor de um turno já admitido.
+
+### Requirement: Observabilidade por revisão e turno
+
+Rule: BR-RASTRO-OC
+Decision: approved
+
+O CRM SHALL correlacionar entrada, triagem, decisão, admissão, ferramentas, resultado e revisão pelo escopo, perfil, versão e geração. Medir latência por etapa, tokens, custo com moeda e fonte, abstenções, duplicatas e falhas com denominadores explícitos. O registro operacional não contém prompt, dados pessoais, segredo ou transcrição.
+
+#### Scenario: Retorno parcial e reentrega
+
+Scenario ID: AC-RASTRO-OC-1
+
+- **WHEN** o mesmo evento de consumo chega duas vezes e outra etapa não informa custo
+- **THEN** contar o consumo confirmado uma vez, distinguir estimativa de valor observado e mostrar a parcela desconhecida. Se o limite obrigatório não puder ser conferido, vedar nova admissão afetada.
+
+#### Scenario: Consulta sem permissão de diagnóstico
+
+Scenario ID: AC-RASTRO-OC-2
+
+- **WHEN** o operador perde o acesso ou consulta execução de outra organização pelo identificador
+- **THEN** negar detalhe e agregação sem revelar existência, preservando o inventário sanitizado para o administrador habilitado.
+
+### Requirement: Avaliação e publicação de especialistas
+
+Rule: BR-AVALIACAO-OC
+Decision: approved
+
+O CRM SHALL comparar a revisão candidata com a vigente quando houver, usando cenários rotulados e versionados, resultados esperados independentes, métricas por intenção e limites aprovados antes do ensaio. A publicação interna exige simulação aprovada, decisão humana e confirmação da configuração efetiva no mesmo escopo. Publicar não admite atendimento.
+
+#### Scenario: Revisão aprovada com evidência completa
+
+Scenario ID: AC-AVALIACAO-OC-1
+
+- **WHEN** a revisão exata satisfaz critérios de roteamento, abstenção, isolamento, ferramentas, custo e latência, e o responsável confirma a configuração efetiva
+- **THEN** gravar relatório, decisão, vigência e recibo atomicamente, recuperar a publicação após reabertura e distinguir a primeira publicação de comparação com versão anterior. Suspender impede novos usos; reativar ou reverter exige decisão e conferência atuais.
+
+#### Scenario: Mudança depois do teste ou falha crítica
+
+Scenario ID: AC-AVALIACAO-OC-2
+
+- **WHEN** uma instrução, skill, ferramenta, fonte ou política diverge, falta uma métrica exigida ou qualquer caso revela contexto alheio, duplica turno ou gera entrega
+- **THEN** recusar publicação mesmo com média favorável, preservar o histórico anterior e exigir correção, nova avaliação e aprovação. Suspender o uso se a versão efetiva perder correspondência.
+
+### Requirement: Seleção de especialista privado
+
+Rule: BR-ESPECIALISTA
+Decision: blocked
+
+D5 SHALL admitir um único especialista OpenCode por turno privado, com vínculo, autoridade, memória isolada e versão conferida. O servidor exige adesão explícita vigente da organização antes de Jev, da geração e do uso do retorno. F8.23 inicia desativada. D4 não habilita D5. Após [G7](../../design.md#open-questions), admitir só o ensaio autorizado de F8.25 em DEV até a qualificação, sem ativação regular automática.
+
+#### Scenario: Encaminhamento entre especialistas em turnos diferentes
+
+Scenario ID: AC-ESPECIALISTA-1
+
+- **WHEN** após a prova do piloto privado um novo pedido elegível em escopo D5 muda de crédito para acesso e a política habilita Suporte
+- **THEN** fixar somente Suporte no novo turno, usar seu vínculo e resumo filtrado, preservar a pendência financeira e manter a posse humana. Nenhuma oferta paralela, troca do executor anterior ou entrega ao cliente.
+
+#### Scenario: Conflito, interrupção ou ausência de habilitação
+
+Scenario ID: AC-ESPECIALISTA-2
+
+- **WHEN** há duas rotas igualmente aplicáveis, perfil suspenso, permissão insuficiente, perda de resposta ou apenas menção a um especialista em outra rota
+- **THEN** preservar a rota original para a menção; nos demais casos manter revisão humana ou obrigação incerta sob a correlação original. Não despachar novamente nem recorrer ao motor nativo, Hermes, OpenBot ou outra sessão como contingência.
+
+#### Scenario: Organização sem adesão vigente
+
+Scenario ID: AC-ESPECIALISTA-5
+
+- **WHEN** o perfil está publicado e o operador autorizado, mas a organização nunca aderiu ou revogou a adesão
+- **THEN** recusar o turno no servidor antes de Jev, com zero chamadas de classificação e geração. Após revogação, invalidar também o retorno em trânsito.
+
+#### Scenario: Ensaio integrado de dois perfis em DEV
+
+Scenario ID: AC-ESPECIALISTA-3
+
+- **WHEN** o administrador habilita duas revisões para o ensaio autorizado, o operador pede ajuda, recebe uma orientação e pede uma peça revisável na Inbox
+- **THEN** comprovar na interface e nos recibos a decisão da triagem, o especialista único, as lacunas e pendências, o vínculo real da sessão e a separação do rascunho. Gerar a peça por pedido explícito em projeção e sessão distintas do conselho. Conferir pelo painel e pela API o veto de entrega da própria referência privada D5, vigente e obsoleta, no CRM e no receptor controlado e repetir as rotas anteriores sem mudança de executor.
+
+#### Scenario: Intervenção durante a geração
+
+Scenario ID: AC-ESPECIALISTA-4
+
+- **WHEN** o operador pausa a assistência enquanto há um turno em curso e o resultado chega depois do reinício
+- **THEN** manter a pausa e a posse humana, reconciliar o resultado tardio sem tornar a peça utilizável e comprovar zero admissão substituta, trabalho de entrega, despacho ou envio. Exigir retomada explícita, pendência resolvida e nova conferência de escopo para o próximo pedido.
+
+### Requirement: Administração de especialistas no dashboard
+
+Rule: BR-PAINEL-OC
+Decision: approved
+
+O dashboard SHALL permitir ao administrador habilitado criar e comparar rascunhos, solicitar provisionamento, selecionar skills e operações, simular, revisar, publicar, suspender, reativar e reverter por escopo. Exibir a diferença entre configuração pedida, efetiva, testada e qualificada. Aplicar a mesma autorização na interface e na API.
+
+#### Scenario: Configuração acompanhada pelo administrador
+
+Scenario ID: AC-PAINEL-OC-1
+
+- **WHEN** o administrador prepara um perfil a partir de um modelo, ajusta as permissões e abre Execuções
+- **THEN** mostrar diferenças, ações efetivas, motivo de indisponibilidade, próximo responsável e recibos autorizados, inclusive após recarregar a página. Uma simulação não altera a versão publicada.
+
+#### Scenario: Acesso direto ou função ausente
+
+Scenario ID: AC-PAINEL-OC-2
+
+- **WHEN** falta capacidade do executor ou o usuário tenta uma ação sem concessão pela URL ou API
+- **THEN** informar a limitação apenas ao administrador autorizado; negar a operação indevida no servidor sem revelar recurso ou recibo, mesmo com tela anterior aberta.

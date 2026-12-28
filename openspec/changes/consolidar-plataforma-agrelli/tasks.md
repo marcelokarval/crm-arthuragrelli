@@ -289,6 +289,17 @@ Os registros abaixo preservam os pareceres e o estado da época. Referências a 
 - [ ] 8.14 Teste e publicação verificável da configuração — BR-YASMIM-PUBLICACAO
 - [ ] 8.15 Suspensão, reativação e reversão da Yasmim — BR-ADMIN-AGENTE
 - [ ] 8.16 Consumo e diagnóstico versionado da Yasmim — BR-DIAGNOSTICO
+- [ ] 8.17 Perfis e provisionamento de especialistas — BR-PERFIL-OC
+- [ ] 8.18 Skills e ferramentas por operação — BR-CATALOGO-OC
+- [ ] 8.19 Triagem Jev e reclassificação — BR-TRIAGEM-JEV
+- [ ] 8.20 Memória persistente por especialista — BR-MEMORIA-OC
+- [ ] 8.21 Observabilidade por revisão e turno — BR-RASTRO-OC
+- [ ] 8.22 Avaliação e publicação de especialistas — BR-AVALIACAO-OC
+- [ ] 8.23 Seleção de especialista privado — BR-ESPECIALISTA
+- [ ] 8.24 Administração de especialistas no dashboard — BR-PAINEL-OC
+- [ ] 8.25 Prova integrada de especialistas em DEV — BR-ESPECIALISTA
+
+**Extensão de 27/12/2026.** [D5](design.md#d5--especialistas-de-atendimento-no-opencode) preserva os aceites históricos e acrescenta nove tarefas abertas. [G7](design.md#open-questions) bloqueia F8.23 e F8.25. Nenhum ensaio sintético qualifica a instalação, libera a rota pública ou substitui a prova de F9.12.
 
 ## 9. Copiloto
 
