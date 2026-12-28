@@ -44,8 +44,9 @@ step "Procurando atualizações"
 git fetch --tags --quiet origin 2>/dev/null || c_ylw "⚠ não consegui falar com o GitHub — sigo com o código que já está aqui."
 [ -n "$TARGET_TAG" ] || TARGET_TAG="$(git tag -l 'v*' --sort=-v:refname | awk '/^v[0-9]+\.[0-9]+\.[0-9]+$/ && !found++')"
 [ -n "$TARGET_TAG" ] || refuse "Não encontrei nenhuma versão publicada para instalar."
-git rev-parse --verify --quiet "${TARGET_TAG}^{commit}" >/dev/null \
-  || die "Não conheço a versão $TARGET_TAG aqui. Confira o nome (ex.: v1.1.0) ou tente de novo quando o servidor conseguir falar com o GitHub."
+[[ "$TARGET_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || refuse "Versão Karval inválida."
+ALVO_SHA="$(git rev-parse --verify --quiet "refs/tags/${TARGET_TAG}^{commit}")" \
+  || refuse "Não conheço a versão $TARGET_TAG aqui. Confira o nome (ex.: v1.1.0) ou tente de novo quando o servidor conseguir falar com o GitHub."
 CURRENT_TAG="$(git describe --tags --exact-match HEAD 2>/dev/null || true)"
 
 # Uma tag em cache pode ter sido baixada antes de uma interrupção. Verificar
@@ -87,7 +88,7 @@ fi
 # Quando o alvo é a MESMA tag já instalada, a guarda não se aplica: não há para
 # onde voltar no tempo — só a imagem é que ficou para trás.
 if [ -z "$FORCE" ] && [ -z "$MESMA_TAG" ]; then
-  is_already_in_head "$TARGET_TAG" && CONTIDA=0 || CONTIDA=$?
+  is_already_in_head "$ALVO_SHA" && CONTIDA=0 || CONTIDA=$?
   case "$CONTIDA" in
     0) refuse "A versão $TARGET_TAG é ANTERIOR à que já está instalada neste servidor.
      Instalar ela seria voltar no tempo e desligar coisas que você já tem.
@@ -109,24 +110,31 @@ else
   c_ylw "Vou atualizar para a versão $TARGET_TAG com segurança."
 fi
 
-# ── 2. Backup de segurança ANTES de tocar no banco ───────────────────────────
-[[ "$TARGET_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Versão Karval inválida."
+# ── 2. Conferir a distribuição antes de trocar checkout, schema ou pins ───────
 trio_publicado "$VERSAO_ALVO" || refuse "Trio Karval indisponível. Confira a versão e o acesso com docker login ghcr.io."
 
-# O download só altera o cache. Recusar antes de trocar checkout, schema ou pins.
-for img in "$IMG_APP" "$IMG_WORKER" "$IMG_SCHEDULER"; do
-  docker pull "$img:$VERSAO_ALVO" || refuse "Download incompleto. Confira o GHCR e repita a atualização."
-done
+# Ler só os manifestos Compose do commit selecionado. A raiz de resolução do
+# .env e dos caminhos relativos continua sendo a instalação. Sem serviços
+# nomeados, o Compose respeita os perfis ativos, inclusive no proxy externo.
+baixar_imagens_do_alvo() (
+  local dir arquivo
+  local -a arquivos=("$COMPOSE") args=(--project-directory "$PROJECT_DIR")
+  dir="$(mktemp -d)" || return 1
+  trap 'rm -rf -- "$dir"' EXIT
+  if [[ ${REVERSE_PROXY:-caddy} == traefik ]]; then arquivos+=("$COMPOSE_TRAEFIK"); fi
+  for arquivo in "${arquivos[@]}"; do
+    git show "$ALVO_SHA:$arquivo" > "$dir/$arquivo" || return 1
+    args+=(-f "$dir/$arquivo")
+  done
+  export APP_IMAGE="$IMG_APP:$VERSAO_ALVO" WORKER_IMAGE="$IMG_WORKER:$VERSAO_ALVO" SCHEDULER_IMAGE="$IMG_SCHEDULER:$VERSAO_ALVO"
+  docker compose "${args[@]}" pull --policy always
+)
+baixar_imagens_do_alvo || refuse "Download incompleto. Confira as imagens e o acesso aos registros antes de repetir."
 
 if [ -z "$SKIP_BACKUP" ]; then
   step "Backup de segurança (antes de mexer no banco)"
-  if bash "$(dirname "$0")/backup.sh"; then
-    c_grn "✓ backup feito — se algo der errado, dá pra restaurar (restore.sh)."
-  else
-    c_ylw "⚠ o backup falhou. A atualização NÃO apaga dados (só reorganiza os contatos),"
-    c_ylw "  mas o ideal é ter backup. Ctrl+C pra parar e investigar; continuo em 8s…"
-    sleep 8
-  fi
+  bash "$KIT_DIR/backup.sh" || refuse "Backup incompleto. Verifique o banco e os volumes antes de repetir a atualização."
+  c_grn "✓ backup concluído"
 fi
 # Avisa o agente do host (se for ele quem está dirigindo) — é o que faz a tela
 # de atualização avançar passo a passo enquanto o app ainda está de pé.
@@ -134,7 +142,7 @@ fi
 
 # ── 3. Código novo ───────────────────────────────────────────────────────────
 step "Baixando o código novo"
-if ! git checkout --quiet --detach "refs/tags/$TARGET_TAG" 2>&1; then
+if ! git checkout --quiet --detach "$ALVO_SHA" 2>&1; then
   die "Não consegui trocar para a versão $TARGET_TAG (parece haver mudanças locais que divergem).
      Rode 'git status' pra ver, ou peça ajuda. NÃO mexi no banco — está tudo como estava."
 fi
@@ -211,7 +219,7 @@ elif [ ! -e "$MARCA_AVISO_SITE_URL" ]; then
 fi
 
 # ── 5. App novo ──────────────────────────────────────────────────────────────
-step "Baixando a versão nova do app e reiniciando"
+step "Reiniciando os serviços da versão conferida"
 # Imagem da TAG publicada (não "latest" solto): garante que o código (checkout
 # acima) e a imagem do container sejam sempre da mesma versão. Gravada no .env,
 # não só exportada: o compose lê a imagem de lá, e um `up -d` rodado à mão

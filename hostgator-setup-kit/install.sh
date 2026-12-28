@@ -1180,11 +1180,8 @@ else
 fi
 
 # ── A versão que esta instalação vai rodar ───────────────────────────────────
-# O Git privado e o GHCR têm permissões independentes. Falhar antes do schema.
-VERSAO_ALVO="$(ultima_versao_publicada "$REPO_URL")"
-[ -n "$VERSAO_ALVO" ] || die "Nenhuma versão Karval disponível. Confira o acesso ao repositório privado."
-trio_publicado "$VERSAO_ALVO" || die "Trio Karval indisponível. Confira a versão e o acesso com docker login ghcr.io."
-IMAGEM_APP_DEFAULT="${IMG_APP}:${VERSAO_ALVO}"
+# Resolver o canal somente depois da entrevista, quando já se conhece o pin.
+IMAGEM_APP_DEFAULT="${IMG_APP}:stable"
 
 FIELDS=(
   "DOMAIN|Domínio do CRM (ex: crm.suaempresa.com.br)||v_domain||"
@@ -1288,11 +1285,12 @@ NEXT_PUBLIC_APP_URL="https://${DOMAIN}"
 NEXT_PUBLIC_ADMIN_URL="https://${DOMAIN}"
 
 # ── 4. Geração de segredos (idempotente: só gera o que falta) ────────────────
-# A entrevista pode trazer valores de uma instalação anterior.
-if [ "$APP_IMAGE" = "${IMG_APP}:stable" ]; then APP_IMAGE="$IMAGEM_APP_DEFAULT"; fi
-TAG_ALVO="${APP_IMAGE##*:}"
-[[ "$APP_IMAGE" == "${IMG_APP}:${TAG_ALVO}" && "$TAG_ALVO" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Selecione uma versão publicada de ${IMG_APP}."
-if [ "$APP_IMAGE" != "$IMAGEM_APP_DEFAULT" ]; then
+if [[ "$APP_IMAGE" == "$IMAGEM_APP_DEFAULT" ]]; then
+  TAG_ALVO="$(ultima_versao_publicada "$REPO_URL")" || die "Nenhum trio Karval disponível. Confira o Git privado e o acesso com docker login ghcr.io."
+  APP_IMAGE="${IMG_APP}:${TAG_ALVO}"
+else
+  TAG_ALVO="${APP_IMAGE##*:}"
+  [[ "$APP_IMAGE" == "${IMG_APP}:${TAG_ALVO}" && "$TAG_ALVO" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Selecione uma versão publicada de ${IMG_APP}."
   trio_publicado "$TAG_ALVO" || die "Versão Karval incompleta ou sem acesso ao GHCR."
 fi
 

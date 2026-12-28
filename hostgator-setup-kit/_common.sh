@@ -438,24 +438,19 @@ IMG_APP="${IMG_NS}/karval-crm"
 IMG_WORKER="${IMG_NS}/karval-worker"
 IMG_SCHEDULER="${IMG_NS}/karval-scheduler"
 
-# A última versão publicada (ex.: "1.2.1"), ou vazio se não deu para saber.
-#
-# Consulta o REMOTO, não o clone: o install.sh clona com `--depth 1`, que não
-# traz tag nenhuma, então `git tag -l` local devolveria vazio e a instalação
-# nasceria em `latest` sem ninguém perceber — que é justamente o defeito que
-# esta função existe para consertar.
-#
+# O clone raso pode não ter tags. Uma tag privada pode existir antes da
+# publicação completa das imagens. Considerar só versões finais, em ordem.
 ultima_versao_publicada() {
-  local url="${1:-https://github.com/marcelokarval/crm-arthuragrelli.git}" ref
-  command -v git >/dev/null 2>&1 || return 0
-  # `grep -v -- -` descarta PRERELEASE (v1.11.0-rc1, v1.1.1-jmpo.1 — esta última
-  # existe de verdade neste repo). O `--sort=-v:refname` do git põe o prerelease
-  # ACIMA do release final quando `versionsort.suffix` não está configurado, e
-  # uma instalação nova nasceria num release candidate sem ninguém pedir.
-  ref="$(git ls-remote --tags --refs --sort=-v:refname "$url" 'v*' 2>/dev/null \
-        | awk '$2 ~ /^refs\/tags\/v[0-9]+\.[0-9]+\.[0-9]+$/ && !found++ {print $2}')" || return 0
-  [ -n "$ref" ] || return 0
-  printf '%s' "${ref#refs/tags/v}"
+  local url="${1:-https://github.com/marcelokarval/crm-arthuragrelli.git}" refs versao
+  refs="$(git ls-remote --tags --refs --sort=-v:refname "$url" 'v*' \
+    | awk '$2 ~ /^refs\/tags\/v[0-9]+\.[0-9]+\.[0-9]+$/ {print substr($2,12)}')" || return 1
+  while IFS= read -r versao; do
+    if [[ -n "$versao" ]] && trio_publicado "$versao"; then
+      printf '%s' "$versao"
+      return 0
+    fi
+  done <<< "$refs"
+  return 1
 }
 
 # Usa a sessão do Docker do operador, inclusive para pacotes privados.

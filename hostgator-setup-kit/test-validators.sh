@@ -1396,7 +1396,7 @@ montar_vps() {
 #!/usr/bin/env bash
 if [[ $1 == manifest && $2 == inspect ]]; then
   echo "$*" >> "$DOCKER_LOG"
-  [[ ${DUBLE_GHCR:-200} == 200 ]]
+  [[ ${DUBLE_GHCR:-200} == 200 && $3 != *"karval-scheduler:${VERSAO_INCOMPLETA:-nenhuma}" ]]
   exit $?
 fi
 case " $* " in
@@ -1738,6 +1738,7 @@ echo "packaging: a instalação resolve a última versão publicada"
     git push --quiet origin HEAD --tags 2>/dev/null
   )
 
+  trio_publicado() { return 0; } # só a ordenação Git neste caso
   achou="$(ultima_versao_publicada "$repo_falso/origem.git")"
   if [ "$achou" != "1.10.0" ]; then
     printf '  ✗ escolheu a versão errada: esperado 1.10.0, veio "%s"\n' "$achou"
@@ -1752,7 +1753,7 @@ echo "packaging: a instalação resolve a última versão publicada"
     printf '  ✗ remoto sem tag devia devolver vazio, veio "%s"\n' "$semtag"
     rm -rf "$repo_falso" "$trabalho" "$vazio"; exit 1
   fi
-  printf '  ✓ remoto sem tag nenhuma devolve vazio (o install cai no canal móvel e avisa)\n'
+  printf '  ✓ remoto sem tag nenhuma devolve vazio (instalação recusada)\n'
   rm -rf "$repo_falso" "$trabalho" "$vazio"
 ) || fail=1
 
@@ -1782,6 +1783,7 @@ TMP_PIN="$(mktemp -d)"
     for t in v1.0.0 v1.9.0 v1.10.0; do git tag "$t"; done
     echo 'select 111;' > supabase/baseline.sql
     git commit -qam desenvolvimento
+    git tag v1.11.0
     git push --quiet origin HEAD --tags 2>/dev/null
   )
 
@@ -1798,7 +1800,19 @@ exit 0
 STUB
   git clone --quiet "file://$origem" "$VPS_PROJ-clone"
   VPS_PROJ="$VPS_PROJ-clone"
-  export REPO_URL="$origem"
+  export REPO_URL="$origem" VERSAO_INCOMPLETA=1.11.0
+  rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.9.0" >/dev/null
+  grep -Fxq "pins=${IMG_APP}:1.9.0 ${IMG_WORKER}:1.9.0 ${IMG_SCHEDULER}:1.9.0" "$VPS_LOG" || { echo '  ✗ pin explícito bloqueado pela tag incompleta'; exit 1; }
+  if grep -q 'manifest inspect .*:1.11.0' "$VPS_LOG"; then echo '  ✗ pin explícito consultou outra versão'; exit 1; fi
+  # A entrevista testa a conexão com SELECT 1 antes de resolver a versão.
+  # Uma recusa deve preservar o schema e não iniciar nenhum serviço.
+  saida="$(rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.11.0")"
+  grep -q 'Versão Karval incompleta' <<< "$saida" || { echo '  ✗ pin inválido não foi recusado'; exit 1; }
+  grep -q 'manifest inspect .*karval-scheduler:1.11.0' "$VPS_LOG" || { echo '  ✗ não verificou scheduler'; exit 1; }
+  if grep -E ' pull| up -d|psql' "$VPS_LOG" | grep -qv -- "-tAc select 1"; then echo '  ✗ operação após recusa'; exit 1; fi
+  # Instalação nova, sem o rascunho da entrevista rejeitada.
+  git clone --quiet "file://$origem" "$VPS_PROJ-stable"
+  VPS_PROJ="$VPS_PROJ-stable"
   rodar install.sh --yes "APP_IMAGE=${IMG_APP}:stable
 WORKER_IMAGE=${IMG_WORKER}:stable
 SCHEDULER_IMAGE=${IMG_SCHEDULER}:stable" >/dev/null
@@ -1806,7 +1820,7 @@ SCHEDULER_IMAGE=${IMG_SCHEDULER}:stable" >/dev/null
   if ! grep -qx 'select 110;' "$VPS_PROJ/supabase/baseline.sql" || ! git -C "$VPS_PROJ" diff --quiet v1.10.0 -- docker-compose.prod.yml supabase/baseline.sql; then
     printf '  ✗ instalação não usou os arquivos da tag publicada\n'; exit 1
   fi
-  unset REPO_URL
+  unset REPO_URL VERSAO_INCOMPLETA
 
   for par in "APP_IMAGE:karval-crm" "WORKER_IMAGE:karval-worker" "SCHEDULER_IMAGE:karval-scheduler"; do
     chave="${par%%:*}"; repo="${par##*:}"
@@ -1820,7 +1834,7 @@ SCHEDULER_IMAGE=${IMG_SCHEDULER}:stable" >/dev/null
   if [ "$(valor_no_env "$VPS_PROJ/.env" APP_PULL_POLICY)" = "always" ]; then
     printf '  ✗ tag imutável com pull_policy=always: o CRM só sobe se o GHCR estiver de pé\n'; exit 1
   fi
-  printf '  ✓ com v1.0.0/v1.9.0/v1.10.0 no remoto, o .env nasce pinado em 1.10.0 (as três imagens)\n'
+  printf '  ✓ com v1.11.0 incompleta e pin explícito conferido, o .env nasce pinado em 1.10.0 (as três imagens)\n'
 ) || fail=1
 rm -rf "$TMP_PIN"
 
@@ -2484,6 +2498,7 @@ case "$1" in
 esac
 exit 0
 STUB
+  : > "$VPS_PROJ/docker-compose.traefik.yml"
   # O update.sh decide o que instalar por TAG: sem repositório com versão
   # publicada ele para antes de chegar ao `up -d`, e o teste passaria vazio.
   (cd "$VPS_PROJ" && git init -q -b main . \

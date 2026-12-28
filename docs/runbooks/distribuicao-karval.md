@@ -20,6 +20,32 @@ Antes da primeira release, o administrador deve confirmar a instalação do GitH
 4. Com aprovação de publicação para esse SHA, execute **Imagens Karval (GHCR privado)** na `main`, informe `vX.Y.Z` e marque a confirmação. O workflow confere tag, release e SHA; constrói o trio, testa o boot e publica `X.Y.Z` uma única vez. Só depois promove `stable` e confere os digests. Não há `latest`.
 5. O GHCR atualiza cada pacote separadamente. Se algum envio ou promoção falhar, interrompa o rollout. Compare os três digests, mantenha os consumidores na versão anterior e reconcilie os pacotes sob autorização. A execução recusa sobrescrever uma versão existente.
 
+## Primeira migração para Karval
+
+Se a VPS usa o kit DeskcommCRM, **não execute o atualizador instalado nem peça a atualização pela tela**. O kit antigo carrega os nomes de imagem antes do checkout e pode gravá-los depois de aplicar o schema Karval.
+
+1. Obtenha autorização de migração e uma janela de manutenção. Suspenda o agendamento de atualizações no host durante toda a janela, inclusive se o kit recriar a entrada de cron. Confirme que não existe operação em andamento. Registre o SHA anterior, a origem Git, os perfis, o proxy, o nome do projeto Compose, os volumes e os digests. Guarde uma cópia protegida do `.env` e um backup restaurável do banco e das sessões ativas.
+2. Na **raiz da instalação existente**, preserve o diretório e o projeto Compose. Verifique se o checkout está limpo e se `origin` aponta para `https://github.com/marcelokarval/crm-arthuragrelli.git`. Se precisar trocar a origem, preserve a anterior e faça a troca no escopo da migração aprovada. Interrompa se houver tags conflitantes ou histórico divergente. Confirme o acesso ao GHCR, os três digests da versão e a compatibilidade do schema. Revise `COMPOSE_PROFILES` e o DSN antes da troca.
+3. Use a tag e o SHA completo aprovados na release privada. O bloco abaixo seleciona o próprio kit Karval antes de executar qualquer script que altere o banco. Substitua os dois valores e execute em Bash na raiz verificada:
+
+```bash
+(
+  set -eu
+  tag='vX.Y.Z'
+  sha='SHA_COMPLETO_APROVADO'
+  test "$(git remote get-url origin)" = 'https://github.com/marcelokarval/crm-arthuragrelli.git'
+  test -z "$(git status --porcelain)"
+  git fetch --no-tags origin "refs/tags/$tag:refs/tags/$tag"
+  test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$sha"
+  git merge-base --is-ancestor HEAD "$sha"
+  git checkout --detach "$sha"
+  grep -Fxq 'IMG_NS="ghcr.io/marcelokarval"' hostgator-setup-kit/_common.sh
+  bash hostgator-setup-kit/update.sh --to "$tag"
+)
+```
+
+4. Em clone raso, complete a história da origem privada antes da verificação de ancestralidade. Se uma verificação falhar, pare e reconcilie a origem, a tag e o checkout antes de repetir. Se o checkout já mudou, mantenha o cron suspenso e não execute `compose up` com os pins antigos. Após sucesso, confira no `.env` e no Compose as três referências numéricas Karval, os IDs em execução, os volumes, o domínio e a saúde. Só então retome os agendamentos autorizados.
+
 ## Operação e reversão
 
 Deploy exige autorização separada. Acesse o Git privado e autentique o Docker em `ghcr.io` com leitura de pacotes. Confira a origem do clone e os overrides existentes antes de qualquer atualização: valores explícitos prevalecem sobre os defaults `:stable`. Fixe `X.Y.Z` nos três serviços com política `missing` e valide `docker compose -f docker-compose.prod.yml config --images`. Preserve o projeto Compose, volumes e configuração do proxy. Com Traefik, inclua também `-f docker-compose.traefik.yml` em todas as operações. O override `docker-compose.build.yml` é exclusivo para builds locais `:local`.
@@ -30,6 +56,8 @@ O Sentry fica desligado quando o DSN está ausente, vazio ou em `off`. Confira o
 
 O kit VPS mantém a arquitetura de origem. Para desenvolvimento use [PGlite](../agrelli/plataforma/README.md). WAHA e WaCalls ficam fora dos perfis padrão; ativação de canais, migração e operação dos agentes OpenCode seguem decisões próprias no [SDD](../agrelli/infraestrutura/SDD.md).
 
-O instalador resolve `stable` para uma versão numérica, confere os manifestos e seleciona a tag Git correspondente antes do schema. Use um clone dedicado e limpo. O agente suspende o anúncio enquanto o trio estiver incompleto. A atualização baixa as três imagens antes do checkout e só confirma a versão quando os IDs dos três contêineres em execução correspondem às imagens da versão. Se o perfil WAHA estiver ativo, confira no backup o snapshot do volume montado em `/app/.sessions`.
+O instalador aceita um pin numérico explícito ou resolve `stable` para a maior tag final com as três imagens acessíveis. Em ambos os casos, confere os manifestos e seleciona a tag Git correspondente antes do schema. Use um clone dedicado e limpo. O agente suspende o anúncio enquanto o trio estiver incompleto. A atualização baixa o trio e as dependências ativas pelo Compose da versão de destino antes do checkout do atualizador e só confirma a versão quando os IDs dos três contêineres em execução correspondem às imagens da versão. Se o perfil WAHA estiver ativo, confira no backup o snapshot do volume montado em `/app/.sessions`.
+
+O atualizador interrompe a operação se o download ou o backup falhar. Corrija a causa e repita com a mesma versão aprovada. Mantenha o backup habilitado durante a migração.
 
 A fonte Inter vem de `@fontsource-variable/inter` fixada no lockfile, com a licença original em `public/inter-OFL.txt`. Ao trocar a versão, confira a licença e os intervalos Unicode do CSS. Outras famílias ainda usam `next/font/google` no build.

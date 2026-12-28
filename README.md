@@ -142,59 +142,15 @@ Jogue a pasta `hostgator-setup-kit/` no chat do **Claude Code** rodando dentro d
 
 ## 🔄 Atualizar
 
-Saiu versão nova? Há dois caminhos, e o primeiro **não exige terminal**.
+**VPS com o kit antigo ou imagens DeskcommCRM:** siga a [primeira migração para Karval](docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). Mantenha o agente de atualização suspenso durante a migração. O script antigo grava as referências do upstream mesmo depois de trocar de versão.
 
-Com o repositório clonado, o **guia de instalação** já vem dentro — `.agents/skills/deskcomm-instalar/` —
-e carrega sozinho no Claude Code, Codex, Cursor, OpenCode ou Antigravity aberto na pasta. Diga só
-*"quero instalar o CRM na minha VPS"*. Há guias também para montar um cliente por nicho, analisar
-métricas, afinar o prompt do agente e contribuir (`AGENTS.md`, seção "Guias do assistente").
-
-### Pela tela (recomendado)
-
-Quando existe versão nova, o rodapé do menu lateral acende **"Nova versão"** — só pro dono do
-servidor, porque avisar quem não pode atualizar é ruído. Clique e você cai em
-**Configurações → Atualização**, que mostra o que muda, faz **backup do banco sozinha** e
-acompanha cada fase (backup → código → banco → no ar) até terminar. Nada de SSH.
-
-Se a versão nova subir quebrada, o agente **volta pra imagem anterior sozinho** e grava essa
-volta no `.env` — sem isso, o próximo restart traria o app quebrado de novo, em silêncio.
-
-> Por baixo: o app só registra o pedido; quem executa é o agente que o `install.sh` deixou na
-> sua VPS, num cron que confere **a cada 5 minutos** — então a atualização começa em até 5
-> minutos depois do clique. Se esse agente estiver fora do ar, a tela avisa
-> **"Atualização automática indisponível"** e mostra o comando abaixo — ela não finge que deu certo.
-
-### Pelo terminal
+**Instalação já migrada:** após autorização de deploy, confirme o backup, a tag publicada e os três digests no [procedimento Karval](docs/runbooks/distribuicao-karval.md). Na raiz da instalação, com o Git privado e o GHCR autenticados, substitua `vX.Y.Z` pela tag aprovada:
 
 ```bash
-cd /caminho/do/DeskcommCRM
-bash hostgator-setup-kit/update.sh
+bash hostgator-setup-kit/update.sh --to vX.Y.Z
 ```
 
-O comando faz, nesta ordem: (1) confere se há mesmo versão nova — se não houver, sai na hora;
-(2) **faz backup do banco antes de tocar em qualquer coisa**; (3) baixa o código novo;
-(4) atualiza o banco re-aplicando o `baseline.sql`, que é idempotente e **auto-curativo**
-(conserta sozinho dados bagunçados por versões antigas); (5) puxa a imagem nova do app;
-(6) confere a saúde no fim.
-
-**O alvo é a última versão publicada** (`v1.2.3`), não o topo da `main` — atualizar leva sempre
-a uma versão marcada e descrita no [`CHANGELOG.md`](CHANGELOG.md), nunca a um commit não testado.
-Ele **recusa** voltar pra uma versão anterior à instalada (isso desligaria coisas que você já tem);
-pra isso existe `--force`, de propósito.
-
-**Coisas normais que você vai ver:** um monte de `already exists` / `multiple primary keys` na
-parte do banco — **é esperado e inofensivo**, são coisas que já existiam. O script filtra esse
-ruído e mostra `✓ banco atualizado`. Se aparecer `⚠ avisos que não são os esperados`, aí sim
-guarde a mensagem.
-
-**Deu ruim?** `bash hostgator-setup-kit/restore.sh` volta pro backup.
-**Quer só diagnosticar?** `bash hostgator-setup-kit/healthcheck.sh`.
-
-> ⚠️ **Numa instalação antiga que ainda não tem o agente da tela**, rode `update.sh` **duas
-> vezes**: a primeira execução ainda é a do script velho (que baixa o novo); a segunda instala
-> o agente e liga o botão.
-
-Passo a passo em linguagem simples: [`docs/ATUALIZANDO.md`](docs/ATUALIZANDO.md).
+O kit baixa as imagens dos serviços ativos conforme o Compose da tag, faz o backup, troca o código e reaplica o schema. Confira a saúde do app, os três contêineres e o acesso pelo domínio. Em caso de falha, siga a [orientação de reversão](docs/runbooks/distribuicao-karval.md#operação-e-reversão).
 
 ### Outros comandos do kit
 

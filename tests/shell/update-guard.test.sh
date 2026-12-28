@@ -70,7 +70,12 @@ cat > "$WORK/bin/docker" <<'STUB'
 printf '%s\n' "$*" >> "$DOCKER_LOG"
 case " $* " in
   *" manifest inspect "*) exit "${MANIFEST_RC:-0}" ;;
-  *" pull "*karval-worker*) exit "${WORKER_PULL_RC:-0}" ;;
+  *" compose "*" pull --policy always "*)
+    for arg in "$@"; do
+      if [[ $arg == */docker-compose.prod.yml ]]; then grep 'image: redis:' "$arg" >> "$DOCKER_LOG"; fi
+    done
+    echo "trio=$APP_IMAGE $WORKER_IMAGE $SCHEDULER_IMAGE" >> "$DOCKER_LOG"
+    exit "${PULL_RC:-0}" ;;
   *" ps -q "*) echo "container-${!#}" ;;
   *" image inspect "*) echo "sha256:esperada" ;;
   *" inspect "*container-worker*) echo "${WORKER_STATE:-true sha256:esperada}" ;;
@@ -154,6 +159,7 @@ BACKUP_MARK="$WORK/backup-rodou"
 cat > "$PROJ/hostgator-setup-kit/backup.sh" <<STUB
 #!/usr/bin/env bash
 touch "$BACKUP_MARK"
+exit "\${BACKUP_RC:-0}"
 STUB
 # shellcheck disable=SC2016  # o ${APP_IMAGE} é literal DENTRO do compose
 printf 'services:\n  app:\n    image: \${APP_IMAGE:-x}\n' > "$PROJ/docker-compose.prod.yml"
@@ -208,14 +214,20 @@ echo "── 4. Atualização de verdade grava a imagem no .env, sem duplicar a 
 set_env_missing() { grep -v '^APP_PULL_POLICY=' .env > .env.t; echo 'APP_PULL_POLICY=missing' >> .env.t; mv .env.t .env; }
 set_env_missing
 git checkout --quiet main 2>/dev/null || git checkout --quiet master
+printf '  redis:\n    image: redis:7-alpine\n' >> docker-compose.prod.yml
 echo nova > nova.txt; git add -A; git commit --quiet -m "v1.1.0"; git tag v1.1.0
 git checkout --quiet v0.9.0
 cp .env "$WORK/pins-antes"
 : > "$DOCKER_LOG"
 MANIFEST_RC=1 run_update --to v1.1.0
 check "tag sem trio é recusa anterior a qualquer rollback" test "$RC" -eq 3
-WORKER_PULL_RC=1 run_update --to v1.1.0
+PULL_RC=1 run_update --to v1.1.0
+check "leu as dependências do Compose da tag futura" grep -q 'image: redis:7-alpine' "$DOCKER_LOG"
+check "pull recebe os três pins de destino" grep -Fxq "trio=$NS/karval-crm:1.1.0 $NS/karval-worker:1.1.0 $NS/karval-scheduler:1.1.0" "$DOCKER_LOG"
 check "pull parcial interrompe antes do checkout" test "$RC" -eq 3
+BACKUP_RC=1 run_update --to v1.1.0
+check "backup incompleto recusa antes de tocar no banco" test "$RC" -eq 3
+check "tentou salvar o backup" test -f "$BACKUP_MARK"
 check "código permanece na versão anterior" test "$(git describe --tags --exact-match)" = v0.9.0
 check "preserva todos os pins" cmp -s .env "$WORK/pins-antes"
 check "sem schema ou reinício" test -z "$(grep -E 'psql| up -d' "$DOCKER_LOG")"

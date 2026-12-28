@@ -1,12 +1,8 @@
 # Runbook — Deploy em produção (VPS)
 
-O caminho normal de deploy **não constrói nada na VPS**: o CI publica a imagem no
-GHCR e a VPS só puxa. Construir localmente é exceção de emergência, e tem custo —
-está documentado no fim.
+Para migrar ou mudar de versão, siga a [distribuição privada Karval](distribuicao-karval.md), incluindo a primeira migração de uma VPS antiga. O procedimento abaixo é restrito à recriação do app na mesma versão já conferida e fixada no `.env`, com autorização de operação.
 
----
-
-## 1. O comando
+## 1. Recriar o app com Traefik
 
 ```bash
 cd /var/www/crm
@@ -41,11 +37,7 @@ duas coisas:
 
 ```bash
 # 1) as labels do Traefik existem?
-#    O nome do contêiner é <pasta-do-projeto>-app-1, então pergunte ao compose
-#    em vez de chutar. Aqui um -f só basta: o `ps -q` resolve pelo nome do
-#    projeto + serviço, não pelo conteúdo do arquivo (medido: com um -f ou com
-#    os dois, devolve o MESMO contêiner). Quem precisa dos dois é o `up -d`.
-docker inspect "$(docker compose -f docker-compose.prod.yml ps -q app)" \
+docker inspect "$(docker compose -f docker-compose.prod.yml -f docker-compose.traefik.yml --env-file .env ps -q app)" \
   --format '{{.Config.Labels}}' | grep -o 'traefik.enable:[^ ]*'
 # esperado: traefik.enable:true   (vazio = roteamento quebrado)
 

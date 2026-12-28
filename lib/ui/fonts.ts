@@ -11,6 +11,7 @@ export const atkinson = Atkinson_Hyperlegible({
 });
 
 // O CSS da versão fixada contém os intervalos Unicode e as fontes locais.
+if (!styles.inter) throw new Error("Classe da fonte Inter ausente no módulo CSS.");
 export const inter = { variable: styles.inter };
 
 export const plexMono = IBM_Plex_Mono({
