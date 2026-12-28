@@ -237,6 +237,18 @@ describe("a guarda reconhece o corte pela forma dele", () => {
     expect(decisaoPara(mergeDaReleaseComCorrida)).toBe("sim");
   });
 
+  it("retoma a release só quando a tag existente aponta para o corte", () => {
+    const tag = "v999.999.999";
+    try {
+      git(["tag", "-a", tag, "-m", tag, mergeDaReleaseComCorrida]);
+      expect(decisaoPara(mergeDaReleaseComCorrida)).toBe("retomar");
+      git(["tag", "-f", tag, commitDeFeature]);
+      expect(() => decisaoPara(mergeDaReleaseComCorrida)).toThrow(/outra revisão/);
+    } finally {
+      git(["tag", "-d", tag]);
+    }
+  });
+
   it("o diretório NÃO fica vazio nesse merge — é o que enganava a guarda antiga", () => {
     // Sem este caso, o anterior poderia estar passando por um cenário onde a
     // regra velha também funcionaria, e o teste não provaria nada.

@@ -17,6 +17,7 @@ ENV APP_VERSION=$APP_VERSION \
 
 RUN apk add --no-cache curl tzdata
 
+COPY LICENSE /usr/share/doc/karval-crm/LICENSE
 COPY docker/scheduler/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 

@@ -69,6 +69,12 @@ cat > "$WORK/bin/docker" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$DOCKER_LOG"
 case " $* " in
+  *" manifest inspect "*) exit "${MANIFEST_RC:-0}" ;;
+  *" pull "*karval-worker*) exit "${WORKER_PULL_RC:-0}" ;;
+  *" ps -q "*) echo "container-${!#}" ;;
+  *" image inspect "*) echo "sha256:esperada" ;;
+  *" inspect "*container-worker*) echo "${WORKER_STATE:-true sha256:esperada}" ;;
+  *" inspect "*container-*) echo "true sha256:esperada" ;;
   # Healthcheck do update.sh: "docker compose ... exec -T app node -e ...".
   # O dublê responde o que o app RESPONDE DE VERDADE — capturado da instalação
   # em produção. Antes aqui vinha {"status":"ok"}, um formato que /api/v1/health
@@ -204,10 +210,29 @@ set_env_missing
 git checkout --quiet main 2>/dev/null || git checkout --quiet master
 echo nova > nova.txt; git add -A; git commit --quiet -m "v1.1.0"; git tag v1.1.0
 git checkout --quiet v0.9.0
+cp .env "$WORK/pins-antes"
+: > "$DOCKER_LOG"
+MANIFEST_RC=1 run_update --to v1.1.0
+check "tag sem trio é recusa anterior a qualquer rollback" test "$RC" -eq 3
+WORKER_PULL_RC=1 run_update --to v1.1.0
+check "pull parcial interrompe antes do checkout" test "$RC" -eq 3
+check "código permanece na versão anterior" test "$(git describe --tags --exact-match)" = v0.9.0
+check "preserva todos os pins" cmp -s .env "$WORK/pins-antes"
+check "sem schema ou reinício" test -z "$(grep -E 'psql| up -d' "$DOCKER_LOG")"
+: > "$CURL_LOG"
+MANIFEST_RC=1 bash hostgator-setup-kit/agent.sh > "$WORK/pendente.out" 2>&1
+check "não oferece versão incompleta" grep -Fq '"latest_version":"","compare_failed":true' "$CURL_LOG"
+check "sem falso rollback" test -z "$(grep 'failed_rolled_back' "$CURL_LOG")"
 run_update --to v1.1.0
 check "a atualização termina com sucesso" test "$RC" -eq 0
 check ".env aponta para a imagem da versão instalada" grep -q "^APP_IMAGE=${NS}/karval-crm:1.1.0$" .env
 check "a chave APP_IMAGE não duplicou" test "$(grep -c '^APP_IMAGE=' .env)" -eq 1
+WORKER_STATE='true sha256:anterior' run_update --to v1.1.0
+check "worker antigo em execução impede sucesso mesmo com cache atualizado" test "$RC" -ne 0
+check "tenta convergir o worker antigo" test -e "$BACKUP_MARK"
+run_update --to v1.1.0
+check "trio instalado permite repetição sem backup" test ! -e "$BACKUP_MARK"
+check "repetição confirma a versão" grep -q 'Nada a atualizar' "$OUTFILE"
 run_update --to v1.1.0 --force
 check "segunda execução também não duplica" test "$(grep -c '^APP_IMAGE=' .env)" -eq 1
 check "as outras chaves do .env sobreviveram" grep -q '^INTERNAL_SECRET=segredo$' .env

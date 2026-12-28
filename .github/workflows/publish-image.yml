@@ -2,6 +2,8 @@ name: Imagens Karval (GHCR privado)
 
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       tag:

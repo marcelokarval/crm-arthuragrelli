@@ -39,10 +39,7 @@ ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL \
     NEXT_TELEMETRY_DISABLED=1 \
     NODE_OPTIONS=--max-old-space-size=4096
 
-# Turbopack (`pnpm build`): ~4min vs ~34min do webpack num VPS. O bloco `webpack:`
-# do Sentry (tree-shake + upload de sourcemap em build-time) é ignorado, mas o
-# Sentry RUNTIME segue ativo (DSN hardcoded nas configs). Sourcemap upload é
-# concern só da Vercel; aqui o ganho de tempo de build é o que importa pro leigo.
+# Turbopack gera o standalone. O Sentry depende de DSN explícito em runtime.
 RUN pnpm build
 
 # ---- runner: imagem slim de produção ----
@@ -78,6 +75,7 @@ RUN addgroup -g 1001 -S nodejs && adduser -S nextjs -u 1001
 COPY --from=build --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=build --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=build --chown=nextjs:nodejs /app/public ./public
+COPY LICENSE /usr/share/doc/karval-crm/LICENSE
 USER nextjs
 EXPOSE 3000
 # server.js é o entrypoint gerado pelo output standalone.

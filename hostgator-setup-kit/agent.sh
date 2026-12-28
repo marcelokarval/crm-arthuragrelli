@@ -147,6 +147,12 @@ fi
 # afirmar que não há versão nova — nem sabemos se existe alguma publicada.
 [ -z "$LATEST_TAG" ] && [ "$FETCH_OK" = 0 ] && COMPARE_FAILED=true
 
+# O corte cria a tag antes da publicação manual do trio privado.
+if [ -n "$LATEST_TAG" ] && ! trio_publicado "${LATEST_TAG#v}"; then
+  LATEST_TAG=""
+  COMPARE_FAILED=true
+fi
+
 CHANGELOG=""
 if [ -n "$LATEST_TAG" ] && [ "$LATEST_TAG" != "$CURRENT" ]; then
   # Corta em 30000 bytes CRUS, não 60000: o teto do Zod (CHANGELOG_MAX_BYTES,

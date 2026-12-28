@@ -82,13 +82,12 @@ describe("Tailwind 4 — a ponte token → utilitário", () => {
 
     expect(consumidos.length).toBeGreaterThan(50);
 
-    // O módulo compartilhado declara as fontes via next/font; o layout injeta
+    // O módulo compartilhado declara as fontes locais e do Next; o layout injeta
     // suas variáveis no html. Conferir ambos preserva a guarda após a extração
     // e evita aceitar uma declaração que nunca chega ao documento.
     const fontes = fs.readFileSync(path.join(RAIZ, "lib/ui/fonts.ts"), "utf8");
     const FONTES = [
       ["atkinson", "Atkinson_Hyperlegible", "--font-atkinson"],
-      ["inter", "Inter", "--font-analytic-sans"],
       ["plexMono", "IBM_Plex_Mono", "--font-mono"],
     ] as const;
     const DE_FORA_DO_CSS = FONTES.map(([, , variavel]) => variavel);
@@ -103,6 +102,14 @@ describe("Tailwind 4 — a ponte token → utilitário", () => {
       expect(html, `${variavel} não é injetada no html`).toContain(`${instancia}.variable`);
     }
 
+    const inter = fs.readFileSync(path.join(RAIZ, "lib/ui/inter.module.css"), "utf8");
+    expect(fontes).toContain('import "@fontsource-variable/inter"');
+    expect(fontes).toContain('import styles from "./inter.module.css"');
+    expect(fontes).toContain("export const inter = { variable: styles.inter }");
+    expect(inter).toMatch(/\.inter\s*\{\s*--font-analytic-sans: "Inter Variable";/);
+    expect(html).toContain("inter.variable");
+    expect(fs.readFileSync(path.join(RAIZ, "app/global-error.tsx"), "utf8")).toContain("inter.variable");
+    expect(fs.readFileSync(path.join(RAIZ, "public/inter-OFL.txt"), "utf8")).toContain("SIL OPEN FONT LICENSE");
     const orfaos = [...new Set(consumidos)].filter(
       (v) => !raiz.has(v) && !DE_FORA_DO_CSS.some((fonte) => fonte === v),
     );

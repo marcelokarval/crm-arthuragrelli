@@ -116,10 +116,7 @@ jobs:
           echo "assinante do corte: ${assinante}"
           echo "fragmentos vivos que exigem ação: ${exigem_acao:-nenhum}"
 
-          if git rev-parse -q --verify "refs/tags/v${versao}" >/dev/null; then
-            echo "v${versao} já existe — nada a cortar"
-            echo "cortar=nao" >> "$GITHUB_OUTPUT"
-          elif [ "${removidos}" -eq 0 ]; then
+          if [ "${removidos}" -eq 0 ]; then
             echo "::notice::O CHANGELOG anuncia ${versao} sem tag, mas este push não apagou fragmento nenhum."
             echo "::notice::Tag não criada. Uma release sai do workflow 'release' (Run workflow), nunca de um merge comum."
             echo "cortar=nao" >> "$GITHUB_OUTPUT"
@@ -139,6 +136,13 @@ jobs:
             echo "::error::Fragmentos: ${exigem_acao}"
             echo "::error::Tag NÃO criada. Rode o workflow de release de novo, agora que ele consome também esse fragmento."
             exit 1
+          elif git rev-parse -q --verify "refs/tags/v${versao}" >/dev/null; then
+            if [[ $(git rev-parse "refs/tags/v${versao}^{commit}") != $(git rev-parse HEAD) ]]; then
+              echo "::error::Tag v${versao} aponta para outra revisão."
+              exit 1
+            fi
+            echo "cortar=retomar" >> "$GITHUB_OUTPUT"
+            echo "versao=${versao}" >> "$GITHUB_OUTPUT"
           else
             echo "corte de release: ${removidos} fragmento(s) consumido(s), v${versao} ainda não existe"
             echo "cortar=sim"       >> "$GITHUB_OUTPUT"
@@ -158,12 +162,17 @@ jobs:
           git tag -a "v${VERSAO}" -m "v${VERSAO}"
           git push origin "v${VERSAO}"
       - name: Publicar a release no GitHub
-        if: steps.pendente.outputs.cortar == 'sim'
+        if: steps.pendente.outputs.cortar == 'sim' || steps.pendente.outputs.cortar == 'retomar'
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
           VERSAO: ${{ steps.pendente.outputs.versao }}
         run: |
           set -euo pipefail
+          [[ $(gh api "repos/$GITHUB_REPOSITORY/commits/v${VERSAO}" --jq .sha) == "$GITHUB_SHA" ]]
+          if gh release view "v${VERSAO}" >/dev/null 2>&1; then
+            echo "Release v${VERSAO} já existe."
+            exit 0
+          fi
           pnpm exec tsx -e '
             import fs from "node:fs";
             import { extractChangelogSection } from "./lib/system/changelog";
@@ -173,4 +182,4 @@ jobs:
             const atencao = s.requiresAttention ? `### ⚠️ Requer atenção\n\n${s.requiresAttention}\n\n` : "";
             fs.writeFileSync("/tmp/notas.md", atencao + s.body);
           '
-          gh release create "v${VERSAO}" --title "v${VERSAO}" --notes-file /tmp/notas.md
+          gh release create "v${VERSAO}" --verify-tag --title "v${VERSAO}" --notes-file /tmp/notas.md

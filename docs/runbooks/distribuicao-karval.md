@@ -14,9 +14,9 @@ Antes da primeira release, o administrador deve confirmar a instalação do GitH
 
 ## Da revisão à publicação
 
-1. O PR executa CI, três builds e boot da imagem do app. O job que publica fica desativado. Push na `main` e criação de tag não publicam imagens.
+1. O PR e cada push na `main` executam CI, três builds e boot da imagem do app. O job que publica fica desativado. Push na `main` e criação de tag não publicam imagens.
 2. Após aceite, execute `release` em `main`, opção `abrir-pr`. Confira os fragmentos, as notas e a versão calculada. Após aprovação, integre o PR de release com merge commit, preservando o autor da segunda ponta.
-3. Com o merge ainda no topo da `main` e CI verde, execute `release` novamente, opção `cortar-tag`. Confira a tag `vX.Y.Z` e a release. A tag pode existir antes das imagens. Mantenha a `main` estável até a conferência final.
+3. Com o merge ainda no topo da `main` e CI verde, execute `release` novamente, opção `cortar-tag`. Confira a tag `vX.Y.Z` e a release. Se só a tag tiver sido criada, repita `cortar-tag` para o mesmo SHA. O fluxo confere o commit e retoma a criação da release sem mover a tag. A tag pode existir antes das imagens. Mantenha a `main` estável até a conferência final.
 4. Com aprovação de publicação para esse SHA, execute **Imagens Karval (GHCR privado)** na `main`, informe `vX.Y.Z` e marque a confirmação. O workflow confere tag, release e SHA; constrói o trio, testa o boot e publica `X.Y.Z` uma única vez. Só depois promove `stable` e confere os digests. Não há `latest`.
 5. O GHCR atualiza cada pacote separadamente. Se algum envio ou promoção falhar, interrompa o rollout. Compare os três digests, mantenha os consumidores na versão anterior e reconcilie os pacotes sob autorização. A execução recusa sobrescrever uma versão existente.
 
@@ -29,3 +29,7 @@ Guarde o SHA, os digests anteriores e um backup restaurável antes de alterar a 
 O Sentry fica desligado quando o DSN está ausente, vazio ou em `off`. Confira o destino antes de reutilizar um `.env`. O monitor de saúde consulta o WAHA interno somente com `COMPOSE_PROFILES` incluindo `waha`; sem o perfil, ele informa integração não configurada (`degraded`).
 
 O kit VPS mantém a arquitetura de origem. Para desenvolvimento use [PGlite](../agrelli/plataforma/README.md). WAHA e WaCalls ficam fora dos perfis padrão; ativação de canais, migração e operação dos agentes OpenCode seguem decisões próprias no [SDD](../agrelli/infraestrutura/SDD.md).
+
+O instalador resolve `stable` para uma versão numérica, confere os manifestos e seleciona a tag Git correspondente antes do schema. Use um clone dedicado e limpo. O agente suspende o anúncio enquanto o trio estiver incompleto. A atualização baixa as três imagens antes do checkout e só confirma a versão quando os IDs dos três contêineres em execução correspondem às imagens da versão. Se o perfil WAHA estiver ativo, confira no backup o snapshot do volume montado em `/app/.sessions`.
+
+A fonte Inter vem de `@fontsource-variable/inter` fixada no lockfile, com a licença original em `public/inter-OFL.txt`. Ao trocar a versão, confira a licença e os intervalos Unicode do CSS. Outras famílias ainda usam `next/font/google` no build.

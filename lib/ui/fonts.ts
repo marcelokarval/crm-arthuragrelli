@@ -1,4 +1,6 @@
-import { Atkinson_Hyperlegible, IBM_Plex_Mono, Inter } from "next/font/google";
+import "@fontsource-variable/inter";
+import styles from "./inter.module.css";
+import { Atkinson_Hyperlegible, IBM_Plex_Mono } from "next/font/google";
 
 // Instâncias compartilhadas; a seleção de font-family pertence ao escopo visual.
 export const atkinson = Atkinson_Hyperlegible({
@@ -8,12 +10,8 @@ export const atkinson = Atkinson_Hyperlegible({
   variable: "--font-atkinson",
 });
 
-export const inter = Inter({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  variable: "--font-analytic-sans",
-});
+// O CSS da versão fixada contém os intervalos Unicode e as fontes locais.
+export const inter = { variable: styles.inter };
 
 export const plexMono = IBM_Plex_Mono({
   subsets: ["latin", "latin-ext"],

@@ -21,8 +21,8 @@ A VPS (Hostinger) vem com um **Traefik próprio** ocupando as portas 80/443.
 `docker-compose.traefik.yml` é o ÚNICO lugar que:
 
 - coloca no contêiner `app` as labels de roteamento
-  (`traefik.http.routers.deskcomm.rule=Host(...)`);
-- associa o contêiner à rede que o Traefik enxerga (`TRAEFIK_DOCKER_NETWORK`);
+  (`traefik.http.routers.karval.rule=Host(...)`);
+- associa o contêiner à rede que o Traefik enxerga (`TRAEFIK_NETWORK`);
 - desliga o `caddy` do compose base por profile (senão dois processos brigam
   pela mesma porta).
 
@@ -61,52 +61,14 @@ curl -s -o /dev/null -w "%{http_code}\n" https://<DOMAIN>/
 
 O [procedimento Karval](distribuicao-karval.md) define o acesso privado, os gates de release e o rollback. O merge na `main` executa CI. Após aprovação, o responsável corta a versão e autoriza a publicação em etapas manuais separadas. O deploy depende de autorização própria e da conferência dos três digests.
 
-## 4. Exceção: imagem construída na VPS
+## 4. Validação local com build autorizado
 
-Só quando é preciso validar algo em produção **antes** de a imagem oficial
-existir (ex.: CI ainda rodando e um bug bloqueando o usuário).
+Use um ambiente isolado. Para Traefik, mantenha os mesmos três arquivos em todas as chamadas. Com Caddy, retire apenas `-f docker-compose.traefik.yml`.
 
 ```bash
-APP_IMAGE=deskcomm-app:local docker compose \
-  -f docker-compose.prod.yml -f docker-compose.build.yml --env-file .env build app
-
-APP_IMAGE=deskcomm-app:local APP_PULL_POLICY=never docker compose \
-  -f docker-compose.prod.yml -f docker-compose.traefik.yml --env-file .env up -d app
+arquivos=(-f docker-compose.prod.yml -f docker-compose.traefik.yml -f docker-compose.build.yml --env-file .env)
+docker compose "${arquivos[@]}" build app worker scheduler
+docker compose "${arquivos[@]}" up -d app worker scheduler
 ```
 
-O `docker-compose.build.yml` também cobre `worker` e `scheduler` — troque
-`app` pelo serviço que você precisa construir. Eles têm `build:` no próprio
-compose de produção (é o escape que faz a instalação sobreviver a um registry
-fora do ar), mas é o override que traz o `pull_policy: never`; sem ele o
-`up -d` volta a buscar a imagem publicada.
-
-**Isto é dívida, não um caminho paralelo.** A imagem existe só no disco daquela
-VPS: não está no registry, não está no git, e qualquer `docker compose up -d`
-sem `APP_PULL_POLICY=never` a substitui pela do GHCR — silenciosamente, sem erro
-nenhum, revertendo o que você acabou de subir.
-
-Requisitos: >= 4 GB de RAM **ou** swap (medido: ~4min num VPS de 3.8 GB com 4 GB
-de swap) — e isto é o requisito **deste caminho de exceção**, não da operação
-normal. A régua de operação é outra, e não mudou. Ela tem três parcelas, e **duas
-são medidas e uma é herdada** — a distinção importa porque a herdada é a que
-costuma ser citada como se fosse nossa:
-
-| parcela | estado | como conferir |
-|---|---|---|
-| 7 contêineres | **medido** | `docker compose -f docker-compose.prod.yml config --services \| wc -l` |
-| `mem_limit` somando 2560m (app 768 + worker 512 + waha 1280) | **medido** | `grep -n 'mem_limit' docker-compose.prod.yml` |
-| ~150 MB por número de WhatsApp | **herdado do upstream WAHA**, nunca medido neste projeto | `docker stats --no-stream` na sua VPS |
-
-O terceiro número vem de `docs/research/reference-synthesis.md` (síntese do curso
-WAHA, 2026-05), não de uma medição nossa — e circula em sete documentos que se
-citam entre si. Uma medição pontual na produção do projeto (2026-08-14, **uma**
-sessão pareada, VPS compartilhada com outras stacks) deu **304,5 MiB no contêiner
-`waha` inteiro**, contra o `mem_limit` de 1280 MiB. Um ponto não decompõe baseline
-e sessão: para isso seriam necessários dois números pareados, e não é ensaio que
-se faça numa instalação viva.
-
-**Nada disso mexe no tier recomendado.** A régua que sustenta os 4 GB é a soma da
-stack em operação, não o WAHA isolado — e a folga existe justamente porque a
-parcela por sessão não é conhecida com precisão.
-
-Ao terminar, feche o ciclo — merge na `main` e volte a VPS pra imagem oficial.
+O último arquivo seleciona `karval-crm:local`, `karval-worker:local` e `karval-scheduler:local` com `pull_policy: never`. Essas imagens ficam no host de teste. A produção usa o trio publicado no GHCR.

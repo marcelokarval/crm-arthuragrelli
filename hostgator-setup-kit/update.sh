@@ -43,36 +43,36 @@ setup_update_agent_cron
 step "Procurando atualizações"
 git fetch --tags --quiet origin 2>/dev/null || c_ylw "⚠ não consegui falar com o GitHub — sigo com o código que já está aqui."
 [ -n "$TARGET_TAG" ] || TARGET_TAG="$(git tag -l 'v*' --sort=-v:refname | awk '/^v[0-9]+\.[0-9]+\.[0-9]+$/ && !found++')"
-[ -n "$TARGET_TAG" ] || die "Não encontrei nenhuma versão publicada para instalar."
+[ -n "$TARGET_TAG" ] || refuse "Não encontrei nenhuma versão publicada para instalar."
 git rev-parse --verify --quiet "${TARGET_TAG}^{commit}" >/dev/null \
   || die "Não conheço a versão $TARGET_TAG aqui. Confira o nome (ex.: v1.1.0) ou tente de novo quando o servidor conseguir falar com o GitHub."
 CURRENT_TAG="$(git describe --tags --exact-match HEAD 2>/dev/null || true)"
 
-# O código estar em dia NÃO significa que o app está: quem roda é a imagem.
-# Uma atualização interrompida depois do checkout (queda de rede, falta de
-# memória no meio do docker pull) deixa o repositório novo e a imagem velha — e
-# a partir dali TODO update.sh respondia "já está na versão mais recente",
-# prendendo o CRM na versão antiga sem nenhuma saída visível para o dono.
-# Também cobre imagem republicada sem commit novo (rebuild de segurança).
-# (Veio da `main`; a versão por tag cai exatamente na mesma armadilha, porque a
-# comparação de tags também fica satisfeita com a imagem velha no lugar.)
-image_desatualizada() {
-  # O fallback vem de `IMG_APP` (_common.sh, sourceado no topo deste arquivo) e não de
-  # um literal: num fork com namespace próprio, o literal apontava para a
-  # imagem do UPSTREAM, e um `.env` sem APP_IMAGE comparava o digest local
-  # contra um registry que não é o dele.
-  local img="${APP_IMAGE:-${IMG_APP}:stable}" local_d remote_d
-  local_d="$(docker image inspect "$img" --format '{{if .RepoDigests}}{{index .RepoDigests 0}}{{end}}' 2>/dev/null | sed 's/.*@//')"
-  [ -z "$local_d" ] && return 0                 # nem baixada ainda → atualizar
-  remote_d="$(docker buildx imagetools inspect "$img" 2>/dev/null | awk '/^Digest:/{print $2; exit}')"
-  [ -z "$remote_d" ] && return 1                # sem como consultar → não forçar
-  [ "$local_d" != "$remote_d" ]
+# Uma tag em cache pode ter sido baixada antes de uma interrupção. Verificar
+# o ID efetivo de cada contêiner, inclusive na retomada após um pull parcial.
+trio_em_execucao() {
+  local versao="$1" svc ref cid esperado estado
+  for svc in app worker scheduler; do
+    case "$svc" in
+      app) ref="$IMG_APP:$versao" ;;
+      worker) ref="$IMG_WORKER:$versao" ;;
+      scheduler) ref="$IMG_SCHEDULER:$versao" ;;
+    esac
+    cid="$(dc ps -q "$svc")" || return 1
+    [[ -n "$cid" && "$cid" != *$'\n'* ]] || return 1
+    esperado="$(docker image inspect --format '{{.Id}}' "$ref")" || return 1
+    estado="$(docker inspect --format '{{.State.Running}} {{.Image}}' "$cid")" || return 1
+    [[ -n "$esperado" && "$estado" == "true $esperado" ]] || return 1
+  done
 }
 
+VERSAO_ALVO="${TARGET_TAG#v}"
 MESMA_TAG=""
 [ "$CURRENT_TAG" = "$TARGET_TAG" ] && MESMA_TAG=1
 
-if [ -n "$MESMA_TAG" ] && [ -z "$FORCE" ] && ! image_desatualizada; then
+if [ -n "$MESMA_TAG" ] && [ -z "$FORCE" ] &&
+   [[ ${APP_IMAGE:-} == "$IMG_APP:$VERSAO_ALVO" && ${WORKER_IMAGE:-} == "$IMG_WORKER:$VERSAO_ALVO" &&
+      ${SCHEDULER_IMAGE:-} == "$IMG_SCHEDULER:$VERSAO_ALVO" ]] && trio_em_execucao "$VERSAO_ALVO"; then
   c_grn "✓ Você já está na versão mais recente ($TARGET_TAG). Nada a atualizar."
   exit 0
 fi
@@ -111,7 +111,12 @@ fi
 
 # ── 2. Backup de segurança ANTES de tocar no banco ───────────────────────────
 [[ "$TARGET_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Versão Karval inválida."
-trio_publicado "${TARGET_TAG#v}" || die "Trio Karval indisponível. Confira a versão e o acesso com docker login ghcr.io."
+trio_publicado "$VERSAO_ALVO" || refuse "Trio Karval indisponível. Confira a versão e o acesso com docker login ghcr.io."
+
+# O download só altera o cache. Recusar antes de trocar checkout, schema ou pins.
+for img in "$IMG_APP" "$IMG_WORKER" "$IMG_SCHEDULER"; do
+  docker pull "$img:$VERSAO_ALVO" || refuse "Download incompleto. Confira o GHCR e repita a atualização."
+done
 
 if [ -z "$SKIP_BACKUP" ]; then
   step "Backup de segurança (antes de mexer no banco)"
@@ -129,7 +134,7 @@ fi
 
 # ── 3. Código novo ───────────────────────────────────────────────────────────
 step "Baixando o código novo"
-if ! git checkout --quiet "$TARGET_TAG" 2>&1; then
+if ! git checkout --quiet --detach "refs/tags/$TARGET_TAG" 2>&1; then
   die "Não consegui trocar para a versão $TARGET_TAG (parece haver mudanças locais que divergem).
      Rode 'git status' pra ver, ou peça ajuda. NÃO mexi no banco — está tudo como estava."
 fi
@@ -229,10 +234,10 @@ step "Baixando a versão nova do app e reiniciando"
 # antigo grava só `APP_IMAGE`, e o worker fica seguindo um canal móvel.
 PIN_FALTANDO_ANTES="$(pin_incompleto .env)"
 
-VERSAO_ALVO="${TARGET_TAG#v}"
 export APP_IMAGE="${IMG_APP}:${VERSAO_ALVO}"
 export WORKER_IMAGE="${IMG_WORKER}:${VERSAO_ALVO}"
 export SCHEDULER_IMAGE="${IMG_SCHEDULER}:${VERSAO_ALVO}"
+export APP_PULL_POLICY=missing WORKER_PULL_POLICY=missing SCHEDULER_PULL_POLICY=missing
 gravar_imagens .env "$VERSAO_ALVO"
 
 # Os segredos da chamada de voz (spec 18), para quem instalou antes dela existir.
@@ -244,7 +249,6 @@ gravar_imagens .env "$VERSAO_ALVO"
 VOZ_CRIADA="$(completar_segredos_da_voz .env)" || VOZ_CRIADA=""
 [ -n "$VOZ_CRIADA" ] && c_ylw "  (preparei as credenciais da chamada de voz no .env — ela segue DESLIGADA)"
 
-dc pull || die "Falha no download. Verifique o acesso ao GHCR e repita a atualização."
 garantir_rede_do_proxy
 dc up -d
 
@@ -275,7 +279,7 @@ fi
 # ── 6. O app voltou no ar? ───────────────────────────────────────────────────
 step "Conferindo se o app voltou no ar"
 ok=""
-wait_app_healthy 20 3 >/dev/null && ok=1
+wait_app_healthy 20 3 >/dev/null && trio_em_execucao "$VERSAO_ALVO" && ok=1
 if [ -n "$ok" ]; then
   c_grn "✓ Atualização concluída — app no ar e saudável."
   # Dito no fim, e não no início, porque é aqui que o dono lê. Se a execução
@@ -309,7 +313,7 @@ AVISO
     : > "$MARCA_AVISO_SITE_URL" 2>/dev/null || true
   fi
 else
-  c_ylw "⚠ Atualizei, mas o app não respondeu 'ok'. Veja os logs:"
+  c_ylw "⚠ Falha de saúde ou divergência entre os três contêineres e a versão selecionada. Veja os logs:"
   c_ylw "  docker compose $(dc_files) logs --tail=50 app"
   # Código de saída != 0: é o que o agent.sh usa pra saber que precisa voltar
   # pra imagem anterior (guardada por ele ANTES do pull). Sem isso, não existe

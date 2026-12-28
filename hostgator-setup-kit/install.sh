@@ -1024,7 +1024,7 @@ e, se for mesmo um Traefik, ponha REVERSE_PROXY=traefik no .env e rode de novo."
       printf '%s\n\n'   "       cd ${dono_arvore} && bash hostgator-setup-kit/update.sh"
       printf '%s\n'     "  Quer mesmo uma SEGUNDA instalação nesta VPS? Ela precisa de nome de"
       printf '%s\n'     "  projeto e domínio próprios — ponha no .env desta pasta, antes de rodar:"
-      printf '%s\n\n'   "       COMPOSE_PROJECT_NAME=deskcomm-$(basename "${_minha_arvore}" | tr 'A-Z' 'a-z')-2"
+      printf '%s\n\n'   "       COMPOSE_PROJECT_NAME=karval-$(basename "${_minha_arvore}" | tr 'A-Z' 'a-z')-2"
       die "Instalação interrompida para não derrubar o Karval CRM que está no ar em ${dono_arvore}."
     fi
     # Concordância com o número de portas: "A porta 80 e 443 já está ocupada"
@@ -1288,6 +1288,21 @@ NEXT_PUBLIC_APP_URL="https://${DOMAIN}"
 NEXT_PUBLIC_ADMIN_URL="https://${DOMAIN}"
 
 # ── 4. Geração de segredos (idempotente: só gera o que falta) ────────────────
+# A entrevista pode trazer valores de uma instalação anterior.
+if [ "$APP_IMAGE" = "${IMG_APP}:stable" ]; then APP_IMAGE="$IMAGEM_APP_DEFAULT"; fi
+TAG_ALVO="${APP_IMAGE##*:}"
+[[ "$APP_IMAGE" == "${IMG_APP}:${TAG_ALVO}" && "$TAG_ALVO" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Selecione uma versão publicada de ${IMG_APP}."
+if [ "$APP_IMAGE" != "$IMAGEM_APP_DEFAULT" ]; then
+  trio_publicado "$TAG_ALVO" || die "Versão Karval incompleta ou sem acesso ao GHCR."
+fi
+
+# Fixar a árvore da versão antes de escrever o .env e aplicar o baseline.
+ref="refs/tags/v$TAG_ALVO"
+git diff --quiet HEAD -- || die "Há alterações locais no checkout. Preserve-as antes de instalar."
+git fetch --quiet --no-tags "$REPO_URL" "$ref:$ref" || die "Não consegui confirmar a tag privada v$TAG_ALVO."
+git checkout --quiet --detach "$ref" || die "Não consegui selecionar o código da versão v$TAG_ALVO."
+git diff --quiet "$ref" -- || die "A árvore diverge da tag v$TAG_ALVO."
+
 step "Gerando segredos"
 gen_hex() { openssl rand -hex 32; }
 gen_b64() { openssl rand -base64 32; }
@@ -1440,12 +1455,6 @@ if [ -f .env ]; then
   fi
 fi
 
-# A entrevista pode trazer valores de uma instalação anterior.
-TAG_ALVO="${APP_IMAGE##*:}"
-[[ "$APP_IMAGE" == "${IMG_APP}:${TAG_ALVO}" && "$TAG_ALVO" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Selecione uma versão publicada de ${IMG_APP}."
-if [ "$APP_IMAGE" != "$IMAGEM_APP_DEFAULT" ]; then
-  trio_publicado "$TAG_ALVO" || die "Versão Karval incompleta ou sem acesso ao GHCR."
-fi
 PULL_POLICY_ALVO="missing"
 
 {
@@ -1616,6 +1625,10 @@ PULL_POLICY_ALVO="missing"
   fi
 } > .env
 chmod 600 .env
+# Os valores já exportados pelo template teriam precedência sobre os novos pins.
+export APP_IMAGE WORKER_IMAGE="${IMG_WORKER}:${TAG_ALVO}" SCHEDULER_IMAGE="${IMG_SCHEDULER}:${TAG_ALVO}"
+export APP_PULL_POLICY=missing WORKER_PULL_POLICY=missing SCHEDULER_PULL_POLICY=missing
+dc pull || die "Falha no download das imagens. Confira o acesso ao GHCR antes de prosseguir."
 # O .env definitivo existe: o rascunho cumpriu o papel e some — deixá-lo no
 # disco seria uma segunda cópia dos segredos, e desatualizada na primeira
 # correção que alguém fizer no .env.
@@ -1941,8 +1954,7 @@ SQL
 
 # ── 9. Sobe a stack ─────────────────────────────────────────────────────────
 fase 4 "Colocando o CRM no ar"
-step "Puxando a imagem e subindo os serviços"
-dc pull || die "Falha no download das imagens. Confira o acesso ao GHCR antes de prosseguir."
+step "Subindo os serviços da versão conferida"
 dc up -d
 c_grn "✓ containers no ar"
 

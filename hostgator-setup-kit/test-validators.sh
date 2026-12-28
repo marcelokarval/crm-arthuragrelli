@@ -1399,6 +1399,11 @@ if [[ $1 == manifest && $2 == inspect ]]; then
   [[ ${DUBLE_GHCR:-200} == 200 ]]
   exit $?
 fi
+case " $* " in
+  *" ps -q app "*|*" ps -q worker "*|*" ps -q scheduler "*) echo "container-${!#}"; exit 0 ;;
+  *" image inspect --format {{.Id}} "*) echo 'sha256:instalada'; exit 0 ;;
+  *" inspect "*container-*) echo 'true sha256:instalada'; exit 0 ;;
+esac
 exec bash "${0}.real" "$@"
 STUBDOCKER
   # Repositório sintético para as instalações; o teste do pin usa git real local.
@@ -1407,6 +1412,13 @@ STUBDOCKER
 if [[ $1 == ls-remote && $* == *github.com* ]]; then
   printf 'fake\trefs/tags/v1.10.0\n'
   exit 0
+fi
+# As VPS sem .git só simulam o provedor. O caso TMP_PIN usa clone e tag reais.
+if [[ ! -e .git ]]; then
+  case "$1" in
+    diff|checkout) exit 0 ;;
+    fetch) [[ $* == *github.com* ]] && exit 0 ;;
+  esac
 fi
 exec "$GIT_REAL_KIT" "$@"
 STUBGIT
@@ -1763,21 +1775,37 @@ TMP_PIN="$(mktemp -d)"
     git clone --quiet "$origem" w 2>/dev/null
     cd w || exit 1
     git config user.email t@t; git config user.name t
-    echo x > a; git add -A; git commit --quiet -m init
+    mkdir -p supabase
+    echo 'select 110;' > supabase/baseline.sql
+    echo 'services: {}' > docker-compose.prod.yml
+    git add -A; git commit --quiet -m release
     for t in v1.0.0 v1.9.0 v1.10.0; do git tag "$t"; done
+    echo 'select 111;' > supabase/baseline.sql
+    git commit -qam desenvolvimento
     git push --quiet origin HEAD --tags 2>/dev/null
   )
 
   montar_vps "$TMP_PIN/vps" "crmpin" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$DOCKER_LOG"
+if [[ $* == *' pull' ]]; then
+  echo "pins=$APP_IMAGE $WORKER_IMAGE $SCHEDULER_IMAGE" >> "$DOCKER_LOG"
+fi
 case "$1" in
   compose) case "$*" in *" exec "*) printf 'healthy\n{"data":{"status":"healthy"}}\n' ;; esac; exit 0 ;;
 esac
 exit 0
 STUB
+  git clone --quiet "file://$origem" "$VPS_PROJ-clone"
+  VPS_PROJ="$VPS_PROJ-clone"
   export REPO_URL="$origem"
-  rodar install.sh --yes >/dev/null
+  rodar install.sh --yes "APP_IMAGE=${IMG_APP}:stable
+WORKER_IMAGE=${IMG_WORKER}:stable
+SCHEDULER_IMAGE=${IMG_SCHEDULER}:stable" >/dev/null
+  grep -Fxq "pins=${IMG_APP}:1.10.0 ${IMG_WORKER}:1.10.0 ${IMG_SCHEDULER}:1.10.0" "$VPS_LOG" || { echo '  ✗ compose recebeu imagens diferentes da tag'; exit 1; }
+  if ! grep -qx 'select 110;' "$VPS_PROJ/supabase/baseline.sql" || ! git -C "$VPS_PROJ" diff --quiet v1.10.0 -- docker-compose.prod.yml supabase/baseline.sql; then
+    printf '  ✗ instalação não usou os arquivos da tag publicada\n'; exit 1
+  fi
   unset REPO_URL
 
   for par in "APP_IMAGE:karval-crm" "WORKER_IMAGE:karval-worker" "SCHEDULER_IMAGE:karval-scheduler"; do
@@ -2334,6 +2362,30 @@ NEXT_PUBLIC_APP_URL='https://crm.exemplo.com.br'")"
   printf '  ✓ baseline (%s psql) e backup (%s pg_dump) pela conexão do dono\n' "$n_psql" "$n_dump"
 ) || fail=1
 rm -rf "$TMP_DDL_C"
+
+echo "backup: usa somente o volume de sessões montado pelo WAHA ativo"
+TMP_WAHA="$(mktemp -d)"
+(
+  montar_vps "$TMP_WAHA" "karval-crm" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$DOCKER_LOG"
+case "$*" in
+  *'config --services') echo app; [[ ${ATIVO:-} == sim ]] && echo waha ;;
+  *'ps -aq waha') echo waha-id ;;
+  'inspect '*waha-id) echo 'projeto-com-hifen_waha-data' ;;
+  'volume inspect '*) [[ ${VOLUME:-} == ausente ]] && exit 1 ;;
+esac
+exit 0
+STUB
+  rodar backup.sh "" >/dev/null
+  if grep -q 'tar czf' "$VPS_LOG"; then echo '  ✗ snapshot sem perfil'; exit 1; fi
+  ATIVO=sim VOLUME=ausente rodar backup.sh "" >/dev/null
+  if ! grep -q 'volume inspect' "$VPS_LOG" || grep -q 'tar czf' "$VPS_LOG"; then echo '  ✗ volume ausente'; exit 1; fi
+  ATIVO=sim rodar backup.sh "" >/dev/null
+  grep -q 'projeto-com-hifen_waha-data:/data:ro .*tar czf' "$VPS_LOG" || { echo '  ✗ snapshot não usou o volume efetivo'; exit 1; }
+  echo '  ✓ WAHA inativo, volume ausente e volume montado pelo projeto'
+) || fail=1
+rm -rf "$TMP_WAHA"
 
 echo "e-mails de acesso: quem JÁ instalou também é avisado — uma vez só"
 # A população realmente quebrada hoje é quem instalou ANTES de a entrevista pedir
