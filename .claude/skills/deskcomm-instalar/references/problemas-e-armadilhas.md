@@ -120,9 +120,9 @@ Instalações anteriores à próxima versão mostram um banner que afirma "por p
 enviados" — o padrão da pergunta é **não** enviar; o banner foi corrigido para dizer a escolha feita.
 
 **Kit antigo ou sem versão confirmada.** Suspenda o agente e siga a
-[primeira migração](../../../../docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval), inclusive para Karval anterior à proteção de schema. Não rode o script antigo.
+[primeira migração](../../../../docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval), inclusive para Karval sem proteção de schema ou com `IMG_NS` ainda no GHCR. Não rode o script antigo.
 
-**Referências em `stable`.** Com o kit protegido, confirme a versão Karval publicada e os três digests antes de fixar a tag autorizada com `bash hostgator-setup-kit/update.sh --to vX.Y.Z`.
+**Referências em `stable`.** Com o kit protegido já apontando para o registro Agrelli, confirme a versão Karval publicada e os três digests antes de fixar a tag autorizada com `bash hostgator-setup-kit/update.sh --to vX.Y.Z`.
 
 **Recusa com código 3.** Confira o histórico Git, a disponibilidade das imagens e o backup. A reversão exige uma tag anterior confirmada e um banco compatível.
 

@@ -144,9 +144,9 @@ Drop the `hostgator-setup-kit/` folder into **Claude Code** running inside the V
 
 ## 🔄 Updating
 
-**DeskcommCRM, earlier Karval kits, or unknown versions:** suspend the update agent and follow the [first migration procedure](docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). The old updater can continue past a database error even after switching to the new code. Do not use it or the update button for this transition.
+**DeskcommCRM, kits without schema protection, unknown versions or `IMG_NS` still pointing to GHCR:** suspend the update agent and follow the [first migration procedure](docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). Even a protected kit checks the old registry before switching code. Avoid the installed updater and the update button for this transition.
 
-With the protected kit installed, confirm deployment approval, a restorable backup, the release tag and all three image digests. Sign Docker in to `registry.arthuragrelli.com`. From the installation root, replace `vX.Y.Z` with the approved tag:
+Only use the following command with a protected kit that already sets `IMG_NS="registry.arthuragrelli.com"` in `hostgator-setup-kit/_common.sh`. Confirm deployment approval, a restorable backup, the release tag and all three image digests. Sign Docker in to the registry. From the installation root, replace `vX.Y.Z` with the approved tag:
 
 ```bash
 bash hostgator-setup-kit/update.sh --to vX.Y.Z

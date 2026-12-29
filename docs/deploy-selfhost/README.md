@@ -1,5 +1,7 @@
 # DeskcommCRM self-hosted — instalação em VPS (com agente de IA)
 
+> **Receita histórica do DeskcommCRM.** Para instalar ou migrar o CRM Arthur Agrelli, siga a [distribuição privada Karval](../runbooks/distribuicao-karval.md) antes de clonar o código ou aplicar o schema.
+
 > Sistema operacional de vendas open source com agente SDR de IA integrado
 > (WhatsApp via WAHA) — pra qualquer negócio que vende conversando.
 > Este guia sobe TUDO numa VPS com `docker compose`: app web, worker do
@@ -131,7 +133,7 @@ lá, foi você que pôs.
 docker compose -f docker-compose.prod.yml up -d
 ```
 
-> A imagem do app vem pronta de `registry.arthuragrelli.com` (`APP_IMAGE` no .env). Para buildar
+> A imagem do app vem pronta do GHCR (`APP_IMAGE` no .env). Para buildar
 > localmente (fork/sem registry): adicione `-f docker-compose.build.yml` e
 > rode `... build` antes do `up` (precisa de ≥4 GB RAM; ~15-25 min).
 

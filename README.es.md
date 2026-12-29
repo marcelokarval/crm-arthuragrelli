@@ -145,9 +145,9 @@ y dile *"instálame el DeskcommCRM"*. Lee el [`CLAUDE.md`](hostgator-setup-kit/C
 
 ## 🔄 Actualizar
 
-**DeskcommCRM, kits Karval anteriores o de versión desconocida:** suspende el agente y sigue la [primera migración](docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). El script antiguo puede continuar tras un error de base de datos incluso después de cambiar el código. Evita usarlo o actualizar desde la pantalla durante esta transición.
+**DeskcommCRM, kits sin protección del esquema, versiones desconocidas o `IMG_NS` que aún apunta a GHCR:** suspende el agente y sigue la [primera migración](docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). Incluso un kit protegido consulta el registro anterior antes de cambiar el código. Evita usar el script instalado o actualizar desde la pantalla durante esta transición.
 
-Con el kit protegido instalado, confirma la autorización de despliegue, una copia recuperable, la etiqueta publicada y los tres digests. Inicia sesión en `registry.arthuragrelli.com` con Docker. Desde la raíz de la instalación, sustituye `vX.Y.Z` por la etiqueta aprobada:
+Usa este comando solo si el kit protegido ya declara `IMG_NS="registry.arthuragrelli.com"` en `hostgator-setup-kit/_common.sh`. Confirma la autorización de despliegue, una copia recuperable, la etiqueta publicada y los tres digests. Inicia sesión en el registro con Docker. Desde la raíz de la instalación, sustituye `vX.Y.Z` por la etiqueta aprobada:
 
 ```bash
 bash hostgator-setup-kit/update.sh --to vX.Y.Z

@@ -139,7 +139,7 @@ declare `REVERSE_PROXY=traefik` no `.env` — aí a escolha é sua e ele segue s
 
 ## Scripts do kit
 
-Antes de atualizar uma instalação DeskcommCRM, Karval anterior à proteção de schema ou de versão incerta, suspenda o agente e siga a [primeira migração](../docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). O script instalado pode prosseguir após erro no banco.
+Para DeskcommCRM, kit sem proteção de schema, versão incerta ou `IMG_NS` ainda no GHCR, suspenda o agente e siga a [primeira migração](../docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). Mesmo um kit protegido consulta o registro antigo antes de trocar o código. Use a atualização normal somente quando o kit protegido já apontar para o registro Agrelli.
 
 | Script | Função |
 |---|---|

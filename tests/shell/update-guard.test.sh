@@ -216,6 +216,40 @@ run_update() {  # run_update <args...> → saída em $OUTFILE, status em $RC
   bash hostgator-setup-kit/update.sh "$@" > "$OUTFILE" 2>&1 || RC=$?
 }
 
+# A primeira troca de registro seleciona o kit da release ANTES de executar
+# update.sh. A instalação continua com o .env antigo até o novo kit gravar os pins.
+migrar_registro() (
+  local kit=hostgator-setup-kit/_common.sh antigo=ghcr.io/marcelokarval
+  export DOCKER_LOG="$WORK/migracao.log" FAKE_CRONTAB="$WORK/migracao.cron"
+  git clone -q --no-local "$PROJ" "$WORK/migracao" || return 1
+  cd "$WORK/migracao" || return 1
+  git config user.email t@t.t
+  git config user.name t
+  git rm --cached -q .env || return 1
+  sed -i "s|^IMG_NS=.*|IMG_NS=\"$antigo\"|" "$kit" || return 1
+  sed -i "s|^APP_IMAGE=.*|APP_IMAGE=$antigo/karval-crm:1.0.0|" .env
+  printf 'WORKER_IMAGE=%s/karval-worker:1.0.0\nSCHEDULER_IMAGE=%s/karval-scheduler:1.0.0\n' "$antigo" "$antigo" >> .env
+  git commit -qam 'kit protegido com registro anterior' || return 1
+  git tag v1.0.0 || return 1
+  cp "$REPO_ROOT/$kit" "$kit" || return 1
+  git commit -qam 'novo registro' || return 1
+  git tag v2.0.0 || return 1
+  git checkout -q --detach v1.0.0 || return 1
+  MANIFEST_RC=1 run_update --to v2.0.0
+  [[ $RC == 3 && ! -f $BACKUP_MARK ]] || return 1
+  grep -Fxq "manifest inspect $antigo/karval-crm:2.0.0" "$DOCKER_LOG" || return 1
+  : > "$DOCKER_LOG"
+  git checkout -q --detach --no-overwrite-ignore v2.0.0 || return 1
+  run_update --to v2.0.0
+  [[ $RC == 0 && -f $BACKUP_MARK ]] || return 1
+  if grep -Fq "$antigo" "$DOCKER_LOG"; then return 1; fi
+  grep -Fxq "trio=$NS/karval-crm:2.0.0 $NS/karval-worker:2.0.0 $NS/karval-scheduler:2.0.0" "$DOCKER_LOG" || return 1
+  grep -Fxq "APP_IMAGE=$NS/karval-crm:2.0.0" .env &&
+    grep -Fxq "WORKER_IMAGE=$NS/karval-worker:2.0.0" .env &&
+    grep -Fxq "SCHEDULER_IMAGE=$NS/karval-scheduler:2.0.0" .env
+)
+check 'kit protegido no GHCR migra os três pins pelo kit da tag aprovada' migrar_registro
+
 echo "── 1. Alvo anterior ao instalado é recusado antes do backup"
 run_update --to v0.9.0
 check "aborta com status != 0" test "$RC" -ne 0

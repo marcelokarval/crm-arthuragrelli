@@ -129,9 +129,9 @@ diga que dá para deixar vazia e cadastrar depois. Enquanto isso não muda, peç
 4. Agendar backup diário (o Supabase grátis **não** faz backup sozinho):
    `crontab -e` → `0 3 * * *  cd /caminho/deskcommcrm && bash hostgator-setup-kit/backup.sh`.
    Os arquivos ficam **na mesma VPS**; copiar para fora é manual.
-5. Antes de atualizar, confirme o kit. Para DeskcommCRM, Karval anterior à proteção de schema
-   ou versão incerta, suspenda o agente e siga a [primeira migração](../../../docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval).
-   Com o kit protegido, use a tag autorizada: `bash hostgator-setup-kit/update.sh --to vX.Y.Z`.
+5. Antes de atualizar, confirme o kit. Para DeskcommCRM, Karval sem proteção de schema,
+   `IMG_NS` ainda no GHCR (mesmo em kit protegido) ou versão incerta, suspenda o agente e siga a [primeira migração](../../../docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval).
+   Com o kit protegido já apontando para o registro Agrelli, use a tag autorizada: `bash hostgator-setup-kit/update.sh --to vX.Y.Z`.
 
 ## Quando der problema
 

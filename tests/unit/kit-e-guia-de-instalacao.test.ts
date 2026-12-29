@@ -56,15 +56,28 @@ describe("roteiro do kit × guia de instalação", () => {
     (arquivo) => {
       const guia = ler(arquivo);
       expect(guia).toContain("distribuicao-karval.md#primeira-migração-para-karval");
+      expect(guia).toMatch(/GHCR[^\n]*distribuicao-karval\.md#primeira-migração-para-karval/);
+      expect(guia).toContain("IMG_NS");
       expect(guia).toContain("distribuicao-karval.md#restaurar-o-banco");
       expect(guia).not.toContain("bash hostgator-setup-kit/restore.sh`");
       expect(guia).not.toMatch(/Private Git and GHCR|Git y GHCR privados/i);
     },
   );
-  it("confere a proteção do schema antes de chamar o kit da tag aprovada", () => {
+  it("migra também o kit protegido do GHCR e confere o registro antes de chamar o novo kit", () => {
     const migracao = ler("docs/runbooks/distribuicao-karval.md")
       .split("## Primeira migração para Karval")[1]?.split("## Operação")[0];
+    const registro = ler("hostgator-setup-kit/_common.sh").match(/^IMG_NS="[^"]+"$/m)?.[0];
+    expect(registro).toBeTruthy();
+    expect(migracao).toContain("GHCR");
+    expect(migracao?.split("git checkout")[1]?.split("bash hostgator-setup-kit/update.sh")[0]).toContain(`grep -Fxq '${registro}'`);
     expect(migracao).toMatch(/git checkout[\s\S]*SCHEMA_FAILED_RC=4[\s\S]*bash hostgator-setup-kit\/update.sh/);
+  });
+
+  it("separa o guia upstream da distribuição Agrelli", () => {
+    const guia = ler("docs/deploy-selfhost/README.md");
+    expect(guia).toContain("../runbooks/distribuicao-karval.md");
+    expect(guia).not.toContain(ler("hostgator-setup-kit/_common.sh").match(/^IMG_NS="([^"]+)"$/m)![1]);
+    expect(ler("docs/index.md")).not.toMatch(/ativar-packaging\.md.*pacote público/);
   });
 
   it("a retomada na mesma tag exige reaplicação explícita e verificação do banco", () => {
