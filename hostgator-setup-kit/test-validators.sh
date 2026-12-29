@@ -2553,6 +2553,7 @@ TMP_DDL_C="$(mktemp -d)"
   montar_vps "$TMP_DDL_C" "crmddlc" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$DOCKER_LOG"
+if [[ $* == *' config --services' ]]; then printf '%s\n' redis srh app worker scheduler caddy; exit 0; fi
 case "$1" in
   compose) case "$*" in *" exec "*) printf 'healthy\n{"data":{"status":"healthy"}}\n' ;; esac; exit 0 ;;
 esac
@@ -2623,6 +2624,7 @@ TMP_AVISO="$(mktemp -d)"
   montar_vps "$TMP_AVISO" "crmaviso" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$DOCKER_LOG"
+if [[ $* == *' config --services' ]]; then printf '%s\n' redis srh app worker scheduler caddy; exit 0; fi
 case "$1" in
   compose) case "$*" in *" exec "*) printf 'healthy\n{"data":{"status":"healthy"}}\n' ;; esac; exit 0 ;;
 esac
@@ -2703,6 +2705,7 @@ TMP6="$(mktemp -d)"
   montar_vps "$TMP6" "crmupdate" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$DOCKER_LOG"
+if [[ $* == *' config --services' ]]; then printf '%s\n' redis srh app worker scheduler; exit 0; fi
 case "$1" in
   compose) case "$*" in *" exec "*) printf 'healthy\n{"data":{"status":"healthy"}}\n' ;; esac; exit 0 ;;
   # A rede sumiu (prune / down -v): o `network inspect` não acha.
@@ -2729,7 +2732,7 @@ NEXT_PUBLIC_APP_URL='https://crm.exemplo.com.br'")"
 
   # Vacuidade: se o update.sh parou antes (git, tag, dublê incompleto), a
   # ausência do erro do compose não prova nada.
-  n_up="$(grep -n -E '^compose .* up -d$' "$VPS_LOG" | head -1 | cut -d: -f1)"
+  n_up="$(grep -n -E '^compose .* up -d redis srh app worker scheduler$' "$VPS_LOG" | head -1 | cut -d: -f1)"
   if [ -z "$n_up" ]; then
     printf '  ✗ o update.sh não chegou ao "up -d" — teste inconclusivo, não verde\n'
     printf '     última linha da saída: %s\n' "$(printf '%s' "$saida" | tail -1)"; exit 1

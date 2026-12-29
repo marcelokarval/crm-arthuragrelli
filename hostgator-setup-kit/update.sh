@@ -151,6 +151,20 @@ fi
 [ -n "${DESKCOMM_AGENT_REPORT:-}" ] && eval "${DESKCOMM_AGENT_REPORT_CMD}" codigo
 conferir_compose_do_trio || refuse 'O Compose local não confirmou as três imagens da versão. Confira os arquivos e o proxy. Banco preservado.'
 
+# Um `up` sem nomes também inicia o Caddy. Se ele falhasse nessa etapa, o
+# agente interpretaria a falha como motivo para reverter as imagens do trio.
+# Preserve os demais perfis ativos e a ordem de dependências do Compose.
+ativos=$(dc config --services) || refuse 'Não consegui listar os serviços ativos do Compose.'
+servicos=()
+while IFS= read -r servico; do
+  [[ $servico == caddy ]] && continue
+  [[ $servico =~ ^[[:alnum:]][[:alnum:]_.-]*$ ]] || refuse 'Lista de serviços inválida.'
+  servicos+=("$servico")
+done <<< "$ativos"
+for servico in app worker scheduler; do
+  [[ $'\n'$ativos$'\n' == *$'\n'"$servico"$'\n'* ]] || refuse 'O Compose não listou o trio completo.'
+done
+
 # ── 4. Banco: schema + correções de dados (schema ANTES do app) ──────────────
 # O test:db exige que o baseline seja reaplicável com ON_ERROR_STOP=1.
 # O status do cliente também cobre falhas de conexão e do próprio Docker.
@@ -231,7 +245,7 @@ gravar_imagens .env
 # Só a partir desta chamada o Compose pode ter substituído algum serviço.
 # O descritor privado do agente separa esse sinal do texto do log.
 if [[ ${DESKCOMM_AGENT_REPORT:-} == 1 ]]; then printf 'troca\n' >&8; fi
-dc up -d
+dc up -d "${servicos[@]}"
 
 # O Caddyfile entra no container por bind mount de UM ARQUIVO, e bind mount de
 # arquivo fica preso ao inode. O `git pull` não edita o arquivo: escreve outro e

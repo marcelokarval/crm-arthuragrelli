@@ -925,7 +925,18 @@ gravar_cron() {
     die "Não consegui confirmar o cron do $papel. Confira o crontab e retome na mesma versão."
 }
 
-setup_event_log_drain_cron() {
+# A tabela pertence ao usuário, mesmo quando dois clones ficam em pastas
+# diferentes. Use o diretório cadastrado para a conta (HOME pode variar
+# entre terminal, sudo e cron). O subshell fecha o descritor ao sair.
+bloquear_crontab() {
+  local casa
+  casa=$(getent passwd "$UID" | cut -d: -f6) || die 'Não consegui identificar o diretório do usuário do cron.'
+  [[ $casa == /* && -d $casa ]] || die 'Diretório do usuário do cron indisponível.'
+  exec 7<"$casa" || die 'Não consegui abrir o diretório para coordenar o crontab.'
+  flock -w 30 7 || die 'Crontab ocupado ou bloqueio indisponível. Tente de novo.'
+}
+
+setup_event_log_drain_cron() (
   command -v crontab >/dev/null 2>&1 || die "Falta o crontab. Instale o pacote cron para ativar as automações."
 
   local secret="${INTERNAL_CRON_SECRET:-}"
@@ -940,11 +951,13 @@ setup_event_log_drain_cron() {
   # ('existe alguma linha de event-log-drain?'), uma instalação nova numa VPS
   # que já roda outra se achava veterana e pulava a higienização de eventos.
   local anterior first_time=1
+  bloquear_crontab
   anterior=$(ler_crontab) || die 'Falha ao ler o crontab. Não alterei o cron do event-log-drain.'
   if [[ $anterior == *"$url_drain"* ]]; then first_time=0; fi
 
   local cron_line="* * * * * curl -fsS -H \"Authorization: Bearer ${secret}\" \"${url_drain}\" >/dev/null 2>&1 ${marcador}"
   gravar_cron "$anterior" "$marcador" "$url_drain" "$cron_line" event-log-drain
+  exec 7<&-
   c_grn "✓ automações ativas (cron do event-log-drain, a cada minuto)"
 
   if [ "$first_time" = 1 ]; then
@@ -960,7 +973,7 @@ setup_event_log_drain_cron() {
       && c_grn "✓ eventos pendentes com mais de 7 dias marcados como concluídos" \
       || c_ylw "⚠ não consegui higienizar eventos antigos — confira manualmente a tabela event_log se necessário."
   fi
-}
+)
 
 # Ativa (idempotente) o cron do agente de atualização: a cada 5 minutos ele
 # avisa o app da versão instalada e, se alguém clicou em "Atualizar agora" na
@@ -968,7 +981,7 @@ setup_event_log_drain_cron() {
 # verdade — sem cron, a tela mostra "atualização automática indisponível" pra
 # sempre. Chamada por install.sh e update.sh (bloco 7) — re-rodar não duplica
 # a linha do crontab.
-setup_update_agent_cron() {
+setup_update_agent_cron() (
   command -v crontab >/dev/null 2>&1 || { c_ylw "⚠ 'crontab' não encontrado — o botão de atualizar pela tela não vai funcionar."; return 0; }
   local secret="${INTERNAL_CRON_SECRET:-${INTERNAL_SECRET:-}}"
   [ -n "$secret" ] || { c_ylw "⚠ falta INTERNAL_SECRET — não ativei o agente de atualização."; return 0; }
@@ -984,10 +997,11 @@ setup_update_agent_cron() {
   local marcador; marcador="$(cron_tag agent)"
   local cron_line="*/5 * * * * ${legado} >/dev/null 2>&1 ${marcador}"
   local anterior
+  bloquear_crontab
   anterior=$(ler_crontab) || die 'Falha ao ler o crontab. Não alterei o cron do agente.'
   gravar_cron "$anterior" "$marcador" "$legado" "$cron_line" agente
   c_grn "✓ atualização pela tela ativa (agente a cada 5 minutos)"
-}
+)
 
 # Garante a chave de cifra dos segredos (webhooks/Nuvemshop) e a semeia no
 # banco (private.app_secrets, migration 0041). Idempotente: reusa a chave do

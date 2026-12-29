@@ -69,7 +69,10 @@ cat > "$WORK/bin/docker" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$DOCKER_LOG"
 case " $* " in
-  *' config --services '*) echo app; if [[ ${WAHA_TESTE:-} == sim ]]; then echo waha; fi ;;
+  *' config --services '*)
+    printf '%s\n' redis srh app worker scheduler caddy
+    if [[ ${WAHA_TESTE:-} == sim ]]; then echo waha; fi
+    if [[ ${VOZ_TESTE:-} == sim ]]; then echo wacalls; fi ;;
   *' config --format yaml '*)
     app="$NS/karval-crm@$APP_DIGEST"; worker="$NS/karval-worker@$WORKER_DIGEST"
     if [[ ${INVERTER_IMAGENS:-} == sim ]]; then tmp=$app; app=$worker; worker=$tmp; fi
@@ -118,7 +121,8 @@ case " $* " in
     echo "digests=$APP_DIGEST $WORKER_DIGEST $SCHEDULER_DIGEST" >> "$DOCKER_LOG"
     exit "${PULL_RC:-0}" ;;
   *" ps -q "*) echo "container-${!#}" ;;
-  *" compose "*" up -d ") exit "${UP_RC:-0}" ;;
+  *" compose "*" up -d ") exit "${CADDY_RC:-${UP_RC:-0}}" ;;
+  *' up -d redis srh app worker scheduler '*) exit "${UP_RC:-0}" ;;
   *' up -d --force-recreate --no-deps caddy '*) exit "${CADDY_RC:-0}" ;;
   *' exec -T caddy pgrep -x caddy '*)
     if [[ ${CADDY_TARDIO:-} == 1 ]] && awk '/force-recreate --no-deps caddy/{recriado=1} recriado && /exec container-scheduler pgrep crond/{pronto=1} END{exit !pronto}' "$DOCKER_LOG"; then exit 1; fi
@@ -860,7 +864,9 @@ for falha in CADDY_RC CADDY_PROCESS_RC CADDY_TARDIO; do
   cp "$WORK/pins-sql" .env
   : > "$DOCKER_LOG"
   : > "$CURL_LOG"
-  env "$falha=1" PEDIDO=true bash hostgator-setup-kit/agent.sh
+  env "$falha=1" WAHA_TESTE=sim VOZ_TESTE=sim PEDIDO=true bash hostgator-setup-kit/agent.sh
+  check "$falha: primeira subida isola Caddy e mantém perfis ativos" grep -q ' up -d redis srh app worker scheduler waha wacalls$' "$DOCKER_LOG"
+  check "$falha: nenhuma subida implícita do proxy" test -z "$(grep ' up -d$' "$DOCKER_LOG")"
   check "$falha: tentou recriar o proxy" grep -q ' up -d --force-recreate --no-deps caddy' "$DOCKER_LOG"
   check "$falha: falha do proxy chega à tela" grep -Fq '"status":"failed"' "$CURL_LOG"
   check "$falha: aponta o Caddy sem concluir a atualização" grep -q 'Caddy' .update.log

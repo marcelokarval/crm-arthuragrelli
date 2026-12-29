@@ -38,6 +38,9 @@ check() { if "${@:2}"; then printf '  ✓ %s\n' "$1"; else printf '  ✗ %s\n' "
 mkdir -p "$WORK/bin"
 cat > "$WORK/bin/crontab" <<'STUB'
 #!/usr/bin/env bash
+if [[ -n ${CASA_TESTE:-} ]] && flock -n "$CASA_TESTE" true; then
+  echo "$1" >> "$CASA_TESTE/sem-lock"
+fi
 if [ "${1:-}" = "-l" ]; then
   if [[ ${LEITURA_FALHA:-} == 1 ]]; then echo 'erro de leitura' >&2; exit 1; fi
   if [[ -f ${CRONTAB_ESCRITO:-} ]]; then cat "$CRONTAB_ESCRITO"; exit 0; fi
@@ -97,6 +100,36 @@ for fn in setup_event_log_drain_cron setup_update_agent_cron; do
   echo '# outra instalação' > "$WORK/gravado.txt"
   saida=$(ESCRITA_PERDIDA=1 executar_bloco "$fn")
   check "$fn: exige confirmação da linha gravada" test -z "$saida"
+done
+
+echo 'cron concorrente em duas instalações do mesmo usuário:'
+export CASA_TESTE="$WORK/usuario" CRONTAB_ESCRITO="$WORK/gravado.txt"
+mkdir -p "$CASA_TESTE" "$WORK/a" "$WORK/b"
+cat > "$WORK/bin/getent" <<'STUB'
+#!/usr/bin/env bash
+[[ $1 == passwd && $2 == "$UID" ]] || exit 1
+echo "teste:x:$UID:1000::${CASA_TESTE}:/bin/bash"
+STUB
+chmod +x "$WORK/bin/getent"
+instalacao() (
+  export HOME="$WORK/$1" PROJECT_DIR="$WORK/$1" PATH="$WORK/bin:$PATH"
+  export INTERNAL_SECRET=teste NEXT_PUBLIC_APP_URL="https://$1.invalid"
+  source "$RAIZ/hostgator-setup-kit/_common.sh"
+  psql_run() { return 0; }
+  setup_update_agent_cron
+  setup_event_log_drain_cron
+)
+echo '# outra instalação' > "$CRONTAB_ESCRITO"
+instalacao a >/dev/null & a=$!
+instalacao b >/dev/null & b=$!
+check 'instalação A conclui' wait "$a"
+check 'instalação B conclui' wait "$b"
+check 'leitura, escrita e confirmação sob lock comum' test ! -e "$CASA_TESTE/sem-lock"
+check 'preserva a tarefa vizinha' grep -Fxq '# outra instalação' "$CRONTAB_ESCRITO"
+for id in a b; do
+  for papel in agent drain; do
+    check "preserva $id:$papel uma vez" test "$(grep -Fc "# deskcomm:$WORK/$id:$papel" "$CRONTAB_ESCRITO")" -eq 1
+  done
 done
 
 if [ "$FAILS" -gt 0 ]; then printf '\n%d falha(s)\n' "$FAILS"; exit 1; fi
