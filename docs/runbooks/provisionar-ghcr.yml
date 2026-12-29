@@ -12,7 +12,7 @@ permissions: {}
 
 jobs:
   inventario:
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'marcelokarval/crm-arthuragrelli' && github.ref == 'refs/heads/main' && github.actor_id == '46399382' && github.triggering_actor == 'marcelokarval' && github.run_attempt == '1'
+    if: github.event_name == 'workflow_dispatch' && github.repository_id == '__ID_PRIVADO__' && github.repository_owner_id == '46399382' && github.event.repository.private == true && github.ref == 'refs/heads/main' && github.actor_id == '46399382' && github.triggering_actor == 'marcelokarval' && github.run_attempt == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -47,7 +47,7 @@ jobs:
 
   inicializar:
     needs: inventario
-    if: github.run_attempt == '1' && needs.inventario.result == 'success'
+    if: github.run_attempt == '1' && needs.inventario.result == 'success' && github.repository_id == '__ID_PRIVADO__' && github.event.repository.private == true
     concurrency: karval-ghcr
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -63,6 +63,15 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
+          # O pacote novo herda a visibilidade da origem do GITHUB_TOKEN.
+          confirmar_origem() {
+            [[ $GITHUB_REF == refs/heads/main && $GITHUB_REPOSITORY_ID == '__ID_PRIVADO__' ]] || return 1
+            gh api "repos/$GITHUB_REPOSITORY" | jq -se --arg id "$GITHUB_REPOSITORY_ID" '
+              length == 1 and (.[0] | (.id | tostring) == $id and .private == true and .visibility == "private")
+            ' >/dev/null || return 1
+            [[ $(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha) == "$GITHUB_SHA" ]]
+          }
+          confirmar_origem
           DOCKER_CONFIG=$(mktemp -d "$RUNNER_TEMP/karval.XXXXXXXX")
           export DOCKER_CONFIG
           trap 'rm -rf -- "$DOCKER_CONFIG"' EXIT
@@ -78,7 +87,7 @@ jobs:
               "https://api.github.com/users/$GITHUB_REPOSITORY_OWNER/packages/container/$nome") || return 1
             case "$status" in
               200)
-                jq -se --arg repo "$GITHUB_REPOSITORY" --arg nome "$nome" '
+                jq -se --arg repo "${2:-marcelokarval/crm-arthuragrelli}" --arg nome "$nome" '
                   length == 1 and (.[0] | .name == $nome and .visibility == "private" and .repository.full_name == $repo)
                 ' "$body" >/dev/null || return 1
                 echo privado ;;
@@ -98,9 +107,8 @@ jobs:
           [[ -n $previstos && $previstos == "$AUSENTES" ]] || { echo '::error::Reconferir o inventário do titular'; exit 1; }
 
           printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker build -t "karval-inicial:$tag" - <<'DOCKERFILE'
+          docker build --provenance=false --sbom=false -t "karval-inicial:$tag" - <<'DOCKERFILE'
           FROM scratch
-          LABEL org.opencontainers.image.source="https://github.com/marcelokarval/crm-arthuragrelli"
           COPY <<EOF /PROVISIONAMENTO.txt
           Pacote reservado. Sem aplicativo ou executável.
           EOF
@@ -109,9 +117,11 @@ jobs:
           for nome in "${criar[@]}"; do
             ref="ghcr.io/$GITHUB_REPOSITORY_OWNER/$nome:$tag"
             docker tag "karval-inicial:$tag" "$ref"
-            [[ $(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha) == "$GITHUB_SHA" ]]
             [[ $(estado "$nome") == ausente ]] || { echo "::error::Estado mudou antes de criar $nome"; exit 1; }
+            confirmar_origem
             docker push "$ref"
-            [[ $(estado "$nome") == privado ]] || { echo "::error::Interrompido após envio de $nome; conferir no GHCR"; exit 1; }
-            echo "$nome: privado e vinculado ao CRM"
+            [[ $(estado "$nome" "$GITHUB_REPOSITORY") == privado ]] || { echo "::error::Interrompido após envio de $nome; conferir no GHCR"; exit 1; }
+            gh api "users/$GITHUB_REPOSITORY_OWNER/packages/container/$nome/versions?per_page=100" |
+              jq -se --arg tag "$tag" 'length == 1 and (.[0] | length == 1 and .[0].metadata.container.tags == [$tag])' >/dev/null
+            echo "$nome: privado; falta transferir o vínculo para o CRM"
           done
