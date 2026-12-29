@@ -47,6 +47,11 @@ function run(scenario: string, missing = trio, ref = "refs/heads/main") {
         [[ $# -ge 2 ]] || return 1
         output=$2
         if [[ $CASE == race && -e $RUNNER_TEMP/tagged ]]; then touch "$RUNNER_TEMP/$name"; fi
+        if [[ $name == karval-scheduler && $CASE == hidden ]]; then
+          echo '{"message":"Package not found."}' > "$output"
+          echo 404
+          return
+        fi
         if [[ -f $RUNNER_TEMP/$name || $name == karval-scheduler && $CASE != new && $CASE != race ]]; then
           local visibility=private repo=marcelokarval/crm-arthuragrelli
           if [[ -f $RUNNER_TEMP/$name ]]; then repo=$GITHUB_REPOSITORY; fi
@@ -149,7 +154,14 @@ it.each(["foreign", "public", "denied", "ambiguous"])("reconfere pacote fora da 
   expect(result.pushes).toEqual([]);
 });
 
-it("pula pacote privado já vinculado quando a seleção foi reconfirmada", () => {
+it("bloqueia a retomada se um pacote do CRM fica invisível ao token da origem privada", () => {
+  const result = run("hidden", "karval-crm,karval-worker");
+  expect(result.status).not.toBe(0);
+  expect(result.escrita).toBe(true);
+  expect(result.pushes).toEqual([]);
+});
+
+it("com leitura temporária do pacote já vinculado ao CRM envia apenas os dois ausentes", () => {
   const result = run("existing", "karval-crm,karval-worker");
   expect(result.status).toBe(0);
   expect(result.consultas).toEqual(["karval-crm", "karval-worker"]);
