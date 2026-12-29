@@ -210,11 +210,17 @@ test.describe("nó de espera — o modo Adaptativo tem de decidir de verdade", (
       fullPage: true,
     });
 
-    // A ação do agente precisa de conteúdo para o fluxo publicar.
-    await page.locator(`.react-flow__node[data-id="${actionId}"]`).click();
-    await page.getByTestId("node-config-panel").locator("#action-prompt-hint").fill(
-      "Retome a conversa com o lead de forma breve e cordial.",
-    );
+    // O painel de espera reduz a área do canvas e pode esconder o nó de ação.
+    await page.locator(".react-flow__pane").click({ position: { x: 20, y: 20 } });
+    await expect(painel).toHaveCount(0, { timeout: PRAZO_SOB_CARGA });
+    const acao = page.getByTestId(`node-card-${actionId}`);
+    await expect(acao).toBeInViewport({ ratio: 1, timeout: PRAZO_SOB_CARGA });
+    await acao.click();
+    const instrucao = painel.getByLabel("Instrução para a IA");
+    await expect(instrucao).toBeVisible({ timeout: PRAZO_SOB_CARGA });
+    const mensagem = "Retome a conversa com o lead de forma breve e cordial.";
+    await instrucao.fill(mensagem);
+    await expect(instrucao).toHaveValue(mensagem);
 
     // ─── 4. salvar + publicar, pelos botões ──────────────────────────────
     await page.getByRole("button", { name: "Salvar" }).click();
