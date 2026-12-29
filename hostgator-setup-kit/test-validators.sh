@@ -433,11 +433,8 @@ PROV
 rm -rf "$TMP3"
 
 echo "sincronia: o install.sh grava as chaves que o .env.hostgator.example promete"
-# O install.sh monta o .env a partir de uma LISTA FECHADA de `envq` e fecha com
-# `} > .env`, que TRUNCA. Chave fora da lista simplesmente não é gravada — e se a
-# pessoa a tiver posto à mão, some no próximo install, num script que o README
-# vende como idempotente. Medido: uma chave posta à mão é carregada por load_env
-# e depois DESCARTADA na escrita.
+# O install.sh monta o .env a partir de uma lista de `envq` e preserva chaves
+# extras do arquivo anterior. Uma instalação nova depende da lista explícita.
 #
 # Passou despercebido porque o env-example-sync do repo compara .env.example com
 # lib/env.ts e nunca olha para o install.sh — ninguém guardava esta ponta.
@@ -1114,8 +1111,7 @@ if grep -qE '^[[:space:]]*envq APP_ACCENT_HEX' install.sh; then
   printf '  ✓ o install.sh grava APP_ACCENT_HEX no .env\n'
 else
   printf '  ✗ o install.sh NÃO grava APP_ACCENT_HEX: perguntar sem gravar faz a pessoa\n'
-  printf '     responder e perder a resposta na mesma execução (o bloco fecha com `} > .env`,\n'
-  printf '     que trunca a partir da lista de envq).\n'; fail=1
+  printf '     responder e perder a resposta na mesma execução.\n'; fail=1
 fi
 
 echo "proxy reverso: quem está com as portas 80/443"
@@ -1647,9 +1643,7 @@ STUB
     printf '  ✗ a VPS limpa não escolheu o Caddy: %s\n' \
       "$(grep -E '^REVERSE_PROXY=' "$VPS_PROJ/.env" || echo '(ausente)')"; exit 1
   fi
-  # O .env inteiro sai de um `{ … } > .env`: uma variável sem default aborta o
-  # bloco no meio e o arquivo fica PELA METADE — REVERSE_PROXY (linha do começo)
-  # presente, e nada do resto. Por isso a asserção olha a ÚLTIMA linha do bloco,
+  # Uma variável sem default abortaria a escrita. Confira a última chave,
   # não a mensagem de erro: `set -u` fala na língua do shell de quem roda
   # ("unbound variable" aqui, "variável sem associação" num shell em pt-BR), e
   # teste preso a texto de sistema passa em silêncio na máquina errada.
@@ -1759,8 +1753,7 @@ STUB
     # das duas pontas, senão conserta a que já estava certa.
     printf '     esperava [%s]. São dois pontos, e o sintoma é o mesmo nos dois:\n' "$COR_DE_TESTE"
     printf '       (a) o campo APP_ACCENT_HEX em FIELDS — sem ele a pergunta não existe;\n'
-    printf '       (b) o `envq APP_ACCENT_HEX` no bloco que fecha com `} > .env` — ele TRUNCA\n'
-    printf '           a partir da lista de envq, então responder sem gravar perde a resposta.\n'
+    printf '       (b) o `envq APP_ACCENT_HEX` em escrever_configuracao.\n'
     printf '     últimas chaves gravadas: %s\n' \
       "$(grep -oE '^[A-Z_]+=' "$VPS_PROJ/.env" | tail -5 | tr '\n' ' ')"; exit 1
   fi
@@ -1794,7 +1787,7 @@ STUB
       "${idioma_gravado:-(ausente)}"
     printf '     esperava [es]. Três pontos produzem o mesmo sintoma:\n'
     printf '       (a) o campo APP_LOCALE em FIELDS — sem ele a pergunta não existe;\n'
-    printf '       (b) o `envq APP_LOCALE` no bloco que fecha com `} > .env`;\n'
+    printf '       (b) o `envq APP_LOCALE` em escrever_configuracao;\n'
     printf '       (c) a conversão 1/2 → pt-BR/es logo antes do envq — sem ela grava "2".\n'
     exit 1
   fi
@@ -1888,6 +1881,42 @@ STUB
   git clone --quiet "file://$origem" "$VPS_PROJ-clone"
   VPS_PROJ="$VPS_PROJ-clone"
   export REPO_URL="$origem" VERSAO_INCOMPLETA=1.11.0
+  # Interrupção entre gravar o .env e retirar um rascunho de outra tentativa.
+  printf '%s\nAPP_IMAGE=%s:1.9.0\n' "$BASE_ENV" "$IMG_APP" > "$VPS_PROJ/.env"
+  printf 'APP_IMAGE=%s:stable\nSUPABASE_DB_URL=postgresql://antigo.invalid/antigo\n' "$IMG_APP" > "$VPS_PROJ/.env.partial"
+  cp "$VPS_PROJ/.env" "$TMP_PIN/definitivo"
+  cp "$VPS_PROJ/.env.partial" "$TMP_PIN/rascunho"
+  retomar_pin() (
+    cd "$VPS_PROJ" || exit 1
+    env PATH="$VPS_RAIZ/bin:$PATH" DOCKER_LOG="$VPS_LOG" CRONTAB_SANDBOX="$CRONTAB_SANDBOX" \
+      SUPABASE_ACCESS_TOKEN= bash "$VPS_RAIZ/install.sh" --yes 2>&1
+  )
+  : > "$VPS_LOG"
+  rc=0; saida=$(retomar_pin) || rc=$?
+  if [[ $rc != 3 || $saida != *rascunho* || $saida == *antigo.invalid* ]] ||
+     grep -Eq ' psql |imagetools inspect| up -d| pull ' "$VPS_LOG" ||
+     ! cmp -s "$VPS_PROJ/.env" "$TMP_PIN/definitivo" || ! cmp -s "$VPS_PROJ/.env.partial" "$TMP_PIN/rascunho"; then
+    echo '  ✗ conflito de rascunho deve parar antes de escolher a versão ou o banco e preservar os dois arquivos'; exit 1
+  fi
+  # Sem configuração final, a entrevista interrompida continua recuperável.
+  mv "$VPS_PROJ/.env" "$VPS_PROJ/.env.partial"
+  rc=0; saida=$(DIGEST_EFETIVO=outro retomar_pin) || rc=$?
+  if [[ $rc == 0 || $saida != *Compose* || -e $VPS_PROJ/.env.partial || $(valor_no_env "$VPS_PROJ/.env" APP_IMAGE) != "$IMG_APP:1.9.0" ]]; then
+    echo '  ✗ falha pré-SQL deve deixar apenas o .env conferido'; exit 1
+  fi
+  retomar_pin >/dev/null && grep -Fxq "pins=${IMG_APP}:1.9.0 ${IMG_WORKER}:1.9.0 ${IMG_SCHEDULER}:1.9.0" "$VPS_LOG" || { echo '  ✗ retomada perdeu o pin numérico'; exit 1; }
+  echo '  ✓ rascunho conflitante bloqueado e pin preservado após falha do Compose'
+  # Uma falha na publicação da configuração não pode truncar o arquivo anterior.
+  cp "$TMP_PIN/definitivo" "$VPS_PROJ/.env"
+  printf '#!/usr/bin/env bash\nexit 1\n' > "$VPS_RAIZ/bin/mv"
+  chmod +x "$VPS_RAIZ/bin/mv"
+  : > "$VPS_LOG"
+  rc=0; saida=$(retomar_pin) || rc=$?
+  rm -f "$VPS_RAIZ/bin/mv"
+  if [[ $rc == 0 || $saida != *'Escrevendo .env'* ]] || ! cmp -s "$VPS_PROJ/.env" "$TMP_PIN/definitivo" ||
+     compgen -G "$VPS_PROJ/.env.install.*" >/dev/null || grep -Eq ' pull |create extension| up -d' "$VPS_LOG"; then
+    echo '  ✗ erro ao substituir .env deve preservar configuração, limpar temporário e parar'; exit 1
+  fi
   saida="$(DIGEST_EFETIVO=outro rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.9.0")"
   if [[ $saida != *'Compose'* ]] || grep -Eq ' up -d|create extension| -f /.*sql' "$VPS_LOG"; then
     echo '  ✗ instalação com Compose divergente alcançou o banco ou a subida'; exit 1

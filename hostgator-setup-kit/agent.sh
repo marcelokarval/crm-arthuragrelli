@@ -255,7 +255,17 @@ ETAPA="$(DESKCOMM_AGENT_REPORT=1 \
   DESKCOMM_AGENT_REPORT_CMD="$(declare -f post report log_err); report" \
   bash "$(dirname "$0")/update.sh" --to "v${DESTINO#v}" 8>&1 >"$LOG" 2>&1)" || RC=$?
 
-# ── 3. O app voltou? Se não, volta a imagem anterior. ───────────────────────
+# A saúde do app não comprova que o worker antigo entende um schema novo.
+# O SQL conferido antes da subida deve ser idêntico nas duas versões e no disco.
+mesmo_baseline() {
+  local alvo checkout
+  alvo=$(git rev-parse --verify "refs/tags/${LATEST_TAG}^{commit}") || return 1
+  checkout=$(git rev-parse --verify HEAD) || return 1
+  [[ -n $alvo && $checkout == "$alvo" ]] &&
+    baseline_do_commit "$alvo" && baseline_do_commit "$CURRENT_SHA"
+}
+
+# ── 3. Só tente voltar ao trio anterior com o mesmo contrato de banco. ──────
 STATUS="success"
 if schema_pendente || [[ $RC == "$SCHEMA_FAILED_RC" && $ETAPA != troca ]]; then
   # Reverter imagens não repara o banco. Mantenha os serviços como estão.
@@ -267,7 +277,11 @@ elif [[ $RC != 0 && $ETAPA != troca ]]; then
   STATUS="failed"
 elif [ $RC -ne 0 ]; then
   STATUS="failed"
-  if { exportar_trio && conferir_trio_local baixado "$CURRENT_SHA" && conferir_compose_do_trio &&
+  if ! mesmo_baseline 2>/dev/null; then
+    mkdir -- "$PROJECT_DIR/.karval-schema-pendente" 2>/dev/null ||
+      log_err 'Não foi possível bloquear novas tentativas. Suspenda o agente imediatamente.'
+    echo 'Reversão automática bloqueada: baseline diferente ou não confirmado. Suspenda o agente e confira a compatibilidade do banco com a versão anterior, os serviços e o backup antes de retomar.' >>"$LOG"
+  elif { exportar_trio && conferir_trio_local baixado "$CURRENT_SHA" && conferir_compose_do_trio &&
        dc up -d --no-deps app worker scheduler &&
        wait_app_healthy 20 3 >/dev/null && conferir_trio_local rodando "$CURRENT_SHA" &&
        gravar_imagens .env; } >>"$LOG" 2>&1; then

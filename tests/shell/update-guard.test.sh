@@ -421,6 +421,7 @@ git checkout -q v1.1.0
 cp hostgator-setup-kit/update.sh "$WORK/atualizador"
 cp .env "$WORK/antes-rollback"
 cat > hostgator-setup-kit/update.sh <<'FALHA'
+git checkout -q --detach "$2" || exit 1
 printf 'troca\n' >&8
 sed -i 's/:1\.1\.0$/:1.2.0/;s/0001$/0002/' .env
 if [[ ${PERDER_CACHE:-} == sim ]]; then touch "$DOCKER_LOG.sem-cache"; fi
@@ -430,6 +431,7 @@ FALHA
 PEDIDO=true DESTINO=v1.2.0 bash hostgator-setup-kit/agent.sh
 check 'reversão restaura a versão e os três digests' cmp -s .env "$WORK/antes-rollback"
 check 'reversão confirmada pelo agente' grep -Fq '"status":"failed_rolled_back"' "$CURL_LOG"
+git checkout -q v1.1.0 || exit 1
 : > "$CURL_LOG"
 : > "$DOCKER_LOG"
 PEDIDO=true DESTINO=v1.2.0 PERDER_CACHE=sim bash hostgator-setup-kit/agent.sh
@@ -562,6 +564,7 @@ check 'trio atual íntegro não valida o alvo incompleto' grep -Fq '"latest_vers
 : > "$CURL_LOG"
 cat > hostgator-setup-kit/update.sh <<'FALHA'
 echo "$*" >> "$DOCKER_LOG.filho"
+git checkout -q --detach "$2" || exit 1
 printf 'troca\n' >&8
 exit 1
 FALHA
@@ -838,6 +841,26 @@ check 'nenhum reinício durante pendência' test -z "$(grep ' up -d' "$DOCKER_LO
 check 'reconciliação da interrupção' rmdir .karval-schema-pendente
 PEDIDO=false COM_LABEL=sim bash hostgator-setup-kit/agent.sh
 check 'sem pedido e com versão confirmada ainda completa lacunas' grep -q '^WORKER_IMAGE=.*:0.9.0$' .env
+cp "$WORK/pins-sql" .env
+echo '── Falha de subida após uma mudança do SQL exige decisão do operador'
+printf 'create table nova (id int);\n' > "$SRC/supabase/baseline.sql"
+git -C "$SRC" commit -qam 'schema novo' || exit 1
+git -C "$SRC" tag v1.1.1
+: > "$DOCKER_LOG"
+: > "$CURL_LOG"
+DESTINO=v1.1.1 UP_RC=1 PEDIDO=true bash hostgator-setup-kit/agent.sh
+check 'atualizador aplicou o novo baseline' grep -q ' -f /b.sql' "$DOCKER_LOG"
+check 'somente a tentativa de subir a nova versão' test "$(grep -c ' up -d' "$DOCKER_LOG")" -eq 1
+check 'preserva os pins de destino para inspeção' grep -Fxq "APP_IMAGE=$NS/karval-crm:1.1.1" .env
+check 'registra falha sem afirmar reversão' grep -Fq '"status":"failed"' "$CURL_LOG"
+check 'explica a incompatibilidade potencial' grep -iq 'compatibilidade' "$CURL_LOG"
+check 'bloqueia novas tentativas até revisão do banco' test -d .karval-schema-pendente
+: > "$DOCKER_LOG"
+run_update --to v1.1.1 --force
+check 'nem --force repete o SQL durante a revisão' test "$RC" -eq 4
+check 'nenhum serviço reiniciado na tentativa seguinte' test -z "$(grep -E ' psql | up -d' "$DOCKER_LOG")"
+rmdir .karval-schema-pendente 2>/dev/null || true
+git checkout -q v0.9.0 || exit 1
 cp "$WORK/pins-sql" .env
 git -C "$SRC" rm -q supabase/baseline.sql
 git -C "$SRC" commit -qm 'versão sem baseline'

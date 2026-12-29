@@ -2,8 +2,9 @@
 
 Fonte: a lista `FIELDS` e os validadores de `hostgator-setup-kit/install.sh` (v1.17.0). O
 instalador mostra uma tela de conferência numerada antes de gravar; para corrigir um valor, digite
-o número dele. `voltar` refaz a pergunta anterior. Interrompeu? Rode de novo: ele retoma do
-`.env.partial` (o token do Supabase nunca é guardado ali).
+o número dele. `voltar` refaz a pergunta anterior. Sem `.env`, a entrevista retoma do
+`.env.partial` (o token do Supabase nunca é guardado ali). Se ambos existirem, preserve os
+arquivos e siga a [reconciliação do rascunho](../../../../docs/runbooks/distribuicao-karval.md#operação-e-reversão).
 
 ## Pergunta prévia: qual IA atende
 

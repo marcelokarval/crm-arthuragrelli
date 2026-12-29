@@ -877,14 +877,16 @@ fi
 # ── 3. Coleta de config ─────────────────────────────────────────────────────
 fase 2 "Suas informações"
 step "Configuração"
-# Se já existe .env, carrega pra não repetir perguntas (idempotência).
-if [ -f .env ]; then load_env .env; c_grn "✓ .env existente carregado"; fi
-# Respostas guardadas de uma tentativa que não chegou ao fim. Carregam DEPOIS do
-# .env de propósito: se as duas fontes têm a chave, a mais recente é esta.
-if [ -f "$PARTIAL_FILE" ]; then
+# Uma interrupção pode deixar um rascunho com outro banco ou uma tag móvel.
+# A data dos arquivos não identifica a escolha conferida pelo operador.
+if [[ -f .env && -f $PARTIAL_FILE ]]; then
+  refuse 'Há um .env e um rascunho de instalação. Confira o banco e a versão no .env e guarde o rascunho em local privado fora da instalação antes de retomar.'
+elif [[ -f .env ]]; then
+  load_env .env
+  c_grn "✓ .env existente carregado"
+elif [[ -f $PARTIAL_FILE ]]; then
   load_env "$PARTIAL_FILE"
   c_grn "✓ retomando: $(grep -c '=' "$PARTIAL_FILE" 2>/dev/null || echo 0) resposta(s) guardadas da tentativa anterior"
-  c_dim "  (para responder tudo de novo do zero: rm $PARTIAL_FILE)"
   # Sem esta linha, ser perguntado de novo sobre o token — depois de uma tela
   # dizendo que N respostas foram guardadas — lê como defeito do instalador.
   c_dim "  (o token do Supabase é de conta e nunca entra no rascunho: ele é perguntado de novo. Enter pula)"
@@ -1403,8 +1405,8 @@ umask 077
 
 # ── Preserva o que o instalador NÃO conhece ────────────────────────────────
 #
-# O bloco abaixo fecha com `} > .env`, que é TRUNCANTE: ele reescreve o arquivo
-# inteiro a partir de uma lista fechada de chaves. Quem acrescentou qualquer
+# O bloco abaixo substitui o arquivo inteiro a partir de uma lista fechada
+# de chaves. Quem acrescentou qualquer
 # variável à mão — uma chave de provedor de IA que o kit ainda não pergunta, um
 # knob de modelo, um endpoint próprio — PERDIA tudo ao re-rodar o script. E o
 # README vende o install.sh como idempotente, então re-rodar é exatamente o que
@@ -1465,7 +1467,13 @@ fi
 
 PULL_POLICY_ALVO="missing"
 
-{
+# A entrevista aceita 1/2; o .env e o bootstrap precisam do código do idioma.
+case "${APP_LOCALE:-}" in
+  2|es) APP_LOCALE="es";;
+  *)    APP_LOCALE="pt-BR";;
+esac
+
+escrever_configuracao() {
   printf '# Gerado por install.sh — NÃO comitar. Contém segredos.\n'
   envq APP_IMAGE "$APP_IMAGE"
   envq APP_DIGEST "$APP_DIGEST"
@@ -1510,20 +1518,10 @@ PULL_POLICY_ALVO="missing"
   printf '# Supabase quem empurra é o marca-emails.sh, lendo daqui, e o banco não alcança;\n'
   printf '# num Supabase PRÓPRIO o GoTrue busca /email-templates/ do app, que resolve a\n'
   printf '# marca pelo banco — e aí trocar em Configurações > Marca chega ao e-mail.\n'
-  # Normaliza a escolha do idioma ANTES de gravar: o campo aceita "1"/"2"
-  # porque é o que se digita lendo um menu numerado, mas quem lê o `.env` — o
-  # bootstrap, o SQL abaixo, um operador conferindo — precisa do código.
-  case "${APP_LOCALE:-}" in
-    2|es) APP_LOCALE="es";;
-    *)    APP_LOCALE="pt-BR";;
-  esac
   envq APP_NAME "$APP_NAME"
   envq APP_LOCALE "$APP_LOCALE"
   envq APP_LOGO_URL "${APP_LOGO_URL:-}"
-  # Perguntar sem gravar seria PIOR que não perguntar: este bloco fecha com
-  # `} > .env`, que TRUNCA o arquivo a partir da lista fechada de `envq` acima e
-  # abaixo — a pessoa responderia a cor e a perderia em silêncio, na mesma
-  # execução. Enquanto a chave esteve fora desta lista, ela também não entrava em
+  # Enquanto a chave esteve fora desta lista, ela também não entrava em
   # `CONHECIDAS` (o grep de `envq` logo acima), então uma cor posta à mão no .env
   # sobrevivia por acaso, pelo laço de preservação — e não é de acaso que a
   # entrevista precisa.
@@ -1545,8 +1543,8 @@ PULL_POLICY_ALVO="missing"
   envq GOOGLE_CALENDAR_CLIENT_ID "${GOOGLE_CALENDAR_CLIENT_ID:-}"
   envq GOOGLE_CALENDAR_CLIENT_SECRET "${GOOGLE_CALENDAR_CLIENT_SECRET:-}"
   # As três acima e as duas abaixo entram aqui pelo MESMO motivo, e não por
-  # simetria: o .env é escrito com truncamento (`} > .env`, no fecho deste
-  # bloco), então chave que este script não grava é APAGADA na execução
+  # simetria: o .env inteiro é substituído. Uma chave conhecida que este
+  # script não grava é APAGADA na execução
   # seguinte. Quem pôs a chave da Resend à mão a perdia no primeiro update —
   # num script que o README vende como idempotente.
   printf '# E-mail transacional. RESEND_FROM_EMAIL tem de ser de um domínio\n'
@@ -1634,16 +1632,21 @@ PULL_POLICY_ALVO="missing"
     printf '\n# ── Acrescentadas manualmente (preservadas pelo install.sh) ──\n'
     printf '%s' "$PRESERVADAS"
   fi
-} > .env
-chmod 600 .env
+}
+# Só substitua a configuração anterior após completar a escrita. Se o processo
+# parar entre o mv e a retirada do rascunho, a próxima tentativa exige revisão.
+(
+  tmp=$(mktemp .env.install.XXXXXX)
+  trap 'rm -f -- "$tmp"' EXIT
+  escrever_configuracao > "$tmp"
+  chmod 600 "$tmp"
+  mv -- "$tmp" .env
+)
+rm -f -- "$PARTIAL_FILE"
+c_grn "✓ .env escrito (permissão 600)"
 conferir_compose_do_trio || die 'O Compose local não confirmou as três imagens da versão. Banco preservado.'
 dc pull --policy always || die "Falha no download das imagens. Confira o acesso ao registro privado antes de prosseguir."
 conferir_trio_local baixado "$ALVO_SHA" || die "Falha na conferência local por digest, versão ou revisão OCI. Banco preservado."
-# O .env definitivo existe: o rascunho cumpriu o papel e some — deixá-lo no
-# disco seria uma segunda cópia dos segredos, e desatualizada na primeira
-# correção que alguém fizer no .env.
-rm -f "$PARTIAL_FILE"
-c_grn "✓ .env escrito (permissão 600)"
 
 # ── 6. Checagem de DNS ──────────────────────────────────────────────────────
 fase 3 "Banco de dados e domínio"
