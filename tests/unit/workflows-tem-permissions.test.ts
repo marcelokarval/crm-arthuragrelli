@@ -52,8 +52,6 @@ const DIR = join(process.cwd(), ".github/workflows");
  * acrescente, e acrescentar sem razão é visível em code review.
  */
 const ESCRITA_JUSTIFICADA: Record<string, string> = {
-  "provisionar-ghcr.yml::packages: write":
-    "inicializa nomes ausentes no GHCR por despacho manual, sem checkout e sem versão de produção",
   "publish-image.yml::packages: write":
     "publica a imagem do app no GHCR — é o artefato que o self-hoster instala",
   "acolhida.yml::pull-requests: write":
