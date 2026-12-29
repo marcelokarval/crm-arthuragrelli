@@ -1,4 +1,4 @@
-> **Karval CRM · Arthur Agrelli** — [Imagens privadas, versões e atualização](docs/runbooks/distribuicao-karval.md). O código é público. A VPS precisa de acesso de leitura às imagens privadas no GHCR. A documentação do DeskcommCRM abaixo descreve a origem do código.
+> **Karval CRM · Arthur Agrelli** — [Imagens privadas, versões e atualização](docs/runbooks/distribuicao-karval.md). O código é público. A VPS precisa de acesso de leitura às imagens privadas no `registry.arthuragrelli.com`. A documentação do DeskcommCRM abaixo descreve a origem do código.
 
 <div align="center">
 
@@ -144,7 +144,7 @@ Jogue a pasta `hostgator-setup-kit/` no chat do **Claude Code** rodando dentro d
 
 **DeskcommCRM, Karval anterior à proteção de schema ou kit de versão incerta:** suspenda o agente e siga a [primeira migração para Karval](docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). Evite o botão e o script instalado: um kit Karval antigo pode prosseguir após falha no banco mesmo depois de baixar o código novo.
 
-**Kit protegido já verificado:** após autorização de deploy, confirme o backup, a tag publicada e os três digests no [procedimento Karval](docs/runbooks/distribuicao-karval.md). Na raiz da instalação, com o Docker autenticado no GHCR, substitua `vX.Y.Z` pela tag aprovada:
+**Kit protegido já verificado:** após autorização de deploy, confirme o backup, a tag publicada e os três digests no [procedimento Karval](docs/runbooks/distribuicao-karval.md). Na raiz da instalação, com o Docker autenticado no `registry.arthuragrelli.com`, substitua `vX.Y.Z` pela tag aprovada:
 
 ```bash
 bash hostgator-setup-kit/update.sh --to vX.Y.Z

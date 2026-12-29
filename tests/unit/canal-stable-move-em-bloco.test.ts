@@ -131,7 +131,13 @@ describe("o canal `stable` move em bloco", () => {
   });
 
   it("a promoção declara o privilégio que ela usa, no menor escopo", () => {
-    expect(corpo(publish, "promover-stable")).toMatch(/^ {6}packages: write$/m);
+    expect(publish).not.toContain("packages: write");
+    const job = corpo(publish, "promover-stable");
+    expect(job).toContain("environment: registro-crm");
+    expect(job).toContain("secrets.CRM_REGISTRY_PASSWORD");
+    expect(job).toContain("secrets.CRM_REGISTRY_USER");
+    expect(job).not.toMatch(/actions\/checkout|docker build /);
+    expect(corpo(publish, "build-and-push")).not.toContain("secrets.");
   });
 });
 

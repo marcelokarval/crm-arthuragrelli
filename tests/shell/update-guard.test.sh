@@ -295,7 +295,7 @@ check 'operador vê a confirmação do banco' grep -q 'banco atualizado' "$OUTFI
 check 'reaplicação bem-sucedida libera a guarda' test ! -e .karval-schema-pendente
 check "segunda execução também não duplica" test "$(grep -c '^APP_IMAGE=' .env)" -eq 1
 check "as outras chaves do .env sobreviveram" grep -q '^INTERNAL_SECRET=segredo$' .env
-check "a política de pull vira 'missing' — a tag é imutável, e 'always' derrubaria o CRM se o GHCR caísse" \
+check "a política de pull vira 'missing' — a tag é imutável, e 'always' derrubaria o CRM se o registro privado caísse" \
   grep -q '^APP_PULL_POLICY=missing$' .env
 check "e sem duplicar a chave" test "$(grep -c '^APP_PULL_POLICY=' .env)" -eq 1
 check ".env continua 600 (só o dono lê)" test -n "$(find .env -perm 600)"
@@ -309,7 +309,7 @@ check ".env continua 600 (só o dono lê)" test -n "$(find .env -perm 600)"
 # NÃO SOBE, mesmo com a imagem já no disco. Como a instalação agora nasce e
 # permanece pinada numa tag imutável, 'always' deixou de proteger de qualquer
 # coisa e passou a amarrar a subida do CRM de um cliente pago à disponibilidade
-# do GHCR. O medo original continua coberto por outro caminho: o update.sh faz
+# do registro privado. O medo original continua coberto por outro caminho: o update.sh faz
 # `dc pull` EXPLÍCITO, que independe do pull_policy, e regrava a tag por cima do
 # ID local do rollback — que é o que a prova logo acima verifica.
 # Ver docs/doctrine/packaging.md, invariante 5.

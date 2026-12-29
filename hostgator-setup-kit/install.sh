@@ -1286,12 +1286,12 @@ NEXT_PUBLIC_ADMIN_URL="https://${DOMAIN}"
 
 # ── 4. Geração de segredos (idempotente: só gera o que falta) ────────────────
 if [[ "$APP_IMAGE" == "$IMAGEM_APP_DEFAULT" ]]; then
-  TAG_ALVO="$(ultima_versao_publicada "$REPO_URL")" || die "Nenhum trio Karval disponível. Confira a origem Git e o acesso com docker login ghcr.io."
+  TAG_ALVO="$(ultima_versao_publicada "$REPO_URL")" || die "Nenhum trio Karval disponível. Confira a origem Git e o acesso com docker login $IMG_NS."
   APP_IMAGE="${IMG_APP}:${TAG_ALVO}"
 else
   TAG_ALVO="${APP_IMAGE##*:}"
   [[ "$APP_IMAGE" == "${IMG_APP}:${TAG_ALVO}" && "$TAG_ALVO" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Selecione uma versão publicada de ${IMG_APP}."
-  trio_publicado "$TAG_ALVO" || die "Versão Karval incompleta ou sem acesso ao GHCR."
+  trio_publicado "$TAG_ALVO" || die "Versão Karval incompleta ou sem acesso ao registro privado."
 fi
 
 # Fixar a árvore da versão antes de escrever o .env e aplicar o baseline.
@@ -1626,7 +1626,7 @@ chmod 600 .env
 # Os valores já exportados pelo template teriam precedência sobre os novos pins.
 export APP_IMAGE WORKER_IMAGE="${IMG_WORKER}:${TAG_ALVO}" SCHEDULER_IMAGE="${IMG_SCHEDULER}:${TAG_ALVO}"
 export APP_PULL_POLICY=missing WORKER_PULL_POLICY=missing SCHEDULER_PULL_POLICY=missing
-dc pull || die "Falha no download das imagens. Confira o acesso ao GHCR antes de prosseguir."
+dc pull || die "Falha no download das imagens. Confira o acesso ao registro privado antes de prosseguir."
 # O .env definitivo existe: o rascunho cumpriu o papel e some — deixá-lo no
 # disco seria uma segunda cópia dos segredos, e desatualizada na primeira
 # correção que alguém fizer no .env.

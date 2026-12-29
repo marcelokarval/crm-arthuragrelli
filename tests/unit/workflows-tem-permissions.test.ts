@@ -19,14 +19,13 @@
  * A query `MissingActionsPermissions.ql` avalia
  * `exists(job.getPermissions()) or exists(job.getEnclosingWorkflow().getPermissions())`
  * — bloco no job OU no topo do workflow. É esse `or` que este teste replica. Por isso
- * `contents: read` no topo de `ci.yml` satisfaz os dois jobs dele, e por isso o
- * `packages: write` por job de `publish-image.yml` também está certo: cada privilégio
- * declarado no menor escopo que precisa dele.
+ * `contents: read` no topo de `ci.yml` satisfaz os jobs dele. A publicação no
+ * registro Agrelli usa credenciais próprias, sem escrita pelo GITHUB_TOKEN.
  *
  * ## O que a segunda asserção compra que a primeira não compra
  *
  * "Tem bloco `permissions`" é satisfeito por `permissions: write-all`. A asserção de
- * escrita congela a dívida existente (`packages: write`, que publica a imagem no GHCR)
+ * escrita limita os privilégios aos casos explicitamente justificados
  * e reprova qualquer escopo de escrita NOVO até alguém escrever a justificativa aqui.
  * Sem ela, o gate mede a presença de um bloco e não o privilégio que ele concede.
  *
@@ -52,10 +51,6 @@ const DIR = join(process.cwd(), ".github/workflows");
  * acrescente, e acrescentar sem razão é visível em code review.
  */
 const ESCRITA_JUSTIFICADA: Record<string, string> = {
-  "provisionar-ghcr.yml::packages: write":
-    "inicializa nomes ausentes no GHCR por despacho manual, sem checkout e sem versão de produção",
-  "publish-image.yml::packages: write":
-    "publica a imagem do app no GHCR — é o artefato que o self-hoster instala",
   "acolhida.yml::pull-requests: write":
     "comenta a acolhida no PR de fork; é o ÚNICO escopo do workflow (o bloco zera o resto), " +
     "e o job não faz checkout nem usa action nenhuma — ver tests/unit/acolhida-nao-toca-no-fork.test.ts",

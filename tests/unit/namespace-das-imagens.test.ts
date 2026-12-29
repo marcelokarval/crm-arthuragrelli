@@ -53,37 +53,10 @@ const PUBLICA = fs.readFileSync(path.join(RAIZ, ".github/workflows/publish-image
 const ENV_EXEMPLO = fs.readFileSync(path.join(RAIZ, ".env.hostgator.example"), "utf8");
 
 /** O valor literal que este repositório publica. A âncora. */
-const NAMESPACE_DESTE_REPO = "ghcr.io/marcelokarval";
+const NAMESPACE_DESTE_REPO = "registry.arthuragrelli.com";
 
-/**
- * Um fork que publica as próprias imagens muda `IMG_NS` — e precisa mudar junto
- * os outros dois arquivos que não têm de onde derivar. Esta frase é a que ele lê
- * quando a âncora fica vermelha, para não procurar defeito onde não há: ela diz
- * o que fazer, não que ele errou.
- */
 const RECADO_AO_FORK =
-  "Publicando as próprias imagens? Troque o namespace em três lugares, e só neles: " +
-  "IMG_NS em hostgator-setup-kit/_common.sh, o default das três linhas `image:` de " +
-  "docker-compose.prod.yml, e as três *_IMAGE de .env.hostgator.example. Depois " +
-  "atualize NAMESPACE_DESTE_REPO neste arquivo, e a URL do repositório em " +
-  "install.sh, comecar.sh, _common.sh e nos três Dockerfiles (os casos abaixo " +
-  "prendem os seis). Todo o resto deriva de IMG_NS.";
-
-/*
- * ⚠️ ESTA FRASE JÁ FOI FALSA, e a falsidade custava caro a quem a seguia.
- *
- * Ela dizia "troque em três lugares, e só neles — nenhum OUTRO arquivo do repo
- * repete esse valor". @galeonel seguiu à risca (PR #605) e descobriu que
- * `ghcr_status`, em `_common.sh`, tinha `melgarafael` cravado nas duas URLs: o
- * fork ficava com o pré-voo conferindo os pacotes do UPSTREAM enquanto
- * `gravar_imagens` escrevia no `.env` do cliente as referências do FORK.
- *
- * A catraca não pegava por acidente de forma: ela procura a string contígua
- * `ghcr.io/marcelokarval`, e a URL do token parte o valor em
- * `ghcr.io/token?scope=repository:melgarafael/`. Instrução que promete mais do
- * que o gate confere é pior que instrução nenhuma — quem a segue conclui que
- * terminou.
- */
+  "Confira IMG_NS, Compose, .env.hostgator.example e REGISTRY no workflow de publicação.";
 
 function imgNs(): string {
   const m = COMUM.match(/^IMG_NS="([^"]+)"$/m);
@@ -113,12 +86,8 @@ describe("o namespace das imagens tem uma âncora, e uma só", () => {
     expect(imgNs(), RECADO_AO_FORK).toBe(NAMESPACE_DESTE_REPO);
   });
 
-  it("IMG_NS tem a forma <registry>/<dono> — a única que o GHCR publica", () => {
-    // O workflow publica em `${REGISTRY}/${github.repository_owner}/${nome}`:
-    // exatamente dois segmentos antes do nome da imagem. Um IMG_NS com três
-    // (ou com um) monta uma referência que o registry nunca vai ter, e o
-    // sintoma chega só no `docker compose pull` da VPS do cliente.
-    expect(imgNs().split("/")).toHaveLength(2);
+  it("as imagens ficam na raiz do registro, sem prefixo da conta GitHub", () => {
+    expect(imgNs()).not.toContain("/");
   });
 });
 
@@ -198,12 +167,9 @@ describe("o kit aponta para o que o CI realmente publica", () => {
     expect(imgNs().split("/")[0]).toBe(m![1]);
   });
 
-  it("o workflow ainda deriva o dono do repositório, em vez de fixar um", () => {
-    // Se esta linha virar um literal, o namespace passa a ter três donos e um
-    // fork perde a única parte que já funcionava sozinha para ele.
-    expect(PUBLICA).toContain(
-      "${{ env.REGISTRY }}/${{ github.repository_owner }}",
-    );
+  it("o workflow usa diretamente a raiz do registro", () => {
+    expect(PUBLICA).toContain('docker push "$REGISTRY/$img:$version"');
+    expect(PUBLICA).not.toMatch(/github.repository_owner|ghcr\.io/);
   });
 
   it("as três imagens do kit são exatamente as três que o workflow constrói", () => {
@@ -218,15 +184,17 @@ describe("o kit aponta para o que o CI realmente publica", () => {
  *
  * Sem ela, o literal volta a se espalhar — e uma âncora que convive com 30
  * cópias não é âncora, é a primeira de 31 afirmações que podem divergir.
- * A allowlist tem quatro entradas e só encolhe:
+ * O workflow e os três consumidores são comparados com a âncora:
  *
  *   _common.sh               a FONTE: o literal nasce aqui
+ *   publish-image.yml        destino conferido na publicação
  *   docker-compose.prod.yml  YAML não deriva de shell; conferido acima
  *   .env.hostgator.example   template que o operador copia; conferido acima
  *   este arquivo             a âncora, que precisa do literal para ancorar
  */
 describe("catraca: ninguém mais repete o namespace", () => {
   const PERMITIDO = new Set([
+    ".github/workflows/publish-image.yml",
     "hostgator-setup-kit/_common.sh",
     "docker-compose.prod.yml",
     ".env.hostgator.example",

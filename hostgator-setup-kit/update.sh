@@ -117,7 +117,7 @@ else
 fi
 
 # ── 2. Conferir a distribuição antes de trocar checkout, schema ou pins ───────
-trio_publicado "$VERSAO_ALVO" || refuse "Trio Karval indisponível. Confira a versão e o acesso com docker login ghcr.io."
+trio_publicado "$VERSAO_ALVO" || refuse "Trio Karval indisponível. Confira a versão e o acesso com docker login $IMG_NS."
 
 # Ler só os manifestos Compose do commit selecionado. A raiz de resolução do
 # .env e dos caminhos relativos continua sendo a instalação. Sem serviços

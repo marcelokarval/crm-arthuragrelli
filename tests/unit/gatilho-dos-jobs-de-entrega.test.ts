@@ -65,14 +65,6 @@ const DIR = join(process.cwd(), ".github/workflows");
  */
 const GATILHO_ESPERADO: Record<string, { condicao: string | null; efeito: string }> = {
   // --- a cadeia que leva o conserto até a VPS ---------------------------------
-  "provisionar-ghcr.yml::inventario": {
-    condicao: "github.event_name == 'workflow_dispatch' && github.repository == 'marcelokarval/crm-arthuragrelli' && github.ref == 'refs/heads/main' && github.actor_id == '46399382' && github.triggering_actor == 'marcelokarval' && github.run_attempt == '1'",
-    efeito: "Exige novo despacho do titular e consulta nominal somente leitura.",
-  },
-  "provisionar-ghcr.yml::inicializar": {
-    condicao: "github.run_attempt == '1' && needs.inventario.result == 'success'",
-    efeito: "Somente o proprietário inicializa os pacotes ausentes a partir da main.",
-  },
   "release.yml::abrir-pr-de-release": {
     condicao: "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.acao == 'abrir-pr'",
     efeito: "Prepara o PR de versão sob demanda.",
@@ -85,13 +77,13 @@ const GATILHO_ESPERADO: Record<string, { condicao: string | null; efeito: string
     condicao: null, efeito: "Confere a procedência da versão solicitada.",
   },
   "publish-image.yml::build-and-push": {
-    condicao: null, efeito: "Exercita os três builds sem escrita no GHCR.",
+    condicao: null, efeito: "Exercita os três builds sem escrita no registro.",
   },
   "publish-image.yml::imagem-do-app-sobe": {
     condicao: null, efeito: "Exercita o boot do app.",
   },
   "publish-image.yml::promover-stable": {
-    condicao: "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirmar",
+    condicao: "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirmar && github.actor_id == '46399382' && github.triggering_actor == 'marcelokarval' && github.run_attempt == '1'",
     efeito: "Publica o trio privado e move stable somente com autorização.",
   },
 

@@ -446,12 +446,12 @@ psql_run() { docker run --rm -i postgres:17-alpine psql "$(url_do_schema)" -v ON
 # `docker-compose.prod.yml`, `.env.hostgator.example` e a matriz de
 # `publish-image.yml` digam o mesmo. Se você é um fork, é lá que está a lista do
 # que trocar junto.
-IMG_NS="ghcr.io/marcelokarval"
+IMG_NS="registry.arthuragrelli.com"
 IMG_APP="${IMG_NS}/karval-crm"
 IMG_WORKER="${IMG_NS}/karval-worker"
 IMG_SCHEDULER="${IMG_NS}/karval-scheduler"
 
-# O clone raso pode não ter tags. Uma tag privada pode existir antes da
+# O clone raso pode não ter tags. Uma tag Git pode existir antes da
 # publicação completa das imagens. Considerar só versões finais, em ordem.
 ultima_versao_publicada() {
   local url="${1:-https://github.com/marcelokarval/crm-arthuragrelli.git}" refs versao
@@ -577,7 +577,7 @@ completar_pin_ausente() {  # completar_pin_ausente [envfile]
 # detalhe — foi medido que, com `always` e o registry sem responder para aquela
 # referência, o `up -d` FALHA e o contêiner não sobe, mesmo com a imagem já no
 # disco. Numa tag imutável isso não protege de nada e só amarra a subida do CRM
-# do cliente à disponibilidade do GHCR.
+# do cliente à disponibilidade do registro privado.
 #
 #   gravar_imagens .env 1.2.1   → pinado,  pull_policy=missing
 #   gravar_imagens .env latest  → canal,   pull_policy=always
@@ -635,7 +635,7 @@ completar_segredos_da_voz() {  # completar_segredos_da_voz [envfile]
 }
 
 # Grava (ou reescreve) uma chave no .env — sem duplicar linha se ela já existe.
-#   set_env_var .env APP_IMAGE ghcr.io/…:1.1.0
+#   set_env_var .env APP_IMAGE registro.example/…:1.1.0
 #
 # É o que faz uma escolha SOBREVIVER ao processo que a fez. `export APP_IMAGE=…`
 # vale só enquanto o script roda: o docker-compose.prod.yml lê a imagem do .env,

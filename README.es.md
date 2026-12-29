@@ -1,4 +1,4 @@
-> **Karval CRM · Arthur Agrelli** — [Distribución privada](docs/runbooks/distribuicao-karval.md). El repositorio Git es público. La VPS necesita acceso de lectura a las imágenes privadas de GHCR. La guía de DeskcommCRM que sigue es histórica.
+> **Karval CRM · Arthur Agrelli** — [Distribución privada](docs/runbooks/distribuicao-karval.md). El repositorio Git es público. La VPS necesita acceso de lectura a las imágenes privadas de `registry.arthuragrelli.com`. La guía de DeskcommCRM que sigue es histórica.
 
 <div align="center">
 
@@ -147,7 +147,7 @@ y dile *"instálame el DeskcommCRM"*. Lee el [`CLAUDE.md`](hostgator-setup-kit/C
 
 **DeskcommCRM, kits Karval anteriores o de versión desconocida:** suspende el agente y sigue la [primera migración](docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). El script antiguo puede continuar tras un error de base de datos incluso después de cambiar el código. Evita usarlo o actualizar desde la pantalla durante esta transición.
 
-Con el kit protegido instalado, confirma la autorización de despliegue, una copia recuperable, la etiqueta publicada y los tres digests. Inicia sesión en GHCR con Docker. Desde la raíz de la instalación, sustituye `vX.Y.Z` por la etiqueta aprobada:
+Con el kit protegido instalado, confirma la autorización de despliegue, una copia recuperable, la etiqueta publicada y los tres digests. Inicia sesión en `registry.arthuragrelli.com` con Docker. Desde la raíz de la instalación, sustituye `vX.Y.Z` por la etiqueta aprobada:
 
 ```bash
 bash hostgator-setup-kit/update.sh --to vX.Y.Z

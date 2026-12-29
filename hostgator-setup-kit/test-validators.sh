@@ -1396,7 +1396,7 @@ montar_vps() {
 #!/usr/bin/env bash
 if [[ $1 == manifest && $2 == inspect ]]; then
   echo "$*" >> "$DOCKER_LOG"
-  [[ ${DUBLE_GHCR:-200} == 200 && $3 != *"karval-scheduler:${VERSAO_INCOMPLETA:-nenhuma}" ]]
+  [[ ${DUBLE_REGISTRO:-200} == 200 && $3 != *"karval-scheduler:${VERSAO_INCOMPLETA:-nenhuma}" ]]
   exit $?
 fi
 case " $* " in
@@ -1832,7 +1832,7 @@ SCHEDULER_IMAGE=${IMG_SCHEDULER}:stable" >/dev/null
     fi
   done
   if [ "$(valor_no_env "$VPS_PROJ/.env" APP_PULL_POLICY)" = "always" ]; then
-    printf '  ✗ tag imutável com pull_policy=always: o CRM só sobe se o GHCR estiver de pé\n'; exit 1
+    printf '  ✗ tag imutável com pull_policy=always: o CRM só sobe se o registro privado estiver de pé\n'; exit 1
   fi
   printf '  ✓ com v1.11.0 incompleta e pin explícito conferido, o .env nasce pinado em 1.10.0 (as três imagens)\n'
 ) || fail=1
@@ -1845,8 +1845,7 @@ echo "packaging: a tag do git não basta — as imagens têm de existir"
 # cliente receberia referências impossíveis e o kit as construiria aqui EM
 # SILÊNCIO, do topo da main — app de uma release, worker de outro código.
 #
-# 403 é o caso que trava na estreia de uma imagem nova: pacote recém-criado no
-# GHCR nasce privado, e repositório público não muda isso.
+# A falta de acesso ao registro privado precisa interromper a instalação.
 TMP_PRIV="$(mktemp -d)"
 (
   montar_vps "$TMP_PRIV/vps" "crmpriv" <<'STUB'
@@ -1857,12 +1856,12 @@ case "$1" in
 esac
 exit 0
 STUB
-  export DUBLE_GHCR=403          # pacote existe mas está PRIVADO
+  export DUBLE_REGISTRO=403          # pacote existe mas está PRIVADO
   saida="$(rodar install.sh --yes)"
-  unset DUBLE_GHCR
+  unset DUBLE_REGISTRO
 
-  if ! grep -q 'docker login ghcr.io' <<<"$saida" || grep -q ' up -d' "$VPS_LOG"; then
-    printf '  ✗ acesso ao GHCR negado deve parar a instalação antes de subir serviços\n'
+  if ! grep -Fq "docker login $IMG_NS" <<<"$saida" || grep -q ' up -d' "$VPS_LOG"; then
+    printf '  ✗ acesso ao registro privado negado deve parar a instalação antes de subir serviços\n'
     exit 1
   fi
   printf '  ✓ acesso negado interrompe o instalador sem build local\n'

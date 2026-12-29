@@ -6,35 +6,31 @@ Este procedimento rege o empacotamento do código deste repositório. A base té
 
 | Serviço | Pacote | Override de produção |
 | --- | --- | --- |
-| app | `ghcr.io/marcelokarval/karval-crm` | `APP_IMAGE` |
-| worker | `ghcr.io/marcelokarval/karval-worker` | `WORKER_IMAGE` |
-| scheduler | `ghcr.io/marcelokarval/karval-scheduler` | `SCHEDULER_IMAGE` |
+| app | `registry.arthuragrelli.com/karval-crm` | `APP_IMAGE` |
+| worker | `registry.arthuragrelli.com/karval-worker` | `WORKER_IMAGE` |
+| scheduler | `registry.arthuragrelli.com/karval-scheduler` | `SCHEDULER_IMAGE` |
 
-Antes da primeira release, o administrador deve confirmar a instalação do GitHub App de release (`RELEASE_APP_ID`, `RELEASE_APP_PRIVATE_KEY`) e provisionar os três pacotes **privados** vinculados a `marcelokarval/crm-arthuragrelli`, com acesso de escrita para Actions desse repositório. O primeiro provisionamento, se necessário, exige autorização específica. O workflow recusa pacote ausente, inacessível, público ou ligado a outro repositório. A privacidade do repositório por si só não comprova a dos pacotes. Não cole tokens em scripts, logs ou arquivos do kit.
+## Preparar o registro privado
 
-## Primeiro provisionamento do GHCR
-
-1. Com a conta `marcelokarval` e `read:packages`, confirme `gh api user --jq .login` e liste o inventário completo com `gh api --paginate 'user/packages?package_type=container&per_page=100' --jq '.[] | [.name, .visibility, .repository.full_name] | @tsv'`. Se a consulta falhar, houver dúvida sobre acesso ou algum dos três pacotes existentes não for privado e vinculado ao CRM, pare. O token do workflow sozinho pode não enxergar pacotes desvinculados.
-2. O [GHCR cria pacotes privados por padrão e vincula o pacote ao repositório que o publica via Actions](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#pushing-container-images). Confirme que isso continua válido. Suspenda outros envios ao namespace durante a operação. Não há reserva atômica dos nomes no registro.
-3. Com autorização específica, o titular executa **Inicializar pacotes privados Karval** na `main`. Em `ausentes` informe apenas os nomes ausentes, na ordem da tabela, separados por vírgulas, sem espaços. Exemplo para a conta vazia: `karval-crm,karval-worker,karval-scheduler`. O job compara a seleção com o GHCR e usa apenas `bootstrap-<execução>-<tentativa>` com um arquivo de texto, sem checkout. Nenhuma dessas imagens serve para instalar o CRM.
-4. Confira novamente o inventário e, para cada nome, `gh api --paginate "users/marcelokarval/packages/container/$nome/versions?per_page=100" --jq '.[].metadata.container.tags'`. Confira também **Package settings**: visibilidade privada, usuários com acesso e Actions do CRM com escrita. A herança de permissões precisa ser conferida separadamente da visibilidade, especialmente com o repositório público. Interrompa a entrega em caso de dúvida. Se a execução falhar, reconcilie primeiro cada envio; em nova execução autorizada selecione só o que ainda faltar. Se os três já existirem, pule a inicialização.
-
-O primeiro job (`inventario`) usa apenas `packages: read` para consultar cada nome indicado. Exige HTTP 404 com a mensagem `Package not found.`; qualquer outra resposta bloqueia a criação. O job com escrita reconfere o trio e repete a consulta de cada nome imediatamente antes do envio. Confira o resultado dos dois jobs: **Re-run** reutiliza o inventário anterior e é bloqueado, mesmo que o GitHub mostre a execução como concluída com jobs pulados. Após falha, faça nova consulta com a conta do titular e use **Run workflow** com a lista atualizada e autorização vigente.
+1. Antes da primeira release, confirme o GitHub App de release (`RELEASE_APP_ID`, `RELEASE_APP_PRIVATE_KEY`) e a política de acesso a `registry.arthuragrelli.com`. Exija TLS válido, API Docker Distribution v2, autenticação Basic, leitura anônima recusada em toda a rota (inclusive blobs) e uma identidade de publicação exclusiva do CRM, limitada ao trio. Cada VPS precisa de credencial própria de leitura. Se o proxy só oferecer uma senha compartilhada de escrita, interrompa a publicação até Infra separar os acessos. Preserve as credenciais de outros produtos.
+2. No GitHub, restrinja o ambiente `registro-crm` à branch `main` e exija revisão humana antes de disponibilizar os secrets `CRM_REGISTRY_USER` e `CRM_REGISTRY_PASSWORD`. Confira o titular, a origem e o SHA antes de aprovar. Nunca cole credenciais em scripts, logs, documentos ou no `.env` da aplicação.
+3. O GitHub hospeda os artefatos de um repositório público. Para transferir as imagens entre runners, use um par exclusivo para a distribuição: certificado X.509 público RSA (3072 bits ou mais) na variável do repositório `CRM_ARTIFACT_CERT_PEM` e a chave privada PEM correspondente, sem senha, apenas no secret `CRM_ARTIFACT_KEY_PEM` do ambiente protegido. Valide o par e a origem do certificado antes do despacho. Os builds só recebem o certificado público. O workflow usa OpenSSL CMS com AES-256-GCM e RSA-OAEP. Em PR e push não há transferência de imagens entre jobs.
+4. Confirme que a conta responsável pelo registro reservou os três nomes e suspenda outros escritores durante a operação. O CI exige HTTP 401 anônimo e resposta autenticada da API. Só permite enviar uma versão depois de receber HTTP 404 autenticado com `NAME_UNKNOWN` ou `MANIFEST_UNKNOWN` para cada um dos três manifestos. A verificação e o envio são operações separadas. Mantenha as tags numéricas imutáveis no registro e permita mover apenas `stable`. Não há provisionamento de pacotes no GitHub.
 
 ## Da revisão à publicação
 
 1. O PR e cada push na `main` executam CI, três builds e boot da imagem do app. O job que publica fica desativado. Push na `main` e criação de tag não publicam imagens.
 2. Após aceite, execute `release` em `main`, opção `abrir-pr`. Confira os fragmentos, as notas e a versão calculada. Após aprovação, integre o PR de release com merge commit, preservando o autor da segunda ponta.
 3. Com o merge ainda no topo da `main` e CI verde, execute `release` novamente, opção `cortar-tag`. Confira a tag `vX.Y.Z` e a release. Se só a tag tiver sido criada, repita `cortar-tag` para o mesmo SHA. O fluxo confere o commit e retoma a criação da release sem mover a tag. A tag pode existir antes das imagens. Mantenha a `main` estável até a conferência final.
-4. Com aprovação de publicação para esse SHA, execute **Imagens Karval (GHCR privado)** na `main`, informe `vX.Y.Z` e marque a confirmação. O workflow confere tag, release e SHA; constrói o trio, testa o boot e publica `X.Y.Z` uma única vez. Só depois promove `stable` e confere os digests. Não há `latest`.
-5. O GHCR atualiza cada pacote separadamente. Se algum envio ou promoção falhar, interrompa o rollout. Compare os três digests, mantenha os consumidores na versão anterior e reconcilie os pacotes sob autorização. A execução recusa sobrescrever uma versão existente.
+4. Com aprovação de publicação e promoção para esse SHA, o titular deve executar **Imagens Karval (registro privado Agrelli)** na `main`, informar `vX.Y.Z` e marcar a confirmação. Use um novo despacho autorizado; repetições via **Re-run** são bloqueadas. O workflow confere tag, release e SHA; constrói o trio, testa o boot e publica `X.Y.Z` uma única vez. Compara os três digests remotos com os de envio antes de promover `stable` por digest e conferir cada alias. Não há `latest`.
+5. O registro atualiza cada pacote separadamente. Se algum envio ou promoção falhar, interrompa o rollout. Compare os três digests, mantenha os consumidores na versão anterior e reconcilie os pacotes sob autorização. A execução recusa sobrescrever uma versão existente.
 
 ## Primeira migração para Karval
 
 Para DeskcommCRM, **Karval anterior à proteção de schema** ou versão incerta, **não execute o atualizador instalado nem peça a atualização pela tela**. O processo antigo continua rodando após o checkout. Ele pode gravar referências do upstream ou prosseguir após falha no banco. Confirme a procedência do kit instalado pelo SHA de uma release aprovada com a proteção de schema (código 4). Na dúvida, siga esta migração.
 
 1. Obtenha autorização de migração e uma janela de manutenção. Suspenda o agendamento de atualizações no host durante toda a janela, inclusive se o kit recriar a entrada de cron. Confirme que não existe operação em andamento. Registre o SHA anterior, a origem Git, os perfis, o proxy, o nome do projeto Compose, os volumes e os digests. Guarde uma cópia protegida do `.env` e um backup restaurável do banco e das sessões ativas.
-2. Na **raiz da instalação existente**, preserve o diretório e o projeto Compose. Verifique se os arquivos rastreados estão sem alterações, inclusive no índice. Preserve os arquivos operacionais locais, como `.update.lock` e `.deskcomm-site-url-avisado`. Em caso de colisão no checkout, interrompa a migração sem forçar a troca nem apagar arquivos. Confirme que `origin` aponta para `https://github.com/marcelokarval/crm-arthuragrelli.git`. Se precisar trocar a origem, preserve a anterior e faça a troca no escopo da migração aprovada. Interrompa se houver tags conflitantes ou histórico divergente. Confirme o acesso ao GHCR, os três digests da versão e a compatibilidade do schema. Revise `COMPOSE_PROFILES` e o DSN antes da troca.
+2. Na **raiz da instalação existente**, preserve o diretório e o projeto Compose. Verifique se os arquivos rastreados estão sem alterações, inclusive no índice. Preserve os arquivos operacionais locais, como `.update.lock` e `.deskcomm-site-url-avisado`. Em caso de colisão no checkout, interrompa a migração sem forçar a troca nem apagar arquivos. Confirme que `origin` aponta para `https://github.com/marcelokarval/crm-arthuragrelli.git`. Se precisar trocar a origem, preserve a anterior e faça a troca no escopo da migração aprovada. Interrompa se houver tags conflitantes ou histórico divergente. Confirme o acesso ao registro privado, os três digests da versão e a compatibilidade do schema. Revise `COMPOSE_PROFILES` e o DSN antes da troca.
 3. Use a tag e o SHA completo aprovados na release Karval. O bloco abaixo seleciona o próprio kit Karval antes de executar qualquer script que altere o banco. Substitua os dois valores e execute em Bash na raiz verificada:
 
 ```bash
@@ -49,7 +45,7 @@ Para DeskcommCRM, **Karval anterior à proteção de schema** ou versão incerta
   test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$sha"
   git merge-base --is-ancestor HEAD "$sha"
   git checkout --detach --no-overwrite-ignore "$sha"
-  grep -Fxq 'IMG_NS="ghcr.io/marcelokarval"' hostgator-setup-kit/_common.sh
+  grep -Fxq 'IMG_NS="registry.arthuragrelli.com"' hostgator-setup-kit/_common.sh
   grep -Fxq 'SCHEMA_FAILED_RC=4' hostgator-setup-kit/_common.sh
   bash hostgator-setup-kit/update.sh --to "$tag"
 )
@@ -59,7 +55,7 @@ Para DeskcommCRM, **Karval anterior à proteção de schema** ou versão incerta
 
 ## Operação e reversão
 
-Deploy exige autorização separada. O repositório Git é público. Autentique o Docker em `ghcr.io` com leitura dos pacotes privados. Confira a origem do clone e os overrides existentes antes de qualquer atualização: valores explícitos prevalecem sobre os defaults `:stable`. Fixe `X.Y.Z` nos três serviços com política `missing` e valide `docker compose -f docker-compose.prod.yml config --images`. Preserve o projeto Compose, volumes e configuração do proxy. Com Traefik, inclua também `-f docker-compose.traefik.yml` em todas as operações. O override `docker-compose.build.yml` é exclusivo para builds locais `:local`.
+Deploy exige autorização separada. O repositório Git é público. Autentique o Docker em `registry.arthuragrelli.com` com leitura dos pacotes privados. Confira a origem do clone e os overrides existentes antes de qualquer atualização: valores explícitos prevalecem sobre os defaults `:stable`. Fixe `X.Y.Z` nos três serviços com política `missing` e valide `docker compose -f docker-compose.prod.yml config --images`. Preserve o projeto Compose, volumes e configuração do proxy. Com Traefik, inclua também `-f docker-compose.traefik.yml` em todas as operações. O override `docker-compose.build.yml` é exclusivo para builds locais `:local`.
 
 Guarde o SHA, os digests anteriores e um backup restaurável antes de alterar a instalação. Confira versão, saúde dos três serviços e domínio após implantação. Em falha, suspenda a atualização e recoloque o conjunto anterior somente se o schema continuar compatível; se necessário, restaure o backup em procedimento autorizado. Nunca remova os volumes para reverter uma versão.
 
