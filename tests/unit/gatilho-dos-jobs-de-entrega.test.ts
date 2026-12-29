@@ -65,6 +65,10 @@ const DIR = join(process.cwd(), ".github/workflows");
  */
 const GATILHO_ESPERADO: Record<string, { condicao: string | null; efeito: string }> = {
   // --- a cadeia que leva o conserto até a VPS ---------------------------------
+  "provisionar-ghcr.yml::inicializar": {
+    condicao: "github.event_name == 'workflow_dispatch' && github.repository == 'marcelokarval/crm-arthuragrelli' && github.ref == 'refs/heads/main' && github.actor_id == '46399382' && github.triggering_actor == 'marcelokarval'",
+    efeito: "Somente o proprietário inicializa os pacotes ausentes a partir da main.",
+  },
   "release.yml::abrir-pr-de-release": {
     condicao: "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.acao == 'abrir-pr'",
     efeito: "Prepara o PR de versão sob demanda.",
