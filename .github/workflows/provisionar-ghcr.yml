@@ -11,8 +11,35 @@ on:
 permissions: {}
 
 jobs:
+  inventario:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'marcelokarval/crm-arthuragrelli' && github.ref == 'refs/heads/main' && github.actor_id == '46399382' && github.triggering_actor == 'marcelokarval' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      packages: read
+    steps:
+      - name: Confirmar as ausências com o token de leitura do Actions
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUSENTES: ${{ inputs.ausentes }}
+        run: |
+          set -euo pipefail
+          resposta=$(mktemp "$RUNNER_TEMP/consulta.XXXXXXXX")
+          trap 'rm -f -- "$resposta"' EXIT
+          for nome in karval-crm karval-worker karval-scheduler; do
+            [[ ,$AUSENTES, == *,"$nome",* ]] || continue
+            status=$(curl -sS -o "$resposta" -w '%{http_code}' \
+              -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
+              "https://api.github.com/users/$GITHUB_REPOSITORY_OWNER/packages/container/$nome")
+            echo "$nome: GET HTTP $status"
+            [[ $status == 404 ]]
+            jq -se 'length == 1 and .[0].message == "Package not found."' "$resposta" >/dev/null
+          done
+
   inicializar:
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'marcelokarval/crm-arthuragrelli' && github.ref == 'refs/heads/main' && github.actor_id == '46399382' && github.triggering_actor == 'marcelokarval'
+    needs: inventario
+    if: github.run_attempt == '1' && needs.inventario.result == 'success'
     concurrency: karval-ghcr
     runs-on: ubuntu-latest
     timeout-minutes: 10

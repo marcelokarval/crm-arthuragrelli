@@ -11,7 +11,9 @@ const trio = "karval-crm,karval-worker,karval-scheduler";
 // Exercita o Bash do próprio job com respostas locais. Nenhuma credencial ou rede.
 function run(scenario: string, missing = trio) {
   const workflow = readFileSync(file, "utf8");
-  const script = workflow.split("        run: |\n")[1]!.replace(/^          /gm, "");
+  const jobs = workflow.split("        run: |\n").slice(1).map(step =>
+    step.split("\n  inicializar:")[0]!.replace(/^          /gm, ""));
+  expect(jobs).toHaveLength(2);
   const temp = mkdtempSync(join(tmpdir(), "ghcr-test-"));
   try {
     const result = spawnSync("bash", ["-c", `
@@ -20,7 +22,7 @@ function run(scenario: string, missing = trio) {
         case "$1" in
           login) cat >/dev/null ;;
           build) cat ;;
-          tag) return 0 ;;
+          tag) touch "$RUNNER_TEMP/tagged" ;;
           push) echo "$2"; touch "$RUNNER_TEMP/$(basename "\${2%:*}")" ;;
           *) return 1 ;;
         esac
@@ -31,7 +33,8 @@ function run(scenario: string, missing = trio) {
         while [[ $# -gt 0 && $1 != -o ]]; do shift; done
         [[ $# -ge 2 ]] || return 1
         output=$2
-        if [[ -f $RUNNER_TEMP/$name || $name == karval-scheduler && $CASE != new ]]; then
+        if [[ $CASE == race && -e $RUNNER_TEMP/tagged ]]; then touch "$RUNNER_TEMP/$name"; fi
+        if [[ -f $RUNNER_TEMP/$name || $name == karval-scheduler && $CASE != new && $CASE != race ]]; then
           local visibility=private repo=$GITHUB_REPOSITORY
           case "$CASE" in
             denied) echo 403; return ;;
@@ -47,7 +50,9 @@ function run(scenario: string, missing = trio) {
           echo 404
         fi
       }
-      ${script}
+      set -e
+      ( ${jobs[0]}\n )
+      ( ${jobs[1]}\n )
     `], {
       encoding: "utf8", timeout: 5000,
       env: {
@@ -58,7 +63,12 @@ function run(scenario: string, missing = trio) {
       },
     });
     expect(result.error).toBeUndefined();
-    return { status: result.status, pushes: result.stdout.split("\n").filter(s => s.startsWith("ghcr.io/")) };
+    const lines = result.stdout.split("\n");
+    return {
+      status: result.status,
+      consultas: lines.filter(s => s.endsWith(": GET HTTP 404")).map(s => s.split(":")[0]),
+      pushes: lines.filter(s => s.startsWith("ghcr.io/")),
+    };
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }
@@ -72,8 +82,17 @@ it("o provisionamento é manual, sem checkout, com exclusão mútua e sem códig
   expect(workflow).not.toMatch(/uses:|git clone|:stable|:latest|secrets\./);
 });
 
+it("consulta o registro com leitura antes de liberar a escrita e impede reexecução", () => {
+  const [leitura, escrita] = readFileSync(file, "utf8").split("\n  inicializar:");
+  expect(leitura).toContain("packages: read");
+  expect(leitura).not.toContain("packages: write");
+  expect(leitura).toContain("Package not found.");
+  expect(escrita).toContain("needs: inventario");
+  expect(escrita).toContain("github.run_attempt == '1'");
+});
+
 it("inicializa o trio uma vez, apenas com tags de provisionamento", () => {
-  expect(run("new")).toEqual({ status: 0, pushes: trio.split(",").map(name =>
+  expect(run("new")).toEqual({ status: 0, consultas: trio.split(","), pushes: trio.split(",").map(name =>
     ["ghcr.io", "marcelokarval", `${name}:bootstrap-25-1`].join("/")) });
 });
 
@@ -86,12 +105,19 @@ it.each(["denied", "foreign", "public", "ambiguous", "changed"])("interrompe ant
 it("pula pacote privado já vinculado quando a seleção foi reconfirmada", () => {
   const result = run("existing", "karval-crm,karval-worker");
   expect(result.status).toBe(0);
+  expect(result.consultas).toEqual(["karval-crm", "karval-worker"]);
   expect(result.pushes).toHaveLength(2);
   expect(result.pushes.join()).not.toContain("scheduler");
 });
 
 it("recusa a execução se a main já avançou", () => {
   const result = run("stale", "karval-crm,karval-worker");
+  expect(result.status).not.toBe(0);
+  expect(result.pushes).toEqual([]);
+});
+
+it("não envia se o nome for ocupado entre a conferência do trio e o push", () => {
+  const result = run("race");
   expect(result.status).not.toBe(0);
   expect(result.pushes).toEqual([]);
 });
