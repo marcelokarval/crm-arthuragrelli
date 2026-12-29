@@ -214,7 +214,8 @@ test.describe("nó de espera — o modo Adaptativo tem de decidir de verdade", (
     await page.locator(".react-flow__pane").click({ position: { x: 20, y: 20 } });
     await expect(painel).toHaveCount(0, { timeout: PRAZO_SOB_CARGA });
     const acao = page.getByTestId(`node-card-${actionId}`);
-    await expect(acao).toBeInViewport({ ratio: 1, timeout: PRAZO_SOB_CARGA });
+    // Com zoom fracionário, o Chromium mediu 0,99999976 no cartão inteiro.
+    await expect(acao).toBeInViewport({ ratio: 0.999999, timeout: PRAZO_SOB_CARGA });
     await acao.click();
     const instrucao = painel.getByLabel("Instrução para a IA");
     await expect(instrucao).toBeVisible({ timeout: PRAZO_SOB_CARGA });
