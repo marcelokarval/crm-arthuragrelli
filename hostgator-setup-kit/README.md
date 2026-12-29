@@ -139,6 +139,8 @@ declare `REVERSE_PROXY=traefik` no `.env` — aí a escolha é sua e ele segue s
 
 ## Scripts do kit
 
+Antes de atualizar uma instalação DeskcommCRM, Karval anterior à proteção de schema ou de versão incerta, suspenda o agente e siga a [primeira migração](../docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). O script instalado pode prosseguir após erro no banco.
+
 | Script | Função |
 |---|---|
 | `install.sh` | Instala tudo (idempotente) |

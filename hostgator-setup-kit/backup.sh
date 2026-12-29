@@ -36,8 +36,12 @@ if grep -Fxq waha <<< "$servicos"; then
   [[ -n "$cid" && "$cid" != *$'\n'* ]] || die "Contêiner WAHA ausente ou ambíguo."
   vol="$(docker inspect --format '{{range .Mounts}}{{if and (eq .Destination "/app/.sessions") (eq .Type "volume")}}{{.Name}}{{end}}{{end}}' "$cid")"
   [ -n "$vol" ] && docker volume inspect "$vol" >/dev/null || die "Volume de sessões WAHA indisponível."
-  docker run --rm -v "$vol:/data:ro" -v "$BACKUP_DIR:/out" alpine:3.20 \
-    tar czf "/out/waha-$ts.tgz" -C /data .
+  parcial=$(mktemp "$BACKUP_DIR/.waha-$ts-XXXXXX")
+  trap 'rm -f -- "$parcial"' EXIT
+  docker run --rm -v "$vol:/data:ro" alpine:3.20 tar czf - -C /data . > "$parcial"
+  ln -- "$parcial" "$BACKUP_DIR/waha-$ts.tgz" || die 'Não consegui publicar o snapshot WAHA sem sobrescrever arquivos.'
+  rm -f -- "$parcial"
+  trap - EXIT
   c_grn "✓ sessões WhatsApp salvas"
 fi
 

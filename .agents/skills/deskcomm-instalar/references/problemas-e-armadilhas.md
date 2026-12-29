@@ -119,17 +119,12 @@ exemplo. Para desligar: `SENTRY_DSN=off` no `.env` e `docker compose -f docker-c
 Instalações anteriores à próxima versão mostram um banner que afirma "por padrão os erros são
 enviados" — o padrão da pergunta é **não** enviar; o banner foi corrigido para dizer a escolha feita.
 
-**`--yes` instalou no canal `stable` em vez de uma versão.** O `.env` copiado do exemplo trouxe
-`APP_IMAGE=...:stable`. Confira `grep -E '^(APP|WORKER|SCHEDULER)_IMAGE=' .env`; para fixar uma
-versão, `bash hostgator-setup-kit/update.sh --to v1.17.0 --force` (a tag publicada mais recente
-aparece em github.com/melgarafael/DeskcommCRM/releases).
+**Kit antigo ou sem versão confirmada.** Suspenda o agente e siga a
+[primeira migração](../../../../docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval), inclusive para Karval anterior à proteção de schema. Não rode o script antigo.
 
-**`update.sh` recusou com código 3.** Ele não conseguiu confirmar o que é mais novo (clone raso
-sem internet para o GitHub, ou a versão pedida é anterior à instalada). **Nada foi tocado.** Tente
-de novo com internet; voltar no tempo é só com `--force`, de propósito.
+**Referências em `stable`.** Com o kit protegido, confirme a versão Karval publicada e os três digests antes de fixar a tag autorizada com `bash hostgator-setup-kit/update.sh --to vX.Y.Z`.
 
-**Instalação antiga sem o botão "Atualizar agora".** Rode `bash hostgator-setup-kit/update.sh`
-**duas vezes**: a primeira ainda é o script antigo, a segunda instala o cron do agente.
+**Recusa com código 3.** Confira o histórico Git, a disponibilidade das imagens e o backup. A reversão exige uma tag anterior confirmada e um banco compatível.
 
 **Windows: o schema falha no self-check (`md5`) logo no começo.** Clone feito com `core.autocrlf`
 convertendo fim de linha. O repo já fixa `LF` para `.sql`; num clone antigo, `git config core.autocrlf false`

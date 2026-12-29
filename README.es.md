@@ -145,49 +145,15 @@ y dile *"instálame el DeskcommCRM"*. Lee el [`CLAUDE.md`](hostgator-setup-kit/C
 
 ## 🔄 Actualizar
 
-¿Salió versión nueva? Hay dos caminos, y el primero **no exige terminal**.
+**DeskcommCRM, kits Karval anteriores o de versión desconocida:** suspende el agente y sigue la [primera migración](docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). El script antiguo puede continuar tras un error de base de datos incluso después de cambiar el código. Evita usarlo o actualizar desde la pantalla durante esta transición.
 
-### Desde la pantalla (recomendado)
-
-Cuando existe versión nueva, el pie del menú lateral enciende **"Nova versão"** — solo para el
-dueño del servidor, porque avisarle a quien no puede actualizar es ruido. Haz clic y llegas a
-**Configuración → Actualización**, que muestra qué cambia, **hace backup de la base sola** y
-acompaña cada fase (backup → código → base → en línea) hasta terminar. Nada de SSH.
-
-Si la versión nueva levanta rota, el agente **vuelve a la imagen anterior solo** y graba esa
-vuelta en el `.env` — sin eso, el siguiente reinicio traería la app rota de nuevo, en silencio.
-
-> Por debajo: la app solo registra el pedido; quien ejecuta es el agente que `install.sh` dejó
-> en tu VPS, en un cron que revisa **cada 5 minutos** — así que la actualización empieza dentro
-> de los 5 minutos del clic. Si ese agente está caído, la pantalla avisa **"Atualização
-> automática indisponível"** y muestra el comando de abajo — nunca finge que funcionó.
-
-### Desde la terminal
+Con el kit protegido instalado, confirma la autorización de despliegue, una copia recuperable, la etiqueta publicada y los tres digests. Inicia sesión en GHCR con Docker. Desde la raíz de la instalación, sustituye `vX.Y.Z` por la etiqueta aprobada:
 
 ```bash
-cd /ruta/al/DeskcommCRM
-bash hostgator-setup-kit/update.sh
+bash hostgator-setup-kit/update.sh --to vX.Y.Z
 ```
 
-El comando hace, en este orden: (1) verifica si de verdad hay versión nueva — si no, sale de
-inmediato; (2) **hace backup de la base antes de tocar nada**; (3) baja el código nuevo;
-(4) actualiza la base re-aplicando `baseline.sql`, que es idempotente y **auto-curativo**
-(repara datos que versiones viejas dejaron inconsistentes); (5) baja la imagen nueva de la app;
-(6) verifica la salud al final.
-
-**El objetivo es la última versión publicada** (`v1.2.3`), no la punta de `main` — actualizar
-siempre lleva a una versión etiquetada y descrita en [`CHANGELOG.md`](CHANGELOG.md), nunca a un
-commit sin probar. **Se niega** a volver a una versión anterior a la instalada (eso apagaría
-cosas que ya tienes); para eso existe `--force`, a propósito.
-
-**Si falla el esquema (código 4):** suspende el agente y revisa la base de datos y la copia de
-seguridad. Parte del SQL puede haberse aplicado. Para recuperar los datos, utiliza una base
-vacía y aislada y sigue el [procedimiento de restauración](docs/runbooks/distribuicao-karval.md#restaurar-o-banco).
-**¿Solo quieres diagnosticar?** `bash hostgator-setup-kit/healthcheck.sh`.
-
-> ⚠️ **En una instalación vieja que todavía no tiene el agente de la pantalla**, ejecuta
-> `update.sh` **dos veces**: la primera es todavía el script viejo (que baja el nuevo); la
-> segunda instala el agente y enciende el botón.
+Verifica las tres imágenes en ejecución, la salud de la aplicación y el acceso por el dominio. Si falla el esquema (código 4), suspende las actualizaciones. Parte del SQL puede haberse aplicado. Comprueba la compatibilidad antes de revertir imágenes. Para [restaurar la base](docs/runbooks/distribuicao-karval.md#restaurar-o-banco), indica la ruta exacta de la copia de confianza y usa una base vacía y aislada.
 
 ### Otros comandos del kit
 

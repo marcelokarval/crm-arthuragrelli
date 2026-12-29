@@ -44,7 +44,7 @@ export async function GET(_req: NextRequest): Promise<Response> {
   const current = version?.current_version ?? "";
 
   // `from_version`/`to_version`/`log_tail` NÃO são enfeite: numa falha, a
-  // versão do `system_version` é o `git describe` do HOST, e o checkout já
+  // versão do `system_version` em agentes antigos vem do Git, e o checkout já
   // aconteceu — ela nomeia a versão que QUEBROU, não a que está no ar. Quem
   // sabe disso é o run (de onde saiu, para onde tentou ir). E o log é o único
   // diagnóstico que o dono tem sem abrir um terminal, que é justamente o que
@@ -69,7 +69,7 @@ export async function GET(_req: NextRequest): Promise<Response> {
   const lastSeen = version?.agent_last_seen_at ? Date.parse(version.agent_last_seen_at) : NaN;
 
   // A versão que a tela mostra é a do APP QUE ESTÁ RODANDO. Depois de um
-  // rollback, o host reporta a versão nova (o `git checkout` deu certo; quem
+  // rollback, um agente antigo reporta a versão nova (o `git checkout` deu certo; quem
   // não subiu foi o container), então `current_version` nomearia justamente a
   // versão que quebrou. Quem sabe qual imagem voltou ao ar é o run.
   //

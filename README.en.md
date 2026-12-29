@@ -144,53 +144,15 @@ Drop the `hostgator-setup-kit/` folder into **Claude Code** running inside the V
 
 ## 🔄 Updating
 
-New version out? There are two paths, and the first one needs no terminal.
+**DeskcommCRM, earlier Karval kits, or unknown versions:** suspend the update agent and follow the [first migration procedure](docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). The old updater can continue past a database error even after switching to the new code. Do not use it or the update button for this transition.
 
-### From the screen (recommended)
-
-When a new version exists, the sidebar footer lights up **"Nova versão"** — only for the server
-owner, because alerting someone who can't update is noise. Click it and you land on
-**Settings → Update**, which shows what changed, **takes a database backup by itself** and
-follows every phase (backup → code → database → live) to the end. No SSH.
-
-If the new version comes up broken, the agent **rolls back to the previous image on its own**
-and records that rollback in `.env` — without it, the next restart would silently bring the
-broken app back.
-
-> Under the hood: the app only records the request; the executor is the agent `install.sh` left
-> on your VPS, on a cron that checks **every 5 minutes** — so the update starts within 5 minutes
-> of the click. If that agent is down, the screen says **"Atualização automática indisponível"**
-> and shows the command below — it never pretends it worked.
-
-### From the terminal
+With the protected kit installed, confirm deployment approval, a restorable backup, the release tag and all three image digests. Sign Docker in to GHCR. From the installation root, replace `vX.Y.Z` with the approved tag:
 
 ```bash
-cd /path/to/DeskcommCRM
-bash hostgator-setup-kit/update.sh
+bash hostgator-setup-kit/update.sh --to vX.Y.Z
 ```
 
-In order, the command: (1) checks whether there really is a new version — if not, it exits
-immediately; (2) **backs up the database before touching anything**; (3) pulls the new code;
-(4) updates the database by re-applying `baseline.sql`, which is idempotent and **self-healing**
-(it repairs data left inconsistent by older versions); (5) pulls the new app image; (6) checks
-health at the end.
-
-**The target is the latest published release** (`v1.2.3`), not the tip of `main` — updating
-always lands on a tagged version described in [`CHANGELOG.md`](CHANGELOG.md), never on an
-untested commit. It **refuses** to go back to a version older than the installed one (that would
-turn off things you already have); `--force` exists for that, deliberately.
-
-**Normal things you will see:** a pile of `already exists` / `multiple primary keys` during the
-database step — **expected and harmless**, those are things that already existed. The script
-filters that noise and prints `✓ banco atualizado`. If you see `⚠ avisos que não são os
-esperados`, that one is worth keeping.
-
-**Something went wrong?** `bash hostgator-setup-kit/restore.sh` returns to the backup.
-**Just want a diagnosis?** `bash hostgator-setup-kit/healthcheck.sh`.
-
-> ⚠️ **On an older install that doesn't have the screen agent yet**, run `update.sh` **twice**:
-> the first run is still the old script (which downloads the new one); the second installs the
-> agent and turns the button on.
+Verify all three running images, application health and domain access. On schema failure (exit 4), suspend updates. Earlier SQL statements may have taken effect. Check database compatibility before reverting images. For [database recovery](docs/runbooks/distribuicao-karval.md#restaurar-o-banco), provide the exact trusted dump path and use an empty, isolated database.
 
 ### Other kit commands
 
@@ -199,7 +161,7 @@ esperados`, that one is worth keeping.
 | `install.sh` | Installs everything (idempotent — safe to re-run) |
 | `update.sh` | Updates to a new version, with automatic backup |
 | `backup.sh` | Backs up the database + WhatsApp sessions |
-| `restore.sh` | Restores a backup |
+| `restore.sh <file>` | Restores a trusted dump into an empty, isolated database |
 | `reset-password.sh` | Resets a user's password |
 | `reset-mfa.sh` | Removes MFA for someone who lost their phone |
 | `healthcheck.sh` | Diagnoses every service at once |

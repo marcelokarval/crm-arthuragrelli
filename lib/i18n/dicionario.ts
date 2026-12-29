@@ -4442,8 +4442,12 @@ export const DICIONARIO: Traducoes = {
     es: "Para confirmarlo por el servidor, quien tenga acceso puede ejecutar:",
   },
   "Atualização automática indisponível": { es: "Actualización automática no disponible" },
-  "Não estou conseguindo falar com o servidor onde o sistema está instalado, então não posso atualizar sozinho. Quem tem acesso ao servidor pode entrar na pasta onde o sistema foi instalado e rodar este comando — se for a primeira vez, rode duas vezes: a primeira baixa o programa novo e a segunda liga o botão desta tela.": {
-    es: "No estoy pudiendo hablar con el servidor donde el sistema está instalado, así que no puedo actualizar solo. Quien tenga acceso al servidor puede entrar en la carpeta donde el sistema fue instalado y ejecutar este comando — si es la primera vez, ejecútalo dos veces: la primera baja el programa nuevo y la segunda activa el botón de esta pantalla.",
+  "Confirme o kit instalado antes de atualizar. Se for antigo ou desconhecido, suspenda o agente e siga o procedimento de migração.": {
+    es: "Confirma el kit instalado antes de actualizar. Si es antiguo o desconocido, suspende el agente y sigue el procedimiento de migración.",
+  },
+  "Como migrar o kit": { es: "Cómo migrar el kit" },
+  "A versão anterior não tem uma tag confirmada. Consulte o registro da implantação e confirme os três digests antes de reverter.": {
+    es: "La versión anterior no tiene una etiqueta confirmada. Consulta el registro del despliegue y confirma los tres digests antes de revertir.",
   },
   "Versão instalada:": { es: "Versión instalada:" },
   "Não consegui checar se há versão nova": { es: "No pude comprobar si hay una versión nueva" },

@@ -142,9 +142,9 @@ Jogue a pasta `hostgator-setup-kit/` no chat do **Claude Code** rodando dentro d
 
 ## 🔄 Atualizar
 
-**VPS com o kit antigo ou imagens DeskcommCRM:** siga a [primeira migração para Karval](docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). Mantenha o agente de atualização suspenso durante a migração. O script antigo grava as referências do upstream mesmo depois de trocar de versão.
+**DeskcommCRM, Karval anterior à proteção de schema ou kit de versão incerta:** suspenda o agente e siga a [primeira migração para Karval](docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). Evite o botão e o script instalado: um kit Karval antigo pode prosseguir após falha no banco mesmo depois de baixar o código novo.
 
-**Instalação já migrada:** após autorização de deploy, confirme o backup, a tag publicada e os três digests no [procedimento Karval](docs/runbooks/distribuicao-karval.md). Na raiz da instalação, com o Docker autenticado no GHCR, substitua `vX.Y.Z` pela tag aprovada:
+**Kit protegido já verificado:** após autorização de deploy, confirme o backup, a tag publicada e os três digests no [procedimento Karval](docs/runbooks/distribuicao-karval.md). Na raiz da instalação, com o Docker autenticado no GHCR, substitua `vX.Y.Z` pela tag aprovada:
 
 ```bash
 bash hostgator-setup-kit/update.sh --to vX.Y.Z

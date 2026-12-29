@@ -51,6 +51,21 @@ const FRASES_VENCIDAS = [
 ];
 
 describe("roteiro do kit × guia de instalação", () => {
+  it.each(["README.md", "README.en.md", "README.es.md", "hostgator-setup-kit/README.md"])(
+    "%s encaminha kits anteriores ao procedimento de migração e restauração",
+    (arquivo) => {
+      const guia = ler(arquivo);
+      expect(guia).toContain("distribuicao-karval.md#primeira-migração-para-karval");
+      expect(guia).toContain("distribuicao-karval.md#restaurar-o-banco");
+      expect(guia).not.toContain("bash hostgator-setup-kit/restore.sh`");
+    },
+  );
+  it("confere a proteção do schema antes de chamar o kit da tag aprovada", () => {
+    const migracao = ler("docs/runbooks/distribuicao-karval.md")
+      .split("## Primeira migração para Karval")[1]?.split("## Operação")[0];
+    expect(migracao).toMatch(/git checkout[\s\S]*SCHEMA_FAILED_RC=4[\s\S]*bash hostgator-setup-kit\/update.sh/);
+  });
+
   it.each(["supabase", "scripts-do-kit"])("%s orienta restauração isolada nos dois guias", (nome) => {
     const guia = (dir: string) => ler(`${dir}/skills/deskcomm-instalar/references/${nome}.md`);
     expect(guia(".agents")).toBe(guia(".claude"));

@@ -22,7 +22,7 @@ Antes da primeira release, o administrador deve confirmar a instalação do GitH
 
 ## Primeira migração para Karval
 
-Se a VPS usa o kit DeskcommCRM, **não execute o atualizador instalado nem peça a atualização pela tela**. O kit antigo carrega os nomes de imagem antes do checkout e pode gravá-los depois de aplicar o schema Karval.
+Para DeskcommCRM, **Karval anterior à proteção de schema** ou versão incerta, **não execute o atualizador instalado nem peça a atualização pela tela**. O processo antigo continua rodando após o checkout. Ele pode gravar referências do upstream ou prosseguir após falha no banco. Confirme a procedência do kit instalado pelo SHA de uma release aprovada com a proteção de schema (código 4). Na dúvida, siga esta migração.
 
 1. Obtenha autorização de migração e uma janela de manutenção. Suspenda o agendamento de atualizações no host durante toda a janela, inclusive se o kit recriar a entrada de cron. Confirme que não existe operação em andamento. Registre o SHA anterior, a origem Git, os perfis, o proxy, o nome do projeto Compose, os volumes e os digests. Guarde uma cópia protegida do `.env` e um backup restaurável do banco e das sessões ativas.
 2. Na **raiz da instalação existente**, preserve o diretório e o projeto Compose. Verifique se os arquivos rastreados estão sem alterações, inclusive no índice. Preserve os arquivos operacionais locais, como `.update.lock` e `.deskcomm-site-url-avisado`. Em caso de colisão no checkout, interrompa a migração sem forçar a troca nem apagar arquivos. Confirme que `origin` aponta para `https://github.com/marcelokarval/crm-arthuragrelli.git`. Se precisar trocar a origem, preserve a anterior e faça a troca no escopo da migração aprovada. Interrompa se houver tags conflitantes ou histórico divergente. Confirme o acesso ao GHCR, os três digests da versão e a compatibilidade do schema. Revise `COMPOSE_PROFILES` e o DSN antes da troca.
@@ -41,6 +41,7 @@ Se a VPS usa o kit DeskcommCRM, **não execute o atualizador instalado nem peça
   git merge-base --is-ancestor HEAD "$sha"
   git checkout --detach --no-overwrite-ignore "$sha"
   grep -Fxq 'IMG_NS="ghcr.io/marcelokarval"' hostgator-setup-kit/_common.sh
+  grep -Fxq 'SCHEMA_FAILED_RC=4' hostgator-setup-kit/_common.sh
   bash hostgator-setup-kit/update.sh --to "$tag"
 )
 ```
@@ -60,6 +61,10 @@ O kit VPS mantém a arquitetura de origem. Para desenvolvimento use [PGlite](../
 O instalador aceita um pin numérico explícito ou resolve `stable` para a maior tag final com as três imagens acessíveis. Em ambos os casos, confere os manifestos e seleciona a tag Git correspondente antes do schema. Use um clone dedicado e limpo. O agente suspende o anúncio enquanto o trio estiver incompleto. A atualização baixa o trio e as dependências ativas pelo Compose da versão de destino antes do checkout do atualizador e só confirma a versão quando os IDs dos três contêineres em execução correspondem às imagens da versão. Se o perfil WAHA estiver ativo, confira no backup o snapshot do volume montado em `/app/.sessions`.
 
 O atualizador interrompe a operação se o download ou o backup falhar. Corrija a causa e repita com a mesma versão aprovada. Mantenha o backup habilitado durante a migração.
+
+O agente lê versão e revisão dos labels OCI do app em execução. Sem confirmação ou com divergência do checkout, suspende o anúncio de versões e a correção de referências ausentes. Confira os três serviços antes de retomar. Se a origem for um SHA sem tag, consulte os registros da implantação e os digests. Nunca use `update.sh --force` sem alvo: ele pode selecionar a versão que falhou.
+
+Com WAHA ativo, confira o par `db-<id>.sql.gz` e `waha-<id>.tgz`. Cada arquivo fica disponível somente após a respectiva exportação. Se o snapshot falhar, o dump SQL pode existir sozinho e a atualização para. Preserve o último par completo.
 
 **Erro de schema (código 4):** o código já foi trocado. Se `supabase/baseline.sql` estiver ausente ou vazio, se as extensões falharem ou se o PostgreSQL interromper a aplicação do SQL, o atualizador mantém as referências das imagens e o agente não reinicia os serviços. Suspenda o agente e as atualizações agendadas. Confira o SHA, o arquivo de schema, a conexão administrativa e o backup anterior. Comandos SQL anteriores ao erro podem ter sido aplicados. Verifique os dados e a compatibilidade antes de retomar ou voltar a versão. Não use `--force` para corrigir o banco.
 

@@ -7,6 +7,7 @@ import { ApiError } from "@/lib/api/types";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useSystemVersion } from "@/hooks/system/useSystemVersion";
 import { markdownParaTextoSimples } from "@/lib/system/changelog";
+import { comandoDeVolta } from "@/lib/system/update-run";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useT } from "@/hooks/i18n/useT";
@@ -19,26 +20,6 @@ const COMANDO_MANUAL = "bash hostgator-setup-kit/update.sh";
 /** Tira o "v" das versões: a tela fala "1.1.0", não "v1.1.0". */
 function semV(versao: string | undefined): string {
   return (versao ?? "").replace(/^v/i, "");
-}
-
-/**
- * O comando que RESOLVE depois de uma tentativa fracassada — e resolver aqui é
- * voltar para a versão que funcionava, não reinstalar a que acabou de quebrar.
- *
- * O código do servidor já está na versão nova (a troca acontece antes de o app
- * subir): sem `--force` o script responde "você já está na versão mais recente"
- * e não faz nada, e sem `--to` ele reinstalaria exatamente a release ruim —
- * caminho sem volta se o problema for a release, e não um azar de rede.
- *
- * Só aponta para trás quando sabe para onde: `from_version` pode ser uma marca
- * de desenvolvimento (instalação fora de release), e aí não existe imagem
- * publicada com esse nome para puxar — nesse caso, só `--force`.
- */
-function comandoDeVolta(fromVersion: string | undefined): string {
-  const anterior = semV(fromVersion);
-  return /^\d+\.\d+\.\d+/.test(anterior)
-    ? `bash hostgator-setup-kit/update.sh --to v${anterior} --force`
-    : "bash hostgator-setup-kit/update.sh --force";
 }
 
 const PASSOS = [
@@ -111,10 +92,7 @@ export function UpdatePanel() {
     );
   }
 
-  // As versões de uma falha vêm do RUN, nunca de `current_version`: essa
-  // última é o `git describe` do host, e a troca de código já tinha
-  // acontecido quando o app quebrou — ela nomeia a versão que FALHOU. O run
-  // sabe de onde saiu e para onde tentou ir.
+  // A origem e o destino da tentativa ficam registrados no run.
   const alvo = semV(data.run?.to_version);
   const anterior = semV(data.run?.from_version);
 
@@ -126,14 +104,7 @@ export function UpdatePanel() {
         </p>
         <OrientacaoDeRecuperacao />
         <DetalhesTecnicos texto={data.run.log_tail} />
-        <Saida
-          botao={false}
-          mutate={() => atualizar.mutate()}
-          isPending={atualizar.isPending}
-          erro={erro}
-          texto={`${t("Após confirmar a compatibilidade do banco, use este comando para voltar o código e as imagens à versão")} ${anterior}:`}
-          comando={comandoDeVolta(data.run.from_version)}
-        />
+        <VoltarVersao origem={data.run.from_version} />
       </Layout>
     );
   }
@@ -154,14 +125,7 @@ export function UpdatePanel() {
         </p>
         <OrientacaoDeRecuperacao />
         <DetalhesTecnicos texto={data.run.log_tail} />
-        <Saida
-          botao={false}
-          mutate={() => atualizar.mutate()}
-          isPending={atualizar.isPending}
-          erro={erro}
-          texto={`${t("Após confirmar a compatibilidade do banco, use este comando para voltar o código e as imagens à versão")} ${anterior}:`}
-          comando={comandoDeVolta(data.run.from_version)}
-        />
+        <VoltarVersao origem={data.run.from_version} />
       </Layout>
     );
   }
@@ -192,11 +156,11 @@ export function UpdatePanel() {
     return (
       <Layout titulo={t("Atualização automática indisponível")}>
         <p className="text-sm">
-          {t(
-            "Não estou conseguindo falar com o servidor onde o sistema está instalado, então não posso atualizar sozinho. Quem tem acesso ao servidor pode entrar na pasta onde o sistema foi instalado e rodar este comando — se for a primeira vez, rode duas vezes: a primeira baixa o programa novo e a segunda liga o botão desta tela.",
-          )}
+          {t("Confirme o kit instalado antes de atualizar. Se for antigo ou desconhecido, suspenda o agente e siga o procedimento de migração.")}{" "}
+          <a className="underline" href="https://github.com/marcelokarval/crm-arthuragrelli/blob/main/docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval">
+            {t("Como migrar o kit")}
+          </a>
         </p>
-        <Comando comando={COMANDO_MANUAL} />
         <p className="mt-3 text-sm text-muted-foreground">
           {t("Versão instalada:")} {versao}.
         </p>
@@ -387,17 +351,26 @@ function BotaoAtualizar({
   );
 }
 
-/**
- * A saída de um estado ruim — e ela nunca é só o botão.
- *
- * Depois de uma tentativa que falhou, o código do servidor já está na versão
- * nova (o `git checkout` deu certo; quem não subiu foi o container). Um novo
- * pedido pelo botão faria o agente rodar `update.sh --to <mesma tag>`, que
- * responde "você já está na versão mais recente", sai com sucesso e reportaria
- * um desfecho BOM sem ter trocado imagem nenhuma. Por isso o botão fica
- * desligado nos estados de falha: o que resolve ali é `--force`, e é o comando
- * — sempre presente — que leva a pessoa a ele.
- */
+function VoltarVersao({ origem }: { origem: string | undefined }) {
+  const t = useT();
+  const comando = comandoDeVolta(origem);
+  if (!comando) {
+    return (
+      <p className="mt-4 text-sm">
+        {t("A versão anterior não tem uma tag confirmada. Consulte o registro da implantação e confirme os três digests antes de reverter.")}
+      </p>
+    );
+  }
+  return (
+    <div className="mt-6 border-t pt-4">
+      <p className="text-sm text-muted-foreground">
+        {t("Após confirmar a compatibilidade do banco, use este comando para voltar o código e as imagens à versão")} {semV(origem)}:
+      </p>
+      <Comando comando={comando} />
+    </div>
+  );
+}
+
 function Saida({
   botao,
   mutate,

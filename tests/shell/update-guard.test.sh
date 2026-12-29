@@ -69,6 +69,21 @@ cat > "$WORK/bin/docker" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$DOCKER_LOG"
 case " $* " in
+  *' config --services '*) echo app; if [[ ${WAHA_TESTE:-} == sim ]]; then echo waha; fi ;;
+  *' ps -aq waha '*) echo waha-id ;;
+  *' inspect '*waha-id*) echo volume-sessoes ;;
+  *' tar czf '*)
+    # Simula inclusive um tar interrompido depois da primeira escrita.
+    destino="$*"; destino=${destino##*tar czf }; destino=${destino%% *}
+    if [[ $destino == - ]]; then printf '%s' "$CONTEUDO_DUMP"
+    else printf '%s' "$CONTEUDO_DUMP" > "$BACKUP_DIR/${destino##*/}"; fi
+    exit "${TAR_RC:-0}" ;;
+  *' inspect '*container-app*'image.version'*|*' inspect '*'image.version'*container-app*)
+    sha=$(git rev-parse HEAD)
+    versao=$(git describe --tags --exact-match HEAD 2>/dev/null || echo "$sha")
+    echo "${APP_RODANDO:-true ${versao#v} $sha}" ;;
+  *' inspect '*'Config.Image'*) if [[ ${COM_LABEL:-} == sim ]]; then echo worker; fi ;;
+  *' image inspect '*'image.version'*) echo 0.9.0 ;;
   *" pg_dump "*) printf '%s\n' "$CONTEUDO_DUMP" ;;
   *" psql "*" -c create extension "*) exit "${EXT_RC:-0}" ;;
   *" psql "*" -f /b.sql "*) exit "${SQL_RC:-0}" ;;
@@ -124,7 +139,7 @@ while [ $# -gt 0 ]; do
 done
 printf '%s\n' "$payload" >> "$CURL_LOG"
 case "$payload" in
-  *heartbeat*) printf '{"data":{"update_requested":true,"run_id":"11111111-1111-4111-8111-111111111111"}}\n200' ;;
+  *heartbeat*) printf '{"data":{"update_requested":%s,"run_id":"11111111-1111-4111-8111-111111111111"}}\n200' "${PEDIDO:-true}" ;;
   *)           printf '{"data":{}}\n200' ;;
 esac
 STUB
@@ -526,6 +541,8 @@ echo '── Falhas do banco preservam os pins e os serviços em execução'
 SQL_PROJ="$WORK/falha-sql"
 git -c advice.detachedHead=false clone -q --branch v0.9.0 --no-local "$SRC" "$SQL_PROJ" || exit 1
 cd "$SQL_PROJ" || exit 1
+sha_anterior=$(git rev-parse HEAD)
+export APP_RODANDO="true 0.9.0 $sha_anterior"
 cp "$RASO/.env" .env
 printf 'WORKER_IMAGE=%s/karval-worker:0.9.0\nSCHEDULER_IMAGE=%s/karval-scheduler:0.9.0\n' "$NS" "$NS" >> .env
 cp .env "$WORK/pins-sql"
@@ -544,6 +561,28 @@ check 'agente informou falha do banco sem alegar reversão' grep -Fq '"status":"
 check 'motivo distingue aplicação parcial' grep -qi 'parcial' "$CURL_LOG"
 check 'agente não reiniciou serviços' test -z "$(grep ' up -d' "$DOCKER_LOG")"
 check 'agente preservou os pins' cmp -s .env "$WORK/pins-sql"
+check 'controle: o checkout já mudou' test "$(git describe --tags --exact-match)" = v1.1.0
+: > "$CURL_LOG"
+PEDIDO=false bash hostgator-setup-kit/agent.sh
+check 'batida após falha informa a imagem em execução' grep -Fq "\"current_version\":\"v0.9.0\",\"current_sha\":\"$sha_anterior\"" "$CURL_LOG"
+check 'checkout divergente suspende o anúncio' grep -Fq '"latest_version":"","compare_failed":true' "$CURL_LOG"
+: > "$CURL_LOG"
+PEDIDO=false APP_RODANDO="false 1.1.0 $(git rev-parse HEAD)" bash hostgator-setup-kit/agent.sh
+check 'contêiner parado não confirma a tag do checkout' grep -q '"current_version":""' "$CURL_LOG"
+: > "$CURL_LOG"
+PEDIDO=false APP_RODANDO='true <no value> <no value>' bash hostgator-setup-kit/agent.sh
+check 'sem labels não inventa versão nem anuncia atualização' grep -q '"current_version":"","current_sha":"".*"latest_version":"","compare_failed":true' "$CURL_LOG"
+git checkout -q v0.9.0
+cp "$RASO/.env" .env
+COM_LABEL=sim SQL_RC=3 bash hostgator-setup-kit/agent.sh
+check 'com pins ausentes também chegou à falha de schema' grep -qi parcial "$CURL_LOG"
+check 'erro SQL com pins ausentes não preenche o .env' cmp -s .env "$RASO/.env"
+PEDIDO=false COM_LABEL=sim bash hostgator-setup-kit/agent.sh
+check 'batida com checkout divergente também preserva as lacunas' cmp -s .env "$RASO/.env"
+git checkout -q v0.9.0
+PEDIDO=false COM_LABEL=sim bash hostgator-setup-kit/agent.sh
+check 'sem pedido e com versão confirmada ainda completa lacunas' grep -q '^WORKER_IMAGE=.*:0.9.0$' .env
+cp "$WORK/pins-sql" .env
 git -C "$SRC" rm -q supabase/baseline.sql
 git -C "$SRC" commit -qm 'versão sem baseline'
 git -C "$SRC" tag v1.2.0
@@ -558,6 +597,14 @@ echo '── Backups iniciados no mesmo segundo preservam os dois dumps'
 printf '#!/usr/bin/env bash\necho 20261228-030000\n' > "$WORK/bin/date"
 chmod +x "$WORK/bin/date"
 export BACKUP_DIR="$WORK/backups"
+export WAHA_TESTE=sim
+: > "$DOCKER_LOG"
+if TAR_RC=1 CONTEUDO_DUMP=parcial bash "$KIT_DIR_TESTE/backup.sh" > "$WORK/tar.log" 2>&1; then
+  check 'deveria falhar quando tar falha' false
+fi
+check 'tentou exportar o volume ativo' grep -q 'tar czf' "$DOCKER_LOG"
+check 'tar interrompido não publica snapshot' test -z "$(find "$BACKUP_DIR" -name 'waha-*.tgz')"
+export BACKUP_DIR="$WORK/simultaneos"
 CONTEUDO_DUMP=antes bash "$KIT_DIR_TESTE/backup.sh" > "$WORK/antes.log" 2>&1 &
 primeiro=$!
 CONTEUDO_DUMP=depois bash "$KIT_DIR_TESTE/backup.sh" > "$WORK/depois.log" 2>&1 &
@@ -567,6 +614,10 @@ check 'segunda exportação terminou' wait "$segundo"
 arquivos=("$BACKUP_DIR"/db-*.sql.gz)
 check 'dois arquivos publicados' test "${#arquivos[@]}" -eq 2
 check 'ambos os snapshots ficaram disponíveis' test "$(gzip -dc "$BACKUP_DIR"/db-*.sql.gz | LC_ALL=C sort)" = $'antes\ndepois'
+for arquivo in "${arquivos[@]}"; do
+  id=${arquivo##*/db-}
+  check 'snapshot do WAHA acompanha o dump correspondente' cmp -s <(gzip -dc "$arquivo" | tr -d '\n') "$BACKUP_DIR/waha-${id%.sql.gz}.tgz"
+done
 
 if [ "$FAILS" -eq 0 ]; then echo "OK — todas as provas passaram."; else echo "FALHOU — $FAILS prova(s)."; fi
 exit $((FAILS > 0))
