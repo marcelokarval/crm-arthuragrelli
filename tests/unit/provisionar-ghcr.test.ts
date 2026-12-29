@@ -52,6 +52,7 @@ function run(scenario: string, missing = trio) {
       }
       set -e
       ( ${jobs[0]}\n )
+      echo INICIO_ESCRITA
       ( ${jobs[1]}\n )
     `], {
       encoding: "utf8", timeout: 5000,
@@ -66,6 +67,7 @@ function run(scenario: string, missing = trio) {
     const lines = result.stdout.split("\n");
     return {
       status: result.status,
+      escrita: lines.includes("INICIO_ESCRITA"),
       consultas: lines.filter(s => s.endsWith(": GET HTTP 404")).map(s => s.split(":")[0]),
       pushes: lines.filter(s => s.startsWith("ghcr.io/")),
     };
@@ -92,13 +94,26 @@ it("consulta o registro com leitura antes de liberar a escrita e impede reexecu�
 });
 
 it("inicializa o trio uma vez, apenas com tags de provisionamento", () => {
-  expect(run("new")).toEqual({ status: 0, consultas: trio.split(","), pushes: trio.split(",").map(name =>
+  expect(run("new")).toEqual({ status: 0, escrita: true, consultas: trio.split(","), pushes: trio.split(",").map(name =>
     ["ghcr.io", "marcelokarval", `${name}:bootstrap-25-1`].join("/")) });
 });
 
-it.each(["denied", "foreign", "public", "ambiguous", "changed"])("interrompe antes do primeiro envio: %s", scenario => {
+it.each(["", "outro", "karval-crm,outro", "karval-worker,karval-crm", "karval-crm,karval-crm",
+  "karval-crm,", "karval-crm, karval-worker", "karval-crm\n"])("recusa lista inválida antes de consultar ou liberar escrita: %j", missing => {
+  expect(run("new", missing)).toEqual({ status: 1, escrita: false, consultas: [], pushes: [] });
+});
+
+it.each(["denied", "foreign", "public", "ambiguous", "changed"])("interrompe no inventário: %s", scenario => {
   const result = run(scenario);
   expect(result.status).not.toBe(0);
+  expect(result.escrita).toBe(false);
+  expect(result.pushes).toEqual([]);
+});
+
+it.each(["foreign", "public", "denied", "ambiguous"])("reconfere pacote fora da seleção antes de enviar: %s", scenario => {
+  const result = run(scenario, "karval-crm,karval-worker");
+  expect(result.status).not.toBe(0);
+  expect(result.escrita).toBe(true);
   expect(result.pushes).toEqual([]);
 });
 

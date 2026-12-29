@@ -25,10 +25,16 @@ jobs:
           AUSENTES: ${{ inputs.ausentes }}
         run: |
           set -euo pipefail
+          # Reconstrói a seleção na ordem canônica antes de consultar o registro.
+          selecionados=()
+          for nome in karval-crm karval-worker karval-scheduler; do
+            if [[ ,$AUSENTES, == *,"$nome",* ]]; then selecionados+=("$nome"); fi
+          done
+          lista=$(IFS=,; echo "${selecionados[*]}")
+          [[ -n $lista && $lista == "$AUSENTES" ]] || { echo '::error::Lista de ausentes inválida'; exit 1; }
           resposta=$(mktemp "$RUNNER_TEMP/consulta.XXXXXXXX")
           trap 'rm -f -- "$resposta"' EXIT
-          for nome in karval-crm karval-worker karval-scheduler; do
-            [[ ,$AUSENTES, == *,"$nome",* ]] || continue
+          for nome in "${selecionados[@]}"; do
             status=$(curl -sS -o "$resposta" -w '%{http_code}' \
               -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
               "https://api.github.com/users/$GITHUB_REPOSITORY_OWNER/packages/container/$nome")
