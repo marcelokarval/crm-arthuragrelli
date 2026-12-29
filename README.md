@@ -1,4 +1,4 @@
-> **Karval CRM · Arthur Agrelli** — [Imagens privadas, versões e atualização](docs/runbooks/distribuicao-karval.md). O código é público. A VPS precisa de acesso de leitura às imagens privadas no GHCR. A documentação do DeskcommCRM abaixo descreve a origem do código.
+> **Karval CRM · Arthur Agrelli** — [Imagens privadas, versões e atualização](docs/runbooks/distribuicao-karval.md). O código é público. A VPS precisa de acesso de leitura às imagens privadas no `registry.arthuragrelli.com`. A documentação do DeskcommCRM abaixo descreve a origem do código.
 
 <div align="center">
 
@@ -75,16 +75,16 @@ travamento: é o terminal escondendo a senha. Digite (ou cole) e dê Enter.
 
 ### 2. Rode o instalador
 
-Já dentro da VPS:
+Na VPS, prepare Git, Docker com Compose v2 e Buildx e `sha256sum`. Use a credencial de leitura da VPS no terminal do usuário que executará o kit e o cron. O instalador só começa se o login passar.
 
 ```bash
-git clone https://github.com/marcelokarval/crm-arthuragrelli.git karval-crm
-cd karval-crm
+git clone https://github.com/marcelokarval/crm-arthuragrelli.git karval-crm &&
+cd karval-crm &&
+docker login registry.arthuragrelli.com &&
 bash hostgator-setup-kit/install.sh
 ```
 
 É isso. **Você não instala Node, nem pnpm, nem compila nada** — a imagem do app já vem pronta.
-Se faltar Docker, o instalador pergunta e instala sozinho.
 
 ### O que você precisa ter em mãos
 
@@ -115,7 +115,7 @@ de seguir** — chave errada ele recusa na hora, não três passos depois — e 
 **Rodar de novo não quebra nada** — o `install.sh` é idempotente: não duplica cron, não recria
 usuário, retoma de onde parou.
 
-> **Modo não-interativo:** copie `.env.hostgator.example` para `.env`, preencha e rode
+> **Modo não-interativo:** com o Docker já autenticado no registro privado, copie `.env.hostgator.example` para `.env`, preencha e rode
 > `bash hostgator-setup-kit/install.sh --yes`.
 
 ### Outra hospedagem? (Hostinger, Coolify, Dokploy, CapRover…)
@@ -142,9 +142,9 @@ Jogue a pasta `hostgator-setup-kit/` no chat do **Claude Code** rodando dentro d
 
 ## 🔄 Atualizar
 
-**DeskcommCRM, Karval anterior à proteção de schema ou kit de versão incerta:** suspenda o agente e siga a [primeira migração para Karval](docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). Evite o botão e o script instalado: um kit Karval antigo pode prosseguir após falha no banco mesmo depois de baixar o código novo.
+**DeskcommCRM, kit sem proteção de schema, versão incerta ou `IMG_NS` ainda no GHCR:** suspenda o agente e siga a [primeira migração para Karval](docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). Evite o botão e o script instalado. Mesmo um kit protegido consulta o registro antigo antes de trocar o código.
 
-**Kit protegido já verificado:** após autorização de deploy, confirme o backup, a tag publicada e os três digests no [procedimento Karval](docs/runbooks/distribuicao-karval.md). Na raiz da instalação, com o Docker autenticado no GHCR, substitua `vX.Y.Z` pela tag aprovada:
+**Kit protegido já configurado para Agrelli:** confira `IMG_NS="registry.arthuragrelli.com"` em `hostgator-setup-kit/_common.sh`. Após autorização de deploy, confirme o backup, a tag publicada e os três digests no [procedimento Karval](docs/runbooks/distribuicao-karval.md). Na raiz da instalação, com o Docker autenticado no registro, substitua `vX.Y.Z` pela tag aprovada:
 
 ```bash
 bash hostgator-setup-kit/update.sh --to vX.Y.Z

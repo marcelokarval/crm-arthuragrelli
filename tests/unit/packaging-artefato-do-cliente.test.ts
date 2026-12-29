@@ -282,8 +282,10 @@ describe("packaging — o artefato que o cliente instala", () => {
     expect(semComentarios).not.toMatch(/^ +tags:/m);
     expect(wf).toContain("if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirmar");
     expect(wf).not.toMatch(/^ +push: (?!false)/m);
-    expect(wf).toContain('visibility == "private"');
-    expect(wf).toContain('metadata.container.tags');
+    expect(wf).toContain('privado "$1/manifests/$alvo"');
+    expect(wf).toContain('privado "$img/manifests/stable"');
+    expect(wf).toContain('livre "$img"');
+    expect(wf).toContain('MANIFEST_UNKNOWN');
     expect(wf).toContain("github.ref == 'refs/heads/main'");
   });
 });

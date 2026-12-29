@@ -69,7 +69,15 @@ cat > "$WORK/bin/docker" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$DOCKER_LOG"
 case " $* " in
-  *' config --services '*) echo app; if [[ ${WAHA_TESTE:-} == sim ]]; then echo waha; fi ;;
+  *' config --services '*)
+    printf '%s\n' redis srh app worker scheduler caddy
+    if [[ ${WAHA_TESTE:-} == sim ]]; then echo waha; fi
+    if [[ ${VOZ_TESTE:-} == sim ]]; then echo wacalls; fi ;;
+  *' config --format yaml '*)
+    app="$NS/karval-crm@$APP_DIGEST"; worker="$NS/karval-worker@$WORKER_DIGEST"
+    if [[ ${INVERTER_IMAGENS:-} == sim ]]; then tmp=$app; app=$worker; worker=$tmp; fi
+    printf 'services:\n  app:\n    image: %s\n  worker:\n    image: %s\n  scheduler:\n    image: %s\n' "$app" "$worker" "$NS/karval-scheduler@$SCHEDULER_DIGEST"
+    exit "${CONFIG_RC:-0}" ;;
   *' ps -aq waha '*) echo waha-id ;;
   *' inspect '*waha-id*) echo volume-sessoes ;;
   *' tar czf '*)
@@ -83,6 +91,12 @@ case " $* " in
     versao=$(git describe --tags --exact-match HEAD 2>/dev/null || echo "$sha")
     echo "${APP_RODANDO:-true ${versao#v} $sha}" ;;
   *' inspect '*'Config.Image'*) if [[ ${COM_LABEL:-} == sim ]]; then echo worker; fi ;;
+  *' image inspect '*'image.revision'*)
+    if [[ ${!#} == */karval-scheduler@sha256:* && ( ${SEM_DIGEST_LOCAL:-} == sim || -e $DOCKER_LOG.sem-cache ) ]]; then exit 1; fi
+    versao=${APP_IMAGE##*:}
+    sha=$(git rev-parse "refs/tags/v$versao^{commit}") || exit 1
+    if [[ ${!#} == */karval-worker@sha256:* && $versao == 1.1.0 && ${OUTRA_REVISAO:-} == sim ]]; then sha=$(git rev-parse v0.9.0); fi
+    echo "sha256:esperada $versao $sha" ;;
   *' image inspect '*'image.version'*) echo 0.9.0 ;;
   *" pg_dump "*) printf '%s\n' "$CONTEUDO_DUMP" ;;
   *" psql "*" -c create extension "*)
@@ -93,17 +107,38 @@ case " $* " in
     echo 'psql:/b.sql:123: ERROR:  42501: DADO_PRIVADO' >&2
     echo 'DETAIL: DADO_PRIVADO' >&2
     exit "${SQL_RC:-0}" ;;
-  *" manifest inspect "*) exit "${MANIFEST_RC:-0}" ;;
+  *" buildx imagetools inspect "*)
+    if [[ $4 == *:trio-* && ${SEM_CONFIRMACAO:-} == sim ]]; then exit 1; fi
+    if [[ ${ALVO_INDISPONIVEL:-} == sim && $4 == */karval-worker:1.1.0 ]]; then exit 1; fi
+    printf 'sha256:%064d\n' 1
+    exit "${MANIFEST_RC:-0}" ;;
   *" compose "*" pull --policy always "*)
+    if [[ ${ALTERAR_ENV:-} == sim ]]; then echo 'SUPABASE_DB_ADMIN_URL=postgresql://outro/banco' >> .env; fi
     for arg in "$@"; do
       if [[ $arg == */docker-compose.prod.yml ]]; then grep 'image: redis:' "$arg" >> "$DOCKER_LOG"; fi
     done
     echo "trio=$APP_IMAGE $WORKER_IMAGE $SCHEDULER_IMAGE" >> "$DOCKER_LOG"
+    echo "digests=$APP_DIGEST $WORKER_DIGEST $SCHEDULER_DIGEST" >> "$DOCKER_LOG"
     exit "${PULL_RC:-0}" ;;
   *" ps -q "*) echo "container-${!#}" ;;
-  *" image inspect "*) echo "sha256:esperada" ;;
+  *" compose "*" up -d ") exit "${CADDY_RC:-${UP_RC:-0}}" ;;
+  *' up -d redis srh app worker scheduler '*) exit "${UP_RC:-0}" ;;
+  *' up -d --force-recreate --no-deps caddy '*) exit "${CADDY_RC:-0}" ;;
+  *' exec -T caddy pgrep -x caddy '*)
+    if [[ ${CADDY_TARDIO:-} == 1 ]] && awk '/force-recreate --no-deps caddy/{recriado=1} recriado && /exec container-scheduler pgrep crond/{pronto=1} END{exit !pronto}' "$DOCKER_LOG"; then exit 1; fi
+    exit "${CADDY_PROCESS_RC:-0}" ;;
+  *" image inspect "*)
+    if [[ ${!#} == */karval-scheduler@sha256:* && ( ${SEM_DIGEST_LOCAL:-} == sim || -e $DOCKER_LOG.sem-cache ) ]]; then exit 1; fi
+    echo "sha256:esperada" ;;
   *" inspect "*container-worker*) echo "${WORKER_STATE:-true sha256:esperada}" ;;
+  *" inspect "*container-scheduler*) echo "${SCHEDULER_STATE:-true sha256:esperada}" ;;
   *" inspect "*container-*) echo "true sha256:esperada" ;;
+  *' exec container-worker node '*'/healthz'*)
+    if [[ ${FALHA_APOS_SUBIR:-} == worker ]] && grep -q ' up -d' "$DOCKER_LOG"; then exit 1; fi
+    exit 0 ;;
+  *' exec container-scheduler pgrep crond '*)
+    if [[ ${FALHA_APOS_SUBIR:-} == scheduler ]] && grep -q ' up -d' "$DOCKER_LOG"; then exit 1; fi
+    exit 0 ;;
   # Healthcheck do update.sh: "docker compose ... exec -T app node -e ...".
   # O dublê responde o que o app RESPONDE DE VERDADE — capturado da instalação
   # em produção. Antes aqui vinha {"status":"ok"}, um formato que /api/v1/health
@@ -114,17 +149,18 @@ case " $* " in
   # FORA, desde que qualquer outro check estivesse de pé.
   # São duas linhas porque o probe imprime o status geral e depois o corpo.
   *" exec "*)   printf 'healthy\n{"data":{"status":"healthy","version":"0.1.0","checks":{"supabase":{"status":"ok","latency_ms":268},"redis":{"status":"ok","latency_ms":4},"waha":{"status":"ok","latency_ms":6}}}}\n' ;;
-  # Imagem em execução, que o agent.sh guarda para poder voltar. Precisa
-  # devolver algo: com PREV_IMAGE vazio o rollback nem seria tentado, e o teste
-  # do agente passaria mesmo com o defeito de volta.
-  *" images "*) printf 'sha256:deadbeef\n' ;;
+
 esac
 exit 0
 STUB
 cat > "$WORK/bin/crontab" <<'STUB'
 #!/usr/bin/env bash
 [ "${1:-}" = "-l" ] && { [ -f "$FAKE_CRONTAB" ] && cat "$FAKE_CRONTAB"; exit 0; }
-[ "${1:-}" = "-" ] && { cat > "$FAKE_CRONTAB"; exit 0; }
+if [[ ${1:-} == - ]]; then
+  cat > "$FAKE_CRONTAB.tmp"
+  if [[ ${DRAIN_RC:-0} != 0 ]] && tail -1 "$FAKE_CRONTAB.tmp" | grep -q 'event-log-drain'; then exit "$DRAIN_RC"; fi
+  mv "$FAKE_CRONTAB.tmp" "$FAKE_CRONTAB"
+fi
 exit 0
 STUB
 # Na VPS Linux exercitamos a mesma exclusão mútua do cron e do terminal.
@@ -142,12 +178,13 @@ cat > "$WORK/bin/curl" <<'STUB'
 #!/usr/bin/env bash
 payload=""
 while [ $# -gt 0 ]; do
+  if [[ $1 == https://*/api/v1/system/agent ]]; then echo "$1" >> "$CURL_LOG.url"; fi
   [ "$1" = "-d" ] && { shift; payload="$1"; }
   shift
 done
 printf '%s\n' "$payload" >> "$CURL_LOG"
 case "$payload" in
-  *heartbeat*) printf '{"data":{"update_requested":%s,"run_id":"11111111-1111-4111-8111-111111111111"}}\n200' "${PEDIDO:-true}" ;;
+  *heartbeat*) printf '{"data":{"update_requested":%s,"run_id":"11111111-1111-4111-8111-111111111111","to_version":"%s"}}\n200' "${PEDIDO:-true}" "${DESTINO-v1.1.0}" ;;
   *)           printf '{"data":{}}\n200' ;;
 esac
 STUB
@@ -203,6 +240,8 @@ chmod 600 "$PROJ/.env"
 cd "$PROJ" || exit 1
 git init --quiet
 git config user.email t@t.t; git config user.name t
+# Igual ao clone de produção: mudar de tag não pode trocar a conexão local.
+printf '.env\n' > .gitignore
 git add -A
 git commit --quiet -m "v0.9.0"
 git tag v0.9.0
@@ -215,6 +254,40 @@ run_update() {  # run_update <args...> → saída em $OUTFILE, status em $RC
   RC=0
   bash hostgator-setup-kit/update.sh "$@" > "$OUTFILE" 2>&1 || RC=$?
 }
+
+# A primeira troca de registro seleciona o kit da release ANTES de executar
+# update.sh. A instalação continua com o .env antigo até o novo kit gravar os pins.
+migrar_registro() (
+  local kit=hostgator-setup-kit/_common.sh antigo=ghcr.io/marcelokarval
+  export DOCKER_LOG="$WORK/migracao.log" FAKE_CRONTAB="$WORK/migracao.cron"
+  git clone -q --no-local "$PROJ" "$WORK/migracao" || return 1
+  cd "$WORK/migracao" || return 1
+  git config user.email t@t.t
+  git config user.name t
+  cp "$PROJ/.env" .env || return 1
+  sed -i "s|^IMG_NS=.*|IMG_NS=\"$antigo\"|" "$kit" || return 1
+  sed -i "s|^APP_IMAGE=.*|APP_IMAGE=$antigo/karval-crm:1.0.0|" .env
+  printf 'WORKER_IMAGE=%s/karval-worker:1.0.0\nSCHEDULER_IMAGE=%s/karval-scheduler:1.0.0\n' "$antigo" "$antigo" >> .env
+  git commit -qam 'kit protegido com registro anterior' || return 1
+  git tag v1.0.0 || return 1
+  cp "$REPO_ROOT/$kit" "$kit" || return 1
+  git commit -qam 'novo registro' || return 1
+  git tag v2.0.0 || return 1
+  git checkout -q --detach v1.0.0 || return 1
+  MANIFEST_RC=1 run_update --to v2.0.0
+  [[ $RC == 3 && ! -f $BACKUP_MARK ]] || return 1
+  grep -Fq "imagetools inspect $antigo/karval-crm:2.0.0 " "$DOCKER_LOG" || return 1
+  : > "$DOCKER_LOG"
+  git checkout -q --detach --no-overwrite-ignore v2.0.0 || return 1
+  run_update --to v2.0.0
+  [[ $RC == 0 && -f $BACKUP_MARK ]] || return 1
+  if grep -Fq "$antigo" "$DOCKER_LOG"; then return 1; fi
+  grep -Fxq "trio=$NS/karval-crm:2.0.0 $NS/karval-worker:2.0.0 $NS/karval-scheduler:2.0.0" "$DOCKER_LOG" || return 1
+  grep -Fxq "APP_IMAGE=$NS/karval-crm:2.0.0" .env &&
+    grep -Fxq "WORKER_IMAGE=$NS/karval-worker:2.0.0" .env &&
+    grep -Fxq "SCHEDULER_IMAGE=$NS/karval-scheduler:2.0.0" .env
+)
+check 'kit protegido no GHCR migra os três pins pelo kit da tag aprovada' migrar_registro
 
 echo "── 1. Alvo anterior ao instalado é recusado antes do backup"
 run_update --to v0.9.0
@@ -253,10 +326,22 @@ cp .env "$WORK/pins-antes"
 : > "$DOCKER_LOG"
 MANIFEST_RC=1 run_update --to v1.1.0
 check "tag sem trio é recusa anterior a qualquer rollback" test "$RC" -eq 3
+SEM_CONFIRMACAO=sim run_update --to v1.1.0
+check "três imagens sem confirmação são recusadas" test "$RC" -eq 3
+check "não baixa nem faz backup sem confirmação" test -z "$(grep ' pull ' "$DOCKER_LOG")$(test ! -f "$BACKUP_MARK" || echo backup)"
 PULL_RC=1 run_update --to v1.1.0
 check "leu as dependências do Compose da tag futura" grep -q 'image: redis:7-alpine' "$DOCKER_LOG"
 check "pull recebe os três pins de destino" grep -Fxq "trio=$NS/karval-crm:1.1.0 $NS/karval-worker:1.1.0 $NS/karval-scheduler:1.1.0" "$DOCKER_LOG"
 check "pull parcial interrompe antes do checkout" test "$RC" -eq 3
+digest=$(printf 'sha256:%064d' 1)
+check 'pull por digest do trio confirmado' grep -Fxq "digests=$digest $digest $digest" "$DOCKER_LOG"
+SEM_DIGEST_LOCAL=sim run_update --to v1.1.0
+check 'sem o digest local não troca checkout nem aplica SQL' test "$RC" -eq 3
+check 'sem o digest local não inicia o backup' test ! -e "$BACKUP_MARK"
+OUTRA_REVISAO=sim run_update --to v1.1.0
+check 'worker de outro commit recusa antes do backup e do SQL' test "$RC" -eq 3
+check 'commit divergente preserva checkout' test "$(git rev-parse HEAD)" = "$(git rev-parse v0.9.0)"
+check 'commit divergente não roda backup' test ! -e "$BACKUP_MARK"
 BACKUP_RC=1 run_update --to v1.1.0
 check "backup incompleto recusa antes de tocar no banco" test "$RC" -eq 3
 check "tentou salvar o backup" test -f "$BACKUP_MARK"
@@ -266,17 +351,56 @@ check "sem schema ou reinício" test -z "$(grep -E 'psql| up -d' "$DOCKER_LOG")"
 : > "$CURL_LOG"
 MANIFEST_RC=1 bash hostgator-setup-kit/agent.sh > "$WORK/pendente.out" 2>&1
 check "não oferece versão incompleta" grep -Fq '"latest_version":"","compare_failed":true' "$CURL_LOG"
+: > "$CURL_LOG"
+SEM_CONFIRMACAO=sim bash hostgator-setup-kit/agent.sh > "$WORK/sem-confirmacao.out" 2>&1
+check "não oferece trio sem confirmação" grep -Fq '"latest_version":"","compare_failed":true' "$CURL_LOG"
 check "sem falso rollback" test -z "$(grep 'failed_rolled_back' "$CURL_LOG")"
 run_update --to v1.1.0
 check "a atualização termina com sucesso" test "$RC" -eq 0
 check ".env aponta para a imagem da versão instalada" grep -q "^APP_IMAGE=${NS}/karval-crm:1.1.0$" .env
 check "a chave APP_IMAGE não duplicou" test "$(grep -c '^APP_IMAGE=' .env)" -eq 1
+for chave in APP_DIGEST WORKER_DIGEST SCHEDULER_DIGEST; do
+  check "$chave gravado uma vez" test "$(grep -Fxc "$chave=$digest" .env)" -eq 1
+done
 WORKER_STATE='true sha256:anterior' run_update --to v1.1.0
 check "worker antigo em execução impede sucesso mesmo com cache atualizado" test "$RC" -ne 0
 check "tenta convergir o worker antigo" test -e "$BACKUP_MARK"
+check 'divergência depois do SQL preserva a guarda até a reconciliação' rmdir .karval-schema-pendente
+# A troca do checkout e do app pode ter concluído sem o worker. O próximo
+# processo do cron precisa detectar a divergência mesmo sem uma tag mais nova.
+git remote add origin "$PROJ" # fetch bem-sucedido, sem mascarar a prova com erro de rede
+: > "$CURL_LOG"
+PEDIDO=false WORKER_STATE='true sha256:anterior' bash hostgator-setup-kit/agent.sh
+check 'não declara em dia o app novo com worker antigo' grep -Fq '"latest_version":"","compare_failed":true' "$CURL_LOG"
+: > "$CURL_LOG"
+: > "$DOCKER_LOG"
+PEDIDO=true SCHEDULER_STATE='false sha256:esperada' bash hostgator-setup-kit/agent.sh
+check 'recusa pedido pendente com scheduler parado' grep -Fq '"status":"failed"' "$CURL_LOG"
+check 'recusa antes de baixar, aplicar SQL ou reiniciar' test -z "$(grep -E ' pull | psql | up -d' "$DOCKER_LOG")"
+: > "$CURL_LOG"
+PEDIDO=false bash hostgator-setup-kit/agent.sh
+check 'trio reconciliado volta a confirmar a versão' grep -Fq '"compare_failed":false' "$CURL_LOG"
+git remote remove origin
 run_update --to v1.1.0
 check "trio instalado permite repetição sem backup" test ! -e "$BACKUP_MARK"
 check "repetição confirma a versão" grep -q 'Nada a atualizar' "$OUTFILE"
+echo '── Retomada do cron após subida saudável'
+rm -f "$FAKE_CRONTAB"
+: > "$DOCKER_LOG"
+DRAIN_RC=1 run_update --to v1.1.0 --force
+check 'cron falhou depois da subida' grep -q ' up -d' "$DOCKER_LOG"
+check 'falha de gravação do cron retorna erro' test "$RC" -ne 0
+check 'nenhuma conclusão antes do cron' test -z "$(grep 'Atualização concluída' "$OUTFILE")"
+check 'cron pendente sem bloquear o banco reconciliado' test ! -e .karval-schema-pendente
+: > "$DOCKER_LOG"
+DRAIN_RC=1 run_update --to v1.1.0
+check 'mesma versão não oculta falha persistente no cron' test "$RC" -ne 0
+check 'sem falso sucesso na repetição' test -z "$(grep 'Nada a atualizar' "$OUTFILE")"
+run_update --to v1.1.0
+check 'recupera o cron com a mesma versão' test "$RC" -eq 0
+check 'drain realmente gravado' test "$(grep -c 'event-log-drain' "$FAKE_CRONTAB")" -eq 1
+check 'preserva o cron do agente' test "$(grep -c 'agent.sh' "$FAKE_CRONTAB")" -eq 1
+check 'retomada do cron não executa baseline, pull, backup ou reinício' test -z "$(grep -E ' -f /b.sql| pull | up -d' "$DOCKER_LOG")$(test ! -e "$BACKUP_MARK" || echo backup)"
 SQL_RC=3 run_update --to v1.1.0 --force
 check 'falha de reaplicação com trio e pins atuais' test "$RC" -eq 4
 : > "$DOCKER_LOG"
@@ -295,7 +419,7 @@ check 'operador vê a confirmação do banco' grep -q 'banco atualizado' "$OUTFI
 check 'reaplicação bem-sucedida libera a guarda' test ! -e .karval-schema-pendente
 check "segunda execução também não duplica" test "$(grep -c '^APP_IMAGE=' .env)" -eq 1
 check "as outras chaves do .env sobreviveram" grep -q '^INTERNAL_SECRET=segredo$' .env
-check "a política de pull vira 'missing' — a tag é imutável, e 'always' derrubaria o CRM se o GHCR caísse" \
+check "a política de pull vira 'missing' — a tag é imutável, e 'always' derrubaria o CRM se o registro privado caísse" \
   grep -q '^APP_PULL_POLICY=missing$' .env
 check "e sem duplicar a chave" test "$(grep -c '^APP_PULL_POLICY=' .env)" -eq 1
 check ".env continua 600 (só o dono lê)" test -n "$(find .env -perm 600)"
@@ -309,7 +433,7 @@ check ".env continua 600 (só o dono lê)" test -n "$(find .env -perm 600)"
 # NÃO SOBE, mesmo com a imagem já no disco. Como a instalação agora nasce e
 # permanece pinada numa tag imutável, 'always' deixou de proteger de qualquer
 # coisa e passou a amarrar a subida do CRM de um cliente pago à disponibilidade
-# do GHCR. O medo original continua coberto por outro caminho: o update.sh faz
+# do registro privado. O medo original continua coberto por outro caminho: o update.sh faz
 # `dc pull` EXPLÍCITO, que independe do pull_policy, e regrava a tag por cima do
 # ID local do rollback — que é o que a prova logo acima verifica.
 # Ver docs/doctrine/packaging.md, invariante 5.
@@ -329,6 +453,38 @@ check "o scheduler herda a política da tag imutável" \
   grep -q '^SCHEDULER_PULL_POLICY=missing$' .env
 check "nenhuma das chaves novas duplicou" \
   test "$(grep -cE '^(WORKER|SCHEDULER)_(IMAGE|PULL_POLICY)=' .env)" -eq 4
+
+echo '── Reversão pelo conjunto de digests anterior'
+git -c user.name=t -c user.email=t@t.t commit --allow-empty -qm 'próxima versão'
+git tag v1.2.0
+git checkout -q v1.1.0
+cp hostgator-setup-kit/update.sh "$WORK/atualizador"
+cp .env "$WORK/antes-rollback"
+cat > hostgator-setup-kit/update.sh <<'FALHA'
+git checkout -q --detach "$2" || exit 1
+mkdir .karval-schema-pendente || exit 1
+printf 'troca\n' >&8
+sed -i 's/:1\.1\.0$/:1.2.0/;s/0001$/0002/' .env
+if [[ ${PERDER_CACHE:-} == sim ]]; then touch "$DOCKER_LOG.sem-cache"; fi
+exit 1
+FALHA
+: > "$CURL_LOG"
+PEDIDO=true DESTINO=v1.2.0 bash hostgator-setup-kit/agent.sh
+check 'reversão restaura a versão e os três digests' cmp -s .env "$WORK/antes-rollback"
+check 'reversão confirmada pelo agente' grep -Fq '"status":"failed_rolled_back"' "$CURL_LOG"
+check 'reversão verificada libera a guarda' test ! -e .karval-schema-pendente
+rmdir .karval-schema-pendente 2>/dev/null || true
+git checkout -q v1.1.0 || exit 1
+: > "$CURL_LOG"
+: > "$DOCKER_LOG"
+PEDIDO=true DESTINO=v1.2.0 PERDER_CACHE=sim bash hostgator-setup-kit/agent.sh
+check 'digest sumiu durante a atualização' test -e "$DOCKER_LOG.sem-cache"
+rm -f "$DOCKER_LOG.sem-cache"
+check 'não reverte um trio anterior incompleto' test -z "$(grep ' up -d' "$DOCKER_LOG")"
+check 'não alega reversão sem os digests' grep -Fq '"status":"failed"' "$CURL_LOG"
+check 'reversão incompleta deixa a guarda' rmdir .karval-schema-pendente
+cp "$WORK/atualizador" hostgator-setup-kit/update.sh
+cp "$WORK/antes-rollback" .env
 
 # ── Clone RASO: a topologia que o install.sh realmente entrega ───────────────
 # `install.sh` instala com `git clone --depth 1`. Num repositório raso o
@@ -359,6 +515,13 @@ INTERNAL_SECRET=segredo
 NUVEMSHOP_OAUTH_ENCRYPTION_KEY=chave
 ENV
   chmod 600 "$1/.env"
+}
+
+# Instalação já migrada. Omitir os metadados dos auxiliares não remove os
+# digests de execução exigidos pelo Compose, inclusive nos testes de schema.
+fixar_trio() {
+  sed -i "s/:latest$/:$1/;s/APP_PULL_POLICY=always/APP_PULL_POLICY=missing/" .env
+  printf 'APP_DIGEST=%s\nWORKER_DIGEST=%s\nSCHEDULER_DIGEST=%s\n' "$digest" "$digest" "$digest" >> .env
 }
 
 echo "── 5. Clone raso (o do install.sh): a tag velha continua sendo recusada"
@@ -397,17 +560,20 @@ echo "── 7. Recusa não é falha no meio: o agente não desfaz o que nunca f
 AGENTE="$WORK/agente"
 clona_raso "$AGENTE"
 cd "$AGENTE" || exit 1
+# A tag local tem número menor, mas contém a v0.9.0 na história.
+git tag v0.8.0
+fixar_trio 0.8.0
 : > "$DOCKER_LOG"; : > "$CURL_LOG"; rm -f "$BACKUP_MARK"
 bash hostgator-setup-kit/agent.sh > "$WORK/agente.out" 2>&1
-check "o agente chegou a executar o update (o app de mentira pediu)" \
+check "o agente respondeu ao pedido sem oferta válida" \
   grep -q '"kind":"run_progress"\|"kind":"run_result"' "$CURL_LOG"
 check "NÃO reiniciou o container" test -z "$(grep -F 'up -d app' "$DOCKER_LOG" || true)"
-check "NÃO reescreveu a imagem do .env" grep -q "^APP_IMAGE=${NS}/karval-crm:latest$" .env
+check "NÃO reescreveu a imagem do .env" grep -q "^APP_IMAGE=${NS}/karval-crm:0.8.0$" .env
 check "reportou 'failed', não 'failed_rolled_back'" \
   test -n "$(grep -F '"status":"failed"' "$CURL_LOG" || true)"
 check "não reportou rollback nenhum" test -z "$(grep -F 'failed_rolled_back' "$CURL_LOG" || true)"
 check "o motivo em português chegou no log que a tela mostra" \
-  grep -qi 'anterior' "$CURL_LOG"
+  grep -qi 'versão' "$CURL_LOG"
 
 echo "── 8. CONTIDA=2 (unshallow falhou) SOZINHO já acende compare_failed, mesmo com fetch --tags OK"
 # Isola a linha `[ "$CONTIDA" = 2 ] && COMPARE_FAILED=true`. O modo de falha
@@ -421,6 +587,7 @@ CONTIDA2="$WORK/contida2"
 git -c advice.detachedHead=false clone --depth 1 --branch v0.9.0 --quiet "file://$SRC" "$CONTIDA2"
 cp "$RASO/.env" "$CONTIDA2/.env"; chmod 600 "$CONTIDA2/.env"
 cd "$CONTIDA2" || exit 1
+fixar_trio 0.9.0
 check "fixture: ainda é raso, e a origin CONTINUA alcançável (nada quebrado)" \
   test "$(git rev-parse --is-shallow-repository)" = "true"
 : > "$CURL_LOG"
@@ -429,13 +596,39 @@ check "o heartbeat diz explicitamente que não conseguiu comparar (CONTIDA=2 iso
   grep -q '"compare_failed":true' "$CURL_LOG"
 check "e não anuncia a tag que não conseguiu confirmar" \
   grep -q '"latest_version":""' "$CURL_LOG"
+: > "$CURL_LOG"
+PEDIDO=false WORKER_STATE='true sha256:anterior' bash hostgator-setup-kit/agent.sh
+check 'trio divergente oculta a versão nova' grep -Fq '"latest_version":"","compare_failed":true' "$CURL_LOG"
+: > "$CURL_LOG"
+PEDIDO=false bash hostgator-setup-kit/agent.sh
+check 'trio reconciliado anuncia a versão confirmada' grep -Fq '"latest_version":"v1.1.0","compare_failed":false' "$CURL_LOG"
+: > "$CURL_LOG"
+PEDIDO=false ALVO_INDISPONIVEL=sim bash hostgator-setup-kit/agent.sh
+check 'trio atual íntegro não valida o alvo incompleto' grep -Fq '"latest_version":"","compare_failed":true' "$CURL_LOG"
+: > "$CURL_LOG"
+cat > hostgator-setup-kit/update.sh <<'FALHA'
+echo "$*" >> "$DOCKER_LOG.filho"
+git checkout -q --detach "$2" || exit 1
+mkdir .karval-schema-pendente || exit 1
+printf 'troca\n' >&8
+exit 1
+FALHA
+for destino in v1.0.0 '' v1.1.0; do
+  : > "$CURL_LOG"
+  indisponivel=nao
+  [[ $destino == v1.1.0 ]] && indisponivel=sim
+  DESTINO="$destino" ALVO_INDISPONIVEL="$indisponivel" bash hostgator-setup-kit/agent.sh
+  check "pedido sem oferta correspondente ($destino) falha" grep -Fq '"status":"failed"' "$CURL_LOG"
+  check 'não chama o filho com outra tag ou sem alvo' test ! -e "$DOCKER_LOG.filho"
+  rm -f "$DOCKER_LOG.filho"
+done
+: > "$CURL_LOG"
+PEDIDO=true bash hostgator-setup-kit/agent.sh
+check 'passa a versão pedida ao atualizador' grep -Fxq -- '--to v1.1.0' "$DOCKER_LOG.filho"
+check 'conferir a próxima versão preserva a anterior para reversão' grep -Fxq "APP_IMAGE=$NS/karval-crm:0.9.0" .env
+check 'reversão entre versões confirmada' grep -Fq '"status":"failed_rolled_back"' "$CURL_LOG"
 
-echo "── 9. Sem NENHUMA tag conhecida + fetch --tags falhou: fallback isolado"
-# Isola a linha `[ -z "$LATEST_TAG" ] && [ "$FETCH_OK" = 0 ]`. Diferente do
-# caso 8: aqui a origin fica INALCANÇÁVEL desde o primeiro fetch (FETCH_OK=0),
-# e o CONTIDA nunca chega a ser calculado porque não há tag nenhuma conhecida
-# localmente (`--no-tags` no clone) — só este fallback pode acender
-# compare_failed neste cenário.
+echo "── 9. Sem tag conhecida e sem acesso à origem, o SHA não comprova publicação"
 SEM_TAG="$WORK/sem-tag"
 git clone --depth 1 --no-tags --quiet "file://$SRC" "$SEM_TAG"
 cp "$RASO/.env" "$SEM_TAG/.env"; chmod 600 "$SEM_TAG/.env"
@@ -444,7 +637,7 @@ check "fixture: nenhuma tag v* conhecida localmente" test -z "$(git tag -l 'v*')
 git remote set-url origin "$WORK/nao-existe"   # fetch --tags vai falhar (FETCH_OK=0)
 : > "$CURL_LOG"
 bash hostgator-setup-kit/agent.sh > "$WORK/agente-sem-tag.out" 2>&1
-check "sem tag nenhuma conhecida e sem conseguir buscar, o heartbeat diz que não sabe (fallback isolado)" \
+check "sem tag nenhuma conhecida e sem conseguir buscar, o heartbeat diz que não sabe" \
   grep -q '"compare_failed":true' "$CURL_LOG"
 check "e não anuncia versão nenhuma" \
   grep -q '"latest_version":""' "$CURL_LOG"
@@ -573,8 +766,128 @@ cd "$SQL_PROJ" || exit 1
 sha_anterior=$(git rev-parse HEAD)
 export APP_RODANDO="true 0.9.0 $sha_anterior"
 cp "$RASO/.env" .env
+fixar_trio 0.9.0
+cp .env "$WORK/sem-metadados"
 printf 'WORKER_IMAGE=%s/karval-worker:0.9.0\nSCHEDULER_IMAGE=%s/karval-scheduler:0.9.0\n' "$NS" "$NS" >> .env
 cp .env "$WORK/pins-sql"
+echo '── Backup e SQL usam a configuração confirmada dentro do lock'
+cp hostgator-setup-kit/backup.sh "$WORK/backup-stub"
+cp "$KIT_DIR_TESTE/backup.sh" hostgator-setup-kit/backup.sh
+if [[ $FLOCK_REAL == 1 ]]; then
+  export FLOCK_BIN="$(command -v flock)"
+  cat > "$WORK/bin/flock" <<'FLOCK'
+#!/usr/bin/env bash
+# O instalador finalizou a troca enquanto este processo chegava ao lock.
+if [[ -f .aguarda-env ]]; then mv .aguarda-env .env; fi
+exec "$FLOCK_BIN" "$@"
+FLOCK
+  chmod +x "$WORK/bin/flock"
+  cp .env .aguarda-env
+  printf 'SUPABASE_DB_ADMIN_URL=postgresql://novo/banco\nNEXT_PUBLIC_APP_URL=https://novo.invalid\n' >> .aguarda-env
+  : > "$DOCKER_LOG"
+  CONTEUDO_DUMP=ok run_update --to v1.1.0
+  check 'backup usa a conexão após obter o lock' grep -q 'pg_dump postgresql://novo/banco ' "$DOCKER_LOG"
+  check 'migração usa a mesma conexão do backup' grep -q 'psql postgresql://novo/banco .* -f /b.sql' "$DOCKER_LOG"
+  check 'nenhum SQL no banco antigo' test -z "$(grep 'psql postgresql://x/y' "$DOCKER_LOG")"
+  git checkout -q v0.9.0 || exit 1
+  cp "$WORK/pins-sql" .env
+  cp .env .aguarda-env
+  echo 'NEXT_PUBLIC_APP_URL=https://novo.invalid' >> .aguarda-env
+  : > "$CURL_LOG.url"
+  PEDIDO=false bash hostgator-setup-kit/agent.sh
+  check 'agente lê a URL após adquirir o lock' grep -Fxq https://novo.invalid/api/v1/system/agent "$CURL_LOG.url"
+  rm -f "$WORK/bin/flock"
+  cp "$WORK/pins-sql" .env
+fi
+: > "$DOCKER_LOG"
+ALTERAR_ENV=sim CONTEUDO_DUMP=ok run_update --to v1.1.0
+check 'edição externa antes do backup interrompe a atualização' test "$RC" -ne 0
+check 'sem dump ou SQL em destinos divergentes' test -z "$(grep -E ' pg_dump | psql ' "$DOCKER_LOG")"
+if SUPABASE_DB_ADMIN_URL=postgresql://novo/banco bash hostgator-setup-kit/backup.sh --pre-update > "$OUTFILE" 2>&1; then
+  check 'backup deve recusar conexão diferente da herdada' false
+fi
+check 'o próprio backup confere a conexão sem expor os destinos' grep -q 'conexão de schema mudou' "$OUTFILE"
+check 'nenhum endereço impresso ou dump iniciado' test -z "$(grep -E 'postgresql://| pg_dump ' "$OUTFILE" "$DOCKER_LOG")"
+cp "$WORK/backup-stub" hostgator-setup-kit/backup.sh
+git checkout -q v0.9.0 || exit 1
+cp "$WORK/pins-sql" .env
+: > "$DOCKER_LOG"
+: > "$CURL_LOG"
+echo 'colisão local' > nova.txt
+PEDIDO=true bash hostgator-setup-kit/agent.sh
+check 'chegou ao checkout e preservou o arquivo local' grep -q 'colisão local' nova.txt
+check 'checkout interrompido depois do backup' grep -Fq '"step":"backup"' "$CURL_LOG"
+check 'checkout recusado reporta falha simples' grep -Fq '"status":"failed"' "$CURL_LOG"
+check 'checkout recusado não reinicia nem aplica SQL' test -z "$(grep -E ' up -d| psql ' "$DOCKER_LOG")"
+check 'checkout recusado preserva pins' cmp -s .env "$WORK/pins-sql"
+rm -f nova.txt
+for falha in troca parcial; do
+  : > "$DOCKER_LOG"
+  if [[ $falha == troca ]]; then INVERTER_IMAGENS=sim run_update --to v1.1.0
+  else CONFIG_RC=1 run_update --to v1.1.0; fi
+  check "Compose ($falha) conferido no checkout de destino" test "$(git rev-parse HEAD)" = "$(git rev-parse v1.1.0)"
+  check "Compose ($falha) recusa antes do SQL" test "$RC" -eq 3
+  check "Compose ($falha) não executa SQL nem reinicia" test -z "$(grep -E ' psql | up -d' "$DOCKER_LOG")"
+  check "Compose ($falha) mantém os pins" cmp -s .env "$WORK/pins-sql"
+  git checkout -q v0.9.0 || exit 1
+  cp "$WORK/pins-sql" .env
+done
+: > "$DOCKER_LOG"
+echo 'select 2;' > supabase/baseline.sql
+run_update --to v1.1.0
+check 'baseline local diferente do commit impede SQL' test -z "$(grep -E ' psql | up -d' "$DOCKER_LOG")"
+check 'baseline divergente recusa a atualização' test "$RC" -ne 0
+git checkout -q v0.9.0 -- supabase/baseline.sql
+git checkout -q v0.9.0 || exit 1
+cp "$WORK/pins-sql" .env
+: > "$DOCKER_LOG"
+: > "$CURL_LOG"
+UP_RC=4 PEDIDO=true bash hostgator-setup-kit/agent.sh
+check 'falha do Compose depois do SQL chega ao baseline' grep -q ' -f /b.sql' "$DOCKER_LOG"
+check 'falha do Compose aciona a reversão pelo agente' grep -q ' up -d --no-deps app worker scheduler' "$DOCKER_LOG"
+check 'saída 4 do Compose não é erro do schema' grep -Fq '"status":"failed_rolled_back"' "$CURL_LOG"
+check 'reversão restaura o trio anterior' grep -Fxq "APP_IMAGE=$NS/karval-crm:0.9.0" .env
+check 'subida anterior comprovada libera a guarda' test ! -e .karval-schema-pendente
+git checkout -q v0.9.0 || exit 1
+cp "$WORK/pins-sql" .env
+: > "$DOCKER_LOG"
+: > "$CURL_LOG"
+printf '#!/usr/bin/env bash\nexit 1\n' > "$WORK/bin/rmdir"
+chmod +x "$WORK/bin/rmdir"
+PEDIDO=true bash hostgator-setup-kit/agent.sh
+rm -f "$WORK/bin/rmdir"
+check 'guarda retida após saúde confirmada exige revisão' rmdir .karval-schema-pendente
+check 'falha ao liberar a guarda não reverte serviços saudáveis' test -z "$(grep ' up -d --no-deps app worker scheduler' "$DOCKER_LOG")"
+check 'falha ao liberar a guarda chega à tela' grep -Fq '"status":"failed"' "$CURL_LOG"
+for falha in CADDY_RC CADDY_PROCESS_RC CADDY_TARDIO; do
+  git checkout -q v0.9.0 || exit 1
+  cp "$WORK/pins-sql" .env
+  : > "$DOCKER_LOG"
+  : > "$CURL_LOG"
+  env "$falha=1" WAHA_TESTE=sim VOZ_TESTE=sim PEDIDO=true bash hostgator-setup-kit/agent.sh
+  check "$falha: primeira subida isola Caddy e mantém perfis ativos" grep -q ' up -d redis srh app worker scheduler waha wacalls$' "$DOCKER_LOG"
+  check "$falha: nenhuma subida implícita do proxy" test -z "$(grep ' up -d$' "$DOCKER_LOG")"
+  check "$falha: tentou recriar o proxy" grep -q ' up -d --force-recreate --no-deps caddy' "$DOCKER_LOG"
+  check "$falha: falha do proxy chega à tela" grep -Fq '"status":"failed"' "$CURL_LOG"
+  check "$falha: aponta o Caddy sem concluir a atualização" grep -q 'Caddy' .update.log
+  check "$falha: sem sucesso ou reversão do trio por falha do proxy" test -z "$(grep -E 'Atualização concluída| up -d --no-deps app worker scheduler' .update.log "$DOCKER_LOG")"
+  check "$falha: mantém guarda após falha do proxy" rmdir .karval-schema-pendente
+done
+printf '#!/usr/bin/env bash\nexit 0\n' > "$WORK/bin/sleep"
+chmod +x "$WORK/bin/sleep"
+for servico in worker scheduler; do
+  git checkout -q v0.9.0 || exit 1
+  cp "$WORK/pins-sql" .env
+  : > "$DOCKER_LOG"
+  : > "$CURL_LOG"
+  FALHA_APOS_SUBIR=$servico PEDIDO=true bash hostgator-setup-kit/agent.sh
+  check "$servico indisponível com ID correto impede sucesso" grep -Fq '"status":"failed"' "$CURL_LOG"
+  check "$servico também verificado na reversão" grep -q ' up -d --no-deps app worker scheduler' "$DOCKER_LOG"
+  check "$servico sem saúde mantém a guarda" rmdir .karval-schema-pendente
+done
+rm -f "$WORK/bin/sleep"
+git checkout -q v0.9.0 || exit 1
+cp "$WORK/pins-sql" .env
 : > "$DOCKER_LOG"
 EXT_RC=2 run_update --to v1.1.0
 check 'falha nas extensões interrompe antes do baseline' test "$RC" -eq 4
@@ -609,12 +922,13 @@ PEDIDO=false APP_RODANDO='true <no value> <no value>' bash hostgator-setup-kit/a
 check 'sem labels não inventa versão nem anuncia atualização' grep -q '"current_version":"","current_sha":"".*"latest_version":"","compare_failed":true' "$CURL_LOG"
 check 'reconciliação manual libera a instalação de teste' rmdir .karval-schema-pendente
 git checkout -q v0.9.0
-cp "$RASO/.env" .env
+cp "$WORK/sem-metadados" .env
+: > "$CURL_LOG"
 COM_LABEL=sim SQL_RC=3 bash hostgator-setup-kit/agent.sh
 check 'com pins ausentes também chegou à falha de schema' grep -qi parcial "$CURL_LOG"
-check 'erro SQL com pins ausentes não preenche o .env' cmp -s .env "$RASO/.env"
+check 'erro SQL com pins ausentes não preenche o .env' cmp -s .env "$WORK/sem-metadados"
 PEDIDO=false COM_LABEL=sim bash hostgator-setup-kit/agent.sh
-check 'batida com checkout divergente também preserva as lacunas' cmp -s .env "$RASO/.env"
+check 'batida com checkout divergente também preserva as lacunas' cmp -s .env "$WORK/sem-metadados"
 check 'reconciliação antes do próximo ensaio' rmdir .karval-schema-pendente
 git checkout -q v0.9.0
 : > "$CURL_LOG"
@@ -622,7 +936,7 @@ SQL_RC=3 run_update --to v0.9.0
 check 'erro de schema na mesma tag' test "$RC" -eq 4
 : > "$DOCKER_LOG"
 PEDIDO=false COM_LABEL=sim bash hostgator-setup-kit/agent.sh
-check 'não completa pins após falha na mesma tag' cmp -s .env "$RASO/.env"
+check 'não completa pins após falha na mesma tag' cmp -s .env "$WORK/sem-metadados"
 check 'mesma tag: agente suspende ofertas' grep -Fq '"latest_version":"","compare_failed":true' "$CURL_LOG"
 PEDIDO=true COM_LABEL=sim bash hostgator-setup-kit/agent.sh
 check 'pedido pendente falha sem repetir SQL' grep -Fq '"status":"failed"' "$CURL_LOG"
@@ -647,11 +961,51 @@ printf 'mkdir .karval-schema-pendente\nexit 143\n' > hostgator-setup-kit/update.
 PEDIDO=true bash hostgator-setup-kit/agent.sh
 cp "$WORK/update-original" hostgator-setup-kit/update.sh
 check 'interrupção durante SQL também é falha sem reversão' grep -Fq '"status":"failed"' "$CURL_LOG"
-check 'interrupção preserva pins e serviços' cmp -s .env "$RASO/.env"
+check 'interrupção preserva pins e serviços' cmp -s .env "$WORK/sem-metadados"
 check 'nenhum reinício durante pendência' test -z "$(grep ' up -d' "$DOCKER_LOG")"
 check 'reconciliação da interrupção' rmdir .karval-schema-pendente
 PEDIDO=false COM_LABEL=sim bash hostgator-setup-kit/agent.sh
 check 'sem pedido e com versão confirmada ainda completa lacunas' grep -q '^WORKER_IMAGE=.*:0.9.0$' .env
+cp "$WORK/pins-sql" .env
+echo '── Falha de subida após uma mudança do SQL exige decisão do operador'
+printf 'create table nova (id int);\n' > "$SRC/supabase/baseline.sql"
+git -C "$SRC" commit -qam 'schema novo' || exit 1
+git -C "$SRC" tag v1.1.1
+echo '── Falha de gravação dos pins entre SQL e subida'
+export MV_BIN="$(command -v mv)"
+cat > "$WORK/bin/mv" <<'MV'
+#!/usr/bin/env bash
+[[ $* != *'.env.trio.'* ]] || exit 1
+exec "$MV_BIN" "$@"
+MV
+chmod +x "$WORK/bin/mv"
+: > "$DOCKER_LOG"
+: > "$CURL_LOG"
+DESTINO=v1.1.1 PEDIDO=true bash hostgator-setup-kit/agent.sh
+rm -f "$WORK/bin/mv"
+check 'falha de pins após o baseline' grep -q ' -f /b.sql' "$DOCKER_LOG"
+check 'sem tentativa de subida ou reversão' test -z "$(grep ' up -d' "$DOCKER_LOG")"
+check 'agente registra falha antes da troca' grep -Fq '"status":"failed"' "$CURL_LOG"
+run_update --to v1.1.1 --force
+check 'nova tentativa manual bloqueada após falha dos pins' test "$RC" -eq 4
+check 'mantém a guarda entre SQL e subida' rmdir .karval-schema-pendente
+git checkout -q v0.9.0 || exit 1
+cp "$WORK/pins-sql" .env
+: > "$DOCKER_LOG"
+: > "$CURL_LOG"
+DESTINO=v1.1.1 UP_RC=1 PEDIDO=true bash hostgator-setup-kit/agent.sh
+check 'atualizador aplicou o novo baseline' grep -q ' -f /b.sql' "$DOCKER_LOG"
+check 'somente a tentativa de subir a nova versão' test "$(grep -c ' up -d' "$DOCKER_LOG")" -eq 1
+check 'preserva os pins de destino para inspeção' grep -Fxq "APP_IMAGE=$NS/karval-crm:1.1.1" .env
+check 'registra falha sem afirmar reversão' grep -Fq '"status":"failed"' "$CURL_LOG"
+check 'explica a incompatibilidade potencial' grep -iq 'compatibilidade' "$CURL_LOG"
+check 'bloqueia novas tentativas até revisão do banco' test -d .karval-schema-pendente
+: > "$DOCKER_LOG"
+run_update --to v1.1.1 --force
+check 'nem --force repete o SQL durante a revisão' test "$RC" -eq 4
+check 'nenhum serviço reiniciado na tentativa seguinte' test -z "$(grep -E ' psql | up -d' "$DOCKER_LOG")"
+rmdir .karval-schema-pendente 2>/dev/null || true
+git checkout -q v0.9.0 || exit 1
 cp "$WORK/pins-sql" .env
 git -C "$SRC" rm -q supabase/baseline.sql
 git -C "$SRC" commit -qm 'versão sem baseline'

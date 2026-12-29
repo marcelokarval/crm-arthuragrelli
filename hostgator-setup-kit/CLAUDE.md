@@ -56,11 +56,13 @@ discordarem, vale o guia; quando o guia e `install.sh` discordarem, vale o insta
 
 1. **Confirme onde está rodando.** O instalador roda **dentro da VPS**, por SSH: `uname -a`,
    `docker --version`, `ss -tlnp | grep sshd` (a porta do SSH pode não ser 22 — nunca ative firewall
-   liberando só a 22). Sem Docker, o instalador instala.
+   liberando só a 22). Prepare Docker com Compose v2 e Buildx. O operador deve autenticar a
+   conta de leitura da VPS no terminal, com o mesmo usuário do kit e do cron.
 2. **Prepare o banco e o domínio** com a pessoa (acima). O instalador confere o DNS e espera junto.
 3. **Rode o instalador no modo interativo**, respondendo os prompts com o que ela te deu:
 
    ```bash
+   docker login registry.arthuragrelli.com &&
    bash hostgator-setup-kit/install.sh
    ```
 
@@ -73,7 +75,7 @@ discordarem, vale o guia; quando o guia e `install.sh` discordarem, vale o insta
    onboarding, o WhatsApp é conectado por QR (deixe o app do celular já aberto em Aparelhos
    conectados; o QR vale poucos minutos).
 5. **Deixe pronto para durar:** backup diário no cron (`bash hostgator-setup-kit/backup.sh`; o
-   Supabase grátis não faz sozinho). Em kit antigo ou incerto, inclusive Karval sem proteção de schema,
+   Supabase grátis não faz sozinho). Em kit antigo ou incerto, sem proteção de schema ou com `IMG_NS` ainda no GHCR,
    suspenda o agente e siga a [primeira migração](../docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval).
 
 ## Quando der problema (você resolve)
@@ -93,8 +95,8 @@ recusando, Windows) está no guia: `.agents/skills/deskcomm-instalar/references/
 ## O que você NÃO faz
 
 - Não pede para a pessoa editar arquivo de configuração na mão — faça você.
-- Não roda `docker compose down -v` nem apaga o `.env` para "recomeçar": rode o instalador de novo,
-  ele retoma e corrige pelo número.
+- Preserve o `.env`, os volumes, o banco e o backup. Se houver código 4 ou `.karval-schema-pendente`,
+  suspenda o agente e siga a retomada em `docs/runbooks/distribuicao-karval.md` antes de repetir a instalação.
 - Não troca `APP_IMAGE` para `latest`, não edita constante de marca no código, não desliga o proxy da
   hospedagem para liberar portas.
 - Não desiste num erro e devolve o problema cru. Investigue e resolva.

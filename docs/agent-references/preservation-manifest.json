@@ -266,10 +266,25 @@
       "destination": "docs/agent-references/packaging.md",
       "chars": 1043,
       "sha256_original": "321d6299284a20baf8fa179709f6c7c2034a8848cd4c54690acf76a1f46d017b",
-      "sha256_destination_text": "1ff70862ff344305359db915287b55a3cb9a274b126f76cef015b0312bdb93b0",
-      "transform": "markdown-relative-links +../../",
+      "sha256_destination_text": "69973b5ca9a41de9fbdb3d71d263648fc747787edd8039664d34f7832425285f",
+      "transform": "karval-registry-digests; inverse in destination_succession",
       "marker": "## Packaging — se você tocou `Dockerfile*`, `docker-compose*.yml` ou `hostgator-setup-kit/`",
-      "destination_chars": 1049
+      "destination_chars": 1089,
+      "destination_succession": {
+        "previous_sha256_destination_text": "1ff70862ff344305359db915287b55a3cb9a274b126f76cef015b0312bdb93b0",
+        "previous_destination_chars": 1049,
+        "previous_transform": "markdown-relative-links +../../",
+        "inverse": [
+          {
+            "destination_text": "Para Karval siga a [distribuição privada](../runbooks/distribuicao-karval.md). A [doutrina de origem](../doctrine/packaging.md) é histórica.",
+            "source_text": "Lei completa em [`docs/doctrine/packaging.md`](../../docs/doctrine/packaging.md)."
+          },
+          {
+            "destination_text": "**O kit fixa a versão numérica e os três digests confirmados pelo CI.** O Compose usa somente os digests. `stable` é uma entrada do instalador. Não há canal `latest`.",
+            "source_text": "**Instalação de cliente aponta para número de versão**, nunca para tag móvel. Aqui `latest`\n  significa **topo da `main`**, não última release — quem quer a última release usa `stable`."
+          }
+        ]
+      }
     },
     {
       "source_lines": [

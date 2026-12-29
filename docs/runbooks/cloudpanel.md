@@ -1,5 +1,7 @@
 # Runbook — DeskcommCRM em VPS com CloudPanel (Nginx)
 
+> **Receita histórica do DeskcommCRM.** Para instalar ou migrar o CRM Arthur Agrelli, siga a [distribuição privada Karval](distribuicao-karval.md). Os comandos abaixo usam o repositório original.
+
 > Cenário: VPS com **CloudPanel** já instalado, com o Nginx dele ocupando as
 > portas 80 e 443. O instalador do CRM sobe um Caddy nessas mesmas portas, então
 > os dois não cabem — este runbook põe o CRM **atrás do Nginx do CloudPanel**.

@@ -143,13 +143,15 @@ REQ
 comando_de_instalacao() {
   cat <<CMD
 
-  Já dentro do servidor, cole isto:
+  Prepare Docker com Compose v2 e Buildx na VPS. Use a conta de leitura da VPS
+  no terminal do usuário do kit e do cron. Pare se o login falhar.
 
-       git clone ${REPO_URL} karval-crm
-       cd karval-crm
+       git clone ${REPO_URL} karval-crm &&
+       cd karval-crm &&
+       (source hostgator-setup-kit/_common.sh && docker login "\$IMG_NS") &&
        bash hostgator-setup-kit/install.sh
 
-  O instalador cuida do resto: instala o Docker se faltar, cria o banco,
+  O instalador cuida do resto: cria o banco,
   configura o domínio com HTTPS e sobe o CRM. Ele pergunta o que só você sabe
   (o domínio, as chaves, a senha do primeiro acesso) e valida cada resposta na
   hora — nada de descobrir um dado errado dez minutos depois.
@@ -216,6 +218,7 @@ SSH
         # hostname é o que faz a pessoa perceber onde ela está de verdade.
         printf '\n'
         c_ylw "  Atenção: isso instala o CRM NESTA máquina — $(hostname 2>/dev/null || echo 'esta')."
+        c_ylw "  Confirme o login de leitura no registro Agrelli e o Docker com Compose e Buildx antes de continuar."
         c_ylw "  Se você está no seu computador pessoal, e não no servidor, responda n."
         # EOF aqui cai no ramo de NÃO instalar: este é o único ponto do script
         # que muda a máquina, e "não consegui perguntar" nunca vira um sim.

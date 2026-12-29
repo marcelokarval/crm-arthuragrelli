@@ -63,4 +63,4 @@ docker compose "${arquivos[@]}" build app worker scheduler
 docker compose "${arquivos[@]}" up -d app worker scheduler
 ```
 
-O último arquivo seleciona `karval-crm:local`, `karval-worker:local` e `karval-scheduler:local` com `pull_policy: never`. Essas imagens ficam no host de teste. A produção usa o trio publicado no GHCR.
+O último arquivo seleciona `karval-crm:local`, `karval-worker:local` e `karval-scheduler:local` com `pull_policy: never`. Essas imagens ficam no host de teste. A produção usa o trio publicado no `registry.arthuragrelli.com`.

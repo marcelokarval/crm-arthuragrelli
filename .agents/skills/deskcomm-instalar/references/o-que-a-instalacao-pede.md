@@ -2,8 +2,9 @@
 
 Fonte: a lista `FIELDS` e os validadores de `hostgator-setup-kit/install.sh` (v1.17.0). O
 instalador mostra uma tela de conferência numerada antes de gravar; para corrigir um valor, digite
-o número dele. `voltar` refaz a pergunta anterior. Interrompeu? Rode de novo: ele retoma do
-`.env.partial` (o token do Supabase nunca é guardado ali).
+o número dele. `voltar` refaz a pergunta anterior. Sem `.env`, a entrevista retoma do
+`.env.partial` (o token do Supabase nunca é guardado ali). Se ambos existirem, preserve os
+arquivos e siga a [reconciliação do rascunho](../../../../docs/runbooks/distribuicao-karval.md#operação-e-reversão).
 
 ## Pergunta prévia: qual IA atende
 
@@ -16,7 +17,7 @@ a do provedor escolhido. No modo `--yes`, sem escolha, o padrão é Anthropic.
 |---|---|---|
 | `DOMAIN` | o endereço do CRM, ex. `crm.suaempresa.com.br` — só o domínio, sem `https://` nem barra | tem ponto, sem esquema, sem caminho |
 | `ACME_EMAIL` | e-mail que recebe avisos do certificado (SSL) | formato de e-mail |
-| `APP_IMAGE` | a versão que vai rodar — **deixe o padrão** (última versão publicada com as três imagens) | cascata: versão → `stable` → build local → `latest` |
+| `APP_IMAGE` | versão numérica aprovada ou padrão do instalador | seleciona a maior versão final confirmada pelo CI; sem confirmação do trio, interrompe a instalação |
 | `NEXT_PUBLIC_SUPABASE_URL` | Project URL do Supabase (Settings › API) | chamada real a `/auth/v1/health` |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon key (Settings › API) | lê o papel dentro da chave e testa |
 | `SUPABASE_SERVICE_ROLE_KEY` | service_role key — **secreta** | idem, contra a admin API |

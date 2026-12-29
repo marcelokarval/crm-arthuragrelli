@@ -1,8 +1,10 @@
 > **Karval CRM:** veja [distribuição privada](../docs/runbooks/distribuicao-karval.md) antes de usar o kit herdado.
 
-# DeskcommCRM — Kit de Instalação (HostGator)
+# CRM Arthur Agrelli — Kit de Instalação (HostGator)
 
-Este kit sobe o **DeskcommCRM** no seu servidor VPS da HostGator. Você tem dois caminhos:
+Confira se `flock`, `sha256sum` e `crontab` estão disponíveis e se o cron está ativo. Se a atualização falhar no Caddy ou na ativação das automações, siga a [retomada do kit](../docs/runbooks/distribuicao-karval.md#operação-e-reversão). A falha no Caddy mantém a guarda. Uma falha isolada do cron após a liberação da guarda permite retomar na mesma tag sem `--force`.
+
+Para uma instalação nova, prepare Docker com Compose v2 e Buildx. Use `docker login registry.arthuragrelli.com` no terminal com a credencial de leitura da VPS, sob o mesmo usuário que executará o kit e o cron. O instalador só aceita versões com confirmação dos três digests. O Compose exige os três valores `*_DIGEST` gravados pelo kit. O arquivo de exemplo sozinho não permite iniciar a produção.
 
 > **Ainda nem tem servidor?** Comece por `comecar.sh` — ele roda **no seu computador**, antes
 > de existir VPS, e responde a pergunta que trava todo mundo no início: *o que eu preciso
@@ -27,28 +29,25 @@ Este kit sobe o **DeskcommCRM** no seu servidor VPS da HostGator. Você tem dois
 2. Clone o repositório (`git clone --depth 1 https://github.com/marcelokarval/crm-arthuragrelli.git karval-crm`)
    e abra a pasta no **Claude Code, Codex, Cursor, OpenCode ou Antigravity** dentro do VPS —
    ou jogue só esta pasta no chat: o `CLAUDE.md` daqui manda clonar e abre o guia.
-3. Diga: *"instala o DeskcommCRM pra mim"*. O guia `deskcomm-instalar` conduz tudo —
+3. Diga: *"instala o CRM Arthur Agrelli pra mim"*. O guia `deskcomm-instalar` conduz tudo —
    cria o banco, gera as senhas, sobe o CRM e te ajuda a conectar o WhatsApp.
 
 ## ⚙️ Caminho manual: um comando
 
-Dentro do VPS:
+Na raiz do clone Karval na VPS, após confirmar a origem:
 
 ```bash
-bash install.sh
+docker login registry.arthuragrelli.com &&
+bash hostgator-setup-kit/install.sh
 ```
 
-> **VPS sem Docker?** O instalador resolve. Se não encontrar o Docker, ele **pergunta**
-> antes e instala pelo `get.docker.com` — o instalador oficial da Docker, que roda como
-> root, como manda a documentação deles. Com `--yes` ele segue sem perguntar, que é o
-> contrato desse modo. Se preferir instalar por conta própria, responda `n` e rode
-> `curl -fsSL https://get.docker.com | sh` antes.
+> **VPS sem Docker?** Prepare o Docker antes do login. Confira `docker compose version` e `docker buildx version`.
 
 O instalador pergunta o que precisa (domínio, chaves do Supabase e da Anthropic,
 e-mail/senha do admin), gera o resto e sobe tudo.
 
 > Modo não-interativo: copie `.env.hostgator.example` (do repositório) para `.env`,
-> preencha, e rode `bash install.sh --yes`.
+> preencha, e rode `bash hostgator-setup-kit/install.sh --yes`. Deixe o instalador gravar a versão numérica antes de executar Compose.
 
 ## Criar o Supabase automaticamente (opcional)
 
@@ -58,7 +57,8 @@ não conecta de um VPS IPv4, é a armadilha mais comum). Dá para pular tudo iss
 
 ```bash
 export SUPABASE_ACCESS_TOKEN=sbp_...        # supabase.com/dashboard/account/tokens
-bash install.sh                             # cria o projeto e segue a instalação
+docker login registry.arthuragrelli.com &&
+bash hostgator-setup-kit/install.sh          # cria o projeto e segue a instalação
 ```
 
 O `install.sh` chama o provisionamento sozinho quando encontra o token e as
@@ -111,7 +111,7 @@ Owner/Admin. Não dá para hospedar vários clientes numa conta só.
   ~150 MB por sessão de WhatsApp além de ~300 MB de overhead do Node. Com 2 GB você roda
   no limite e vai precisar de swap. Ver `docs/runbooks/waha-hostgator.md`.
 - Portas **80** e **443** abertas (`ufw allow 80,443,22/tcp`).
-- Docker + Docker Compose v2 — o `install.sh` instala o Docker sozinho se faltar (ver acima).
+- Docker com Compose v2 e Buildx, `sha256sum` e acesso de leitura ao registro.
 
 ### VPS que já vem com proxy próprio (Hostinger, Coolify, Dokploy…)
 
@@ -139,11 +139,11 @@ declare `REVERSE_PROXY=traefik` no `.env` — aí a escolha é sua e ele segue s
 
 ## Scripts do kit
 
-Antes de atualizar uma instalação DeskcommCRM, Karval anterior à proteção de schema ou de versão incerta, suspenda o agente e siga a [primeira migração](../docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). O script instalado pode prosseguir após erro no banco.
+Para DeskcommCRM, kit sem proteção de schema, versão incerta ou `IMG_NS` ainda no GHCR, suspenda o agente e siga a [primeira migração](../docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). Mesmo um kit protegido consulta o registro antigo antes de trocar o código. Use a atualização normal somente quando o kit protegido já apontar para o registro Agrelli.
 
 | Script | Função |
 |---|---|
-| `install.sh` | Instala tudo (idempotente) |
+| `install.sh` | Instala e reaplica o schema. Após falha do banco, siga a [retomada do kit](../docs/runbooks/distribuicao-karval.md) antes de repetir. |
 | `update.sh` | Atualiza pra versão nova |
 | `backup.sh` | Backup do banco + sessões WhatsApp |
 | `restore.sh` | Restaura o dump SQL em banco vazio e isolado; [pré-requisitos](../docs/runbooks/distribuicao-karval.md#restaurar-o-banco) |

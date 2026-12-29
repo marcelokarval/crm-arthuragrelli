@@ -112,14 +112,16 @@ describe("POST /api/v1/system/agent", () => {
     const body = await (await POST(req(HEARTBEAT))).json();
     expect(body.data.update_requested).toBe(false);
     expect(body.data.run_id).toBeNull();
+    expect(body.data.to_version).toBeNull();
   });
 
   it("heartbeat responde a ordem pendente e devolve o run", async () => {
-    runRow = { id: RUN_ID, status: "dispatched", dispatched_at: new Date().toISOString() };
+    runRow = { id: RUN_ID, status: "dispatched", to_version: "v1.0.1", dispatched_at: new Date().toISOString() };
     const { POST } = await import("./route");
     const body = await (await POST(req(HEARTBEAT))).json();
     expect(body.data.update_requested).toBe(true);
     expect(body.data.run_id).toBe(RUN_ID);
+    expect(body.data.to_version).toBe("v1.0.1");
   });
 
   it("o run em 'dispatched' basta como pedido — nenhum flag em system_version porteia", async () => {

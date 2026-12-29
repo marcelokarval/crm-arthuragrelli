@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Agente de atualização: roda por cron a cada 5 minutos no HOST.
 #
-# Ele NÃO recebe comandos do app — recebe um booleano. Anuncia a versão
-# instalada, lê na resposta se alguém clicou em "Atualizar agora" na tela e, se
-# sim, roda o update.sh da tag publicada. É o que mantém o CRM em container sem
-# nenhum acesso ao Docker do host.
+# O app informa o pedido, seu ID e a versão escolhida. O host só executa
+# a atualização se essa versão ainda for a oferta confirmada do ciclo.
 source "$(dirname "$0")/_common.sh"
-enter_project
+localizar_projeto
+reservar_atualizacao || exit 0
+carregar_projeto
 
 SECRET="${INTERNAL_CRON_SECRET:-${INTERNAL_SECRET:-}}"
 [ -n "$SECRET" ] || exit 0
@@ -42,7 +42,6 @@ log_err() {  # log_err <mensagem> — grava com timestamp, corta pra ~200 linhas
 # anunciaria a versão da árvore dela, e o app ofereceria "Atualizar agora" com
 # base num número que não descreve o que está no ar.
 recusar_projeto_de_outra_arvore log_err || exit 0
-reservar_atualizacao || exit 0
 
 post() {  # post <json> → corpo da resposta em 2xx; VAZIO em qualquer falha
   # (quem chama, ex. o laço de retry do run_result, usa "saiu vazio" como sinal
@@ -102,6 +101,15 @@ esc() {
     | LC_ALL=C sed $'s/\002/\\\\t/g; s/\001/\\\\n/g'
 }
 
+# O app pode ter subido sozinho antes de uma falha. Compare os três IDs
+# com os digests confirmados, sem substituir o que o operador gravou. Só os
+# metadados legados ausentes dos auxiliares podem ser completados depois.
+conferir_instalacao() {
+  local WORKER_IMAGE="${WORKER_IMAGE-$IMG_WORKER:$TRIO_VERSAO}"
+  local SCHEDULER_IMAGE="${SCHEDULER_IMAGE-$IMG_SCHEDULER:$TRIO_VERSAO}"
+  conferir_trio_local rodando "$CURRENT_SHA"
+}
+
 # ── 1. Que versão está instalada e qual é a última publicada? ────────────────
 FETCH_OK=1
 git fetch --tags --quiet origin 2>/dev/null || FETCH_OK=0
@@ -121,7 +129,8 @@ if [[ -n "$cid" && "$cid" != *$'\n'* ]]; then
     elif [[ "$versao" == "$CURRENT_SHA" ]]; then
       CURRENT="$CURRENT_SHA"
     fi
-    if [[ "$CHECKOUT_SHA" == "$CURRENT_SHA" && ( "$CURRENT" == "$CHECKOUT_TAG" || "$CURRENT" == "$CURRENT_SHA" ) && -n "$CURRENT" ]]; then
+    if [[ $OFF_RELEASE == false && $CHECKOUT_SHA == "$CURRENT_SHA" && $CURRENT == "$CHECKOUT_TAG" ]] &&
+       ! schema_pendente && trio_publicado "$versao" && conferir_instalacao; then
       SINCRONIZADO=true
     fi
   fi
@@ -165,8 +174,8 @@ if schema_pendente || [ "$SINCRONIZADO" != true ]; then
   log_err 'Schema pendente ou versão não confirmada. Confira as imagens e o banco antes de atualizar.'
 fi
 
-# O corte cria a tag antes da publicação manual do trio privado.
-if [ -n "$LATEST_TAG" ] && ! trio_publicado "${LATEST_TAG#v}"; then
+# Confira o alvo em subshell para preservar os digests atuais para a reversão.
+if [ -n "$LATEST_TAG" ] && ! (trio_publicado "${LATEST_TAG#v}"); then
   LATEST_TAG=""
   COMPARE_FAILED=true
 fi
@@ -218,49 +227,18 @@ fi
 [ "$PEDIDO_RECEBIDO" = true ] || exit 0
 RUN_ID="$(json_field "$RESP" run_id)" || true
 [ -n "$RUN_ID" ] || exit 0
-if schema_pendente || [ "$SINCRONIZADO" != true ]; then
-  post "{\"kind\":\"run_result\",\"run_id\":\"${RUN_ID}\",\"status\":\"failed\",\"log_tail\":\"Schema pendente ou versão não confirmada. Confira o checkout e o banco antes de atualizar.\"}" >/dev/null
+if schema_pendente || [ "$SINCRONIZADO" != true ] || ! conferir_instalacao; then
+  post "{\"kind\":\"run_result\",\"run_id\":\"${RUN_ID}\",\"status\":\"failed\",\"log_tail\":\"Schema pendente ou trio não confirmado. Confira checkout, registro, imagens em execução e banco antes de atualizar.\"}" >/dev/null
+  exit 0
+fi
+
+DESTINO="$(json_field "$RESP" to_version)" || DESTINO=""
+if [[ ! $DESTINO =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ || v${DESTINO#v} != "$LATEST_TAG" || $COMPARE_FAILED != false ]]; then
+  post "{\"kind\":\"run_result\",\"run_id\":\"${RUN_ID}\",\"status\":\"failed\",\"log_tail\":\"A versão pedida não corresponde à oferta confirmada. Confira a versão disponível e faça um novo pedido.\"}" >/dev/null
   exit 0
 fi
 
 report() { post "{\"kind\":\"run_progress\",\"run_id\":\"${RUN_ID}\",\"step\":\"$1\"}" >/dev/null; }
-
-# Guarda a imagem em execução ANTES de puxar a nova: é por onde a gente volta
-# se o app novo não subir. `docker compose images -q` pode sair != 0 sempre
-# que o daemon soluça, o app não estiver de pé, ou houver problema de
-# permissão — coisas normais numa VPS rodando isso a cada 5 minutos, pra
-# sempre; sem o "|| true" isso já derrubava o agente ANTES de sequer chamar o
-# update.sh (achado só rodando de propósito com o comando falhando).
-PREV_IMAGE="$(dc images -q app 2>/dev/null | head -1)" || true
-# O worker e o scheduler passaram a ser imagens publicadas e pinadas na mesma
-# versão do app (antes eram `build:`-only e nenhum update os alcançava). Isso
-# tem um custo aqui: um rollback que voltasse SÓ o app deixaria o parque com
-# app na versão antiga e worker/scheduler na nova — mistura de versões que a
-# doutrina de packaging existe para impedir. Então os três voltam juntos.
-#
-# SÓ numa instalação que já passou pelo update.sh novo — isto é, cujo .env já
-# tem WORKER_IMAGE/SCHEDULER_IMAGE. Numa instalação LEGADA o `images -q` devolve
-# o ID da imagem antiga, e gravá-lo no .env seria pior que não voltar nada: o
-# scheduler legado era `alpine:3.20` com o crontab montado por um `command:`
-# inline que este compose não tem mais. Pinar aquele ID deixaria o contêiner
-# rodando o CMD do alpine puro — ele sai na hora, e `restart: unless-stopped` o
-# recoloca em crashloop. Os 16 crons parariam, em silêncio, gravado no .env.
-if grep -qE '^WORKER_IMAGE=' .env 2>/dev/null; then
-  PREV_WORKER_IMAGE="$(dc images -q worker 2>/dev/null | head -1)" || true
-fi
-if grep -qE '^SCHEDULER_IMAGE=' .env 2>/dev/null; then
-  PREV_SCHEDULER_IMAGE="$(dc images -q scheduler 2>/dev/null | head -1)" || true
-fi
-PREV_WORKER_IMAGE="${PREV_WORKER_IMAGE:-}"
-PREV_SCHEDULER_IMAGE="${PREV_SCHEDULER_IMAGE:-}"
-if [ -z "$PREV_IMAGE" ]; then
-  # Registrado, não ignorado: sem imagem anterior conhecida, se o update.sh
-  # falhar mais adiante NÃO HÁ como voltar — o status vai sair "failed", nunca
-  # "failed_rolled_back", e é importante um humano conseguir saber o porquê
-  # (docker fora do ar? primeira execução, sem stack de pé ainda? etc.)
-  # olhando o log em vez de adivinhar.
-  log_err "PREV_IMAGE vazio (docker compose images -q app não devolveu nada) — rollback não será possível se a atualização falhar"
-fi
 
 # update.sh roda num processo bash SEPARADO (via `bash arquivo`, não `source`).
 # report() chama post(), que por sua vez lê $API/$SECRET/$ERRLOG, e o próprio
@@ -271,68 +249,55 @@ fi
 # 422 "Invalid UUID" — RUN_ID chegava vazio no filho). `declare -f` também
 # precisa incluir post, não só report.
 export API SECRET ERRLOG RUN_ID
-# Sem tag anunciada (instalação à frente da última publicada, ou sem tags),
-# roda sem --to: o update.sh resolve o alvo sozinho e recusa em português o
-# que não for atualização de verdade — o motivo chega à tela pelo log_tail,
-# em vez de o run sumir sem explicação.
-UPDATE_ARGS=()
-[ -n "$LATEST_TAG" ] && UPDATE_ARGS=(--to "$LATEST_TAG")
-set +e
-DESKCOMM_AGENT_REPORT=1 \
-DESKCOMM_AGENT_PREV_IMAGE="$PREV_IMAGE" \
-DESKCOMM_AGENT_REPORT_CMD="$(declare -f post report log_err); report" \
-  bash "$(dirname "$0")/update.sh" "${UPDATE_ARGS[@]+"${UPDATE_ARGS[@]}"}" >"$LOG" 2>&1
-RC=$?
-set -e
+# O filho sinaliza a primeira tentativa de subida pelo fd 8. Uma falha
+# genérica antes da troca (inclusive no checkout) preserva os serviços.
+RC=0
+ETAPA="$(DESKCOMM_AGENT_REPORT=1 \
+  DESKCOMM_AGENT_REPORT_CMD="$(declare -f post report log_err); report" \
+  bash "$(dirname "$0")/update.sh" --to "v${DESTINO#v}" 8>&1 >"$LOG" 2>&1)" || RC=$?
 
-# ── 3. O app voltou? Se não, volta a imagem anterior. ───────────────────────
+# A saúde do app não comprova que o worker antigo entende um schema novo.
+# O SQL conferido antes da subida deve ser idêntico nas duas versões e no disco.
+mesmo_baseline() {
+  local alvo checkout
+  alvo=$(git rev-parse --verify "refs/tags/${LATEST_TAG}^{commit}") || return 1
+  checkout=$(git rev-parse --verify HEAD) || return 1
+  [[ -n $alvo && $checkout == "$alvo" ]] &&
+    baseline_do_commit "$alvo" && baseline_do_commit "$CURRENT_SHA"
+}
+
+# ── 3. Só tente voltar ao trio anterior com o mesmo contrato de banco. ──────
 STATUS="success"
-if [ $RC -eq "$SCHEMA_FAILED_RC" ] || schema_pendente; then
+if [[ $ETAPA == $'troca\nconfirmada' ]]; then
+  if [[ $RC != 0 ]] || schema_pendente; then
+    STATUS="failed"
+    echo 'Serviços confirmados, mas a finalização falhou. Confira a guarda e as automações.' >>"$LOG"
+  fi
+elif [[ $ETAPA == $'troca\nproxy-falhou' ]]; then
+  STATUS="failed"
+elif [[ $ETAPA != troca ]] && { schema_pendente || [[ $RC == "$SCHEMA_FAILED_RC" ]]; }; then
   # Reverter imagens não repara o banco. Mantenha os serviços como estão.
   if [ $RC -ne "$SCHEMA_FAILED_RC" ]; then
-    echo 'Schema interrompido. Suspenda o agente e confira o banco e o backup.' >>"$LOG"
+    echo 'Operação interrompida antes da subida. Suspenda o agente e confira o banco, o backup e os pins.' >>"$LOG"
   fi
   STATUS="failed"
-elif [ $RC -eq "$REFUSED_RC" ]; then
-  # O update.sh recusou ANTES de tocar em qualquer coisa (alvo anterior ao
-  # instalado, ou impossível ter certeza). Não há nada a desfazer: reiniciar o
-  # container e reescrever o .env aqui seria inventar um estrago — e reportar
-  # "voltei para a versão anterior" seria a mentira que esta feature passou uma
-  # onda inteira consertando. O motivo em português já está no log.
+elif [[ $RC != 0 && $ETAPA != troca ]]; then
   STATUS="failed"
-elif [ $RC -ne 0 ]; then
+elif [[ $RC != 0 ]] && schema_pendente; then
   STATUS="failed"
-  if [ -n "$PREV_IMAGE" ]; then
-    # Os serviços que temos como voltar. Worker e scheduler entram só se o
-    # `images -q` deles respondeu: numa instalação que ainda não tinha as
-    # imagens novas, voltar o app sozinho continua sendo o comportamento certo,
-    # e é melhor que não voltar nada.
-    ROLLBACK_ARGS=(app)
-    [ -n "$PREV_WORKER_IMAGE" ] && ROLLBACK_ARGS+=(worker)
-    [ -n "$PREV_SCHEDULER_IMAGE" ] && ROLLBACK_ARGS+=(scheduler)
-
-    if APP_IMAGE="$PREV_IMAGE" APP_PULL_POLICY=missing \
-       WORKER_IMAGE="${PREV_WORKER_IMAGE:-}" WORKER_PULL_POLICY=missing \
-       SCHEDULER_IMAGE="${PREV_SCHEDULER_IMAGE:-}" SCHEDULER_PULL_POLICY=missing \
-         dc up -d "${ROLLBACK_ARGS[@]}" >>"$LOG" 2>&1; then
-      STATUS="failed_rolled_back"
-      # Persiste a volta: o update.sh já gravou as imagens NOVAS (quebradas) no
-      # .env antes do pull. Sem reescrever aqui, o próximo `up -d` — o do
-      # cliente, semanas depois — traria o app quebrado de volta e desfaria o
-      # rollback em silêncio. Os IDs guardados são LOCAIS (não tags do
-      # registro), então a política de pull precisa ir junto.
-      set_env_var .env APP_IMAGE "$PREV_IMAGE"
-      set_env_var .env APP_PULL_POLICY missing
-      if [ -n "$PREV_WORKER_IMAGE" ]; then
-        set_env_var .env WORKER_IMAGE "$PREV_WORKER_IMAGE"
-        set_env_var .env WORKER_PULL_POLICY missing
-      fi
-      if [ -n "$PREV_SCHEDULER_IMAGE" ]; then
-        set_env_var .env SCHEDULER_IMAGE "$PREV_SCHEDULER_IMAGE"
-        set_env_var .env SCHEDULER_PULL_POLICY missing
-      fi
-    fi
+  if ! mesmo_baseline 2>/dev/null; then
+    echo 'Reversão automática bloqueada: baseline diferente ou não confirmado. Suspenda o agente e confira a compatibilidade do banco com a versão anterior, os serviços e o backup antes de retomar.' >>"$LOG"
+  elif { exportar_trio && conferir_trio_local baixado "$CURRENT_SHA" && conferir_compose_do_trio &&
+       dc up -d --no-deps app worker scheduler &&
+       wait_app_healthy 20 3 >/dev/null && conferir_trio_local rodando "$CURRENT_SHA" 10 &&
+       conferir_proxy_local && gravar_imagens .env && liberar_guarda; } >>"$LOG" 2>&1; then
+    STATUS="failed_rolled_back"
+  else
+    echo 'Reversão incompleta. Confira os três serviços e o .env antes de retomar.' >>"$LOG"
   fi
+elif [[ $RC != 0 ]] || schema_pendente; then
+  STATUS="failed"
+  echo 'Confira o resultado da subida e a guarda antes de retomar.' >>"$LOG"
 fi
 
 TAIL="$(esc "$(tail -40 "$LOG" || true)")" || true

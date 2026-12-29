@@ -23,6 +23,10 @@ dc() {
   fi
 }
 
+conferir_proxy_local() {
+  [[ ${REVERSE_PROXY:-caddy} == traefik ]] || dc exec -T caddy pgrep -x caddy >/dev/null 2>&1
+}
+
 # A mesma lista de -f, como texto, para as mensagens que ensinam o comando ao
 # dono. Se a mensagem omitisse o override numa instalação com proxy externo, o
 # próprio dono derrubaria o site seguindo a instrução do kit.
@@ -164,8 +168,7 @@ veredito_rede_do_proxy() {  # veredito_rede_do_proxy <driver encontrado> <rede> 
 # Aplica o veredito acima: confere no Docker, cria a nossa quando falta, morre
 # explicando quando é de outro. Mora aqui — e não no install.sh — porque o
 # `dc up -d` do update.sh corre exatamente o mesmo risco: a bridge é um artefato
-# como qualquer outro e some num `docker network prune`, ou no `down -v` que o
-# próprio kit ensina como caminho de recomeço. Sem esta checagem a atualização
+# como qualquer outro e pode sumir num `docker network prune`. Sem esta checagem a atualização
 # morre com a mesma mensagem opaca do compose, e pior: o agent.sh roda o
 # update.sh sozinho a cada 5 minutos, então ninguém está olhando a tela.
 # Define TRAEFIK_NETWORK quando ela vem vazia — de propósito, é o mesmo default
@@ -388,14 +391,23 @@ load_env() {
   done < "$file"
 }
 
-# Vai pro diretório do projeto (onde está o compose) e carrega o .env.
-enter_project() {
+# Agente e atualizador precisam reservar a instalação antes de ler o .env.
+localizar_projeto() {
   if [ -f "$COMPOSE" ]; then :;
   elif [ -f "karval-crm/$COMPOSE" ]; then cd karval-crm;
   else die "Não achei $COMPOSE. Rode a partir da pasta do projeto."; fi
+  PROJECT_DIR="$(pwd)"
+}
+
+carregar_projeto() {
   [ -f .env ] || die "Falta o .env (rode install.sh primeiro)."
   load_env .env
   PROJECT_DIR="$(pwd)"
+}
+
+enter_project() {
+  localizar_projeto
+  carregar_projeto
 }
 
 # ── As DUAS conexões: a do app e a do schema ─────────────────────────────────
@@ -446,12 +458,12 @@ psql_run() { docker run --rm -i postgres:17-alpine psql "$(url_do_schema)" -v ON
 # `docker-compose.prod.yml`, `.env.hostgator.example` e a matriz de
 # `publish-image.yml` digam o mesmo. Se você é um fork, é lá que está a lista do
 # que trocar junto.
-IMG_NS="ghcr.io/marcelokarval"
+IMG_NS="registry.arthuragrelli.com"
 IMG_APP="${IMG_NS}/karval-crm"
 IMG_WORKER="${IMG_NS}/karval-worker"
 IMG_SCHEDULER="${IMG_NS}/karval-scheduler"
 
-# O clone raso pode não ter tags. Uma tag privada pode existir antes da
+# O clone raso pode não ter tags. Uma tag Git pode existir antes da
 # publicação completa das imagens. Considerar só versões finais, em ordem.
 ultima_versao_publicada() {
   local url="${1:-https://github.com/marcelokarval/crm-arthuragrelli.git}" refs versao
@@ -466,11 +478,170 @@ ultima_versao_publicada() {
   return 1
 }
 
-# Usa a sessão do Docker do operador, inclusive para pacotes privados.
+# O CI só cria o alias imutável do CRM após validar a promoção inteira.
+# A ordem e a quebra de linha final fazem parte do contrato de publish-image.yml.
+digest_remoto() {
+  docker buildx imagetools inspect "$1" --format '{{.Manifest.Digest}}' 2>/dev/null
+}
+
 trio_publicado() {
-  local tag="$1" i
+  local tag="$1" i digest soma confirmado
+  local -a digests=()
+  TRIO_VERSAO=""
+  TRIO_DIGESTS=()
+  [[ $tag =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || return 1
   for i in karval-crm karval-worker karval-scheduler; do
-    docker manifest inspect "${IMG_NS}/${i}:${tag}" >/dev/null 2>&1 || return 1
+    digest=$(digest_remoto "$IMG_NS/$i:$tag") || return 1
+    [[ $digest =~ ^sha256:[a-f0-9]{64}$ ]] || return 1
+    digests+=("$digest")
+  done
+  soma=$(printf '%s\n' "$tag" "${digests[@]}" | sha256sum) || return 1
+  confirmado=$(digest_remoto "$IMG_NS/karval-crm:trio-${soma%% *}") || return 1
+  [[ $confirmado == "${digests[0]}" ]] || return 1
+  TRIO_VERSAO="$tag"
+  TRIO_DIGESTS=("${digests[@]}")
+}
+
+# Conserve exatamente os três manifestos usados no cálculo do marcador. Os
+# nomes com versão são metadados do kit; o Compose só recebe referências @digest.
+exportar_trio() {
+  [[ -n ${TRIO_VERSAO:-} && ${#TRIO_DIGESTS[@]} == 3 ]] || return 1
+  export APP_DIGEST="${TRIO_DIGESTS[0]}" WORKER_DIGEST="${TRIO_DIGESTS[1]}" SCHEDULER_DIGEST="${TRIO_DIGESTS[2]}"
+  export APP_IMAGE="$IMG_APP:$TRIO_VERSAO" WORKER_IMAGE="$IMG_WORKER:$TRIO_VERSAO" SCHEDULER_IMAGE="$IMG_SCHEDULER:$TRIO_VERSAO"
+  export APP_PULL_POLICY=missing WORKER_PULL_POLICY=missing SCHEDULER_PULL_POLICY=missing
+}
+
+pins_conferidos() {
+  [[ -n ${TRIO_VERSAO:-} && ${APP_IMAGE:-} == "$IMG_APP:$TRIO_VERSAO" &&
+     ${WORKER_IMAGE:-} == "$IMG_WORKER:$TRIO_VERSAO" && ${SCHEDULER_IMAGE:-} == "$IMG_SCHEDULER:$TRIO_VERSAO" &&
+     ${APP_DIGEST:-} == "${TRIO_DIGESTS[0]}" && ${WORKER_DIGEST:-} == "${TRIO_DIGESTS[1]}" &&
+     ${SCHEDULER_DIGEST:-} == "${TRIO_DIGESTS[2]}" ]]
+}
+
+# O checkout pode manter alterações locais quando o arquivo não mudou entre
+# tags. Confira os bytes que o psql vai ler, inclusive se o índice foi alterado.
+baseline_do_commit() {
+  local arquivo=supabase/baseline.sql blob atual
+  [[ -f $arquivo && -s $arquivo && ! -L $arquivo ]] || return 1
+  blob=$(git rev-parse --verify "$1:$arquivo") || return 1
+  atual=$(git hash-object --no-filters "$arquivo") || return 1
+  [[ -n $blob && $blob == "$atual" ]]
+}
+
+# Instalação e atualização têm o mesmo contrato de reaplicação. Uma tabela
+# já criada não prova que a tentativa anterior chegou ao fim do baseline.
+falha_de_schema() {
+  c_red "✖ $1 As novas imagens não foram iniciadas."
+  c_ylw 'Suspenda o agente e confira o banco, o backup e a conexão de schema (SUPABASE_DB_ADMIN_URL) antes de retomar.'
+  exit "$SCHEMA_FAILED_RC"
+}
+
+# O log chega à tela. Filtre stderr antes de armazenar qualquer texto: o
+# PostgreSQL pode imprimir dados da linha, a consulta ou o endereço da conexão.
+executar_schema() {
+  local diagnostico rc
+  if diagnostico=$("$@" 2>&1 >/dev/null | LC_ALL=C sed -nE '
+    s/^psql:\/b\.sql:([0-9]+):[[:space:]]*(ERROR|FATAL|PANIC):[[:space:]]+([A-Z0-9]{5}):.*/baseline.sql:\1 SQLSTATE=\3/p
+    s/^(ERROR|FATAL|PANIC):[[:space:]]+([A-Z0-9]{5}):.*/SQLSTATE=\2/p
+  '); then return 0; else rc=$?; fi
+  case "$rc" in
+    2) c_red 'psql: conexão indisponível ou interrompida (2)' ;;
+    125|126|127) c_red "Docker: falha ao executar o cliente ($rc)" ;;
+    *) c_red "psql: saída $rc" ;;
+  esac
+  if [[ -n "$diagnostico" ]]; then c_red "${diagnostico%%$'\n'*}"; fi
+  return 1
+}
+
+aplicar_schema() {
+  local pendencia="$PROJECT_DIR/.karval-schema-pendente" n_tables
+  local -a cliente=(postgres:17-alpine psql "$(url_do_schema)" -X -v VERBOSITY=verbose -v ON_ERROR_STOP=1)
+  # Inclusive na mesma tag, a falha ou interrupção deve sobreviver ao cron.
+  mkdir -- "$pendencia" || falha_de_schema 'Não consegui reservar a aplicação do schema.'
+  [[ -f supabase/baseline.sql && -s supabase/baseline.sql ]] || falha_de_schema 'supabase/baseline.sql ausente ou vazio.'
+  executar_schema docker run --rm "${cliente[@]}" -c \
+    'create extension if not exists vector with schema public; create extension if not exists citext with schema public; create extension if not exists pg_trgm with schema public;' \
+    || falha_de_schema 'Falha ao preparar as extensões do banco.'
+  executar_schema docker run --rm -i -v "$PROJECT_DIR/supabase/baseline.sql:/b.sql:ro" "${cliente[@]}" -f /b.sql \
+    || falha_de_schema 'Falha ao aplicar o baseline. O banco pode ter sido atualizado parcialmente.'
+  if [[ ${1:-} == instalacao ]]; then
+    n_tables=$(docker run --rm "${cliente[@]}" -tAc \
+      "select count(*) from information_schema.tables where table_schema='public'" 2>/dev/null) || falha_de_schema 'Falha ao conferir as tabelas.'
+    [[ $n_tables =~ ^[0-9]+$ && $n_tables -ge 30 ]] || falha_de_schema 'Schema incompleto.'
+    c_grn "✓ verificação: ${n_tables} tabelas no schema public"
+  fi
+  # A guarda continua ativa até a confirmação da subida ou da reversão.
+}
+
+liberar_guarda() {
+  rmdir -- "$PROJECT_DIR/.karval-schema-pendente" || {
+    c_red 'Não consegui liberar a guarda. Suspenda o agente e confira banco, pins e serviços.'
+    return 1
+  }
+}
+
+# `config --images` inclui dependências e perde o vínculo com o serviço.
+# Leia só os campos diretos do YAML canônico do Compose, sem registrar o .env.
+# Formato inesperado, build local ou saída parcial com erro impedem a operação.
+conferir_compose_do_trio() {
+  dc config --format yaml 2>/dev/null | LC_ALL=C awk \
+    -v app="$IMG_APP@$APP_DIGEST" -v worker="$IMG_WORKER@$WORKER_DIGEST" \
+    -v scheduler="$IMG_SCHEDULER@$SCHEDULER_DIGEST" '
+    BEGIN { alvo["app"]=app; alvo["worker"]=worker; alvo["scheduler"]=scheduler }
+    /^[^ ]/ { servicos=($0 == "services:"); nome=""; next }
+    servicos && /^  [^ ]/ { nome=$0; sub(/^  /, "", nome); sub(/:$/, "", nome); next }
+    servicos && (nome in alvo) && /^    build:/ { erro=1 }
+    servicos && (nome in alvo) && /^    image:/ {
+      if ($0 != "    image: " alvo[nome]) erro=1
+      visto[nome]++
+    }
+    END { for (s in alvo) if (visto[s] != 1) erro=1; exit (erro ? 1 : 0) }
+  '
+}
+
+# Teste os processos no mesmo contêiner cujo ID foi conferido. A resposta do
+# worker inclui métricas internas: só o código de saída deve chegar ao kit.
+servico_pronto() {
+  case "$1" in
+    worker) docker exec "$2" node -e '
+      const port = process.env.HEALTH_PORT || 8787;
+      fetch(`http://127.0.0.1:${port}/healthz`, {signal: AbortSignal.timeout(4000), redirect: "error"})
+        .then(async r => {
+          const body = await r.json();
+          if (r.status !== 200 || body.status !== "ok" || body.db !== "ok") process.exit(1);
+        }).catch(() => process.exit(1))' ;;
+    scheduler) docker exec "$2" pgrep crond ;;
+    *) return 1 ;;
+  esac >/dev/null 2>&1
+}
+
+# O marcador vincula a versão aos digests. Os labels das imagens por digest
+# vinculam esse conjunto ao commit cujo baseline o kit vai aplicar.
+conferir_trio_local() {
+  local modo="$1" sha="$2" svc ref cid esperado estado imagem restantes
+  [[ $sha =~ ^[0-9a-f]{40}$ ]] || return 1
+  pins_conferidos || return 1
+  for svc in app worker scheduler; do
+    case "$svc" in
+      app) ref="$IMG_APP@$APP_DIGEST" ;;
+      worker) ref="$IMG_WORKER@$WORKER_DIGEST" ;;
+      scheduler) ref="$IMG_SCHEDULER@$SCHEDULER_DIGEST" ;;
+    esac
+    imagem="$(docker image inspect --format '{{.Id}} {{index .Config.Labels "org.opencontainers.image.version"}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$ref")" || return 1
+    esperado="${imagem%% *}"
+    [[ -n $esperado && $esperado != *$'\n'* && $imagem == "$esperado $TRIO_VERSAO $sha" ]] || return 1
+    [[ $modo == baixado ]] && continue
+    cid="$(dc ps -q "$svc")" || return 1
+    [[ -n $cid && $cid != *$'\n'* ]] || return 1
+    estado="$(docker inspect --format '{{.State.Running}} {{.Image}}' "$cid")" || return 1
+    [[ $estado == "true $esperado" ]] || return 1
+    if [[ $modo == rodando && $svc != app ]]; then
+      restantes=${3:-1}
+      until servico_pronto "$svc" "$cid"; do
+        (( --restantes > 0 )) || return 1
+        sleep 2
+      done
+    fi
   done
 }
 
@@ -569,31 +740,19 @@ completar_pin_ausente() {  # completar_pin_ausente [envfile]
   printf '%s' "${corrigidos# }"
 }
 
-# Escreve no .env as três imagens da MESMA versão + o pull_policy que combina
-# com a mutabilidade da tag.
-#
-# As três juntas porque elas sobem juntas: app numa versão e worker em `latest`
-# é a matriz de compatibilidade que ninguém testou. E o pull_policy não é
-# detalhe — foi medido que, com `always` e o registry sem responder para aquela
-# referência, o `up -d` FALHA e o contêiner não sobe, mesmo com a imagem já no
-# disco. Numa tag imutável isso não protege de nada e só amarra a subida do CRM
-# do cliente à disponibilidade do GHCR.
-#
-#   gravar_imagens .env 1.2.1   → pinado,  pull_policy=missing
-#   gravar_imagens .env latest  → canal,   pull_policy=always
-gravar_imagens() {
-  local envfile="$1" versao="$2" politica
-  case "$versao" in
-    latest|main|stable) politica="always" ;;
-    *)                  politica="missing" ;;
-  esac
-  set_env_var "$envfile" APP_IMAGE             "${IMG_APP}:${versao}"
-  set_env_var "$envfile" APP_PULL_POLICY       "$politica"
-  set_env_var "$envfile" WORKER_IMAGE          "${IMG_WORKER}:${versao}"
-  set_env_var "$envfile" WORKER_PULL_POLICY    "$politica"
-  set_env_var "$envfile" SCHEDULER_IMAGE       "${IMG_SCHEDULER}:${versao}"
-  set_env_var "$envfile" SCHEDULER_PULL_POLICY "$politica"
-}
+# Troque os três pins em um único rename, inclusive na reversão do agente.
+gravar_imagens() (
+  local envfile="$1" tmp
+  pins_conferidos || return 1
+  umask 077
+  tmp=$(mktemp "${envfile}.trio.XXXXXX") || return 1
+  trap 'rm -f -- "$tmp"' EXIT
+  awk '!/^(APP|WORKER|SCHEDULER)_(IMAGE|DIGEST|PULL_POLICY)=/' "$envfile" > "$tmp" || return 1
+  printf '%s\n' "APP_IMAGE=$APP_IMAGE" "WORKER_IMAGE=$WORKER_IMAGE" "SCHEDULER_IMAGE=$SCHEDULER_IMAGE" \
+    "APP_DIGEST=$APP_DIGEST" "WORKER_DIGEST=$WORKER_DIGEST" "SCHEDULER_DIGEST=$SCHEDULER_DIGEST" \
+    APP_PULL_POLICY=missing WORKER_PULL_POLICY=missing SCHEDULER_PULL_POLICY=missing >> "$tmp" || return 1
+  mv -- "$tmp" "$envfile"
+)
 
 # ── Os segredos da chamada de voz, no .env de quem já tinha instalado ────────
 #
@@ -635,7 +794,7 @@ completar_segredos_da_voz() {  # completar_segredos_da_voz [envfile]
 }
 
 # Grava (ou reescreve) uma chave no .env — sem duplicar linha se ela já existe.
-#   set_env_var .env APP_IMAGE ghcr.io/…:1.1.0
+#   set_env_var .env APP_IMAGE registro.example/…:1.1.0
 #
 # É o que faz uma escolha SOBREVIVER ao processo que a fez. `export APP_IMAGE=…`
 # vale só enquanto o script roda: o docker-compose.prod.yml lê a imagem do .env,
@@ -735,18 +894,55 @@ cron_tag() { printf '# deskcomm:%s:%s' "${PROJECT_DIR:-$PWD}" "${1:?papel da lin
 # pela `assinatura` para as linhas legadas, escritas antes de o marcador
 # existir, que sem isso ficariam duplicadas a cada re-execução.
 cron_merge() {  # cron_merge <marcador> <assinatura_legada> <linha_nova>
-  local marcador="$1" legado="$2" nova="$3"
-  { grep -vF -e "$marcador" | grep -vF -e "$legado"; } || true
+  local marcador="$1" legado="$2" nova="$3" linha
+  while IFS= read -r linha || [[ -n $linha ]]; do
+    [[ $linha == *"$marcador"* || $linha == *"$legado"* ]] && continue
+    printf '%s\n' "$linha" || return 1
+  done
   printf '%s\n' "$nova"
 }
 
-setup_event_log_drain_cron() {
-  command -v crontab >/dev/null 2>&1 || { c_ylw "⚠ 'crontab' não encontrado — instale o pacote 'cron' e rode de novo pra ativar as automações."; return 0; }
+# Uma VPS nova pode não ter crontab. Qualquer outro erro de leitura impede
+# substituir a tabela: poderíamos apagar tarefas de outras instalações.
+ler_crontab() {
+  local erro tabela rc=0 usuario
+  usuario=$(id -un) || return 1
+  erro=$(mktemp) || return 1
+  tabela=$(LC_ALL=C crontab -l 2>"$erro") || rc=$?
+  if [[ $rc == 1 && -z $tabela && $(<"$erro") == "no crontab for $usuario" ]]; then rc=0; fi
+  rm -f "$erro" || return 1
+  [[ $rc == 0 ]] || return 1
+  printf '%s' "$tabela"
+}
+
+gravar_cron() {
+  local anterior="$1" marcador="$2" legado="$3" linha="$4" papel="$5" nova atual
+  nova=$(printf '%s' "$anterior" | cron_merge "$marcador" "$legado" "$linha") || die 'Falha ao preparar o crontab.'
+  if [[ $anterior != "$nova" ]]; then
+    printf '%s\n' "$nova" | crontab - 2>/dev/null || die "Falha ao gravar o cron do $papel. Confira o crontab e retome na mesma versão."
+  fi
+  atual=$(ler_crontab) && [[ $atual == "$nova" ]] ||
+    die "Não consegui confirmar o cron do $papel. Confira o crontab e retome na mesma versão."
+}
+
+# A tabela pertence ao usuário, mesmo quando dois clones ficam em pastas
+# diferentes. Use o diretório cadastrado para a conta (HOME pode variar
+# entre terminal, sudo e cron). O subshell fecha o descritor ao sair.
+bloquear_crontab() {
+  local casa
+  casa=$(getent passwd "$UID" | cut -d: -f6) || die 'Não consegui identificar o diretório do usuário do cron.'
+  [[ $casa == /* && -d $casa ]] || die 'Diretório do usuário do cron indisponível.'
+  exec 7<"$casa" || die 'Não consegui abrir o diretório para coordenar o crontab.'
+  flock -w 30 7 || die 'Crontab ocupado ou bloqueio indisponível. Tente de novo.'
+}
+
+setup_event_log_drain_cron() (
+  command -v crontab >/dev/null 2>&1 || die "Falta o crontab. Instale o pacote cron para ativar as automações."
 
   local secret="${INTERNAL_CRON_SECRET:-}"
   [ -n "$secret" ] || secret="${INTERNAL_SECRET:-}"
-  [ -n "$secret" ] || { c_ylw "⚠ falta INTERNAL_SECRET/INTERNAL_CRON_SECRET — não ativei o cron das automações."; return 0; }
-  [ -n "${NEXT_PUBLIC_APP_URL:-}" ] || { c_ylw "⚠ falta NEXT_PUBLIC_APP_URL — não ativei o cron das automações."; return 0; }
+  [ -n "$secret" ] || die 'Falta INTERNAL_SECRET/INTERNAL_CRON_SECRET para ativar as automações.'
+  [ -n "${NEXT_PUBLIC_APP_URL:-}" ] || die 'Falta NEXT_PUBLIC_APP_URL para ativar as automações.'
 
   local url_drain="${NEXT_PUBLIC_APP_URL}/api/v1/cron/event-log-drain"
   local marcador; marcador="$(cron_tag drain)"
@@ -754,27 +950,14 @@ setup_event_log_drain_cron() {
   # "primeira vez" é sobre ESTA instalação, não sobre o host: com o teste antigo
   # ('existe alguma linha de event-log-drain?'), uma instalação nova numa VPS
   # que já roda outra se achava veterana e pulava a higienização de eventos.
-  local first_time=1
-  if crontab -l 2>/dev/null | grep -qF -e "$url_drain"; then first_time=0; fi
+  local anterior first_time=1
+  bloquear_crontab
+  anterior=$(ler_crontab) || die 'Falha ao ler o crontab. Não alterei o cron do event-log-drain.'
+  if [[ $anterior == *"$url_drain"* ]]; then first_time=0; fi
 
   local cron_line="* * * * * curl -fsS -H \"Authorization: Bearer ${secret}\" \"${url_drain}\" >/dev/null 2>&1 ${marcador}"
-  # ⚠️ `|| true` OBRIGATÓRIO, e não é defensividade: `crontab -l` sai com status
-  # 1 (sem stdout, só um aviso no stderr) quando o usuário NUNCA teve crontab —
-  # o caso NORMAL de uma VPS recém-provisionada, que é o caso normal de quem
-  # instala este produto. Sob `set -o pipefail` (linha 3 deste arquivo, e
-  # `install.sh:12`) esse 1 vaza pelo pipe mesmo com os estágios seguintes
-  # bem-sucedidos — `false | true` também sai 1 —, e o `set -e` mata o
-  # instalador AQUI, no bloco 11, DEPOIS de a linha do cron já ter sido gravada.
-  # O dono vê o script morrer sem mensagem, numa instalação que na verdade
-  # funcionou.
-  #
-  # Reproduzido com um dublê de `crontab` que sai 1 no `-l`: sem o `|| true`, a
-  # linha seguinte a este bloco nunca é alcançada. Vigiado por
-  # `tests/shell/cron-sem-crontab-previo.test.sh`.
-  #
-  # Stdin vazio para o `cron_merge` é exatamente o que "sem crontab prévio" deve
-  # produzir — o comportamento não muda, só o status.
-  ( { crontab -l 2>/dev/null || true; } | cron_merge "$marcador" "$url_drain" "$cron_line" ) | crontab -
+  gravar_cron "$anterior" "$marcador" "$url_drain" "$cron_line" event-log-drain
+  exec 7<&-
   c_grn "✓ automações ativas (cron do event-log-drain, a cada minuto)"
 
   if [ "$first_time" = 1 ]; then
@@ -790,7 +973,7 @@ setup_event_log_drain_cron() {
       && c_grn "✓ eventos pendentes com mais de 7 dias marcados como concluídos" \
       || c_ylw "⚠ não consegui higienizar eventos antigos — confira manualmente a tabela event_log se necessário."
   fi
-}
+)
 
 # Ativa (idempotente) o cron do agente de atualização: a cada 5 minutos ele
 # avisa o app da versão instalada e, se alguém clicou em "Atualizar agora" na
@@ -798,7 +981,7 @@ setup_event_log_drain_cron() {
 # verdade — sem cron, a tela mostra "atualização automática indisponível" pra
 # sempre. Chamada por install.sh e update.sh (bloco 7) — re-rodar não duplica
 # a linha do crontab.
-setup_update_agent_cron() {
+setup_update_agent_cron() (
   command -v crontab >/dev/null 2>&1 || { c_ylw "⚠ 'crontab' não encontrado — o botão de atualizar pela tela não vai funcionar."; return 0; }
   local secret="${INTERNAL_CRON_SECRET:-${INTERNAL_SECRET:-}}"
   [ -n "$secret" ] || { c_ylw "⚠ falta INTERNAL_SECRET — não ativei o agente de atualização."; return 0; }
@@ -813,11 +996,12 @@ setup_update_agent_cron() {
   local legado="cd ${PROJECT_DIR} && bash hostgator-setup-kit/agent.sh"
   local marcador; marcador="$(cron_tag agent)"
   local cron_line="*/5 * * * * ${legado} >/dev/null 2>&1 ${marcador}"
-  # Mesmo motivo do drain acima, e é por isso que o conserto é nos DOIS: a
-  # primeira instalação passa pelos dois blocos na mesma rodada.
-  ( { crontab -l 2>/dev/null || true; } | cron_merge "$marcador" "$legado" "$cron_line" ) | crontab -
+  local anterior
+  bloquear_crontab
+  anterior=$(ler_crontab) || die 'Falha ao ler o crontab. Não alterei o cron do agente.'
+  gravar_cron "$anterior" "$marcador" "$legado" "$cron_line" agente
   c_grn "✓ atualização pela tela ativa (agente a cada 5 minutos)"
-}
+)
 
 # Garante a chave de cifra dos segredos (webhooks/Nuvemshop) e a semeia no
 # banco (private.app_secrets, migration 0041). Idempotente: reusa a chave do

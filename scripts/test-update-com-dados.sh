@@ -21,7 +21,7 @@
 # exercitam as constraints, e re-aplica (update) com ON_ERROR_STOP=1.
 #
 # O kit Karval e este ensaio param no primeiro erro SQL. Aqui o baseline é
-# aplicado diretamente; tests/shell/update-guard.test.sh exercita o fluxo dos
+# aplicado diretamente e pelo helper do kit; tests/shell/update-guard.test.sh exercita o fluxo dos
 # scripts de atualização e do agente com Docker e cron simulados.
 #
 # ## Como esta lacuna foi descoberta
@@ -160,7 +160,11 @@ echo '==> BACKUP: kit real, duas organizações, sem perfis opcionais'
 ip=$(docker inspect -f '{{(index .NetworkSettings.Networks "bridge").IPAddress}}' "$CONTAINER")
 [[ -n "$ip" ]]
 cp "$ROOT/docker-compose.prod.yml" "$LAB/"
+# O backup só consulta os perfis via compose config. Não há pull no laboratório.
 cat > "$LAB/.env" <<'ENV'
+APP_DIGEST=sha256:0000000000000000000000000000000000000000000000000000000000000001
+WORKER_DIGEST=sha256:0000000000000000000000000000000000000000000000000000000000000002
+SCHEDULER_DIGEST=sha256:0000000000000000000000000000000000000000000000000000000000000003
 NEXT_PUBLIC_SUPABASE_URL=https://lab.invalid
 DOMAIN=lab.invalid
 ACME_EMAIL=lab@lab.invalid
@@ -211,6 +215,32 @@ if [ "$depois" != "$linhas" ]; then
   exit 1
 fi
 echo "    ✓ $depois linhas, iguais antes e depois"
+
+echo '==> RETOMADA: falha real com organizations existente deve interromper o kit'
+# A primeira atualização preenche settings e default_owner_user_id. A retomada
+# deve preservar esse estado; a restauração continua comparada com o original.
+snapshot postgres > "$LAB/atualizado"
+mkdir "$LAB/supabase"
+retomar() (
+  cd "$LAB" || exit 1
+  source "$ROOT/hostgator-setup-kit/_common.sh"
+  PROJECT_DIR=$LAB
+  SUPABASE_DB_ADMIN_URL="postgresql://postgres:$senha@$ip:5432/postgres"
+  aplicar_schema instalacao
+)
+printf '%s\n' 'select count(*) from public.organizations;' 'select 1/0;' 'create table public.nao_executar (id int);' > "$LAB/supabase/baseline.sql"
+rc=0
+retomar > "$LAB/retomada.log" 2>&1 || rc=$?
+[[ $rc == 4 && -d $LAB/.karval-schema-pendente ]]
+grep -Fq 'baseline.sql:2 SQLSTATE=22012' "$LAB/retomada.log"
+[[ $(docker exec "$CONTAINER" psql -U postgres -Atc "select to_regclass('public.nao_executar') is null") == t ]]
+rmdir "$LAB/.karval-schema-pendente"
+cp "$BASELINE" "$LAB/supabase/baseline.sql"
+retomar
+[[ -d $LAB/.karval-schema-pendente ]] # Ensaio só do SQL, sem confirmar serviços.
+snapshot postgres > "$LAB/retomado"
+cmp "$LAB/atualizado" "$LAB/retomado"
+echo '    ✓ erro interrompeu o SQL; reaplicação preservou os dados'
 
 echo '==> RESTORE: erro SQL depois de uma escrita deve cancelar a restauração inteira'
 psql_stop <<< 'create database retorno;'

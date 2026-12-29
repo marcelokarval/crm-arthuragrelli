@@ -1,4 +1,4 @@
-> **Karval CRM · Arthur Agrelli** — [Private distribution](docs/runbooks/distribuicao-karval.md). The Git repository is public. The VPS needs read access to the private images on GHCR. The original DeskcommCRM guide below is historical.
+> **Karval CRM · Arthur Agrelli** — [Private distribution](docs/runbooks/distribuicao-karval.md). The Git repository is public. The VPS needs read access to the private images on `registry.arthuragrelli.com`. The original DeskcommCRM guide below is historical.
 
 <div align="center">
 
@@ -75,16 +75,17 @@ That is not a freeze: the terminal is hiding your password. Type (or paste) it a
 
 ### 2. Run the installer
 
-Once inside the VPS:
+On the VPS, install Git, Docker with Compose v2 and Buildx, and `sha256sum`. Sign in with the VPS read-only credentials as the user who will run the kit and cron. The installer starts only after a successful login.
 
 ```bash
-git clone https://github.com/marcelokarval/crm-arthuragrelli.git karval-crm
-cd karval-crm
+git clone https://github.com/marcelokarval/crm-arthuragrelli.git karval-crm &&
+cd karval-crm &&
+docker login registry.arthuragrelli.com &&
 bash hostgator-setup-kit/install.sh
 ```
 
 That's it. **You don't install Node, or pnpm, or compile anything** — the app image is
-prebuilt. If Docker is missing, the installer asks and installs it for you.
+prebuilt.
 
 ### What you need on hand
 
@@ -116,7 +117,7 @@ the rest:
 **Running it again breaks nothing** — `install.sh` is idempotent: it doesn't duplicate the cron,
 doesn't recreate the user, and resumes where it stopped.
 
-> **Non-interactive mode:** copy `.env.hostgator.example` to `.env`, fill it in and run
+> **Non-interactive mode:** after signing Docker in to the private registry, copy `.env.hostgator.example` to `.env`, fill it in and run
 > `bash hostgator-setup-kit/install.sh --yes`.
 
 ### Another host? (Hostinger, Coolify, Dokploy, CapRover…)
@@ -144,9 +145,9 @@ Drop the `hostgator-setup-kit/` folder into **Claude Code** running inside the V
 
 ## 🔄 Updating
 
-**DeskcommCRM, earlier Karval kits, or unknown versions:** suspend the update agent and follow the [first migration procedure](docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). The old updater can continue past a database error even after switching to the new code. Do not use it or the update button for this transition.
+**DeskcommCRM, kits without schema protection, unknown versions or `IMG_NS` still pointing to GHCR:** suspend the update agent and follow the [first migration procedure](docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval). Even a protected kit checks the old registry before switching code. Avoid the installed updater and the update button for this transition.
 
-With the protected kit installed, confirm deployment approval, a restorable backup, the release tag and all three image digests. Sign Docker in to GHCR. From the installation root, replace `vX.Y.Z` with the approved tag:
+Only use the following command with a protected kit that already sets `IMG_NS="registry.arthuragrelli.com"` in `hostgator-setup-kit/_common.sh`. Confirm deployment approval, a restorable backup, the release tag and all three image digests. Sign Docker in to the registry. From the installation root, replace `vX.Y.Z` with the approved tag:
 
 ```bash
 bash hostgator-setup-kit/update.sh --to vX.Y.Z

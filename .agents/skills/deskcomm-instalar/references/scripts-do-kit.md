@@ -1,14 +1,16 @@
 # Os scripts do kit — o que cada um faz, quando usar e o que imprime
 
 Todos vivem em `hostgator-setup-kit/` e rodam **de dentro da VPS**, a partir da pasta do clone
-(`cd deskcommcrm`). Use-os em vez de reimplementar: cada um carrega correções de instalação real.
+(`cd karval-crm`). Use-os em vez de reimplementar: cada um carrega correções de instalação real.
+
+Se a instalação ou atualização falhar com código 4 ou existir `.karval-schema-pendente`, suspenda o agente. Preserve `.env`, volumes, banco e backup. Confira a [retomada do kit](../../../../docs/runbooks/distribuicao-karval.md) antes de repetir o comando.
 
 | script | quando a pessoa diz | o que faz | como ler a saída |
 |---|---|---|---|
 | `install.sh` | "instala", "troca a configuração", "coloquei um dado errado" | instala do zero **ou** re-roda sobre o que existe (idempotente): retoma respostas, corrige pelo número da conferência, re-aplica o schema, sobe tudo | termina em "Instalação concluída!" com a pendência de e-mails (se sem token). `--yes` = sem perguntas, exige `.env` completo |
 | `healthcheck.sh` | "está tudo no ar?", "o site caiu?" | lista os contêineres, chama `/api/v1/health` **de dentro** do contêiner do app, confere o cron do agente e o log dele | `✓ app saudável` se o JSON traz `"status":"ok"`; `⚠` nomeia o subsistema (supabase/redis/waha) degradado |
-| `diagnostico.sh` | "o agente parou de melhorar", "a versão está solta", "atualizei e nada mudou" | **só lê** (nada de escrever, puxar ou reiniciar): diz se a instalação foi afetada pelo worker que nunca era atualizado. Roda até avulso: `curl -fsSL https://raw.githubusercontent.com/melgarafael/DeskcommCRM/main/hostgator-setup-kit/diagnostico.sh \| bash` | código de saída 1 = afetada; explica o conserto |
-| `update.sh` | "atualiza", "tem versão nova?" | baixa as imagens, faz backup, troca o código, reaplica o schema e verifica os serviços | código 3 = recusa antes da troca de código; código 4 = confira o banco antes de retomar, pois o SQL pode ter sido aplicado em parte. `--to <tag>` fixa uma versão; evite `--skip-backup` |
+| `diagnostico.sh` | "o agente parou de melhorar", "a versão está solta", "atualizei e nada mudou" | **só lê** (nada de escrever, puxar ou reiniciar): diz se a instalação foi afetada pelo worker que nunca era atualizado. No clone Karval verificado: `bash hostgator-setup-kit/diagnostico.sh` | código de saída 1 = afetada; explica o conserto |
+| `update.sh` | "atualiza", "tem versão nova?" | baixa as imagens, faz backup, troca o código, reaplica o schema e verifica os serviços | Uma recusa do kit (3) pode ocorrer após o checkout. Confira a etapa no log. Com erro de schema (4), parte do SQL pode ter sido aplicada. `--to <tag>` fixa uma versão; evite `--skip-backup` |
 | `backup.sh` | "faz backup", "antes de mexer" | dump pela conexão de schema e snapshot do WhatsApp se WAHA estiver ativo; guarda 14 de cada | `backups/db-<data-hora-sufixo>.sql.gz` e `backups/waha-<data-hora-sufixo>.tgz` na VPS |
 | `restore.sh <arquivo>` | "restaura o backup" | exige dump confiável e banco vazio e isolado; confirme com `RESTAURAR` | [confira a conexão e os pré-requisitos](../../../../docs/runbooks/distribuicao-karval.md#restaurar-o-banco); restaure as sessões do WhatsApp separadamente |
 | `reset-password.sh <email>` | "esqueci a senha", "me tranquei fora" | redefine a senha pela admin API do Supabase | pede a senha nova no terminal, sem ecoar |

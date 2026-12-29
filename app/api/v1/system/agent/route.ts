@@ -3,8 +3,8 @@
  *
  * O app não alcança o host: quem puxa é o `agent.sh`, por cron. Ele anuncia a
  * versão instalada e lê, na resposta, se alguém clicou em "Atualizar agora".
- * O que atravessa a fronteira é um booleano, nunca um comando — mesmo com o app
- * comprometido, o atacante não escolhe O QUE roda no host.
+ * O pedido inclui o ID e a versão gravada no clique. O host só aceita a
+ * versão que ele próprio confirmou e anunciou naquele ciclo.
  *
  * Auth: `Authorization: Bearer <INTERNAL_CRON_SECRET|INTERNAL_SECRET>`, mesmo
  * esquema das demais rotas de cron. Nunca em query string.
@@ -122,7 +122,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     // um `update_requested: false` otimista.
     const { data: run, error: runLookupError } = await db
       .from("system_update_runs")
-      .select("id, status")
+      .select("id, status, to_version")
       .eq("status", "dispatched")
       .order("dispatched_at", { ascending: false })
       .limit(1)
@@ -135,7 +135,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       return fail("internal_error", "Não consegui checar o pedido de atualização.", 500);
     }
 
-    return ok({ update_requested: Boolean(run), run_id: run?.id ?? null });
+    return ok({ update_requested: Boolean(run), run_id: run?.id ?? null, to_version: run?.to_version ?? null });
   }
 
   // Erro de leitura ≠ "não existe": sem checar, uma falha de banco viraria 404

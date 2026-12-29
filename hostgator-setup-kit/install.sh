@@ -136,21 +136,17 @@ LOGO
 # Instalação é o primeiro contato com o produto: morrer mudo aqui é perder o
 # usuário. Este trap garante que TODA saída != 0 explique o que fazer.
 show_recovery() {
-  local dir="${PROJECT_DIR:-$(pwd)}"
-  c_red ""
-  c_red "═══════════════════════════════════════════════════════"
-  c_red " A instalação parou. Nada ficou pela metade sem conserto."
-  c_red "═══════════════════════════════════════════════════════"
-  printf '\n%s\n\n' "Como voltar atrás e recomeçar do zero:"
-  printf '  %s\n' "cd ${dir}"
-  printf '  %s\n' "rm -f .env                                    # apaga a configuração digitada"
-  printf '  %s\n' "docker compose $(dc_files) down -v          # derruba o que subiu"
-  printf '  %s\n' "bash ${KIT_DIR:-hostgator-setup-kit}/install.sh   # começa de novo"
-  printf '\n%s\n' "Se o schema chegou a ser aplicado e você quer o banco limpo de novo,"
-  printf '%s\n'   "abra o Supabase > SQL Editor e rode (ATENÇÃO: apaga todos os dados):"
-  printf '  %s\n\n' "drop schema public cascade; create schema public;"
+  c_red "A instalação parou (código $1)."
+  printf '%s\n' 'Preserve o .env, os volumes, o banco e o backup anterior.'
+  # O trap também roda antes de carregar _common.sh e em interrupções do SQL.
+  if [[ $1 == "${SCHEMA_FAILED_RC:-4}" ]] || { [[ -n ${PROJECT_DIR:-} ]] && declare -F schema_pendente >/dev/null && schema_pendente; }; then
+    printf '%s\n' 'O SQL pode ter sido aplicado em parte. Suspenda o agente e as atualizações agendadas.' \
+      'Mantenha .karval-schema-pendente e não inicie serviços manualmente.' \
+      'Confira o banco, o backup e as imagens antes de autorizar a retomada.'
+  fi
+  printf '%s\n' 'Confira o erro acima e siga a seção de retomada em docs/runbooks/distribuicao-karval.md.'
 }
-trap 'rc=$?; [ "$rc" -ne 0 ] && show_recovery; exit $rc' EXIT
+trap 'rc=$?; [ "$rc" -ne 0 ] && show_recovery "$rc"; exit "$rc"' EXIT
 
 # ── Validadores ─────────────────────────────────────────────────────────────
 # Cada validador recebe o valor, imprime a explicação do problema em português
@@ -812,6 +808,8 @@ for bin in docker git openssl curl; do
   command -v "$bin" >/dev/null 2>&1 || die "'$bin' não encontrado. Instale antes de continuar."
 done
 docker compose version >/dev/null 2>&1 || die "'docker compose' (v2) não encontrado."
+docker buildx version >/dev/null 2>&1 || die "Instale Docker Buildx para conferir os digests da publicação."
+command -v sha256sum >/dev/null || die "Instale sha256sum para conferir a versão Karval."
 docker info >/dev/null 2>&1 || die "O daemon do Docker não está rodando (ou seu usuário não tem permissão)."
 c_grn "✓ docker, git, openssl, curl ok"
 
@@ -870,18 +868,25 @@ source "$KIT_DIR/_common.sh"
 # árvore é a mesma. `DESKCOMM_ASSUMIR_PROJETO=1` é a saída para quem move a
 # instalação de lugar de propósito, e é a mesma dos outros dois call sites.
 recusar_projeto_de_outra_arvore || die "Instalação interrompida para não derrubar o CRM que já está no ar nesta VPS."
+reservar_atualizacao || refuse 'Instalação ou atualização em andamento. Confira o flock e as permissões da instalação.'
+if schema_pendente; then
+  c_red '✖ Schema pendente de revisão. Siga docs/runbooks/distribuicao-karval.md antes de retomar.'
+  exit "$SCHEMA_FAILED_RC"
+fi
 
 # ── 3. Coleta de config ─────────────────────────────────────────────────────
 fase 2 "Suas informações"
 step "Configuração"
-# Se já existe .env, carrega pra não repetir perguntas (idempotência).
-if [ -f .env ]; then load_env .env; c_grn "✓ .env existente carregado"; fi
-# Respostas guardadas de uma tentativa que não chegou ao fim. Carregam DEPOIS do
-# .env de propósito: se as duas fontes têm a chave, a mais recente é esta.
-if [ -f "$PARTIAL_FILE" ]; then
+# Uma interrupção pode deixar um rascunho com outro banco ou uma tag móvel.
+# A data dos arquivos não identifica a escolha conferida pelo operador.
+if [[ -f .env && -f $PARTIAL_FILE ]]; then
+  refuse 'Há um .env e um rascunho de instalação. Confira o banco e a versão no .env e guarde o rascunho em local privado fora da instalação antes de retomar.'
+elif [[ -f .env ]]; then
+  load_env .env
+  c_grn "✓ .env existente carregado"
+elif [[ -f $PARTIAL_FILE ]]; then
   load_env "$PARTIAL_FILE"
   c_grn "✓ retomando: $(grep -c '=' "$PARTIAL_FILE" 2>/dev/null || echo 0) resposta(s) guardadas da tentativa anterior"
-  c_dim "  (para responder tudo de novo do zero: rm $PARTIAL_FILE)"
   # Sem esta linha, ser perguntado de novo sobre o token — depois de uma tela
   # dizendo que N respostas foram guardadas — lê como defeito do instalador.
   c_dim "  (o token do Supabase é de conta e nunca entra no rascunho: ele é perguntado de novo. Enter pula)"
@@ -1071,6 +1076,19 @@ if [ "${REVERSE_PROXY:-}" = "traefik" ] && [ -z "$traefik_container" ]; then
   fi
 fi
 
+IMAGEM_APP_DEFAULT="${IMG_APP}:stable"
+conferir_versao_karval() {
+  local imagem="${APP_IMAGE:-$IMAGEM_APP_DEFAULT}"
+  if [[ "$imagem" == "$IMAGEM_APP_DEFAULT" ]]; then
+    TAG_ALVO="$(ultima_versao_publicada "$REPO_URL")" || die "Nenhum trio Karval disponível. Confira a origem Git e o acesso com docker login $IMG_NS."
+  else
+    TAG_ALVO="${imagem##*:}"
+    [[ "$imagem" == "${IMG_APP}:${TAG_ALVO}" && "$TAG_ALVO" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Selecione uma versão publicada de ${IMG_APP}."
+  fi
+  # A busca automática ocorre em subshell. Capture o trio no processo atual.
+  trio_publicado "$TAG_ALVO" || die "Versão Karval incompleta ou sem acesso ao registro privado. Confira docker login $IMG_NS."
+}
+
 # ── Supabase automático (opcional) ──────────────────────────────────────────
 # Criar o projeto no navegador e copiar 4 campos era o passo mais LENTO da
 # instalação (medido: ~59min de preparação contra ~3min de script) e o mais
@@ -1081,6 +1099,8 @@ fi
 # projeto é criado aqui e as 4 variáveis entram direto no fluxo, sem copiar e
 # colar. Sem o token, nada muda: seguem as perguntas de sempre.
 if [ -z "${NEXT_PUBLIC_SUPABASE_URL:-}" ] && [ -n "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+  # Antes de criar recursos na conta do operador, confirme o acesso às imagens.
+  conferir_versao_karval
   step "Criando o projeto Supabase automaticamente"
   _sb_out="$(bash "$KIT_DIR/supabase-provision.sh" "${APP_NAME:-Karval CRM}" "${SUPABASE_REGION:-sa-east-1}")" \
     || die "Não consegui criar o projeto Supabase. Crie no painel e rode de novo sem SUPABASE_ACCESS_TOKEN."
@@ -1178,10 +1198,6 @@ if [ "$AI_PROVIDER" = "openai" ]; then
 else
   CAMPO_OPENAI_EXTRA="OPENAI_API_KEY|Chave da OpenAI — só para ouvir áudios e usar a base de conhecimento (Enter pula: dá para cadastrar depois pela tela, em IA › Credenciais)||v_openai|secret|opcional"
 fi
-
-# ── A versão que esta instalação vai rodar ───────────────────────────────────
-# Resolver o canal somente depois da entrevista, quando já se conhece o pin.
-IMAGEM_APP_DEFAULT="${IMG_APP}:stable"
 
 FIELDS=(
   "DOMAIN|Domínio do CRM (ex: crm.suaempresa.com.br)||v_domain||"
@@ -1285,21 +1301,17 @@ NEXT_PUBLIC_APP_URL="https://${DOMAIN}"
 NEXT_PUBLIC_ADMIN_URL="https://${DOMAIN}"
 
 # ── 4. Geração de segredos (idempotente: só gera o que falta) ────────────────
-if [[ "$APP_IMAGE" == "$IMAGEM_APP_DEFAULT" ]]; then
-  TAG_ALVO="$(ultima_versao_publicada "$REPO_URL")" || die "Nenhum trio Karval disponível. Confira a origem Git e o acesso com docker login ghcr.io."
-  APP_IMAGE="${IMG_APP}:${TAG_ALVO}"
-else
-  TAG_ALVO="${APP_IMAGE##*:}"
-  [[ "$APP_IMAGE" == "${IMG_APP}:${TAG_ALVO}" && "$TAG_ALVO" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Selecione uma versão publicada de ${IMG_APP}."
-  trio_publicado "$TAG_ALVO" || die "Versão Karval incompleta ou sem acesso ao GHCR."
-fi
+# A entrevista pode ter mudado o pin. Confira a escolha final antes do checkout.
+conferir_versao_karval
+exportar_trio
 
 # Fixar a árvore da versão antes de escrever o .env e aplicar o baseline.
 ref="refs/tags/v$TAG_ALVO"
 git diff --quiet HEAD -- || die "Há alterações locais no checkout. Preserve-as antes de instalar."
-git fetch --quiet --no-tags "$REPO_URL" "$ref:$ref" || die "Não consegui confirmar a tag privada v$TAG_ALVO."
-git checkout --quiet --detach "$ref" || die "Não consegui selecionar o código da versão v$TAG_ALVO."
-git diff --quiet "$ref" -- || die "A árvore diverge da tag v$TAG_ALVO."
+git fetch --quiet --no-tags "$REPO_URL" "$ref:$ref" || die "Não consegui confirmar a tag Karval v$TAG_ALVO."
+ALVO_SHA="$(git rev-parse --verify "${ref}^{commit}")" || die "Não consegui resolver a tag v$TAG_ALVO."
+git checkout --quiet --detach "$ALVO_SHA" || die "Não consegui selecionar o código da versão v$TAG_ALVO."
+git diff --quiet "$ALVO_SHA" -- || die "A árvore diverge da tag v$TAG_ALVO."
 
 step "Gerando segredos"
 gen_hex() { openssl rand -hex 32; }
@@ -1393,8 +1405,8 @@ umask 077
 
 # ── Preserva o que o instalador NÃO conhece ────────────────────────────────
 #
-# O bloco abaixo fecha com `} > .env`, que é TRUNCANTE: ele reescreve o arquivo
-# inteiro a partir de uma lista fechada de chaves. Quem acrescentou qualquer
+# O bloco abaixo substitui o arquivo inteiro a partir de uma lista fechada
+# de chaves. Quem acrescentou qualquer
 # variável à mão — uma chave de provedor de IA que o kit ainda não pergunta, um
 # knob de modelo, um endpoint próprio — PERDIA tudo ao re-rodar o script. E o
 # README vende o install.sh como idempotente, então re-rodar é exatamente o que
@@ -1455,9 +1467,18 @@ fi
 
 PULL_POLICY_ALVO="missing"
 
-{
+# A entrevista aceita 1/2; o .env e o bootstrap precisam do código do idioma.
+case "${APP_LOCALE:-}" in
+  2|es) APP_LOCALE="es";;
+  *)    APP_LOCALE="pt-BR";;
+esac
+
+escrever_configuracao() {
   printf '# Gerado por install.sh — NÃO comitar. Contém segredos.\n'
   envq APP_IMAGE "$APP_IMAGE"
+  envq APP_DIGEST "$APP_DIGEST"
+  envq WORKER_DIGEST "$WORKER_DIGEST"
+  envq SCHEDULER_DIGEST "$SCHEDULER_DIGEST"
   envq APP_PULL_POLICY "$PULL_POLICY_ALVO"
   # Worker e scheduler acompanham a MESMA versão do app: um em 1.2.1 e outro em
   # `latest` é uma matriz de compatibilidade que ninguém testou. Estas duas
@@ -1497,20 +1518,10 @@ PULL_POLICY_ALVO="missing"
   printf '# Supabase quem empurra é o marca-emails.sh, lendo daqui, e o banco não alcança;\n'
   printf '# num Supabase PRÓPRIO o GoTrue busca /email-templates/ do app, que resolve a\n'
   printf '# marca pelo banco — e aí trocar em Configurações > Marca chega ao e-mail.\n'
-  # Normaliza a escolha do idioma ANTES de gravar: o campo aceita "1"/"2"
-  # porque é o que se digita lendo um menu numerado, mas quem lê o `.env` — o
-  # bootstrap, o SQL abaixo, um operador conferindo — precisa do código.
-  case "${APP_LOCALE:-}" in
-    2|es) APP_LOCALE="es";;
-    *)    APP_LOCALE="pt-BR";;
-  esac
   envq APP_NAME "$APP_NAME"
   envq APP_LOCALE "$APP_LOCALE"
   envq APP_LOGO_URL "${APP_LOGO_URL:-}"
-  # Perguntar sem gravar seria PIOR que não perguntar: este bloco fecha com
-  # `} > .env`, que TRUNCA o arquivo a partir da lista fechada de `envq` acima e
-  # abaixo — a pessoa responderia a cor e a perderia em silêncio, na mesma
-  # execução. Enquanto a chave esteve fora desta lista, ela também não entrava em
+  # Enquanto a chave esteve fora desta lista, ela também não entrava em
   # `CONHECIDAS` (o grep de `envq` logo acima), então uma cor posta à mão no .env
   # sobrevivia por acaso, pelo laço de preservação — e não é de acaso que a
   # entrevista precisa.
@@ -1532,8 +1543,8 @@ PULL_POLICY_ALVO="missing"
   envq GOOGLE_CALENDAR_CLIENT_ID "${GOOGLE_CALENDAR_CLIENT_ID:-}"
   envq GOOGLE_CALENDAR_CLIENT_SECRET "${GOOGLE_CALENDAR_CLIENT_SECRET:-}"
   # As três acima e as duas abaixo entram aqui pelo MESMO motivo, e não por
-  # simetria: o .env é escrito com truncamento (`} > .env`, no fecho deste
-  # bloco), então chave que este script não grava é APAGADA na execução
+  # simetria: o .env inteiro é substituído. Uma chave conhecida que este
+  # script não grava é APAGADA na execução
   # seguinte. Quem pôs a chave da Resend à mão a perdia no primeiro update —
   # num script que o README vende como idempotente.
   printf '# E-mail transacional. RESEND_FROM_EMAIL tem de ser de um domínio\n'
@@ -1621,17 +1632,21 @@ PULL_POLICY_ALVO="missing"
     printf '\n# ── Acrescentadas manualmente (preservadas pelo install.sh) ──\n'
     printf '%s' "$PRESERVADAS"
   fi
-} > .env
-chmod 600 .env
-# Os valores já exportados pelo template teriam precedência sobre os novos pins.
-export APP_IMAGE WORKER_IMAGE="${IMG_WORKER}:${TAG_ALVO}" SCHEDULER_IMAGE="${IMG_SCHEDULER}:${TAG_ALVO}"
-export APP_PULL_POLICY=missing WORKER_PULL_POLICY=missing SCHEDULER_PULL_POLICY=missing
-dc pull || die "Falha no download das imagens. Confira o acesso ao GHCR antes de prosseguir."
-# O .env definitivo existe: o rascunho cumpriu o papel e some — deixá-lo no
-# disco seria uma segunda cópia dos segredos, e desatualizada na primeira
-# correção que alguém fizer no .env.
-rm -f "$PARTIAL_FILE"
+}
+# Só substitua a configuração anterior após completar a escrita. Se o processo
+# parar entre o mv e a retirada do rascunho, a próxima tentativa exige revisão.
+(
+  tmp=$(mktemp .env.install.XXXXXX)
+  trap 'rm -f -- "$tmp"' EXIT
+  escrever_configuracao > "$tmp"
+  chmod 600 "$tmp"
+  mv -- "$tmp" .env
+)
+rm -f -- "$PARTIAL_FILE"
 c_grn "✓ .env escrito (permissão 600)"
+conferir_compose_do_trio || die 'O Compose local não confirmou as três imagens da versão. Banco preservado.'
+dc pull --policy always || die "Falha no download das imagens. Confira o acesso ao registro privado antes de prosseguir."
+conferir_trio_local baixado "$ALVO_SHA" || die "Falha na conferência local por digest, versão ou revisão OCI. Banco preservado."
 
 # ── 6. Checagem de DNS ──────────────────────────────────────────────────────
 fase 3 "Banco de dados e domínio"
@@ -1682,69 +1697,9 @@ step "Aplicando o schema no Supabase (baseline.sql)"
 # baseline e promover o dono exigem o DONO do banco, e num Supabase próprio a
 # string do app é — por recomendação nossa — uma role menor. Sem
 # `SUPABASE_DB_ADMIN_URL` declarada as duas são a mesma, que é o caso da nuvem.
-if [ -f supabase/baseline.sql ]; then
-  # O baseline é um pg_dump: referencia public.vector, public.citext e gin_trgm_ops
-  # (pg_trgm) mas NÃO cria as extensões. Supabase não as habilita no schema public por
-  # padrão — criamos aqui, senão o schema quebra no meio (ex.: "type public.vector does
-  # not exist"). Idempotente (if not exists).
-  docker run --rm postgres:17-alpine psql "$(url_do_schema)" -v ON_ERROR_STOP=1 -c \
-    "create extension if not exists vector with schema public; create extension if not exists citext with schema public; create extension if not exists pg_trgm with schema public;" \
-    >/dev/null 2>&1 \
-    && c_grn "✓ extensões (vector, citext, pg_trgm) habilitadas no public" \
-    || { c_ylw "⚠ não consegui habilitar as extensões — o schema pode falhar abaixo."
-         c_ylw "  Supabase próprio? Criar extensão exige o dono do banco: rode de novo com"
-         c_ylw "  SUPABASE_DB_ADMIN_URL='postgresql://<dono>:<senha>@<host>:5432/postgres'"; }
-  SCHEMA_LOG="$PROJECT_DIR/baseline-apply.log"
-  # Banco novo ou re-execução? Re-aplicar com ON_ERROR_STOP pararia no primeiro
-  # "já existe" (ex.: multiple primary keys) e PULARIA o resto do arquivo —
-  # inclusive o apêndice com as migrations novas. Banco existente = modo update
-  # (mesmo contrato do update.sh); banco novo = ON_ERROR_STOP e falha é FATAL
-  # (schema pela metade = app sem RLS).
-  # O `|| true` não é preguiça: sem ele, um psql que falha aqui sai com código 2
-  # dentro da substituição e, com `set -e` + `pipefail`, derruba o instalador sem
-  # imprimir nada (o 2>/dev/null já tinha engolido a causa). Preferimos seguir e
-  # deixar o erro aparecer no ponto em que dá para explicá-lo.
-  has_schema="$(docker run --rm postgres:17-alpine psql "$(url_do_schema)" -tAc \
-    "select 1 from information_schema.tables where table_schema='public' and table_name='organizations' limit 1" 2>/dev/null | tr -d '[:space:]' || true)"
-
-  if [ "$has_schema" = "1" ]; then
-    c_ylw "• schema já existe — re-aplicando em modo update (erros 'já existe' são esperados e ficam no log)"
-    raw="$(docker run --rm -i -v "$PROJECT_DIR/supabase/baseline.sql:/baseline.sql:ro" \
-          postgres:17-alpine psql "$(url_do_schema)" -q -f /baseline.sql 2>&1 || true)"
-    printf '%s\n' "$raw" > "$SCHEMA_LOG"
-    benign='already exists|multiple primary keys|multiple default values|is already a member|already a partition'
-    unexpected="$(printf '%s\n' "$raw" | grep -iE 'ERROR|FATAL' | grep -viE "$benign" || true)"
-    if [ -n "$unexpected" ]; then
-      c_ylw "⚠ Erros no banco que NÃO são os esperados (log completo: $SCHEMA_LOG):"
-      printf '%s\n' "$unexpected" | head -20
-    else
-      c_grn "✓ schema re-aplicado (apêndice de migrations incluído)"
-    fi
-  else
-    if docker run --rm -i -v "$PROJECT_DIR/supabase/baseline.sql:/baseline.sql:ro" \
-        postgres:17-alpine psql "$(url_do_schema)" -v ON_ERROR_STOP=1 -f /baseline.sql \
-        > "$SCHEMA_LOG" 2>&1; then
-      c_grn "✓ schema aplicado (log: $SCHEMA_LOG)"
-    else
-      tail -5 "$SCHEMA_LOG"
-      die "baseline falhou num banco NOVO — o schema ficaria incompleto (sem RLS). Log completo: $SCHEMA_LOG
-     Se o erro fala em permissão: o baseline exige o DONO do banco. Num Supabase próprio,
-     rode de novo com SUPABASE_DB_ADMIN_URL='postgresql://<dono>:<senha>@<host>:5432/postgres'
-     — ela roda só o schema e NÃO é gravada no .env dos contêineres."
-    fi
-  fi
-
-  # Verificação real, não wishful thinking: o app precisa das tabelas core.
-  n_tables="$(docker run --rm postgres:17-alpine psql "$(url_do_schema)" -tAc \
-    "select count(*) from information_schema.tables where table_schema='public'" 2>/dev/null | tr -d '[:space:]')"
-  if [ "${n_tables:-0}" -ge 30 ]; then
-    c_grn "✓ verificação: ${n_tables} tabelas no schema public"
-  else
-    c_ylw "⚠ verificação: só ${n_tables:-0} tabelas no schema public — confira $SCHEMA_LOG"
-  fi
-else
-  c_ylw "⚠ supabase/baseline.sql não encontrado — pulei (aplique o schema manualmente)."
-fi
+baseline_do_commit "$ALVO_SHA" || die 'supabase/baseline.sql ausente, vazio ou divergente do commit das imagens. Banco preservado.'
+conferir_compose_do_trio || die 'O Compose mudou durante a instalação. Banco preservado.'
+aplicar_schema instalacao
 
 # ── 7.5 E-mails de acesso (criar conta / recuperar senha) ───────────────────
 # O e-mail de confirmação de conta é o PRIMEIRO artefato que qualquer usuário
@@ -1962,17 +1917,12 @@ step "Aguardando o app ficar saudável"
 # que o Node sobe, então o "✓" saía com o app ainda sem banco — e o bloco
 # "Instalação concluída!" saía logo atrás, incondicionalmente. Um falso verde
 # no exato momento em que a pessoa decide se confia no produto. Agora o critério
-# é o mesmo do update.sh: a rota /api/v1/health responder "status":"ok".
-if health_body="$(wait_app_healthy 30 3)"; then
-  APP_SAUDAVEL=1
-  c_grn "✓ app no ar e saudável"
-else
-  APP_SAUDAVEL=0
-  c_ylw "⚠ os contêineres subiram, mas o app não respondeu que está saudável."
-  # "|| true": mesma família do pipe que matava o supabase-provision.sh — o
-  # corpo passa de 200 bytes, o head fecha o pipe e o printf leva SIGPIPE.
-  [ -n "$health_body" ] && c_dim "  última resposta: $(printf '%s' "$health_body" | head -c 200 || true)"
-fi
+# é o mesmo do update.sh: saúde do app, do worker e do agendador.
+wait_app_healthy 30 3 >/dev/null || die "O app não confirmou saúde. Confira os logs locais antes de retomar."
+conferir_trio_local rodando "$ALVO_SHA" 10 || die "Há divergência de imagem ou falha de saúde. Confira app, worker e agendador."
+conferir_proxy_local || die 'O Caddy não está em execução. Confira o proxy e o domínio antes de retomar.'
+liberar_guarda || exit "$SCHEMA_FAILED_RC"
+c_grn "✓ app no ar e saudável"
 
 # ── 11. Automações (cron do drain de eventos) ───────────────────────────────
 step "Ativando as automações"
@@ -1981,45 +1931,6 @@ setup_event_log_drain_cron
 setup_update_agent_cron
 
 # ── Final ───────────────────────────────────────────────────────────────────
-# O app não confirmou que está de pé: dizer "Instalação concluída!" aqui seria
-# mentir na única tela que a pessoa vai ler inteira. Ela recebe o estado real e
-# o caminho de diagnóstico — e não a receita de apagar tudo do show_recovery,
-# que existe para quem parou no MEIO. Aqui nada ficou pela metade: a config
-# está salva e a stack está de pé; falta o app responder.
-if [ "${APP_SAUDAVEL:-0}" != 1 ]; then
-  cat <<INCOMPLETO
-
-$(c_ylw "═══════════════════════════════════════════════════════")
-$(c_ylw " Quase lá — falta o app responder")
-$(c_ylw "═══════════════════════════════════════════════════════")
-
-  A configuração está salva e os contêineres estão no ar. Você NÃO precisa
-  refazer nada — falta o app dizer que está saudável.
-
-  O motivo mais comum é uma chave faltando ou errada no .env. O log diz qual:
-
-       docker compose $(dc_files) logs --tail=50 app
-
-     procure por: [env] Falha de validação
-
-  Diagnóstico completo dos serviços:
-
-       bash ${KIT_DIR}/healthcheck.sh
-
-  Depois de corrigir o .env, é só subir de novo (nada é perdido):
-
-       docker compose $(dc_files) up -d
-
-  Travou? Leve o log para a comunidade — tem gente que já passou por isso:
-
-       ${COMUNIDADE_URL}
-
-INCOMPLETO
-  # Sai != 0 para que automação (e o --yes) saiba que não terminou saudável,
-  # mas sem o trap: a receita de "apague tudo e recomece" não cabe aqui.
-  trap - EXIT
-  exit 1
-fi
 
 telemetria_no_banner() {
   if [ "${SENTRY_DSN:-}" = "off" ] || [ "$SENTRY_DSN" = false ] || [ "$SENTRY_DSN" = 0 ]; then
@@ -2068,7 +1979,6 @@ $(telemetria_no_banner)
     backup:        bash hostgator-setup-kit/backup.sh
     trocar config: bash hostgator-setup-kit/install.sh
                    (mostra tudo o que você respondeu e deixa corrigir por número)
-    recomeçar:     docker compose $(dc_files) down -v && rm -f .env
-                   (derruba tudo; depois rode o install.sh de novo)
+    diagnóstico:   bash hostgator-setup-kit/healthcheck.sh
 
 DONE

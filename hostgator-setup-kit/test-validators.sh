@@ -385,9 +385,19 @@ TMP3="$(mktemp -d)"
   mkdir -p "$TMP3/bin" "$TMP3/proj"
   cp install.sh _common.sh "$TMP3/"
   : > "$TMP3/proj/docker-compose.prod.yml"
-  printf '#!/usr/bin/env bash\nexit 0\n' > "$TMP3/bin/docker"; chmod +x "$TMP3/bin/docker"
+  cat > "$TMP3/bin/docker" <<'DOCKER'
+#!/usr/bin/env bash
+if [[ $1 == buildx && $2 == imagetools ]]; then
+  [[ ${REGISTRO_NEGADO:-} != sim ]] || exit 1
+  printf 'sha256:%064d\n' 1
+fi
+DOCKER
+  chmod +x "$TMP3/bin/docker"
+  printf '#!/usr/bin/env bash\nif [[ $1 == ls-remote ]]; then echo "fake refs/tags/v1.0.0"; fi\n' > "$TMP3/bin/git"
+  chmod +x "$TMP3/bin/git"
   cat > "$TMP3/supabase-provision.sh" <<'PROV'
 #!/usr/bin/env bash
+touch "$MARCA.provisionou"
 # O que o provisionamento emite quando SUPABASE_REGION (que vem do ambiente)
 # traz uma aspa simples: ela fecha o literal do printf e o resto vira código.
 VENENO="postgresql://u:p@aws-0-x'\$(touch $MARCA)'.pooler.supabase.com:5432/postgres"
@@ -396,6 +406,14 @@ printf "NEXT_PUBLIC_SUPABASE_ANON_KEY='a'\n"
 printf "SUPABASE_SERVICE_ROLE_KEY='s'\n"
 printf "SUPABASE_DB_URL='%s'\n" "$VENENO"
 PROV
+
+  saida="$(cd "$TMP3/proj" && env PATH="$TMP3/bin:$PATH" MARCA="$MARCA" REGISTRO_NEGADO=sim \
+    SUPABASE_ACCESS_TOKEN=fake NEXT_PUBLIC_SUPABASE_URL= APP_IMAGE= \
+    bash "$TMP3/install.sh" --yes 2>&1 || true)"
+  if [[ -e "$MARCA.provisionou" || $saida != *"docker login $IMG_NS"* ]]; then
+    printf '  ✗ acesso negado deve impedir o provisionamento do Supabase\n'; exit 1
+  fi
+  printf '  ✓ acesso negado interrompe antes de criar o projeto Supabase\n'
 
   saida="$(cd "$TMP3/proj" && env PATH="$TMP3/bin:$PATH" MARCA="$MARCA" \
     SUPABASE_ACCESS_TOKEN=fake NEXT_PUBLIC_SUPABASE_URL= \
@@ -415,11 +433,8 @@ PROV
 rm -rf "$TMP3"
 
 echo "sincronia: o install.sh grava as chaves que o .env.hostgator.example promete"
-# O install.sh monta o .env a partir de uma LISTA FECHADA de `envq` e fecha com
-# `} > .env`, que TRUNCA. Chave fora da lista simplesmente não é gravada — e se a
-# pessoa a tiver posto à mão, some no próximo install, num script que o README
-# vende como idempotente. Medido: uma chave posta à mão é carregada por load_env
-# e depois DESCARTADA na escrita.
+# O install.sh monta o .env a partir de uma lista de `envq` e preserva chaves
+# extras do arquivo anterior. Uma instalação nova depende da lista explícita.
 #
 # Passou despercebido porque o env-example-sync do repo compara .env.example com
 # lib/env.ts e nunca olha para o install.sh — ninguém guardava esta ponta.
@@ -733,6 +748,48 @@ if ! docker compose version >/dev/null 2>&1; then
   printf '     NÃO foi medido: se o .env gerado pelo envq é legível pelo `env_file:` do compose\n'
   printf '     (é o consumidor pelo qual o defeito do apóstrofo passou; os outros dois acima rodaram)\n'
 else
+  # Exercita a interpolação real antes e depois do merge dos overrides.
+  compose_por_digest() (
+    local dir="$SUITE_TMP/compose-karval" imagens svc
+    mkdir "$dir" || return 1
+    cp ../docker-compose.{prod,build,traefik}.yml "$dir/" || return 1
+    cp ../.env.hostgator.example "$dir/.env" || return 1
+    cd "$dir" || return 1
+    config() { env -i PATH="$PATH" HOME="$dir" "$@"; }
+    local -a dc_prod=(docker compose -f docker-compose.prod.yml)
+    if config "${dc_prod[@]}" config --images >/dev/null 2>&1; then return 1; fi
+    imagens=$(config "${dc_prod[@]}" -f docker-compose.build.yml config --images) || return 1
+    for svc in karval-crm karval-worker karval-scheduler; do
+      grep -Fxq "$svc:local" <<< "$imagens" || return 1
+    done
+    printf 'APP_DIGEST=sha256:%064d\nWORKER_DIGEST=sha256:%064d\nSCHEDULER_IMAGE=%s:stable\n' 1 2 "$IMG_SCHEDULER" >> .env
+    if config "${dc_prod[@]}" config --images >/dev/null 2>&1; then return 1; fi
+    printf 'SCHEDULER_DIGEST=sha256:%064d\n' 3 >> .env
+    local APP_DIGEST WORKER_DIGEST SCHEDULER_DIGEST
+    printf -v APP_DIGEST 'sha256:%064d' 1
+    printf -v WORKER_DIGEST 'sha256:%064d' 2
+    printf -v SCHEDULER_DIGEST 'sha256:%064d' 3
+    docker() { config docker "$@"; }
+    for svc in caddy traefik; do
+      if [[ $svc == traefik ]]; then dc_prod+=(-f docker-compose.traefik.yml); fi
+      imagens=$(config "${dc_prod[@]}" config --images) || return 1
+      grep -Fxq "$IMG_APP@$(printf 'sha256:%064d' 1)" <<< "$imagens" || return 1
+      grep -Fxq "$IMG_WORKER@$(printf 'sha256:%064d' 2)" <<< "$imagens" || return 1
+      grep -Fxq "$IMG_SCHEDULER@$(printf 'sha256:%064d' 3)" <<< "$imagens" || return 1
+      REVERSE_PROXY=$svc conferir_compose_do_trio || return 1
+    done
+    sed -i '/^  app:$/a\    image: outra:local' docker-compose.traefik.yml
+    if REVERSE_PROXY=traefik conferir_compose_do_trio; then return 1; fi
+    REVERSE_PROXY=caddy conferir_compose_do_trio || return 1
+    sed -i 's/karval-worker@/karval-crm@/' docker-compose.prod.yml
+    if REVERSE_PROXY=caddy conferir_compose_do_trio; then return 1; fi
+    return 0
+  )
+  if compose_por_digest; then
+    echo '  ✓ Compose exige três digests com Caddy ou Traefik e preserva o build local'
+  else
+    echo '  ✗ Compose não respeitou o contrato dos digests'; fail=1
+  fi
   DC_DIR="$(mktemp -d)"
   cat > "$DC_DIR/docker-compose.yml" <<'YML'
 services:
@@ -1054,8 +1111,7 @@ if grep -qE '^[[:space:]]*envq APP_ACCENT_HEX' install.sh; then
   printf '  ✓ o install.sh grava APP_ACCENT_HEX no .env\n'
 else
   printf '  ✗ o install.sh NÃO grava APP_ACCENT_HEX: perguntar sem gravar faz a pessoa\n'
-  printf '     responder e perder a resposta na mesma execução (o bloco fecha com `} > .env`,\n'
-  printf '     que trunca a partir da lista de envq).\n'; fail=1
+  printf '     responder e perder a resposta na mesma execução.\n'; fail=1
 fi
 
 echo "proxy reverso: quem está com as portas 80/443"
@@ -1391,18 +1447,42 @@ montar_vps() {
   # aconteceu — o elo mais fácil de quebrar sem ninguém ver.
   cp install.sh update.sh backup.sh _common.sh marca-emails.sh "$raiz/"
   : > "$VPS_PROJ/docker-compose.prod.yml"
+  mkdir -p "$VPS_PROJ/supabase"
+  echo 'select 1;' > "$VPS_PROJ/supabase/baseline.sql"
   cat > "$raiz/bin/docker.real"
   cat > "$raiz/bin/docker" <<'STUBDOCKER'
 #!/usr/bin/env bash
-if [[ $1 == manifest && $2 == inspect ]]; then
+if [[ $1 == buildx && $2 == imagetools && $3 == inspect ]]; then
   echo "$*" >> "$DOCKER_LOG"
-  [[ ${DUBLE_GHCR:-200} == 200 && $3 != *"karval-scheduler:${VERSAO_INCOMPLETA:-nenhuma}" ]]
-  exit $?
+  [[ ${DUBLE_REGISTRO:-200} == 200 && $4 != *"karval-scheduler:${VERSAO_INCOMPLETA:-nenhuma}" ]] || exit 1
+  if [[ $4 == *:trio-* && -n ${SEM_CONFIRMACAO:-} ]]; then
+    soma=$(printf '%s\nsha256:%064d\nsha256:%064d\nsha256:%064d\n' "$SEM_CONFIRMACAO" 1 1 1 | sha256sum)
+    [[ $4 != *:trio-${soma%% *} ]] || exit 1
+  fi
+  printf 'sha256:%064d\n' 1
+  exit 0
 fi
 case " $* " in
+  *" config --format yaml "*)
+    printf 'services:\n  app:\n    image: %s\n  worker:\n    image: %s\n  scheduler:\n    image: %s\n' \
+      "${APP_IMAGE%:*}@$APP_DIGEST" "${WORKER_IMAGE%:*}@$WORKER_DIGEST" "${SCHEDULER_IMAGE%:*}@${DIGEST_EFETIVO:-$SCHEDULER_DIGEST}"
+    exit 0 ;;
+  *' psql '*'select count(*) from information_schema.tables'*) echo "$*" >> "$DOCKER_LOG"; echo "${TABELAS:-100}"; exit 0 ;;
   *" ps -q app "*|*" ps -q worker "*|*" ps -q scheduler "*) echo "container-${!#}"; exit 0 ;;
-  *" image inspect --format {{.Id}} "*) echo 'sha256:instalada'; exit 0 ;;
+  *" image inspect "*image.revision*)
+    echo "$*" >> "$DOCKER_LOG"
+    if [[ ${SEM_DIGEST_LOCAL:-} == sim && ${!#} == */karval-worker@sha256:* ]]; then exit 1; fi
+    sha=$(git rev-parse HEAD) || exit 1
+    if [[ ${OUTRA_REVISAO:-} == sim && ${!#} == */karval-scheduler@sha256:* ]]; then sha=$(git rev-parse v1.11.0); fi
+    echo "sha256:instalada ${APP_IMAGE##*:} $sha"; exit 0 ;;
+  *" image inspect --format {{.Id}} "*)
+    echo "$*" >> "$DOCKER_LOG"
+    if [[ ${SEM_DIGEST_LOCAL:-} == sim && ${!#} == */karval-worker@sha256:* ]]; then exit 1; fi
+    echo 'sha256:instalada'; exit 0 ;;
+  *" inspect "*container-worker*) echo "${ESTADO_WORKER:-true sha256:instalada}"; exit 0 ;;
   *" inspect "*container-*) echo 'true sha256:instalada'; exit 0 ;;
+  *' exec container-worker node '*'/healthz'*) exit "${WORKER_RC:-0}" ;;
+  *' exec container-scheduler pgrep crond '*) exit 0 ;;
 esac
 exec bash "${0}.real" "$@"
 STUBDOCKER
@@ -1417,6 +1497,10 @@ fi
 if [[ ! -e .git ]]; then
   case "$1" in
     diff|checkout) exit 0 ;;
+    rev-parse)
+      if [[ ${!#} == *:supabase/baseline.sql ]]; then printf 'select 1;\n' | "$GIT_REAL_KIT" hash-object --stdin
+      else printf '%040d\n' 1; fi
+      exit 0 ;;
     fetch) [[ $* == *github.com* ]] && exit 0 ;;
   esac
 fi
@@ -1561,9 +1645,7 @@ STUB
     printf '  ✗ a VPS limpa não escolheu o Caddy: %s\n' \
       "$(grep -E '^REVERSE_PROXY=' "$VPS_PROJ/.env" || echo '(ausente)')"; exit 1
   fi
-  # O .env inteiro sai de um `{ … } > .env`: uma variável sem default aborta o
-  # bloco no meio e o arquivo fica PELA METADE — REVERSE_PROXY (linha do começo)
-  # presente, e nada do resto. Por isso a asserção olha a ÚLTIMA linha do bloco,
+  # Uma variável sem default abortaria a escrita. Confira a última chave,
   # não a mensagem de erro: `set -u` fala na língua do shell de quem roda
   # ("unbound variable" aqui, "variável sem associação" num shell em pt-BR), e
   # teste preso a texto de sistema passa em silêncio na máquina errada.
@@ -1673,8 +1755,7 @@ STUB
     # das duas pontas, senão conserta a que já estava certa.
     printf '     esperava [%s]. São dois pontos, e o sintoma é o mesmo nos dois:\n' "$COR_DE_TESTE"
     printf '       (a) o campo APP_ACCENT_HEX em FIELDS — sem ele a pergunta não existe;\n'
-    printf '       (b) o `envq APP_ACCENT_HEX` no bloco que fecha com `} > .env` — ele TRUNCA\n'
-    printf '           a partir da lista de envq, então responder sem gravar perde a resposta.\n'
+    printf '       (b) o `envq APP_ACCENT_HEX` em escrever_configuracao.\n'
     printf '     últimas chaves gravadas: %s\n' \
       "$(grep -oE '^[A-Z_]+=' "$VPS_PROJ/.env" | tail -5 | tr '\n' ' ')"; exit 1
   fi
@@ -1708,7 +1789,7 @@ STUB
       "${idioma_gravado:-(ausente)}"
     printf '     esperava [es]. Três pontos produzem o mesmo sintoma:\n'
     printf '       (a) o campo APP_LOCALE em FIELDS — sem ele a pergunta não existe;\n'
-    printf '       (b) o `envq APP_LOCALE` no bloco que fecha com `} > .env`;\n'
+    printf '       (b) o `envq APP_LOCALE` em escrever_configuracao;\n'
     printf '       (c) a conversão 1/2 → pt-BR/es logo antes do envq — sem ela grava "2".\n'
     exit 1
   fi
@@ -1790,8 +1871,9 @@ TMP_PIN="$(mktemp -d)"
   montar_vps "$TMP_PIN/vps" "crmpin" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$DOCKER_LOG"
-if [[ $* == *' pull' ]]; then
+if [[ $* == *' pull --policy always' ]]; then
   echo "pins=$APP_IMAGE $WORKER_IMAGE $SCHEDULER_IMAGE" >> "$DOCKER_LOG"
+  echo "digests=$APP_DIGEST $WORKER_DIGEST $SCHEDULER_DIGEST" >> "$DOCKER_LOG"
 fi
 case "$1" in
   compose) case "$*" in *" exec "*) printf 'healthy\n{"data":{"status":"healthy"}}\n' ;; esac; exit 0 ;;
@@ -1801,14 +1883,82 @@ STUB
   git clone --quiet "file://$origem" "$VPS_PROJ-clone"
   VPS_PROJ="$VPS_PROJ-clone"
   export REPO_URL="$origem" VERSAO_INCOMPLETA=1.11.0
+  # Interrupção entre gravar o .env e retirar um rascunho de outra tentativa.
+  printf '%s\nAPP_IMAGE=%s:1.9.0\n' "$BASE_ENV" "$IMG_APP" > "$VPS_PROJ/.env"
+  printf 'APP_IMAGE=%s:stable\nSUPABASE_DB_URL=postgresql://antigo.invalid/antigo\n' "$IMG_APP" > "$VPS_PROJ/.env.partial"
+  cp "$VPS_PROJ/.env" "$TMP_PIN/definitivo"
+  cp "$VPS_PROJ/.env.partial" "$TMP_PIN/rascunho"
+  retomar_pin() (
+    cd "$VPS_PROJ" || exit 1
+    env PATH="$VPS_RAIZ/bin:$PATH" DOCKER_LOG="$VPS_LOG" CRONTAB_SANDBOX="$CRONTAB_SANDBOX" \
+      SUPABASE_ACCESS_TOKEN= bash "$VPS_RAIZ/install.sh" --yes 2>&1
+  )
+  : > "$VPS_LOG"
+  rc=0; saida=$(retomar_pin) || rc=$?
+  if [[ $rc != 3 || $saida != *rascunho* || $saida == *antigo.invalid* ]] ||
+     grep -Eq ' psql |imagetools inspect| up -d| pull ' "$VPS_LOG" ||
+     ! cmp -s "$VPS_PROJ/.env" "$TMP_PIN/definitivo" || ! cmp -s "$VPS_PROJ/.env.partial" "$TMP_PIN/rascunho"; then
+    echo '  ✗ conflito de rascunho deve parar antes de escolher a versão ou o banco e preservar os dois arquivos'; exit 1
+  fi
+  # Sem configuração final, a entrevista interrompida continua recuperável.
+  mv "$VPS_PROJ/.env" "$VPS_PROJ/.env.partial"
+  rc=0; saida=$(DIGEST_EFETIVO=outro retomar_pin) || rc=$?
+  if [[ $rc == 0 || $saida != *Compose* || -e $VPS_PROJ/.env.partial || $(valor_no_env "$VPS_PROJ/.env" APP_IMAGE) != "$IMG_APP:1.9.0" ]]; then
+    echo '  ✗ falha pré-SQL deve deixar apenas o .env conferido'; exit 1
+  fi
+  retomar_pin >/dev/null && grep -Fxq "pins=${IMG_APP}:1.9.0 ${IMG_WORKER}:1.9.0 ${IMG_SCHEDULER}:1.9.0" "$VPS_LOG" || { echo '  ✗ retomada perdeu o pin numérico'; exit 1; }
+  echo '  ✓ rascunho conflitante bloqueado e pin preservado após falha do Compose'
+  # Uma falha na publicação da configuração não pode truncar o arquivo anterior.
+  cp "$TMP_PIN/definitivo" "$VPS_PROJ/.env"
+  printf '#!/usr/bin/env bash\nexit 1\n' > "$VPS_RAIZ/bin/mv"
+  chmod +x "$VPS_RAIZ/bin/mv"
+  : > "$VPS_LOG"
+  rc=0; saida=$(retomar_pin) || rc=$?
+  rm -f "$VPS_RAIZ/bin/mv"
+  if [[ $rc == 0 || $saida != *'Escrevendo .env'* ]] || ! cmp -s "$VPS_PROJ/.env" "$TMP_PIN/definitivo" ||
+     compgen -G "$VPS_PROJ/.env.install.*" >/dev/null || grep -Eq ' pull |create extension| up -d' "$VPS_LOG"; then
+    echo '  ✗ erro ao substituir .env deve preservar configuração, limpar temporário e parar'; exit 1
+  fi
+  saida="$(DIGEST_EFETIVO=outro rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.9.0")"
+  if [[ $saida != *'Compose'* ]] || grep -Eq ' up -d|create extension| -f /.*sql' "$VPS_LOG"; then
+    echo '  ✗ instalação com Compose divergente alcançou o banco ou a subida'; exit 1
+  fi
+  saida="$(OUTRA_REVISAO=sim rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.9.0")"
+  if [[ $saida != *'digest'* ]] || grep -E ' up -d|psql' "$VPS_LOG" | grep -qv -- '-tAc select 1'; then
+    echo '  ✗ revisão OCI divergente do scheduler não impediu o baseline'; exit 1
+  fi
+  saida="$(SEM_DIGEST_LOCAL=sim rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.9.0")"
+  if [[ $saida != *'digest'* ]] || grep -E ' up -d|psql' "$VPS_LOG" | grep -qv -- '-tAc select 1'; then
+    echo '  ✗ cache com a tag mas sem o digest não impediu o baseline'; exit 1
+  fi
+  saida="$(ESTADO_WORKER='true sha256:antiga' rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.9.0")"
+  [[ $saida == *'divergência'* ]] || { echo '  ✗ instalação aceitou worker divergente'; exit 1; }
+  rmdir "$VPS_PROJ/.karval-schema-pendente" || { echo '  ✗ instalação liberou a guarda com worker divergente'; exit 1; }
+  printf '#!/usr/bin/env bash\nexit 0\n' > "$VPS_RAIZ/bin/sleep"
+  chmod +x "$VPS_RAIZ/bin/sleep"
+  saida="$(WORKER_RC=1 rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.9.0")"
+  rm -f "$VPS_RAIZ/bin/sleep"
+  if [[ $saida == *'Instalação concluída!'* || $saida != *'worker'* ]] || ! rmdir "$VPS_PROJ/.karval-schema-pendente"; then
+    echo '  ✗ worker indisponível deve interromper a instalação e preservar a guarda'; exit 1
+  fi
   rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.9.0" >/dev/null
+  digest=$(printf 'sha256:%064d' 1)
+  grep -Fxq "digests=$digest $digest $digest" "$VPS_LOG" || { echo '  ✗ pull sem os digests conferidos'; exit 1; }
+  for chave in APP_DIGEST WORKER_DIGEST SCHEDULER_DIGEST; do
+    [[ $(valor_no_env "$VPS_PROJ/.env" "$chave") == "$digest" ]] || { echo "  ✗ $chave não persistido"; exit 1; }
+  done
   grep -Fxq "pins=${IMG_APP}:1.9.0 ${IMG_WORKER}:1.9.0 ${IMG_SCHEDULER}:1.9.0" "$VPS_LOG" || { echo '  ✗ pin explícito bloqueado pela tag incompleta'; exit 1; }
-  if grep -q 'manifest inspect .*:1.11.0' "$VPS_LOG"; then echo '  ✗ pin explícito consultou outra versão'; exit 1; fi
+  if grep -q 'imagetools inspect .*:1.11.0' "$VPS_LOG"; then echo '  ✗ pin explícito consultou outra versão'; exit 1; fi
   # A entrevista testa a conexão com SELECT 1 antes de resolver a versão.
   # Uma recusa deve preservar o schema e não iniciar nenhum serviço.
   saida="$(rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.11.0")"
   grep -q 'Versão Karval incompleta' <<< "$saida" || { echo '  ✗ pin inválido não foi recusado'; exit 1; }
-  grep -q 'manifest inspect .*karval-scheduler:1.11.0' "$VPS_LOG" || { echo '  ✗ não verificou scheduler'; exit 1; }
+  grep -q 'imagetools inspect .*karval-scheduler:1.11.0' "$VPS_LOG" || { echo '  ✗ não verificou scheduler'; exit 1; }
+  unset VERSAO_INCOMPLETA
+  export SEM_CONFIRMACAO=1.11.0
+  saida="$(rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.11.0")"
+  grep -q 'Versão Karval incompleta' <<< "$saida" || { echo '  ✗ pin sem confirmação foi aceito'; exit 1; }
+  grep -q 'imagetools inspect .*karval-crm:trio-' "$VPS_LOG" || { echo '  ✗ não verificou a confirmação'; exit 1; }
   if grep -E ' pull| up -d|psql' "$VPS_LOG" | grep -qv -- "-tAc select 1"; then echo '  ✗ operação após recusa'; exit 1; fi
   # Instalação nova, sem o rascunho da entrevista rejeitada.
   git clone --quiet "file://$origem" "$VPS_PROJ-stable"
@@ -1820,7 +1970,7 @@ SCHEDULER_IMAGE=${IMG_SCHEDULER}:stable" >/dev/null
   if ! grep -qx 'select 110;' "$VPS_PROJ/supabase/baseline.sql" || ! git -C "$VPS_PROJ" diff --quiet v1.10.0 -- docker-compose.prod.yml supabase/baseline.sql; then
     printf '  ✗ instalação não usou os arquivos da tag publicada\n'; exit 1
   fi
-  unset REPO_URL VERSAO_INCOMPLETA
+  unset REPO_URL SEM_CONFIRMACAO
 
   for par in "APP_IMAGE:karval-crm" "WORKER_IMAGE:karval-worker" "SCHEDULER_IMAGE:karval-scheduler"; do
     chave="${par%%:*}"; repo="${par##*:}"
@@ -1832,7 +1982,7 @@ SCHEDULER_IMAGE=${IMG_SCHEDULER}:stable" >/dev/null
     fi
   done
   if [ "$(valor_no_env "$VPS_PROJ/.env" APP_PULL_POLICY)" = "always" ]; then
-    printf '  ✗ tag imutável com pull_policy=always: o CRM só sobe se o GHCR estiver de pé\n'; exit 1
+    printf '  ✗ tag imutável com pull_policy=always: o CRM só sobe se o registro privado estiver de pé\n'; exit 1
   fi
   printf '  ✓ com v1.11.0 incompleta e pin explícito conferido, o .env nasce pinado em 1.10.0 (as três imagens)\n'
 ) || fail=1
@@ -1845,8 +1995,7 @@ echo "packaging: a tag do git não basta — as imagens têm de existir"
 # cliente receberia referências impossíveis e o kit as construiria aqui EM
 # SILÊNCIO, do topo da main — app de uma release, worker de outro código.
 #
-# 403 é o caso que trava na estreia de uma imagem nova: pacote recém-criado no
-# GHCR nasce privado, e repositório público não muda isso.
+# A falta de acesso ao registro privado precisa interromper a instalação.
 TMP_PRIV="$(mktemp -d)"
 (
   montar_vps "$TMP_PRIV/vps" "crmpriv" <<'STUB'
@@ -1857,12 +2006,12 @@ case "$1" in
 esac
 exit 0
 STUB
-  export DUBLE_GHCR=403          # pacote existe mas está PRIVADO
+  export DUBLE_REGISTRO=403          # pacote existe mas está PRIVADO
   saida="$(rodar install.sh --yes)"
-  unset DUBLE_GHCR
+  unset DUBLE_REGISTRO
 
-  if ! grep -q 'docker login ghcr.io' <<<"$saida" || grep -q ' up -d' "$VPS_LOG"; then
-    printf '  ✗ acesso ao GHCR negado deve parar a instalação antes de subir serviços\n'
+  if ! grep -Fq "docker login $IMG_NS" <<<"$saida" || grep -q ' up -d' "$VPS_LOG"; then
+    printf '  ✗ acesso ao registro privado negado deve parar a instalação antes de subir serviços\n'
     exit 1
   fi
   printf '  ✓ acesso negado interrompe o instalador sem build local\n'
@@ -2249,7 +2398,6 @@ case "$1" in
 esac
 exit 0
 STUB
-  mkdir -p "$VPS_PROJ/supabase"; : > "$VPS_PROJ/supabase/baseline.sql"
   rodar install.sh --yes >/dev/null
 
   # Vacuidade: sem chamada ao Postgres não há o que medir, e a lista vazia de
@@ -2257,7 +2405,7 @@ STUB
   n="$(grep -cE '(psql|pg_dump) ' "$VPS_LOG")"
   if [ "${n:-0}" -lt 5 ]; then
     printf '  ✗ o install.sh falou %s vez(es) com o Postgres — teste inconclusivo, não verde\n' "${n:-0}"
-    printf '     (esperadas: extensões, sonda de schema, baseline, contagem de tabelas, promoção do dono)\n'; exit 1
+    printf '     (esperadas: sonda do app, extensões, baseline, contagem de tabelas, promoção do dono)\n'; exit 1
   fi
   vistas="$(strings_de_banco)"
   if [ "$vistas" != "$URL_DO_APP" ]; then
@@ -2267,6 +2415,68 @@ STUB
   printf '  ✓ sem a variável nova: as %s conversas com o Postgres usam a string de sempre\n' "$n"
 ) || fail=1
 rm -rf "$TMP_DDL_A"
+
+(
+  montar_vps "$SUITE_TMP/retomada" crm <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$DOCKER_LOG"
+case " $* " in
+  *"table_name='organizations'"*) echo 1 ;;
+  *' psql '*' -c create extension '*) exit "${EXT_RC:-0}" ;;
+  *' psql '*' -f /'*sql*)
+    echo 'psql:/b.sql:52: ERROR:  42501: DADO_PRIVADO' >&2
+    exit "${SQL_RC:-0}" ;;
+  *' exec '*) printf 'healthy\n{"data":{"status":"healthy"}}\n' ;;
+esac
+exit 0
+STUB
+  # Aqui precisamos do código original do EXIT trap e do texto das DUAS
+  # tentativas, sem recriar o .env entre a falha e a recusa posterior.
+  instalar_com_guarda() {
+    local rc=0
+    : > "$VPS_LOG"
+    saida=$(cd "$VPS_PROJ" && env PATH="$VPS_RAIZ/bin:$PATH" DOCKER_LOG="$VPS_LOG" \
+      CRONTAB_SANDBOX="$CRONTAB_SANDBOX" SUPABASE_ACCESS_TOKEN= NO_COLOR=1 SQL_RC="$1" \
+      bash "$VPS_RAIZ/install.sh" --yes 2>&1) || rc=$?
+    [[ $rc == 4 ]] || { echo "  ✗ instalação interrompida saiu com $rc em vez de 4"; return 1; }
+  }
+  orienta_preservacao() {
+    [[ $1 == *'.karval-schema-pendente'* && $1 == *'docs/runbooks/distribuicao-karval.md'* &&
+       $1 == *'Preserve'* && $1 == *'.env'* && $1 == *'volumes'* && $1 == *'backup'* ]] &&
+      ! grep -Ei 'down -v|rm .*\.env|drop schema|recomeçar do zero|rmdir |bash .*install\.sh' <<< "$1" >/dev/null
+  }
+  printf '%s\n' "$BASE_ENV" > "$VPS_PROJ/.env"
+  instalar_com_guarda 3 || exit 1
+  falha=$saida
+  if ! grep -Eq 'psql .*ON_ERROR_STOP=1 -f /.*sql' "$VPS_LOG" ||
+     grep -q ' up -d' "$VPS_LOG" || [[ $saida == *DADO_PRIVADO* || $saida != *SQLSTATE=42501* || ! -d $VPS_PROJ/.karval-schema-pendente ]]; then
+    echo '  ✗ retomada após erro do baseline precisa parar antes de subir e preservar a guarda'; exit 1
+  fi
+  cp "$VPS_PROJ/.env" "$VPS_RAIZ/apos-falha"
+  instalar_com_guarda 0 || exit 1
+  if grep -Eq 'psql| up -d' "$VPS_LOG"; then echo '  ✗ instalação ignorou a guarda de schema'; exit 1; fi
+  cmp -s "$VPS_PROJ/.env" "$VPS_RAIZ/apos-falha" || { echo '  ✗ recusa alterou a configuração'; exit 1; }
+  falhou=0
+  orienta_preservacao "$falha" || { echo '  ✗ erro do baseline sem orientação segura de recuperação'; falhou=1; }
+  orienta_preservacao "$saida" || { echo '  ✗ guarda pendente sem orientação segura de recuperação'; falhou=1; }
+  rmdir "$VPS_PROJ/.karval-schema-pendente" || exit 1
+  EXT_RC=2 rodar install.sh --yes >/dev/null
+  if ! grep -q 'create extension' "$VPS_LOG" || grep -Eq ' -f /.*sql| up -d' "$VPS_LOG"; then echo '  ✗ falha de extensão ignorada na instalação'; exit 1; fi
+  rmdir "$VPS_PROJ/.karval-schema-pendente" || exit 1
+  TABELAS=1 rodar install.sh --yes >/dev/null
+  if ! grep -q 'select count' "$VPS_LOG" || grep -q ' up -d' "$VPS_LOG" || [[ ! -d $VPS_PROJ/.karval-schema-pendente ]]; then
+    echo '  ✗ schema incompleto deve manter a guarda e impedir a subida'; exit 1
+  fi
+  rmdir "$VPS_PROJ/.karval-schema-pendente" || exit 1
+  saida=$(rodar install.sh --yes)
+  grep -q ' up -d' "$VPS_LOG" && [[ ! -e $VPS_PROJ/.karval-schema-pendente ]] || { echo '  ✗ retomada reconciliada não subiu'; exit 1; }
+  if [[ $saida != *'Instalação concluída!'* ]] || grep -Eiq 'down -v|rm .*\.env|drop schema' <<< "$saida"; then
+    echo '  ✗ painel final ausente ou recomenda apagar dados'; falhou=1
+  fi
+  [[ $falhou == 0 ]] || exit 1
+  echo '  ✓ falha e recusa preservam a configuração e orientam recuperação sem apagar dados'
+  echo '  ✓ retomada interrompe em falhas de extensão e baseline até a reconciliação'
+) || fail=1
 
 TMP_DDL_B="$(mktemp -d)"
 (
@@ -2278,7 +2488,6 @@ case "$1" in
 esac
 exit 0
 STUB
-  mkdir -p "$VPS_PROJ/supabase"; : > "$VPS_PROJ/supabase/baseline.sql"
   # Pelo AMBIENTE, e não por uma linha no `.env`: é o caminho que NÃO deixa a
   # credencial do dono no arquivo que o compose entrega aos contêineres. Se o
   # cenário a declarasse no `.env`, o laço de preservação do install.sh a
@@ -2344,6 +2553,7 @@ TMP_DDL_C="$(mktemp -d)"
   montar_vps "$TMP_DDL_C" "crmddlc" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$DOCKER_LOG"
+if [[ $* == *' config --services' ]]; then printf '%s\n' redis srh app worker scheduler caddy; exit 0; fi
 case "$1" in
   compose) case "$*" in *" exec "*) printf 'healthy\n{"data":{"status":"healthy"}}\n' ;; esac; exit 0 ;;
 esac
@@ -2414,6 +2624,7 @@ TMP_AVISO="$(mktemp -d)"
   montar_vps "$TMP_AVISO" "crmaviso" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$DOCKER_LOG"
+if [[ $* == *' config --services' ]]; then printf '%s\n' redis srh app worker scheduler caddy; exit 0; fi
 case "$1" in
   compose) case "$*" in *" exec "*) printf 'healthy\n{"data":{"status":"healthy"}}\n' ;; esac; exit 0 ;;
 esac
@@ -2468,10 +2679,14 @@ if [ -n "$sobrando" ]; then
   printf '  ✗ script do kit ainda manda a string do app para o Postgres:\n'
   printf '%s\n' "$sobrando" | sed 's/^/       /'
   fail=1
-elif [ "${convertidos:-0}" -lt 10 ]; then
-  # Vacuidade: uma varredura que não achasse NADA devolveria a mesma lista vazia
-  # de infratores. O número é piso, não igualdade — sítio novo não deve reprovar.
-  printf '  ✗ a varredura só achou %s sítio(s) convertido(s) — ela está cega, não limpa\n' "${convertidos:-0}"
+elif ! grep -Fq 'pg_dump "$(url_do_schema)"' backup.sh ||
+     ! grep -Fq 'psql "$(url_do_schema)"' install.sh ||
+     ! grep -E '^psql_run\(\)' _common.sh | grep -Fq 'psql "$(url_do_schema)"' ||
+     ! grep -E '^  local -a cliente=' _common.sh | grep -Fq 'psql "$(url_do_schema)"' ||
+     ! grep -q '^psql_run ' restore.sh || ! grep -q '^psql_run ' reset-mfa.sh; then
+  # A aplicação do baseline é compartilhada: confira os consumidores em vez
+  # de premiar a duplicação de chamadas a psql em install.sh e update.sh.
+  printf '  ✗ falta uma conexão de schema no cliente comum, instalação, backup, restauração ou reset de MFA\n'
   fail=1
 else
   printf '  ✓ %s sítio(s) pela conexão do schema, nenhum pela do app\n' "$convertidos"
@@ -2480,8 +2695,7 @@ fi
 echo "integração: update.sh quando a rede do proxy sumiu"
 # O guard da rede nasceu só no install.sh, e o `dc up -d` do update.sh corre o
 # mesmo risco: a bridge é um artefato como outro qualquer e some num
-# `docker network prune` — ou no `down -v` que o próprio kit ensina como caminho
-# de recomeço. Sem o guard, a atualização morre no opaco "network X declared as
+# `docker network prune`. Sem o guard, a atualização morre no opaco "network X declared as
 # external, but could not be found", e pior: quem roda o update.sh é o agent.sh,
 # a cada 5 minutos, sem ninguém lendo a tela.
 #
@@ -2491,6 +2705,7 @@ TMP6="$(mktemp -d)"
   montar_vps "$TMP6" "crmupdate" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$DOCKER_LOG"
+if [[ $* == *' config --services' ]]; then printf '%s\n' redis srh app worker scheduler; exit 0; fi
 case "$1" in
   compose) case "$*" in *" exec "*) printf 'healthy\n{"data":{"status":"healthy"}}\n' ;; esac; exit 0 ;;
   # A rede sumiu (prune / down -v): o `network inspect` não acha.
@@ -2517,7 +2732,7 @@ NEXT_PUBLIC_APP_URL='https://crm.exemplo.com.br'")"
 
   # Vacuidade: se o update.sh parou antes (git, tag, dublê incompleto), a
   # ausência do erro do compose não prova nada.
-  n_up="$(grep -n -E '^compose .* up -d$' "$VPS_LOG" | head -1 | cut -d: -f1)"
+  n_up="$(grep -n -E '^compose .* up -d redis srh app worker scheduler$' "$VPS_LOG" | head -1 | cut -d: -f1)"
   if [ -z "$n_up" ]; then
     printf '  ✗ o update.sh não chegou ao "up -d" — teste inconclusivo, não verde\n'
     printf '     última linha da saída: %s\n' "$(printf '%s' "$saida" | tail -1)"; exit 1
@@ -2531,6 +2746,9 @@ NEXT_PUBLIC_APP_URL='https://crm.exemplo.com.br'")"
     printf '  ✗ a rede foi criada DEPOIS do "up -d" (linha %s vs %s) — tarde demais\n' "$n_create" "$n_up"; exit 1
   fi
   printf '  ✓ o update.sh recria a bridge do proxy antes de subir a stack\n'
+  if grep -Eq 'force-recreate .*caddy|exec -T caddy' "$VPS_LOG" || [[ $saida != *'Atualização concluída'* ]]; then
+    echo '  ✗ Traefik deve concluir a atualização sem ativar ou consultar o Caddy'; exit 1
+  fi
 ) || fail=1
 rm -rf "$TMP6"
 
@@ -2676,7 +2894,6 @@ case "$1" in
 esac
 exit 0
 STUB
-  mkdir -p "$VPS_PROJ/supabase"; : > "$VPS_PROJ/supabase/baseline.sql"
   # O estado de TODA instalação feita pelo caminho documentado: sem o token.
   unset SUPABASE_ACCESS_TOKEN
   saida="$(rodar install.sh --yes)"

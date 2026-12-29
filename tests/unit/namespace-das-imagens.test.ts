@@ -53,37 +53,10 @@ const PUBLICA = fs.readFileSync(path.join(RAIZ, ".github/workflows/publish-image
 const ENV_EXEMPLO = fs.readFileSync(path.join(RAIZ, ".env.hostgator.example"), "utf8");
 
 /** O valor literal que este repositório publica. A âncora. */
-const NAMESPACE_DESTE_REPO = "ghcr.io/marcelokarval";
+const NAMESPACE_DESTE_REPO = "registry.arthuragrelli.com";
 
-/**
- * Um fork que publica as próprias imagens muda `IMG_NS` — e precisa mudar junto
- * os outros dois arquivos que não têm de onde derivar. Esta frase é a que ele lê
- * quando a âncora fica vermelha, para não procurar defeito onde não há: ela diz
- * o que fazer, não que ele errou.
- */
 const RECADO_AO_FORK =
-  "Publicando as próprias imagens? Troque o namespace em três lugares, e só neles: " +
-  "IMG_NS em hostgator-setup-kit/_common.sh, o default das três linhas `image:` de " +
-  "docker-compose.prod.yml, e as três *_IMAGE de .env.hostgator.example. Depois " +
-  "atualize NAMESPACE_DESTE_REPO neste arquivo, e a URL do repositório em " +
-  "install.sh, comecar.sh, _common.sh e nos três Dockerfiles (os casos abaixo " +
-  "prendem os seis). Todo o resto deriva de IMG_NS.";
-
-/*
- * ⚠️ ESTA FRASE JÁ FOI FALSA, e a falsidade custava caro a quem a seguia.
- *
- * Ela dizia "troque em três lugares, e só neles — nenhum OUTRO arquivo do repo
- * repete esse valor". @galeonel seguiu à risca (PR #605) e descobriu que
- * `ghcr_status`, em `_common.sh`, tinha `melgarafael` cravado nas duas URLs: o
- * fork ficava com o pré-voo conferindo os pacotes do UPSTREAM enquanto
- * `gravar_imagens` escrevia no `.env` do cliente as referências do FORK.
- *
- * A catraca não pegava por acidente de forma: ela procura a string contígua
- * `ghcr.io/marcelokarval`, e a URL do token parte o valor em
- * `ghcr.io/token?scope=repository:melgarafael/`. Instrução que promete mais do
- * que o gate confere é pior que instrução nenhuma — quem a segue conclui que
- * terminou.
- */
+  "Confira IMG_NS, Compose, .env.hostgator.example e REGISTRY no workflow de publicação.";
 
 function imgNs(): string {
   const m = COMUM.match(/^IMG_NS="([^"]+)"$/m);
@@ -113,47 +86,26 @@ describe("o namespace das imagens tem uma âncora, e uma só", () => {
     expect(imgNs(), RECADO_AO_FORK).toBe(NAMESPACE_DESTE_REPO);
   });
 
-  it("IMG_NS tem a forma <registry>/<dono> — a única que o GHCR publica", () => {
-    // O workflow publica em `${REGISTRY}/${github.repository_owner}/${nome}`:
-    // exatamente dois segmentos antes do nome da imagem. Um IMG_NS com três
-    // (ou com um) monta uma referência que o registry nunca vai ter, e o
-    // sintoma chega só no `docker compose pull` da VPS do cliente.
-    expect(imgNs().split("/")).toHaveLength(2);
+  it("as imagens ficam na raiz do registro, sem prefixo da conta GitHub", () => {
+    expect(imgNs()).not.toContain("/");
   });
 });
 
-describe("o default do compose diz o mesmo que o kit", () => {
-  // Por que isto pega o que a âncora sozinha não pega: `docker-compose.prod.yml`
-  // é a SEGUNDA declaração independente de onde as imagens moram, e a única que
-  // vale quando `APP_IMAGE` não está no `.env`. YAML não deriva de shell, então
-  // as duas só andam juntas se alguém as comparar — é este caso.
-  // Os nomes vêm de `reposDoKit()`, não de literais aqui: assim o compose e o
-  // `.env` de exemplo são conferidos contra IMG_APP/IMG_WORKER/IMG_SCHEDULER, e
-  // renomear uma imagem só no `_common.sh` fica vermelho. Com os nomes fixos
-  // neste arquivo, essa renomeação passaria — o teste concordaria com o compose
-  // sobre um nome que o kit já não usa.
-  //
-  // A leitura acontece DENTRO de cada `it`, não no corpo do describe: lá, um
-  // `_common.sh` fora de forma derrubava a coleta do arquivo inteiro, e o que
-  // chegava ao resumo era "no tests" em vez do caso que reprovou.
-  const CHAVES = ["APP_IMAGE", "WORKER_IMAGE", "SCHEDULER_IMAGE"] as const;
-
-  CHAVES.forEach((chave, i) => {
-    it(`o default de ${chave} usa o namespace de IMG_NS`, () => {
-      const m = COMPOSE.match(new RegExp(`^\\s*image: \\$\\{${chave}:-([^}]+)\\}`, "m"));
-      expect(m, `não achei a linha \`image: \${${chave}:-…}\` em docker-compose.prod.yml`)
-        .not.toBeNull();
-      expect(m![1]).toBe(`${imgNs()}/${reposDoKit()[i]}:stable`);
+describe("produção exige digests do registro Karval", () => {
+  ["APP", "WORKER", "SCHEDULER"].forEach((servico, i) => {
+    it(`${servico} usa apenas o digest do repositório correto`, () => {
+      const chave = `${servico}_DIGEST`;
+      const ref = `${imgNs()}/${reposDoKit()[i]}`;
+      expect(COMPOSE).toContain(`    image: \${${chave}:+${ref}@\${${chave}}}\n`);
     });
 
-    // `.env.hostgator.example` é DADO — um template que o operador copia. Não há
-    // de onde derivar dentro de um arquivo de env, então ele é a última cópia
-    // autorizada do literal, e existe este caso para que ela seja uma cópia
-    // CONFERIDA em vez de uma afirmação solta.
-    it(`o piso de ${chave} no .env de exemplo usa o namespace de IMG_NS`, () => {
-      const m = ENV_EXEMPLO.match(new RegExp(`^${chave}=(\\S+)`, "m"));
-      expect(m, `não achei \`${chave}=\` em .env.hostgator.example`).not.toBeNull();
-      expect(m![1]).toBe(`${imgNs()}/${reposDoKit()[i]}:stable`);
+    it(`o exemplo não fornece pins de produção para ${servico}`, () => {
+      expect(ENV_EXEMPLO).not.toMatch(new RegExp(`^${servico}_DIGEST=.+`, "m"));
+      if (servico === "APP") {
+        expect(ENV_EXEMPLO).toContain(`APP_IMAGE=${imgNs()}/${reposDoKit()[i]}:stable`);
+      } else {
+        expect(ENV_EXEMPLO).not.toMatch(new RegExp(`^${servico}_IMAGE=.+`, "m"));
+      }
     });
   });
 });
@@ -173,23 +125,33 @@ describe("o kit aponta para o que o CI realmente publica", () => {
     }
   });
 
-  it("consulta os três manifestos com o login do Docker e recusa falha parcial", () => {
+  it("exige a confirmação da versão e dos três digests na ordem publicada", () => {
     expect(reposDoKit()).toEqual(["karval-crm", "karval-worker", "karval-scheduler"]);
     const result = execFileSync("bash", ["-c", `
       source hostgator-setup-kit/_common.sh
       IMG_NS=registry.example/equipe
-      docker() { echo "$*" >> "$log"; [[ $* != *"$fail"* ]]; }
-      log=$(mktemp)
-      trap 'rm -f "$log"' EXIT
-      fail=nenhum
+      docker() {
+        [[ $1 == buildx && $2 == imagetools && $3 == inspect ]] || return 1
+        case "$4" in
+          */karval-crm:trio-*) [[ $4 == "$marcador" ]] || return 1; printf 'sha256:%064d\\n' "$crm" ;;
+          */karval-crm:*) printf 'sha256:%064d\\n' 1 ;;
+          */karval-worker:*) printf 'sha256:%064d\\n' "$worker" ;;
+          */karval-scheduler:*) printf 'sha256:%064d\\n' 3 ;;
+          *) return 1 ;;
+        esac
+      }
+      crm=1 worker=2
+      hash=$(printf '1.2.3\\nsha256:%064d\\nsha256:%064d\\nsha256:%064d\\n' 1 2 3 | sha256sum)
+      marcador="$IMG_NS/karval-crm:trio-\${hash%% *}"
       trio_publicado 1.2.3 || exit 1
-      cat "$log"
-      fail=karval-worker
-      if trio_publicado 1.2.3; then exit 1; fi
+      exportar_trio
+      [[ $APP_DIGEST == $(printf 'sha256:%064d' 1) && $WORKER_DIGEST == $(printf 'sha256:%064d' 2) && $SCHEDULER_DIGEST == $(printf 'sha256:%064d' 3) ]] || exit 6
+      if trio_publicado 1.2.4; then exit 2; fi
+      if worker=4 trio_publicado 1.2.3; then exit 3; fi
+      if crm=4 trio_publicado 1.2.3; then exit 4; fi
+      if marcador=ausente trio_publicado 1.2.3; then exit 5; fi
     `], {encoding:"utf8"});
-    expect(result.trim().split("\n")).toEqual(reposDoKit().map(
-      repo => `manifest inspect registry.example/equipe/${repo}:1.2.3`,
-    ));
+    expect(result).toBe("");
   });
 
   it("o registry do kit é o mesmo do workflow de publicação", () => {
@@ -198,12 +160,9 @@ describe("o kit aponta para o que o CI realmente publica", () => {
     expect(imgNs().split("/")[0]).toBe(m![1]);
   });
 
-  it("o workflow ainda deriva o dono do repositório, em vez de fixar um", () => {
-    // Se esta linha virar um literal, o namespace passa a ter três donos e um
-    // fork perde a única parte que já funcionava sozinha para ele.
-    expect(PUBLICA).toContain(
-      "${{ env.REGISTRY }}/${{ github.repository_owner }}",
-    );
+  it("o workflow usa diretamente a raiz do registro", () => {
+    expect(PUBLICA).toContain('docker push "$REGISTRY/$img:$version"');
+    expect(PUBLICA).not.toMatch(/github.repository_owner|ghcr\.io/);
   });
 
   it("as três imagens do kit são exatamente as três que o workflow constrói", () => {
@@ -218,15 +177,17 @@ describe("o kit aponta para o que o CI realmente publica", () => {
  *
  * Sem ela, o literal volta a se espalhar — e uma âncora que convive com 30
  * cópias não é âncora, é a primeira de 31 afirmações que podem divergir.
- * A allowlist tem quatro entradas e só encolhe:
+ * O workflow e os três consumidores são comparados com a âncora:
  *
  *   _common.sh               a FONTE: o literal nasce aqui
+ *   publish-image.yml        destino conferido na publicação
  *   docker-compose.prod.yml  YAML não deriva de shell; conferido acima
  *   .env.hostgator.example   template que o operador copia; conferido acima
  *   este arquivo             a âncora, que precisa do literal para ancorar
  */
 describe("catraca: ninguém mais repete o namespace", () => {
   const PERMITIDO = new Set([
+    ".github/workflows/publish-image.yml",
     "hostgator-setup-kit/_common.sh",
     "docker-compose.prod.yml",
     ".env.hostgator.example",

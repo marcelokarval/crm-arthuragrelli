@@ -9,12 +9,20 @@
 #                  à que já está aqui (é o jeito explícito de voltar no tempo)
 #   --skip-backup  pula o backup automático (não recomendado)
 #   --to <tag>     instala essa tag em vez da mais recente publicada
-# Absoluto e resolvido ANTES do `enter_project`, que faz `cd`: depois dele um
+# Absoluto e resolvido ANTES do `localizar_projeto`, que faz `cd`: depois dele um
 # `dirname "$0"` relativo apontaria para o lugar errado, e o único sintoma seria
 # um script do kit "não encontrado" no meio da atualização.
 KIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 source "$KIT_DIR/_common.sh"
-enter_project
+localizar_projeto
+reservar_atualizacao || refuse 'Atualização em andamento ou bloqueio indisponível. Confira o flock e as permissões da instalação.'
+env_inicial=$(sha256sum < .env) || refuse 'Não consegui ler o .env.'
+readonly env_inicial
+carregar_projeto
+conferir_configuracao() {
+  [[ -n $env_inicial && $(sha256sum < .env) == "$env_inicial" ]] ||
+    refuse 'O .env mudou durante a atualização. Confira a configuração e o banco antes de repetir.'
+}
 
 FORCE=""; SKIP_BACKUP=""; TARGET_TAG=""
 while [ $# -gt 0 ]; do
@@ -31,7 +39,6 @@ done
 # parque com o .env DELA. Foi o que deixou o WhatsApp de uma VPS real três dias
 # em 401. Ver `recusar_projeto_de_outra_arvore` em _common.sh.
 recusar_projeto_de_outra_arvore || die "Atualização interrompida para não quebrar a instalação que está no ar."
-reservar_atualizacao || refuse 'Atualização em andamento ou bloqueio indisponível. Confira o flock e as permissões da instalação.'
 
 if schema_pendente; then
   c_red '✖ Schema em andamento ou pendente de revisão. Suspenda o agente e siga docs/runbooks/distribuicao-karval.md antes de retomar.'
@@ -55,34 +62,9 @@ ALVO_SHA="$(git rev-parse --verify --quiet "refs/tags/${TARGET_TAG}^{commit}")" 
   || refuse "Não conheço a versão $TARGET_TAG aqui. Confira o nome (ex.: v1.1.0) ou tente de novo quando o servidor conseguir falar com o GitHub."
 CURRENT_TAG="$(git describe --tags --exact-match HEAD 2>/dev/null || true)"
 
-# Uma tag em cache pode ter sido baixada antes de uma interrupção. Verificar
-# o ID efetivo de cada contêiner, inclusive na retomada após um pull parcial.
-trio_em_execucao() {
-  local versao="$1" svc ref cid esperado estado
-  for svc in app worker scheduler; do
-    case "$svc" in
-      app) ref="$IMG_APP:$versao" ;;
-      worker) ref="$IMG_WORKER:$versao" ;;
-      scheduler) ref="$IMG_SCHEDULER:$versao" ;;
-    esac
-    cid="$(dc ps -q "$svc")" || return 1
-    [[ -n "$cid" && "$cid" != *$'\n'* ]] || return 1
-    esperado="$(docker image inspect --format '{{.Id}}' "$ref")" || return 1
-    estado="$(docker inspect --format '{{.State.Running}} {{.Image}}' "$cid")" || return 1
-    [[ -n "$esperado" && "$estado" == "true $esperado" ]] || return 1
-  done
-}
-
 VERSAO_ALVO="${TARGET_TAG#v}"
 MESMA_TAG=""
 [ "$CURRENT_TAG" = "$TARGET_TAG" ] && MESMA_TAG=1
-
-if [ -n "$MESMA_TAG" ] && [ -z "$FORCE" ] &&
-   [[ ${APP_IMAGE:-} == "$IMG_APP:$VERSAO_ALVO" && ${WORKER_IMAGE:-} == "$IMG_WORKER:$VERSAO_ALVO" &&
-      ${SCHEDULER_IMAGE:-} == "$IMG_SCHEDULER:$VERSAO_ALVO" ]] && trio_em_execucao "$VERSAO_ALVO"; then
-  c_grn "✓ Você já está na versão mais recente ($TARGET_TAG). Nada a atualizar."
-  exit 0
-fi
 
 # Alvo que JÁ está contido no que roda aqui = andar pra trás, não pra frente.
 # Numa instalação que segue a `main`, `git describe --exact-match` é vazio: a
@@ -110,14 +92,26 @@ if [ -z "$FORCE" ] && [ -z "$MESMA_TAG" ]; then
        bash hostgator-setup-kit/update.sh --to $TARGET_TAG --force" ;;
   esac
 fi
+trio_publicado "$VERSAO_ALVO" || refuse "Trio Karval indisponível. Confira a versão e o acesso com docker login $IMG_NS."
+if [ -n "$MESMA_TAG" ] && [ -z "$FORCE" ] && conferir_trio_local identidade "$ALVO_SHA"; then
+  conferir_trio_local rodando "$ALVO_SHA" || refuse 'Confira a saúde do worker e do agendador antes de atualizar.'
+  conferir_proxy_local || refuse 'O Caddy não está em execução. Confira o proxy e o domínio.'
+  # O cron pode ter falhado depois de confirmar a subida na última tentativa.
+  # Reconcilie a automação sem repetir checkout, backup ou aplicação do baseline.
+  setup_event_log_drain_cron
+  c_grn "✓ Você já está na versão mais recente ($TARGET_TAG). Nada a atualizar."
+  exit 0
+fi
+
 if [ -n "$MESMA_TAG" ]; then
   c_ylw "O código já está na $TARGET_TAG, mas o app está rodando uma imagem antiga. Vou atualizar a imagem."
 else
   c_ylw "Vou atualizar para a versão $TARGET_TAG com segurança."
 fi
 
-# ── 2. Conferir a distribuição antes de trocar checkout, schema ou pins ───────
-trio_publicado "$VERSAO_ALVO" || refuse "Trio Karval indisponível. Confira a versão e o acesso com docker login ghcr.io."
+# Os digests também permitem ao backup consultar os perfis do Compose na
+# primeira migração, quando o .env antigo ainda não possui essas chaves.
+exportar_trio || refuse "Não foi possível fixar os digests do trio."
 
 # Ler só os manifestos Compose do commit selecionado. A raiz de resolução do
 # .env e dos caminhos relativos continua sendo a instalação. Sem serviços
@@ -132,14 +126,16 @@ baixar_imagens_do_alvo() (
     git show "$ALVO_SHA:$arquivo" > "$dir/$arquivo" || return 1
     args+=(-f "$dir/$arquivo")
   done
-  export APP_IMAGE="$IMG_APP:$VERSAO_ALVO" WORKER_IMAGE="$IMG_WORKER:$VERSAO_ALVO" SCHEDULER_IMAGE="$IMG_SCHEDULER:$VERSAO_ALVO"
   docker compose "${args[@]}" pull --policy always
 )
 baixar_imagens_do_alvo || refuse "Download incompleto. Confira as imagens e o acesso aos registros antes de repetir."
 
+conferir_trio_local baixado "$ALVO_SHA" || refuse "Confira digest, versão e revisão OCI do trio para o commit $ALVO_SHA. Banco preservado."
+
 if [ -z "$SKIP_BACKUP" ]; then
   step "Backup de segurança (antes de mexer no banco)"
-  bash "$KIT_DIR/backup.sh" || refuse "Backup incompleto. Verifique o banco e os volumes antes de repetir a atualização."
+  conferir_configuracao
+  bash "$KIT_DIR/backup.sh" --pre-update || refuse "Backup incompleto. Verifique o banco e os volumes antes de repetir a atualização."
   c_grn "✓ backup concluído"
 fi
 # Avisa o agente do host (se for ele quem está dirigindo) — é o que faz a tela
@@ -149,10 +145,25 @@ fi
 # ── 3. Código novo ───────────────────────────────────────────────────────────
 step "Baixando o código novo"
 if ! git checkout --quiet --detach "$ALVO_SHA" 2>&1; then
-  die "Não consegui trocar para a versão $TARGET_TAG (parece haver mudanças locais que divergem).
+  refuse "Não consegui trocar para a versão $TARGET_TAG (parece haver mudanças locais que divergem).
      Rode 'git status' pra ver, ou peça ajuda. NÃO mexi no banco — está tudo como estava."
 fi
 [ -n "${DESKCOMM_AGENT_REPORT:-}" ] && eval "${DESKCOMM_AGENT_REPORT_CMD}" codigo
+conferir_compose_do_trio || refuse 'O Compose local não confirmou as três imagens da versão. Confira os arquivos e o proxy. Banco preservado.'
+
+# Um `up` sem nomes também inicia o Caddy. Se ele falhasse nessa etapa, o
+# agente interpretaria a falha como motivo para reverter as imagens do trio.
+# Preserve os demais perfis ativos e a ordem de dependências do Compose.
+ativos=$(dc config --services) || refuse 'Não consegui listar os serviços ativos do Compose.'
+servicos=()
+while IFS= read -r servico; do
+  [[ $servico == caddy ]] && continue
+  [[ $servico =~ ^[[:alnum:]][[:alnum:]_.-]*$ ]] || refuse 'Lista de serviços inválida.'
+  servicos+=("$servico")
+done <<< "$ativos"
+for servico in app worker scheduler; do
+  [[ $'\n'$ativos$'\n' == *$'\n'"$servico"$'\n'* ]] || refuse 'O Compose não listou o trio completo.'
+done
 
 # ── 4. Banco: schema + correções de dados (schema ANTES do app) ──────────────
 # O test:db exige que o baseline seja reaplicável com ON_ERROR_STOP=1.
@@ -162,40 +173,14 @@ fi
 # `.env` como recomendamos, este passo passava a falhar em silêncio a cada
 # atualização — e é o update.sh que entrega migration nova ao clone (issue #192).
 step "Atualizando o banco de dados"
-falha_de_schema() {
-  c_red "✖ $1 O código já mudou. As imagens foram mantidas."
-  c_ylw "Suspenda o agente e confira o banco, o backup e a conexão de schema (SUPABASE_DB_ADMIN_URL) antes de retomar."
-  exit "$SCHEMA_FAILED_RC"
-}
-# O log chega à tela. Filtre stderr antes de armazenar qualquer texto: o
-# PostgreSQL pode imprimir dados da linha, a consulta ou o endereço da conexão.
-executar_schema() {
-  local diagnostico rc
-  if diagnostico=$("$@" 2>&1 >/dev/null | LC_ALL=C sed -nE '
-    s/^psql:\/b\.sql:([0-9]+):[[:space:]]*(ERROR|FATAL|PANIC):[[:space:]]+([A-Z0-9]{5}):.*/baseline.sql:\1 SQLSTATE=\3/p
-    s/^(ERROR|FATAL|PANIC):[[:space:]]+([A-Z0-9]{5}):.*/SQLSTATE=\2/p
-  '); then return 0; else rc=$?; fi
-  case "$rc" in
-    2) c_red 'psql: conexão indisponível ou interrompida (2)' ;;
-    125|126|127) c_red "Docker: falha ao executar o cliente ($rc)" ;;
-    *) c_red "psql: saída $rc" ;;
-  esac
-  if [[ -n "$diagnostico" ]]; then c_red "${diagnostico%%$'\n'*}"; fi
-  return 1
-}
-
-# Inclusive com checkout e app na mesma tag, a falha ou interrupção deve
-# sobreviver ao próximo cron. Só a conclusão do SQL remove esta guarda.
-pendencia="$PROJECT_DIR/.karval-schema-pendente"
-mkdir -- "$pendencia" || falha_de_schema 'Não consegui reservar a aplicação do schema.'
-[[ -f supabase/baseline.sql && -s supabase/baseline.sql ]] || falha_de_schema 'supabase/baseline.sql ausente ou vazio.'
-executar_schema docker run --rm postgres:17-alpine psql "$(url_do_schema)" -X -v VERBOSITY=verbose -v ON_ERROR_STOP=1 -c \
-  "create extension if not exists vector with schema public; create extension if not exists citext with schema public; create extension if not exists pg_trgm with schema public;" \
-  || falha_de_schema 'Falha ao preparar as extensões do banco.'
-executar_schema docker run --rm -i -v "$PROJECT_DIR/supabase/baseline.sql:/b.sql:ro" \
-  postgres:17-alpine psql "$(url_do_schema)" -X -v VERBOSITY=verbose -v ON_ERROR_STOP=1 -f /b.sql \
-  || falha_de_schema 'Falha ao aplicar o baseline. O banco pode ter sido atualizado parcialmente.'
-rmdir -- "$pendencia" || falha_de_schema 'Schema aplicado, mas a guarda não pôde ser removida.'
+if [[ -s supabase/baseline.sql ]]; then
+  baseline_do_commit "$ALVO_SHA" || refuse 'O baseline local diverge do commit das imagens. Banco preservado.'
+fi
+conferir_configuracao
+if [[ ${DESKCOMM_AGENT_REPORT:-} != 1 ]]; then
+  trap 'rc=$?; if schema_pendente; then c_ylw "Mantenha .karval-schema-pendente, suspenda o agente e siga a retomada em docs/runbooks/distribuicao-karval.md."; fi; exit "$rc"' EXIT
+fi
+aplicar_schema
 c_grn "✓ banco atualizado."
 [ -n "${DESKCOMM_AGENT_REPORT:-}" ] && eval "${DESKCOMM_AGENT_REPORT_CMD}" banco
 
@@ -244,20 +229,7 @@ step "Reiniciando os serviços da versão conferida"
 # instalação e atravessava todas as atualizações. Esta é a linha que conserta
 # isso para o parque já instalado, sem que ninguém precise editar arquivo.
 #
-# `gravar_imagens` também resolve o pull_policy pela mutabilidade da tag: como
-# aqui o alvo é sempre uma tag de versão (imutável), sai `missing`. Isso além de
-# tudo desfaz o "missing" que um rollback anterior deixava para trás — antes ele
-# ficava no .env para sempre, e o `up -d` manual do dono nunca mais puxava nada.
-# Lido ANTES de `gravar_imagens` corrigir — senão a informação some. Este é o
-# estado que a execução ANTERIOR deixou, e o dono nunca soube: o `update.sh`
-# antigo grava só `APP_IMAGE`, e o worker fica seguindo um canal móvel.
 PIN_FALTANDO_ANTES="$(pin_incompleto .env)"
-
-export APP_IMAGE="${IMG_APP}:${VERSAO_ALVO}"
-export WORKER_IMAGE="${IMG_WORKER}:${VERSAO_ALVO}"
-export SCHEDULER_IMAGE="${IMG_SCHEDULER}:${VERSAO_ALVO}"
-export APP_PULL_POLICY=missing WORKER_PULL_POLICY=missing SCHEDULER_PULL_POLICY=missing
-gravar_imagens .env "$VERSAO_ALVO"
 
 # Os segredos da chamada de voz (spec 18), para quem instalou antes dela existir.
 # LACUNA apenas — chave presente, mesmo vazia, é decisão de quem opera. Isto NÃO
@@ -269,7 +241,11 @@ VOZ_CRIADA="$(completar_segredos_da_voz .env)" || VOZ_CRIADA=""
 [ -n "$VOZ_CRIADA" ] && c_ylw "  (preparei as credenciais da chamada de voz no .env — ela segue DESLIGADA)"
 
 garantir_rede_do_proxy
-dc up -d
+gravar_imagens .env
+# Só a partir desta chamada o Compose pode ter substituído algum serviço.
+# O descritor privado do agente separa esse sinal do texto do log.
+if [[ ${DESKCOMM_AGENT_REPORT:-} == 1 ]]; then printf 'troca\n' >&8; fi
+dc up -d "${servicos[@]}"
 
 # O Caddyfile entra no container por bind mount de UM ARQUIVO, e bind mount de
 # arquivo fica preso ao inode. O `git pull` não edita o arquivo: escreve outro e
@@ -287,20 +263,26 @@ dc up -d
 # com o Traefik nas portas 80/443. O resultado era um "⚠ não consegui recriar o
 # proxy" em TODA atualização de quem usa proxy externo: alarme falso, num
 # momento em que o dono precisa confiar no que está lendo.
+falha_do_proxy() {
+  # Voltar as imagens não recupera um proxy que falhou na recriação.
+  if [[ ${DESKCOMM_AGENT_REPORT:-} == 1 ]]; then printf 'proxy-falhou\n' >&8; fi
+  die 'Não consegui recriar ou confirmar o Caddy. Mantenha a guarda e confira os logs do proxy e o domínio antes de retomar.'
+}
 if [ "${REVERSE_PROXY:-caddy}" = "traefik" ]; then
   c_grn "✓ proxy externo (Traefik): o Caddy não é usado aqui — nada a recarregar"
 else
-  dc up -d --force-recreate --no-deps caddy >/dev/null 2>&1 \
-    && c_grn "✓ proxy recarregado com a configuração desta versão" \
-    || c_ylw "⚠ não consegui recriar o proxy — rode: docker compose $(dc_files) up -d --force-recreate caddy"
+  dc up -d --force-recreate --no-deps caddy >/dev/null 2>&1 || falha_do_proxy
 fi
 
 # ── 6. O app voltou no ar? ───────────────────────────────────────────────────
 step "Conferindo se o app voltou no ar"
 ok=""
-wait_app_healthy 20 3 >/dev/null && trio_em_execucao "$VERSAO_ALVO" && ok=1
+wait_app_healthy 20 3 >/dev/null && conferir_trio_local rodando "$ALVO_SHA" 10 && ok=1
+conferir_proxy_local || falha_do_proxy
 if [ -n "$ok" ]; then
-  c_grn "✓ Atualização concluída — app no ar e saudável."
+  # Uma falha administrativa posterior não deve desfazer a subida saudável.
+  if [[ ${DESKCOMM_AGENT_REPORT:-} == 1 ]]; then printf 'confirmada\n' >&8; fi
+  liberar_guarda || exit "$SCHEMA_FAILED_RC"
   # Dito no fim, e não no início, porque é aqui que o dono lê. Se a execução
   # anterior deixou o pin pela metade, ele nunca soube — a tela dizia "concluída"
   # e o worker seguia um canal móvel. Agora ele sabe que existiu e que acabou.
@@ -333,10 +315,8 @@ AVISO
   fi
 else
   c_ylw "⚠ Falha de saúde ou divergência entre os três contêineres e a versão selecionada. Veja os logs:"
-  c_ylw "  docker compose $(dc_files) logs --tail=50 app"
-  # Código de saída != 0: é o que o agent.sh usa pra saber que precisa voltar
-  # pra imagem anterior (guardada por ele ANTES do pull). Sem isso, não existe
-  # rede de proteção — o app novo, quebrado, ficaria no ar sem ninguém saber.
+  c_ylw "  docker compose $(dc_files) logs --tail=50 app worker scheduler"
+  # O agente avalia a reversão do trio somente com baseline idêntico.
   exit 1
 fi
 
@@ -344,3 +324,4 @@ fi
 step "Conferindo as automações"
 ensure_encryption_key .env
 setup_event_log_drain_cron
+c_grn "✓ Atualização concluída — app no ar e saudável."

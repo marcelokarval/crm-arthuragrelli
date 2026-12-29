@@ -114,7 +114,7 @@ async function loginWithTotp(page: Page, email: string, secret: string): Promise
 }
 
 interface HeartbeatResponse {
-  data: { update_requested: boolean; run_id: string | null };
+  data: { update_requested: boolean; run_id: string | null; to_version: string | null };
 }
 
 /** Simula um ciclo do `agent.sh` real: mesmo endpoint, mesmo bearer. */
@@ -279,6 +279,7 @@ test("o dono vê a versão nova na sidebar e atualiza pela tela", async ({ page,
   const { data } = await heartbeat(request, { latest_version: "1.1.0" });
   expect(data.update_requested).toBe(true);
   expect(data.run_id).not.toBeNull();
+  expect(data.to_version).toBe("1.1.0");
 
   // ...executa (fora deste teste — é o `agent.sh`/`update.sh` reais, provados
   // na task 8) e reporta o desfecho.

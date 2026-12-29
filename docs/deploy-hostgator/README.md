@@ -1,5 +1,7 @@
 # Como subir o seu DeskcommCRM na HostGator (passo a passo, sem enrolação)
 
+> **Receita histórica do DeskcommCRM.** Para o CRM Arthur Agrelli, use o [guia de distribuição privada Karval](../runbooks/distribuicao-karval.md) antes de preparar o banco ou clonar o projeto. Os comandos abaixo instalam o produto de origem.
+
 Este guia leva você do zero — sem servidor, sem nada — até o seu CRM no ar, com
 WhatsApp conectado e IA respondendo. **Não precisa saber programar.** Se travar em
 algum passo, o assistente do Claude Code faz por você (veja o [Caminho fácil](#caminho-fácil-o-claude-code-faz-por-você)).
@@ -134,6 +136,8 @@ a algumas horas pra "valer" (propagar) — o instalador confere isso e te avisa.
 ---
 
 ## Passo 5 — Instale o CRM
+
+> Esta seção instala o DeskcommCRM original. Para Arthur Agrelli, siga o [kit Karval](../../hostgator-setup-kit/README.md).
 
 Agora escolha um dos dois caminhos:
 

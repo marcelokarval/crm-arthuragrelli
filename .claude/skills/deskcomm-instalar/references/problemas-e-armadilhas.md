@@ -25,13 +25,15 @@ do **painel** da hospedagem — ele barra antes do `ufw`.
 
 **Cloudflare com a nuvem laranja.** O domínio resolve para IPs da Cloudflare, o instalador diz que
 "não aponta pra cá" e o certificado não sai. Deixe a nuvem **cinza** ("DNS only") ao menos até o
-cadeado aparecer (`docs/runbooks/waha-hostgator.md` e `docs/runbooks/cloudpanel.md` registram o mesmo).
+cadeado aparecer.
 
 **`404 page not found` com todos os contêineres "healthy"** (VPS com Traefik/Nginx próprio): o app
 subiu sem as etiquetas de roteamento porque um `up -d` foi rodado só com o `docker-compose.prod.yml`.
 Suba de novo com os **dois** arquivos (ver `scripts-do-kit.md`). Runbook: `docs/runbooks/deploy.md`.
 
 ## O app
+
+**Falha durante a instalação ou atualização:** se existir `.karval-schema-pendente`, suspenda o agente e siga a [retomada do kit](../../../../docs/runbooks/distribuicao-karval.md#operação-e-reversão) antes de qualquer reinício. Confira os três IDs, a saúde do app, o `/healthz` do worker e o processo `crond` do agendador.
 
 **App reiniciando em loop.** Quase sempre falta uma chave no `.env`:
 
@@ -41,9 +43,6 @@ docker compose -f docker-compose.prod.yml logs --tail=100 app | grep -A3 '\[env\
 
 A linha diz **qual** variável falta. Corrija o `.env` e `docker compose -f docker-compose.prod.yml up -d app`
 — não recomece a instalação.
-
-**"Quase lá — falta o app responder"** no fim da instalação: mesma coisa, corrija e suba; não rode
-`down -v`.
 
 **Automações e follow-ups nunca disparam.** O cron que puxa a fila não está instalado (instalação
 muito antiga ou `crontab` removido). `crontab -l | grep event-log-drain` deve mostrar uma linha; se
@@ -120,9 +119,9 @@ Instalações anteriores à próxima versão mostram um banner que afirma "por p
 enviados" — o padrão da pergunta é **não** enviar; o banner foi corrigido para dizer a escolha feita.
 
 **Kit antigo ou sem versão confirmada.** Suspenda o agente e siga a
-[primeira migração](../../../../docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval), inclusive para Karval anterior à proteção de schema. Não rode o script antigo.
+[primeira migração](../../../../docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval), inclusive para Karval sem proteção de schema ou com `IMG_NS` ainda no GHCR. Não rode o script antigo.
 
-**Referências em `stable`.** Com o kit protegido, confirme a versão Karval publicada e os três digests antes de fixar a tag autorizada com `bash hostgator-setup-kit/update.sh --to vX.Y.Z`.
+**Referências em `stable`.** Com o kit protegido já apontando para o registro Agrelli, confirme a versão Karval publicada e os três digests antes de fixar a tag autorizada com `bash hostgator-setup-kit/update.sh --to vX.Y.Z`.
 
 **Recusa com código 3.** Confira o histórico Git, a disponibilidade das imagens e o backup. A reversão exige uma tag anterior confirmada e um banco compatível.
 
@@ -134,6 +133,6 @@ e clone de novo.
 
 O instalador detecta um **Traefik** que publica as portas 80/443 e grava `REVERSE_PROXY=traefik`.
 Em modo host (Hostinger) ele **pergunta** — responda `s`, ou ponha a variável no `.env` para o
-`--yes`. Nginx/Apache do host (CloudPanel, cPanel) **não é detectado**: prepare o `.env` com
-`REVERSE_PROXY=traefik` e a rede/entrypoints certos antes, seguindo `docs/runbooks/cloudpanel.md`.
+`--yes`. Nginx/Apache do host (CloudPanel, cPanel) exige preparação prévia. Siga o
+[guia Karval para CloudPanel](../../../../docs/runbooks/distribuicao-karval.md#cloudpanel).
 Nunca desligue o proxy da hospedagem para "liberar as portas" — isso quebra as automações do painel.

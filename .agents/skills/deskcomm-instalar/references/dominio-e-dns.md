@@ -51,7 +51,7 @@ ss -ltnp | grep -E ':80 |:443 '
 | nada nas portas | siga normal — o Caddy do kit cuida do certificado |
 | contêiner `traefik` **publicando** 80/443 (Coolify, Dokploy, CapRover) | deixe o instalador detectar: ele grava `REVERSE_PROXY=traefik` e publica o CRM por etiquetas no Traefik da hospedagem |
 | Traefik em `--network host` (Hostinger) — a coluna de portas sai vazia | o instalador **pergunta** se é ele quem atende o domínio; responda `s`. Em `--yes`, escreva `REVERSE_PROXY=traefik` no `.env` antes |
-| `nginx`/`apache` do próprio sistema (CloudPanel, cPanel) | não é detectado. Prepare o `.env` seguindo `docs/runbooks/cloudpanel.md` (`REVERSE_PROXY=traefik` mais rede e entrypoints) **antes** de rodar |
+| `nginx`/`apache` do próprio sistema (CloudPanel, cPanel) | pare antes da instalação. Confirme a rede e a ponte com Infra e siga o [guia Karval para CloudPanel](../../../../docs/runbooks/distribuicao-karval.md#cloudpanel) |
 
 Nunca desligue o proxy da hospedagem para "liberar as portas": ele é quem dá HTTPS ao que o painel
 instala, e desligá-lo quebra as automações dela.

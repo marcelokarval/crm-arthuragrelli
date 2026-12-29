@@ -38,11 +38,16 @@ check() { if "${@:2}"; then printf '  ✓ %s\n' "$1"; else printf '  ✗ %s\n' "
 mkdir -p "$WORK/bin"
 cat > "$WORK/bin/crontab" <<'STUB'
 #!/usr/bin/env bash
+if [[ -n ${CASA_TESTE:-} ]] && flock -n "$CASA_TESTE" true; then
+  echo "$1" >> "$CASA_TESTE/sem-lock"
+fi
 if [ "${1:-}" = "-l" ]; then
-  echo "no crontab for root" >&2
+  if [[ ${LEITURA_FALHA:-} == 1 ]]; then echo 'erro de leitura' >&2; exit 1; fi
+  if [[ -f ${CRONTAB_ESCRITO:-} ]]; then cat "$CRONTAB_ESCRITO"; exit 0; fi
+  echo "no crontab for $(id -un)" >&2
   exit 1
 fi
-cat > "${CRONTAB_ESCRITO:-/dev/null}"
+if [[ ${ESCRITA_PERDIDA:-} == 1 ]]; then cat >/dev/null; else cat > "$CRONTAB_ESCRITO"; fi
 exit 0
 STUB
 chmod +x "$WORK/bin/crontab"
@@ -54,15 +59,13 @@ executar_bloco() {  # executar_bloco <nome-da-funcao>
 set -euo pipefail
 export PATH="$WORK/bin:\$PATH"
 export CRONTAB_ESCRITO="$WORK/gravado.txt"
-# ⚠️ SEM ESTAS DUAS, as funções RETORNAM CEDO com um aviso amarelo e o teste
-# mediria o nada — "sobreviveu" seria verdade por nunca ter chegado ao bloco.
-# Foi o que o controle positivo pegou na primeira escrita deste arquivo.
+# As duas variáveis são pré-requisitos para chegar ao bloco que grava o cron.
 export INTERNAL_SECRET="segredo-de-teste"
 export NEXT_PUBLIC_APP_URL="https://exemplo.invalido"
 export PROJECT_DIR="$WORK"
+source "$RAIZ/hostgator-setup-kit/_common.sh" >/dev/null 2>&1
 psql_run() { return 0; }
 step() { :; }
-source "$RAIZ/hostgator-setup-kit/_common.sh" >/dev/null 2>&1
 $fn >/dev/null 2>&1
 echo "CHEGOU-AO-FIM"
 ROTEIRO
@@ -79,6 +82,7 @@ dubles_sai_1() { PATH="$WORK/bin:$PATH" "$WORK/bin/crontab" -l >/dev/null 2>&1; 
 check "o dublê de crontab reproduz o estado da VPS nova (\`-l\` sai 1)" dubles_sai_1
 
 check "o instalador sobrevive ao bloco do drain de eventos" chegou setup_event_log_drain_cron
+rm -f "$WORK/gravado.txt"
 check "o instalador sobrevive ao bloco do agente de atualização" chegou setup_update_agent_cron
 
 # ── O outro lado: a linha do cron continua sendo gravada ─────────────────────
@@ -87,6 +91,46 @@ rm -f "$WORK/gravado.txt"
 executar_bloco setup_event_log_drain_cron >/dev/null
 gravou() { grep -q "event-log-drain" "$WORK/gravado.txt" 2>/dev/null; }
 check "a linha do drain foi mesmo gravada no crontab" gravou
+
+for fn in setup_event_log_drain_cron setup_update_agent_cron; do
+  echo '# outra instalação' > "$WORK/gravado.txt"
+  saida=$(LEITURA_FALHA=1 executar_bloco "$fn")
+  check "$fn: erro de leitura impede sucesso" test -z "$saida"
+  check "$fn: erro de leitura preserva a outra instalação" test "$(cat "$WORK/gravado.txt")" = '# outra instalação'
+  echo '# outra instalação' > "$WORK/gravado.txt"
+  saida=$(ESCRITA_PERDIDA=1 executar_bloco "$fn")
+  check "$fn: exige confirmação da linha gravada" test -z "$saida"
+done
+
+echo 'cron concorrente em duas instalações do mesmo usuário:'
+export CASA_TESTE="$WORK/usuario" CRONTAB_ESCRITO="$WORK/gravado.txt"
+mkdir -p "$CASA_TESTE" "$WORK/a" "$WORK/b"
+cat > "$WORK/bin/getent" <<'STUB'
+#!/usr/bin/env bash
+[[ $1 == passwd && $2 == "$UID" ]] || exit 1
+echo "teste:x:$UID:1000::${CASA_TESTE}:/bin/bash"
+STUB
+chmod +x "$WORK/bin/getent"
+instalacao() (
+  export HOME="$WORK/$1" PROJECT_DIR="$WORK/$1" PATH="$WORK/bin:$PATH"
+  export INTERNAL_SECRET=teste NEXT_PUBLIC_APP_URL="https://$1.invalid"
+  source "$RAIZ/hostgator-setup-kit/_common.sh"
+  psql_run() { return 0; }
+  setup_update_agent_cron
+  setup_event_log_drain_cron
+)
+echo '# outra instalação' > "$CRONTAB_ESCRITO"
+instalacao a >/dev/null & a=$!
+instalacao b >/dev/null & b=$!
+check 'instalação A conclui' wait "$a"
+check 'instalação B conclui' wait "$b"
+check 'leitura, escrita e confirmação sob lock comum' test ! -e "$CASA_TESTE/sem-lock"
+check 'preserva a tarefa vizinha' grep -Fxq '# outra instalação' "$CRONTAB_ESCRITO"
+for id in a b; do
+  for papel in agent drain; do
+    check "preserva $id:$papel uma vez" test "$(grep -Fc "# deskcomm:$WORK/$id:$papel" "$CRONTAB_ESCRITO")" -eq 1
+  done
+done
 
 if [ "$FAILS" -gt 0 ]; then printf '\n%d falha(s)\n' "$FAILS"; exit 1; fi
 printf '\ntudo verde\n'

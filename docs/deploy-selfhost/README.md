@@ -1,5 +1,7 @@
 # DeskcommCRM self-hosted — instalação em VPS (com agente de IA)
 
+> **Receita histórica do DeskcommCRM.** Para instalar ou migrar o CRM Arthur Agrelli, siga a [distribuição privada Karval](../runbooks/distribuicao-karval.md) antes de clonar o código ou aplicar o schema.
+
 > Sistema operacional de vendas open source com agente SDR de IA integrado
 > (WhatsApp via WAHA) — pra qualquer negócio que vende conversando.
 > Este guia sobe TUDO numa VPS com `docker compose`: app web, worker do
