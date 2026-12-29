@@ -47,6 +47,10 @@ vi.mock("@/lib/agenda/consulta", async (original) => {
   return { ...real, horariosLivresDaOrg: vi.fn() };
 });
 
+// O handler dispara a auditoria sem aguardar. O cliente acima não controla
+// essa escrita, que usa outra conexão e pode terminar após o fim da suíte.
+vi.mock("@/lib/audit", () => ({ audit: vi.fn(async () => undefined) }));
+const { audit } = await import("@/lib/audit");
 const { alterarAgendamentoHandler } = await import("@/app/api/v1/agenda/agendamentos/_handler");
 const { ApiError } = await import("@/lib/api/types");
 
@@ -105,6 +109,7 @@ function clienteCom(startsAt: string, status: string): SupabaseClient {
 
 beforeEach(() => {
   atualizado = null;
+  vi.mocked(audit).mockClear();
 });
 
 describe("desfecho de compromisso futuro é recusado", () => {
@@ -123,6 +128,7 @@ describe("desfecho de compromisso futuro é recusado", () => {
       // A recusa tem de ser ANTES do update: uma que só reclamasse depois de
       // gravar teria liberado o horário do mesmo jeito.
       expect(atualizado).toBeNull();
+      expect(audit).not.toHaveBeenCalled();
     });
   }
 
@@ -137,6 +143,13 @@ describe("desfecho de compromisso futuro é recusado", () => {
     });
 
     expect(atualizado).toMatchObject({ status: "no_show" });
+    expect(audit).toHaveBeenCalledTimes(1);
+    expect(audit).toHaveBeenCalledWith(expect.objectContaining({
+      action: "agenda.appointment_outcome_recorded",
+      organizationId: ORG,
+      resourceId: AGENDAMENTO,
+      metadata: expect.objectContaining({ status: "no_show", revision: 2 }),
+    }));
   });
 
   it("CONFIRMAR um compromisso futuro segue liberado — é o caso normal", async () => {
@@ -151,5 +164,11 @@ describe("desfecho de compromisso futuro é recusado", () => {
     });
 
     expect(atualizado).toMatchObject({ status: "confirmed" });
+    expect(audit).toHaveBeenCalledTimes(1);
+    expect(audit).toHaveBeenCalledWith(expect.objectContaining({
+      action: "agenda.appointment_updated",
+      organizationId: ORG,
+      resourceId: AGENDAMENTO,
+    }));
   });
 });
