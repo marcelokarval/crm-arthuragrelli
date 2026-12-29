@@ -1,10 +1,10 @@
 import { expect, type Page } from "@playwright/test";
 
 export async function esperarAgendaVisivel(page: Page, timeout?: number) {
-  // Durante o streaming, uma cópia oculta pode coexistir fora do main.
-  // Espere a tela do usuário e, antes de interagir com os controles da página,
-  // exija que a cópia transitória tenha saído do DOM.
-  const agenda = page.getByTestId("tela-agenda");
-  await expect(page.getByRole("main").getByTestId("tela-agenda")).toBeVisible({ timeout });
-  await expect(agenda).toHaveCount(1, { timeout });
+  // Durante o streaming, a cópia oculta pode sobreviver à tela visível.
+  // Reavalie a ausência de uma segunda ocorrência e a visibilidade em main
+  // na mesma consulta, inclusive quando a duplicata está fora de main.
+  const segundaAgenda = page.getByTestId("tela-agenda").nth(1);
+  const documento = page.locator("html").filter({ hasNot: segundaAgenda });
+  await expect(documento.getByRole("main").getByTestId("tela-agenda")).toBeVisible({ timeout });
 }
