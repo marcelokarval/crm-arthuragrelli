@@ -67,6 +67,14 @@ describe("roteiro do kit × guia de instalação", () => {
     expect(migracao).toMatch(/git checkout[\s\S]*SCHEMA_FAILED_RC=4[\s\S]*bash hostgator-setup-kit\/update.sh/);
   });
 
+  it("a retomada na mesma tag exige reaplicação explícita e verificação do banco", () => {
+    const retomada = ler("docs/runbooks/distribuicao-karval.md")
+      .split("**Retomada após falha ou interrupção:")[1]?.split("## Restaurar o banco")[0];
+    expect(retomada).toMatch(/rmdir -- \.karval-schema-pendente[\s\S]*bash hostgator-setup-kit\/update\.sh --to vX\.Y\.Z --force/);
+    expect(retomada).toContain("Nada a atualizar");
+    expect(retomada).toContain("banco atualizado");
+  });
+
   it.each(["supabase", "scripts-do-kit"])("%s orienta restauração isolada nos dois guias", (nome) => {
     const guia = (dir: string) => ler(`${dir}/skills/deskcomm-instalar/references/${nome}.md`);
     expect(guia(".agents")).toBe(guia(".claude"));

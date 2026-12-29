@@ -277,7 +277,22 @@ check "tenta convergir o worker antigo" test -e "$BACKUP_MARK"
 run_update --to v1.1.0
 check "trio instalado permite repetição sem backup" test ! -e "$BACKUP_MARK"
 check "repetição confirma a versão" grep -q 'Nada a atualizar' "$OUTFILE"
+SQL_RC=3 run_update --to v1.1.0 --force
+check 'falha de reaplicação com trio e pins atuais' test "$RC" -eq 4
+: > "$DOCKER_LOG"
 run_update --to v1.1.0 --force
+check 'a força não dispensa revisão do banco' test "$RC" -eq 4
+check 'reconciliação simulada com a mesma versão em execução' rmdir .karval-schema-pendente
+run_update --to v1.1.0
+check 'mesma versão pode retornar zero sem reaplicar' test "$RC" -eq 0
+check 'o atalho não prova a recuperação do banco' grep -q 'Nada a atualizar' "$OUTFILE"
+check 'sem execução de SQL até autorizar a reaplicação' test -z "$(grep ' psql ' "$DOCKER_LOG")"
+run_update --to v1.1.0 --force
+check 'retomada explícita na mesma tag termina com sucesso' test "$RC" -eq 0
+check 'retomada faz novo backup' test -f "$BACKUP_MARK"
+check 'retomada executa o baseline uma vez' test "$(grep -c ' -f /b.sql' "$DOCKER_LOG")" -eq 1
+check 'operador vê a confirmação do banco' grep -q 'banco atualizado' "$OUTFILE"
+check 'reaplicação bem-sucedida libera a guarda' test ! -e .karval-schema-pendente
 check "segunda execução também não duplica" test "$(grep -c '^APP_IMAGE=' .env)" -eq 1
 check "as outras chaves do .env sobreviveram" grep -q '^INTERNAL_SECRET=segredo$' .env
 check "a política de pull vira 'missing' — a tag é imutável, e 'always' derrubaria o CRM se o GHCR caísse" \
