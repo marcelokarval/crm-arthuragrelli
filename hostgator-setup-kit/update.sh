@@ -31,6 +31,12 @@ done
 # parque com o .env DELA. Foi o que deixou o WhatsApp de uma VPS real três dias
 # em 401. Ver `recusar_projeto_de_outra_arvore` em _common.sh.
 recusar_projeto_de_outra_arvore || die "Atualização interrompida para não quebrar a instalação que está no ar."
+reservar_atualizacao || refuse 'Atualização em andamento ou bloqueio indisponível. Confira o flock e as permissões da instalação.'
+
+if schema_pendente; then
+  c_red '✖ Schema em andamento ou pendente de revisão. Suspenda o agente e siga docs/runbooks/distribuicao-karval.md antes de retomar.'
+  exit "$SCHEMA_FAILED_RC"
+fi
 
 # ── 0. Liga o agente da tela ANTES de qualquer decisão de versão ─────────────
 # Instalar o cron aqui, e não no fim, é o que faz o bootstrap ter fim: os
@@ -161,13 +167,35 @@ falha_de_schema() {
   c_ylw "Suspenda o agente e confira o banco, o backup e a conexão de schema (SUPABASE_DB_ADMIN_URL) antes de retomar."
   exit "$SCHEMA_FAILED_RC"
 }
+# O log chega à tela. Filtre stderr antes de armazenar qualquer texto: o
+# PostgreSQL pode imprimir dados da linha, a consulta ou o endereço da conexão.
+executar_schema() {
+  local diagnostico rc
+  if diagnostico=$("$@" 2>&1 >/dev/null | LC_ALL=C sed -nE '
+    s/^psql:\/b\.sql:([0-9]+):[[:space:]]*(ERROR|FATAL|PANIC):[[:space:]]+([A-Z0-9]{5}):.*/baseline.sql:\1 SQLSTATE=\3/p
+    s/^(ERROR|FATAL|PANIC):[[:space:]]+([A-Z0-9]{5}):.*/SQLSTATE=\2/p
+  '); then return 0; else rc=$?; fi
+  case "$rc" in
+    2) c_red 'psql: conexão indisponível ou interrompida (2)' ;;
+    125|126|127) c_red "Docker: falha ao executar o cliente ($rc)" ;;
+    *) c_red "psql: saída $rc" ;;
+  esac
+  if [[ -n "$diagnostico" ]]; then c_red "${diagnostico%%$'\n'*}"; fi
+  return 1
+}
+
+# Inclusive com checkout e app na mesma tag, a falha ou interrupção deve
+# sobreviver ao próximo cron. Só a conclusão do SQL remove esta guarda.
+pendencia="$PROJECT_DIR/.karval-schema-pendente"
+mkdir -- "$pendencia" || falha_de_schema 'Não consegui reservar a aplicação do schema.'
 [[ -f supabase/baseline.sql && -s supabase/baseline.sql ]] || falha_de_schema 'supabase/baseline.sql ausente ou vazio.'
-docker run --rm postgres:17-alpine psql "$(url_do_schema)" -X -v ON_ERROR_STOP=1 -c \
+executar_schema docker run --rm postgres:17-alpine psql "$(url_do_schema)" -X -v VERBOSITY=verbose -v ON_ERROR_STOP=1 -c \
   "create extension if not exists vector with schema public; create extension if not exists citext with schema public; create extension if not exists pg_trgm with schema public;" \
-  >/dev/null 2>&1 || falha_de_schema 'Falha ao preparar as extensões do banco.'
-docker run --rm -i -v "$PROJECT_DIR/supabase/baseline.sql:/b.sql:ro" \
-  postgres:17-alpine psql "$(url_do_schema)" -X -v ON_ERROR_STOP=1 -f /b.sql \
-  >/dev/null 2>&1 || falha_de_schema 'Falha ao aplicar o baseline. O banco pode ter sido atualizado parcialmente.'
+  || falha_de_schema 'Falha ao preparar as extensões do banco.'
+executar_schema docker run --rm -i -v "$PROJECT_DIR/supabase/baseline.sql:/b.sql:ro" \
+  postgres:17-alpine psql "$(url_do_schema)" -X -v VERBOSITY=verbose -v ON_ERROR_STOP=1 -f /b.sql \
+  || falha_de_schema 'Falha ao aplicar o baseline. O banco pode ter sido atualizado parcialmente.'
+rmdir -- "$pendencia" || falha_de_schema 'Schema aplicado, mas a guarda não pôde ser removida.'
 c_grn "✓ banco atualizado."
 [ -n "${DESKCOMM_AGENT_REPORT:-}" ] && eval "${DESKCOMM_AGENT_REPORT_CMD}" banco
 

@@ -20,10 +20,9 @@
 # Este script fecha essa lacuna: aplica o baseline (install), SEMEIA dados que
 # exercitam as constraints, e re-aplica (update) com ON_ERROR_STOP=1.
 #
-# ⚠️ A flag na segunda passada é o ponto inteiro. O `update.sh` real roda SEM
-# ela e filtra erro por texto — então lá um erro fora da lista passa despercebido.
-# Aqui a flag transforma "re-aplicar terminou" em "re-aplicar não errou", que é
-# a diferença que a issue #184 mediu (301 erros dentro de um verde).
+# O kit Karval e este ensaio param no primeiro erro SQL. Aqui o baseline é
+# aplicado diretamente; tests/shell/update-guard.test.sh exercita o fluxo dos
+# scripts de atualização e do agente com Docker e cron simulados.
 #
 # ## Como esta lacuna foi descoberta
 #

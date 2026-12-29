@@ -135,19 +135,10 @@ export function UpdatePanel() {
       <Layout titulo={t("Não sei dizer como terminou")}>
         <p className="text-sm">
           {t("Comecei a atualização para a versão")} {alvo}{" "}
-          {t(
-            "mas perdi contato com o servidor antes do fim. Confira se o sistema está funcionando normalmente — se estiver, provavelmente deu certo.",
-          )}
+          {t("mas perdi contato com o servidor antes do fim. Confira a versão em execução antes de retomar.")}
         </p>
         <DetalhesTecnicos texto={data.run.log_tail} />
-        <Saida
-          botao={Boolean(data.update_available)}
-          mutate={() => atualizar.mutate()}
-          isPending={atualizar.isPending}
-          erro={erro}
-          texto={t("Para conferir pelo servidor, quem tem acesso pode rodar:")}
-          comando={COMANDO_MANUAL}
-        />
+        <OrientacaoDeRecuperacao />
       </Layout>
     );
   }
@@ -175,22 +166,13 @@ export function UpdatePanel() {
     return (
       <Layout titulo={t("Não consegui checar se há versão nova")}>
         <p className="text-sm">
-          {t("O servidor não conseguiu comparar a sua versão (")}
-          <strong>{versao}</strong>
-          {t(
-            ") com a última publicada — normalmente é internet instável ou falta de espaço em disco na hora da checagem.",
-          )}{" "}
+          {t("Confira a conexão e se as imagens em execução correspondem ao código instalado.")}{" "}
           <strong>
             {t("Não quer dizer que esteja desatualizado, nem que esteja em dia")}
           </strong>
           : {t("quer dizer que eu não sei.")}
         </p>
-        <p className="mt-3 text-sm">
-          {t(
-            "Vou tentar de novo sozinho a cada poucos minutos. Se continuar assim, quem tem acesso ao servidor pode conferir na hora com:",
-          )}
-        </p>
-        <Comando comando={COMANDO_MANUAL} />
+        <OrientacaoDeRecuperacao />
       </Layout>
     );
   }
@@ -366,34 +348,6 @@ function VoltarVersao({ origem }: { origem: string | undefined }) {
       <p className="text-sm text-muted-foreground">
         {t("Após confirmar a compatibilidade do banco, use este comando para voltar o código e as imagens à versão")} {semV(origem)}:
       </p>
-      <Comando comando={comando} />
-    </div>
-  );
-}
-
-function Saida({
-  botao,
-  mutate,
-  isPending,
-  erro,
-  texto,
-  comando,
-}: {
-  botao: boolean;
-  mutate: () => void;
-  isPending: boolean;
-  erro: string | null;
-  texto: string;
-  comando: string;
-}) {
-  return (
-    <div className="mt-6 border-t pt-4">
-      {botao && (
-        <div className="mb-4">
-          <BotaoAtualizar mutate={mutate} isPending={isPending} erro={erro} />
-        </div>
-      )}
-      <p className="text-sm text-muted-foreground">{texto}</p>
       <Comando comando={comando} />
     </div>
   );

@@ -13,7 +13,6 @@ SECRET="${INTERNAL_CRON_SECRET:-${INTERNAL_SECRET:-}}"
 [ -n "${NEXT_PUBLIC_APP_URL:-}" ] || exit 0
 
 API="${NEXT_PUBLIC_APP_URL}/api/v1/system/agent"
-LOCK="${PROJECT_DIR}/.update.lock"
 LOG="${PROJECT_DIR}/.update.log"
 # Log PERSISTENTE (append) de falha de comunicação/execução — distinto do
 # .update.log acima, que é sobrescrito a cada corrida do update.sh. Um POST que
@@ -43,6 +42,7 @@ log_err() {  # log_err <mensagem> — grava com timestamp, corta pra ~200 linhas
 # anunciaria a versão da árvore dela, e o app ofereceria "Atualizar agora" com
 # base num número que não descreve o que está no ar.
 recusar_projeto_de_outra_arvore log_err || exit 0
+reservar_atualizacao || exit 0
 
 post() {  # post <json> → corpo da resposta em 2xx; VAZIO em qualquer falha
   # (quem chama, ex. o laço de retry do run_result, usa "saiu vazio" como sinal
@@ -159,10 +159,10 @@ fi
 # afirmar que não há versão nova — nem sabemos se existe alguma publicada.
 [ -z "$LATEST_TAG" ] && [ "$FETCH_OK" = 0 ] && COMPARE_FAILED=true
 
-if [ "$SINCRONIZADO" != true ]; then
+if schema_pendente || [ "$SINCRONIZADO" != true ]; then
   LATEST_TAG=""
   COMPARE_FAILED=true
-  log_err 'Não confirmei a correspondência entre app e checkout. Confira as imagens e o banco antes de atualizar.'
+  log_err 'Schema pendente ou versão não confirmada. Confira as imagens e o banco antes de atualizar.'
 fi
 
 # O corte cria a tag antes da publicação manual do trio privado.
@@ -207,11 +207,9 @@ BODY="{\"kind\":\"heartbeat\",\"current_version\":\"${CURRENT}\",\"current_sha\"
 
 RESP="$(post "$BODY")"
 
-# ── 2. Uma operação por vez, inclusive para completar pins legados. ──────────
-exec 9>"$LOCK"
-flock -n 9 || exit 0
+# ── 2. Completar pins legados ou atender ao pedido da tela. ────────────────
 PEDIDO_RECEBIDO="$(json_field "$RESP" update_requested)" || exit 0
-if [ "$PEDIDO_RECEBIDO" = false ] && [ "$SINCRONIZADO" = true ] && [ "$OFF_RELEASE" = false ]; then
+if [ "$PEDIDO_RECEBIDO" = false ] && [ "$SINCRONIZADO" = true ] && [ "$OFF_RELEASE" = false ] && ! schema_pendente; then
   PIN_CORRIGIDO="$(completar_pin_ausente .env)" || PIN_CORRIGIDO=""
   [ -z "$PIN_CORRIGIDO" ] || log_err "fixei a versão de $PIN_CORRIGIDO no .env usando a imagem em execução"
   PIN_FALTANDO="$(pin_incompleto .env)" || PIN_FALTANDO=""
@@ -220,8 +218,8 @@ fi
 [ "$PEDIDO_RECEBIDO" = true ] || exit 0
 RUN_ID="$(json_field "$RESP" run_id)" || true
 [ -n "$RUN_ID" ] || exit 0
-if [ "$SINCRONIZADO" != true ]; then
-  post "{\"kind\":\"run_result\",\"run_id\":\"${RUN_ID}\",\"status\":\"failed\",\"log_tail\":\"Não confirmei a versão em execução. Confira o checkout e o banco antes de atualizar.\"}" >/dev/null
+if schema_pendente || [ "$SINCRONIZADO" != true ]; then
+  post "{\"kind\":\"run_result\",\"run_id\":\"${RUN_ID}\",\"status\":\"failed\",\"log_tail\":\"Schema pendente ou versão não confirmada. Confira o checkout e o banco antes de atualizar.\"}" >/dev/null
   exit 0
 fi
 
@@ -289,8 +287,11 @@ set -e
 
 # ── 3. O app voltou? Se não, volta a imagem anterior. ───────────────────────
 STATUS="success"
-if [ $RC -eq "$SCHEMA_FAILED_RC" ]; then
+if [ $RC -eq "$SCHEMA_FAILED_RC" ] || schema_pendente; then
   # Reverter imagens não repara o banco. Mantenha os serviços como estão.
+  if [ $RC -ne "$SCHEMA_FAILED_RC" ]; then
+    echo 'Schema interrompido. Suspenda o agente e confira o banco e o backup.' >>"$LOG"
+  fi
   STATUS="failed"
 elif [ $RC -eq "$REFUSED_RC" ]; then
   # O update.sh recusou ANTES de tocar em qualquer coisa (alvo anterior ao

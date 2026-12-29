@@ -4435,11 +4435,8 @@ export const DICIONARIO: Traducoes = {
   },
   "Não sei dizer como terminou": { es: "No sé decir cómo terminó" },
   "Comecei a atualização para a versão": { es: "Empecé la actualización a la versión" },
-  "mas perdi contato com o servidor antes do fim. Confira se o sistema está funcionando normalmente — se estiver, provavelmente deu certo.": {
-    es: "pero perdí contacto con el servidor antes del final. Revisa si el sistema está funcionando normalmente — si es así, probablemente funcionó.",
-  },
-  "Para conferir pelo servidor, quem tem acesso pode rodar:": {
-    es: "Para confirmarlo por el servidor, quien tenga acceso puede ejecutar:",
+  "mas perdi contato com o servidor antes do fim. Confira a versão em execução antes de retomar.": {
+    es: "pero perdí contacto con el servidor antes del final. Comprueba la versión en ejecución antes de continuar.",
   },
   "Atualização automática indisponível": { es: "Actualización automática no disponible" },
   "Confirme o kit instalado antes de atualizar. Se for antigo ou desconhecido, suspenda o agente e siga o procedimento de migração.": {
@@ -4451,19 +4448,13 @@ export const DICIONARIO: Traducoes = {
   },
   "Versão instalada:": { es: "Versión instalada:" },
   "Não consegui checar se há versão nova": { es: "No pude comprobar si hay una versión nueva" },
-  "O servidor não conseguiu comparar a sua versão (": {
-    es: "El servidor no pudo comparar tu versión (",
-  },
-  ") com a última publicada — normalmente é internet instável ou falta de espaço em disco na hora da checagem.": {
-    es: ") con la última publicada — normalmente es internet inestable o falta de espacio en disco al momento de la comprobación.",
+  "Confira a conexão e se as imagens em execução correspondem ao código instalado.": {
+    es: "Comprueba la conexión y si las imágenes en ejecución corresponden al código instalado.",
   },
   "Não quer dizer que esteja desatualizado, nem que esteja em dia": {
     es: "No quiere decir que esté desactualizado, ni que esté al día",
   },
   "quer dizer que eu não sei.": { es: "quiere decir que yo no sé." },
-  "Vou tentar de novo sozinho a cada poucos minutos. Se continuar assim, quem tem acesso ao servidor pode conferir na hora com:": {
-    es: "Voy a intentarlo de nuevo solo cada pocos minutos. Si sigue así, quien tenga acceso al servidor puede confirmarlo al instante con:",
-  },
   "Você está na versão": { es: "Estás en la versión" },
   "É a mais recente. Não há nada a fazer.": { es: "Es la más reciente. No hay nada que hacer." },
   "Ainda não há nenhuma versão publicada": { es: "Todavía no hay ninguna versión publicada" },

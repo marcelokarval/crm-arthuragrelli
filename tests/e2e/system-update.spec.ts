@@ -455,7 +455,10 @@ test("quando o host não conseguiu comparar, a tela não diz que está em dia", 
   await expect(page.getByRole("heading", { name: /não consegui checar/i })).toBeVisible();
   await expect(page.getByText(/é a mais recente/i)).toHaveCount(0);
   await expect(page.getByText(/quer dizer que eu não sei/i)).toBeVisible();
-  await expect(page.getByText("bash hostgator-setup-kit/update.sh")).toBeVisible();
+  await expect(page.getByText(/bash hostgator-setup-kit\/update\.sh/)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /atualizar agora/i })).toHaveCount(0);
+  await expect(page.getByText(/confira o banco e o backup/i)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Como restaurar o banco" })).toBeVisible();
   await page.screenshot({ path: ".superpowers/evidence/final-5-nao-consegui-checar.png" });
 });
 

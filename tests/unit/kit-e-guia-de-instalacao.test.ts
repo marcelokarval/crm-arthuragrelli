@@ -58,6 +58,7 @@ describe("roteiro do kit × guia de instalação", () => {
       expect(guia).toContain("distribuicao-karval.md#primeira-migração-para-karval");
       expect(guia).toContain("distribuicao-karval.md#restaurar-o-banco");
       expect(guia).not.toContain("bash hostgator-setup-kit/restore.sh`");
+      expect(guia).not.toMatch(/Private Git and GHCR|Git y GHCR privados/i);
     },
   );
   it("confere a proteção do schema antes de chamar o kit da tag aprovada", () => {

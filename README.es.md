@@ -1,4 +1,4 @@
-> **Karval CRM · Arthur Agrelli** — [Distribución privada](docs/runbooks/distribuicao-karval.md). La guía de DeskcommCRM que sigue es histórica. Se requiere acceso a Git y GHCR privados.
+> **Karval CRM · Arthur Agrelli** — [Distribución privada](docs/runbooks/distribuicao-karval.md). El repositorio Git es público. La VPS necesita acceso de lectura a las imágenes privadas de GHCR. La guía de DeskcommCRM que sigue es histórica.
 
 <div align="center">
 
