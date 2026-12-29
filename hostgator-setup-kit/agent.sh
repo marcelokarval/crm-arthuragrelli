@@ -102,6 +102,15 @@ esc() {
     | LC_ALL=C sed $'s/\002/\\\\t/g; s/\001/\\\\n/g'
 }
 
+# O app pode ter subido sozinho antes de uma falha. Compare os três IDs
+# com os digests confirmados, sem substituir o que o operador gravou. Só os
+# metadados legados ausentes dos auxiliares podem ser completados depois.
+conferir_instalacao() {
+  local WORKER_IMAGE="${WORKER_IMAGE-$IMG_WORKER:$TRIO_VERSAO}"
+  local SCHEDULER_IMAGE="${SCHEDULER_IMAGE-$IMG_SCHEDULER:$TRIO_VERSAO}"
+  conferir_trio_local rodando
+}
+
 # ── 1. Que versão está instalada e qual é a última publicada? ────────────────
 FETCH_OK=1
 git fetch --tags --quiet origin 2>/dev/null || FETCH_OK=0
@@ -121,7 +130,8 @@ if [[ -n "$cid" && "$cid" != *$'\n'* ]]; then
     elif [[ "$versao" == "$CURRENT_SHA" ]]; then
       CURRENT="$CURRENT_SHA"
     fi
-    if [[ "$CHECKOUT_SHA" == "$CURRENT_SHA" && ( "$CURRENT" == "$CHECKOUT_TAG" || "$CURRENT" == "$CURRENT_SHA" ) && -n "$CURRENT" ]]; then
+    if [[ $OFF_RELEASE == false && $CHECKOUT_SHA == "$CURRENT_SHA" && $CURRENT == "$CHECKOUT_TAG" ]] &&
+       ! schema_pendente && trio_publicado "$versao" && conferir_instalacao; then
       SINCRONIZADO=true
     fi
   fi
@@ -165,8 +175,8 @@ if schema_pendente || [ "$SINCRONIZADO" != true ]; then
   log_err 'Schema pendente ou versão não confirmada. Confira as imagens e o banco antes de atualizar.'
 fi
 
-# O corte cria a tag antes da publicação manual do trio privado.
-if [ -n "$LATEST_TAG" ] && ! trio_publicado "${LATEST_TAG#v}"; then
+# Confira o alvo em subshell para preservar os digests atuais para a reversão.
+if [ -n "$LATEST_TAG" ] && ! (trio_publicado "${LATEST_TAG#v}"); then
   LATEST_TAG=""
   COMPARE_FAILED=true
 fi
@@ -218,21 +228,12 @@ fi
 [ "$PEDIDO_RECEBIDO" = true ] || exit 0
 RUN_ID="$(json_field "$RESP" run_id)" || true
 [ -n "$RUN_ID" ] || exit 0
-if schema_pendente || [ "$SINCRONIZADO" != true ]; then
-  post "{\"kind\":\"run_result\",\"run_id\":\"${RUN_ID}\",\"status\":\"failed\",\"log_tail\":\"Schema pendente ou versão não confirmada. Confira o checkout e o banco antes de atualizar.\"}" >/dev/null
+if schema_pendente || [ "$SINCRONIZADO" != true ] || ! conferir_instalacao; then
+  post "{\"kind\":\"run_result\",\"run_id\":\"${RUN_ID}\",\"status\":\"failed\",\"log_tail\":\"Schema pendente ou trio não confirmado. Confira checkout, registro, imagens em execução e banco antes de atualizar.\"}" >/dev/null
   exit 0
 fi
 
 report() { post "{\"kind\":\"run_progress\",\"run_id\":\"${RUN_ID}\",\"step\":\"$1\"}" >/dev/null; }
-
-# O processo filho troca os pins no disco; este shell conserva a versão
-# anterior. Só permita a reversão quando o trio inteiro estiver confirmado.
-PODE_REVERTER=false
-if trio_publicado "${CURRENT#v}" && conferir_trio_local rodando; then
-  PODE_REVERTER=true
-else
-  log_err "Não confirmei o trio anterior em execução. Reversão automática indisponível."
-fi
 
 # update.sh roda num processo bash SEPARADO (via `bash arquivo`, não `source`).
 # report() chama post(), que por sua vez lê $API/$SECRET/$ERRLOG, e o próprio
@@ -273,15 +274,13 @@ elif [ $RC -eq "$REFUSED_RC" ]; then
   STATUS="failed"
 elif [ $RC -ne 0 ]; then
   STATUS="failed"
-  if [[ $PODE_REVERTER == true ]]; then
-    if { exportar_trio && conferir_trio_local baixado &&
-         dc up -d --no-deps app worker scheduler &&
-         wait_app_healthy 20 3 >/dev/null && conferir_trio_local rodando &&
-         gravar_imagens .env; } >>"$LOG" 2>&1; then
-      STATUS="failed_rolled_back"
-    else
-      echo 'Reversão incompleta. Confira os três serviços e o .env antes de retomar.' >>"$LOG"
-    fi
+  if { exportar_trio && conferir_trio_local baixado &&
+       dc up -d --no-deps app worker scheduler &&
+       wait_app_healthy 20 3 >/dev/null && conferir_trio_local rodando &&
+       gravar_imagens .env; } >>"$LOG" 2>&1; then
+    STATUS="failed_rolled_back"
+  else
+    echo 'Reversão incompleta. Confira os três serviços e o .env antes de retomar.' >>"$LOG"
   fi
 fi
 

@@ -105,7 +105,7 @@ O atualizador interrompe a operação se o download ou o backup falhar. Corrija 
 
 Após falha de inicialização, o agente só tenta reverter as imagens se confirmou o trio anterior em execução antes da atualização e os digests ainda estão disponíveis no host. Exige saúde do app e os três IDs anteriores antes de informar sucesso da reversão. A reversão de imagens não reverte SQL nem checkout. Em caso de divergência, mantenha o agente suspenso até a reconciliação.
 
-O agente lê versão e revisão dos labels OCI do app em execução. Sem confirmação ou com divergência do checkout, suspende o anúncio de versões e a correção de referências ausentes. Confira os três serviços antes de retomar. Se a origem for um SHA sem tag, consulte os registros da implantação e os digests. Nunca use `update.sh --force` sem alvo: ele pode selecionar a versão que falhou.
+Em cada ciclo, o agente lê os labels OCI do app, confere a tag e o SHA do checkout e consulta o marcador da versão instalada no registro. Compara os digests do `.env` e os IDs dos três contêineres em execução. Repete a conferência local antes de atender a um pedido da tela. Se o registro estiver indisponível, faltar uma tag numérica ou algum serviço divergir, informa `compare_failed`, suspende as ofertas e o preenchimento de referências e recusa pedidos pendentes. Confira o acesso de leitura, os pins e os três serviços antes de retomar. Para um SHA sem tag, siga a primeira migração. Nunca use `update.sh --force` sem alvo: ele pode selecionar a versão que falhou.
 
 Com WAHA ativo, confira o par `db-<id>.sql.gz` e `waha-<id>.tgz`. Cada arquivo fica disponível somente após a respectiva exportação. Se o snapshot falhar, o dump SQL pode existir sozinho e a atualização para. Preserve o último par completo.
 
