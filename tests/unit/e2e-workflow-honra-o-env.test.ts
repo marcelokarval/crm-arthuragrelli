@@ -69,6 +69,21 @@ const GERA_ENV = /pnpm (e2e:env|exec .*gerar-env-e2e)|bash scripts\/gerar-env-e2
 const CONSOME_ENV = /pnpm (test:e2e|e2e:build)|playwright test/;
 
 describe("o workflow do e2e honra o contrato de ambiente que a suíte exige", () => {
+  it("reserva as portas do Supabase antes dos downloads e preserva reservas do runner", () => {
+    const toml = fs.readFileSync(path.join(RAIZ, "supabase/config.toml"), "utf8");
+    const portas = [...toml.matchAll(/^(?:shadow_)?port = (\d+)$/gm)].map((m) => Number(m[1]));
+    expect(portas).toEqual(expect.arrayContaining([54322, 54324]));
+    const leitura = primeiroIndice(/^reservadas=\$\(sysctl -n net.ipv4.ip_local_reserved_ports\)$/);
+    const escrita = primeiroIndice(/^sudo sysctl -w "net.ipv4.ip_local_reserved_ports=/);
+    expect(leitura).toBeGreaterThan(-1);
+    expect(escrita).toBeGreaterThan(leitura);
+    expect(escrita).toBeLessThan(primeiroIndice(/^- uses: actions\/checkout@/));
+    const faixa = COMANDOS[escrita]!.match(/=\$\{reservadas:\+\$reservadas,\}(\d+)-(\d+)"$/);
+    expect(faixa).not.toBeNull();
+    expect(Number(faixa![1])).toBe(Math.min(...portas));
+    expect(Number(faixa![2])).toBe(Math.max(...portas));
+  });
+
   it("fixa uma CLI Supabase compatível com o serviço de e-mail local antes do start", () => {
     const setup = primeiroIndice(/^- uses: supabase\/setup-cli@/);
     expect(setup).toBeGreaterThan(-1);
