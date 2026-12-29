@@ -768,13 +768,25 @@ else
     printf 'APP_DIGEST=sha256:%064d\nWORKER_DIGEST=sha256:%064d\nSCHEDULER_IMAGE=%s:stable\n' 1 2 "$IMG_SCHEDULER" >> .env
     if config "${dc_prod[@]}" config --images >/dev/null 2>&1; then return 1; fi
     printf 'SCHEDULER_DIGEST=sha256:%064d\n' 3 >> .env
+    local APP_DIGEST WORKER_DIGEST SCHEDULER_DIGEST
+    printf -v APP_DIGEST 'sha256:%064d' 1
+    printf -v WORKER_DIGEST 'sha256:%064d' 2
+    printf -v SCHEDULER_DIGEST 'sha256:%064d' 3
+    docker() { config docker "$@"; }
     for svc in caddy traefik; do
       if [[ $svc == traefik ]]; then dc_prod+=(-f docker-compose.traefik.yml); fi
       imagens=$(config "${dc_prod[@]}" config --images) || return 1
       grep -Fxq "$IMG_APP@$(printf 'sha256:%064d' 1)" <<< "$imagens" || return 1
       grep -Fxq "$IMG_WORKER@$(printf 'sha256:%064d' 2)" <<< "$imagens" || return 1
       grep -Fxq "$IMG_SCHEDULER@$(printf 'sha256:%064d' 3)" <<< "$imagens" || return 1
+      REVERSE_PROXY=$svc conferir_compose_do_trio || return 1
     done
+    sed -i '/^  app:$/a\    image: outra:local' docker-compose.traefik.yml
+    if REVERSE_PROXY=traefik conferir_compose_do_trio; then return 1; fi
+    REVERSE_PROXY=caddy conferir_compose_do_trio || return 1
+    sed -i 's/karval-worker@/karval-crm@/' docker-compose.prod.yml
+    if REVERSE_PROXY=caddy conferir_compose_do_trio; then return 1; fi
+    return 0
   )
   if compose_por_digest; then
     echo '  ✓ Compose exige três digests com Caddy ou Traefik e preserva o build local'
@@ -1455,6 +1467,11 @@ if [[ $1 == buildx && $2 == imagetools && $3 == inspect ]]; then
   exit 0
 fi
 case " $* " in
+  *" config --format yaml "*)
+    printf 'services:\n  app:\n    image: %s\n  worker:\n    image: %s\n  scheduler:\n    image: %s\n' \
+      "${APP_IMAGE%:*}@$APP_DIGEST" "${WORKER_IMAGE%:*}@$WORKER_DIGEST" "${SCHEDULER_IMAGE%:*}@${DIGEST_EFETIVO:-$SCHEDULER_DIGEST}"
+    exit 0 ;;
+  *' psql '*'select count(*) from information_schema.tables'*) echo "$*" >> "$DOCKER_LOG"; echo "${TABELAS:-100}"; exit 0 ;;
   *" ps -q app "*|*" ps -q worker "*|*" ps -q scheduler "*) echo "container-${!#}"; exit 0 ;;
   *" image inspect "*image.revision*)
     echo "$*" >> "$DOCKER_LOG"
@@ -1871,6 +1888,10 @@ STUB
   git clone --quiet "file://$origem" "$VPS_PROJ-clone"
   VPS_PROJ="$VPS_PROJ-clone"
   export REPO_URL="$origem" VERSAO_INCOMPLETA=1.11.0
+  saida="$(DIGEST_EFETIVO=outro rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.9.0")"
+  if [[ $saida != *'Compose'* ]] || grep -Eq ' up -d|create extension| -f /.*sql' "$VPS_LOG"; then
+    echo '  ✗ instalação com Compose divergente alcançou o banco ou a subida'; exit 1
+  fi
   saida="$(OUTRA_REVISAO=sim rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.9.0")"
   if [[ $saida != *'digest'* ]] || grep -E ' up -d|psql' "$VPS_LOG" | grep -qv -- '-tAc select 1'; then
     echo '  ✗ revisão OCI divergente do scheduler não impediu o baseline'; exit 1
@@ -2345,7 +2366,7 @@ STUB
   n="$(grep -cE '(psql|pg_dump) ' "$VPS_LOG")"
   if [ "${n:-0}" -lt 5 ]; then
     printf '  ✗ o install.sh falou %s vez(es) com o Postgres — teste inconclusivo, não verde\n' "${n:-0}"
-    printf '     (esperadas: extensões, sonda de schema, baseline, contagem de tabelas, promoção do dono)\n'; exit 1
+    printf '     (esperadas: sonda do app, extensões, baseline, contagem de tabelas, promoção do dono)\n'; exit 1
   fi
   vistas="$(strings_de_banco)"
   if [ "$vistas" != "$URL_DO_APP" ]; then
@@ -2355,6 +2376,41 @@ STUB
   printf '  ✓ sem a variável nova: as %s conversas com o Postgres usam a string de sempre\n' "$n"
 ) || fail=1
 rm -rf "$TMP_DDL_A"
+
+(
+  montar_vps "$SUITE_TMP/retomada" crm <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$DOCKER_LOG"
+case " $* " in
+  *"table_name='organizations'"*) echo 1 ;;
+  *' psql '*' -c create extension '*) exit "${EXT_RC:-0}" ;;
+  *' psql '*' -f /'*sql*)
+    echo 'psql:/b.sql:52: ERROR:  42501: DADO_PRIVADO' >&2
+    exit "${SQL_RC:-0}" ;;
+  *' exec '*) printf 'healthy\n{"data":{"status":"healthy"}}\n' ;;
+esac
+exit 0
+STUB
+  saida=$(SQL_RC=3 rodar install.sh --yes)
+  if ! grep -Eq 'psql .*ON_ERROR_STOP=1 -f /.*sql' "$VPS_LOG" ||
+     grep -q ' up -d' "$VPS_LOG" || [[ $saida == *DADO_PRIVADO* || $saida != *SQLSTATE=42501* || ! -d $VPS_PROJ/.karval-schema-pendente ]]; then
+    echo '  ✗ retomada após erro do baseline precisa parar antes de subir e preservar a guarda'; exit 1
+  fi
+  rodar install.sh --yes >/dev/null
+  if grep -Eq 'psql| up -d' "$VPS_LOG"; then echo '  ✗ instalação ignorou a guarda de schema'; exit 1; fi
+  rmdir "$VPS_PROJ/.karval-schema-pendente" || exit 1
+  EXT_RC=2 rodar install.sh --yes >/dev/null
+  if ! grep -q 'create extension' "$VPS_LOG" || grep -Eq ' -f /.*sql| up -d' "$VPS_LOG"; then echo '  ✗ falha de extensão ignorada na instalação'; exit 1; fi
+  rmdir "$VPS_PROJ/.karval-schema-pendente" || exit 1
+  TABELAS=1 rodar install.sh --yes >/dev/null
+  if ! grep -q 'select count' "$VPS_LOG" || grep -q ' up -d' "$VPS_LOG" || [[ ! -d $VPS_PROJ/.karval-schema-pendente ]]; then
+    echo '  ✗ schema incompleto deve manter a guarda e impedir a subida'; exit 1
+  fi
+  rmdir "$VPS_PROJ/.karval-schema-pendente" || exit 1
+  rodar install.sh --yes >/dev/null
+  grep -q ' up -d' "$VPS_LOG" && [[ ! -e $VPS_PROJ/.karval-schema-pendente ]] || { echo '  ✗ retomada reconciliada não subiu'; exit 1; }
+  echo '  ✓ retomada interrompe em falhas de extensão e baseline até a reconciliação'
+) || fail=1
 
 TMP_DDL_B="$(mktemp -d)"
 (
@@ -2555,10 +2611,14 @@ if [ -n "$sobrando" ]; then
   printf '  ✗ script do kit ainda manda a string do app para o Postgres:\n'
   printf '%s\n' "$sobrando" | sed 's/^/       /'
   fail=1
-elif [ "${convertidos:-0}" -lt 10 ]; then
-  # Vacuidade: uma varredura que não achasse NADA devolveria a mesma lista vazia
-  # de infratores. O número é piso, não igualdade — sítio novo não deve reprovar.
-  printf '  ✗ a varredura só achou %s sítio(s) convertido(s) — ela está cega, não limpa\n' "${convertidos:-0}"
+elif ! grep -Fq 'pg_dump "$(url_do_schema)"' backup.sh ||
+     ! grep -Fq 'psql "$(url_do_schema)"' install.sh ||
+     ! grep -E '^psql_run\(\)' _common.sh | grep -Fq 'psql "$(url_do_schema)"' ||
+     ! grep -E '^  local -a cliente=' _common.sh | grep -Fq 'psql "$(url_do_schema)"' ||
+     ! grep -q '^psql_run ' restore.sh || ! grep -q '^psql_run ' reset-mfa.sh; then
+  # A aplicação do baseline é compartilhada: confira os consumidores em vez
+  # de premiar a duplicação de chamadas a psql em install.sh e update.sh.
+  printf '  ✗ falta uma conexão de schema no cliente comum, instalação, backup, restauração ou reset de MFA\n'
   fail=1
 else
   printf '  ✓ %s sítio(s) pela conexão do schema, nenhum pela do app\n' "$convertidos"

@@ -141,7 +141,7 @@ Para DeskcommCRM, kit sem proteção de schema, versão incerta ou `IMG_NS` aind
 
 | Script | Função |
 |---|---|
-| `install.sh` | Instala tudo (idempotente) |
+| `install.sh` | Instala e reaplica o schema. Após falha do banco, siga a [retomada do kit](../docs/runbooks/distribuicao-karval.md) antes de repetir. |
 | `update.sh` | Atualiza pra versão nova |
 | `backup.sh` | Backup do banco + sessões WhatsApp |
 | `restore.sh` | Restaura o dump SQL em banco vazio e isolado; [pré-requisitos](../docs/runbooks/distribuicao-karval.md#restaurar-o-banco) |

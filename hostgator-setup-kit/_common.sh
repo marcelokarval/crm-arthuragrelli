@@ -516,6 +516,70 @@ baseline_do_commit() {
   [[ -n $blob && $blob == "$atual" ]]
 }
 
+# Instalação e atualização têm o mesmo contrato de reaplicação. Uma tabela
+# já criada não prova que a tentativa anterior chegou ao fim do baseline.
+falha_de_schema() {
+  c_red "✖ $1 As novas imagens não foram iniciadas."
+  c_ylw 'Suspenda o agente e confira o banco, o backup e a conexão de schema (SUPABASE_DB_ADMIN_URL) antes de retomar.'
+  exit "$SCHEMA_FAILED_RC"
+}
+
+# O log chega à tela. Filtre stderr antes de armazenar qualquer texto: o
+# PostgreSQL pode imprimir dados da linha, a consulta ou o endereço da conexão.
+executar_schema() {
+  local diagnostico rc
+  if diagnostico=$("$@" 2>&1 >/dev/null | LC_ALL=C sed -nE '
+    s/^psql:\/b\.sql:([0-9]+):[[:space:]]*(ERROR|FATAL|PANIC):[[:space:]]+([A-Z0-9]{5}):.*/baseline.sql:\1 SQLSTATE=\3/p
+    s/^(ERROR|FATAL|PANIC):[[:space:]]+([A-Z0-9]{5}):.*/SQLSTATE=\2/p
+  '); then return 0; else rc=$?; fi
+  case "$rc" in
+    2) c_red 'psql: conexão indisponível ou interrompida (2)' ;;
+    125|126|127) c_red "Docker: falha ao executar o cliente ($rc)" ;;
+    *) c_red "psql: saída $rc" ;;
+  esac
+  if [[ -n "$diagnostico" ]]; then c_red "${diagnostico%%$'\n'*}"; fi
+  return 1
+}
+
+aplicar_schema() {
+  local pendencia="$PROJECT_DIR/.karval-schema-pendente" n_tables
+  local -a cliente=(postgres:17-alpine psql "$(url_do_schema)" -X -v VERBOSITY=verbose -v ON_ERROR_STOP=1)
+  # Inclusive na mesma tag, a falha ou interrupção deve sobreviver ao cron.
+  mkdir -- "$pendencia" || falha_de_schema 'Não consegui reservar a aplicação do schema.'
+  [[ -f supabase/baseline.sql && -s supabase/baseline.sql ]] || falha_de_schema 'supabase/baseline.sql ausente ou vazio.'
+  executar_schema docker run --rm "${cliente[@]}" -c \
+    'create extension if not exists vector with schema public; create extension if not exists citext with schema public; create extension if not exists pg_trgm with schema public;' \
+    || falha_de_schema 'Falha ao preparar as extensões do banco.'
+  executar_schema docker run --rm -i -v "$PROJECT_DIR/supabase/baseline.sql:/b.sql:ro" "${cliente[@]}" -f /b.sql \
+    || falha_de_schema 'Falha ao aplicar o baseline. O banco pode ter sido atualizado parcialmente.'
+  if [[ ${1:-} == instalacao ]]; then
+    n_tables=$(docker run --rm "${cliente[@]}" -tAc \
+      "select count(*) from information_schema.tables where table_schema='public'" 2>/dev/null) || falha_de_schema 'Falha ao conferir as tabelas.'
+    [[ $n_tables =~ ^[0-9]+$ && $n_tables -ge 30 ]] || falha_de_schema 'Schema incompleto.'
+    c_grn "✓ verificação: ${n_tables} tabelas no schema public"
+  fi
+  rmdir -- "$pendencia" || falha_de_schema 'Schema aplicado, mas a guarda não pôde ser removida.'
+}
+
+# `config --images` inclui dependências e perde o vínculo com o serviço.
+# Leia só os campos diretos do YAML canônico do Compose, sem registrar o .env.
+# Formato inesperado, build local ou saída parcial com erro impedem a operação.
+conferir_compose_do_trio() {
+  dc config --format yaml 2>/dev/null | LC_ALL=C awk \
+    -v app="$IMG_APP@$APP_DIGEST" -v worker="$IMG_WORKER@$WORKER_DIGEST" \
+    -v scheduler="$IMG_SCHEDULER@$SCHEDULER_DIGEST" '
+    BEGIN { alvo["app"]=app; alvo["worker"]=worker; alvo["scheduler"]=scheduler }
+    /^[^ ]/ { servicos=($0 == "services:"); nome=""; next }
+    servicos && /^  [^ ]/ { nome=$0; sub(/^  /, "", nome); sub(/:$/, "", nome); next }
+    servicos && (nome in alvo) && /^    build:/ { erro=1 }
+    servicos && (nome in alvo) && /^    image:/ {
+      if ($0 != "    image: " alvo[nome]) erro=1
+      visto[nome]++
+    }
+    END { for (s in alvo) if (visto[s] != 1) erro=1; exit (erro ? 1 : 0) }
+  '
+}
+
 # O marcador vincula a versão aos digests. Os labels das imagens por digest
 # vinculam esse conjunto ao commit cujo baseline o kit vai aplicar.
 conferir_trio_local() {

@@ -872,6 +872,11 @@ source "$KIT_DIR/_common.sh"
 # árvore é a mesma. `DESKCOMM_ASSUMIR_PROJETO=1` é a saída para quem move a
 # instalação de lugar de propósito, e é a mesma dos outros dois call sites.
 recusar_projeto_de_outra_arvore || die "Instalação interrompida para não derrubar o CRM que já está no ar nesta VPS."
+reservar_atualizacao || refuse 'Instalação ou atualização em andamento. Confira o flock e as permissões da instalação.'
+if schema_pendente; then
+  c_red '✖ Schema pendente de revisão. Siga docs/runbooks/distribuicao-karval.md antes de retomar.'
+  exit "$SCHEMA_FAILED_RC"
+fi
 
 # ── 3. Coleta de config ─────────────────────────────────────────────────────
 fase 2 "Suas informações"
@@ -1635,6 +1640,7 @@ PULL_POLICY_ALVO="missing"
   fi
 } > .env
 chmod 600 .env
+conferir_compose_do_trio || die 'O Compose local não confirmou as três imagens da versão. Banco preservado.'
 dc pull --policy always || die "Falha no download das imagens. Confira o acesso ao registro privado antes de prosseguir."
 conferir_trio_local baixado "$ALVO_SHA" || die "Falha na conferência local por digest, versão ou revisão OCI. Banco preservado."
 # O .env definitivo existe: o rascunho cumpriu o papel e some — deixá-lo no
@@ -1692,69 +1698,9 @@ step "Aplicando o schema no Supabase (baseline.sql)"
 # baseline e promover o dono exigem o DONO do banco, e num Supabase próprio a
 # string do app é — por recomendação nossa — uma role menor. Sem
 # `SUPABASE_DB_ADMIN_URL` declarada as duas são a mesma, que é o caso da nuvem.
-if baseline_do_commit "$ALVO_SHA"; then
-  # O baseline é um pg_dump: referencia public.vector, public.citext e gin_trgm_ops
-  # (pg_trgm) mas NÃO cria as extensões. Supabase não as habilita no schema public por
-  # padrão — criamos aqui, senão o schema quebra no meio (ex.: "type public.vector does
-  # not exist"). Idempotente (if not exists).
-  docker run --rm postgres:17-alpine psql "$(url_do_schema)" -v ON_ERROR_STOP=1 -c \
-    "create extension if not exists vector with schema public; create extension if not exists citext with schema public; create extension if not exists pg_trgm with schema public;" \
-    >/dev/null 2>&1 \
-    && c_grn "✓ extensões (vector, citext, pg_trgm) habilitadas no public" \
-    || { c_ylw "⚠ não consegui habilitar as extensões — o schema pode falhar abaixo."
-         c_ylw "  Supabase próprio? Criar extensão exige o dono do banco: rode de novo com"
-         c_ylw "  SUPABASE_DB_ADMIN_URL='postgresql://<dono>:<senha>@<host>:5432/postgres'"; }
-  SCHEMA_LOG="$PROJECT_DIR/baseline-apply.log"
-  # Banco novo ou re-execução? Re-aplicar com ON_ERROR_STOP pararia no primeiro
-  # "já existe" (ex.: multiple primary keys) e PULARIA o resto do arquivo —
-  # inclusive o apêndice com as migrations novas. Banco existente = modo update
-  # (mesmo contrato do update.sh); banco novo = ON_ERROR_STOP e falha é FATAL
-  # (schema pela metade = app sem RLS).
-  # O `|| true` não é preguiça: sem ele, um psql que falha aqui sai com código 2
-  # dentro da substituição e, com `set -e` + `pipefail`, derruba o instalador sem
-  # imprimir nada (o 2>/dev/null já tinha engolido a causa). Preferimos seguir e
-  # deixar o erro aparecer no ponto em que dá para explicá-lo.
-  has_schema="$(docker run --rm postgres:17-alpine psql "$(url_do_schema)" -tAc \
-    "select 1 from information_schema.tables where table_schema='public' and table_name='organizations' limit 1" 2>/dev/null | tr -d '[:space:]' || true)"
-
-  if [ "$has_schema" = "1" ]; then
-    c_ylw "• schema já existe — re-aplicando em modo update (erros 'já existe' são esperados e ficam no log)"
-    raw="$(docker run --rm -i -v "$PROJECT_DIR/supabase/baseline.sql:/baseline.sql:ro" \
-          postgres:17-alpine psql "$(url_do_schema)" -q -f /baseline.sql 2>&1 || true)"
-    printf '%s\n' "$raw" > "$SCHEMA_LOG"
-    benign='already exists|multiple primary keys|multiple default values|is already a member|already a partition'
-    unexpected="$(printf '%s\n' "$raw" | grep -iE 'ERROR|FATAL' | grep -viE "$benign" || true)"
-    if [ -n "$unexpected" ]; then
-      c_ylw "⚠ Erros no banco que NÃO são os esperados (log completo: $SCHEMA_LOG):"
-      printf '%s\n' "$unexpected" | head -20
-    else
-      c_grn "✓ schema re-aplicado (apêndice de migrations incluído)"
-    fi
-  else
-    if docker run --rm -i -v "$PROJECT_DIR/supabase/baseline.sql:/baseline.sql:ro" \
-        postgres:17-alpine psql "$(url_do_schema)" -v ON_ERROR_STOP=1 -f /baseline.sql \
-        > "$SCHEMA_LOG" 2>&1; then
-      c_grn "✓ schema aplicado (log: $SCHEMA_LOG)"
-    else
-      tail -5 "$SCHEMA_LOG"
-      die "baseline falhou num banco NOVO — o schema ficaria incompleto (sem RLS). Log completo: $SCHEMA_LOG
-     Se o erro fala em permissão: o baseline exige o DONO do banco. Num Supabase próprio,
-     rode de novo com SUPABASE_DB_ADMIN_URL='postgresql://<dono>:<senha>@<host>:5432/postgres'
-     — ela roda só o schema e NÃO é gravada no .env dos contêineres."
-    fi
-  fi
-
-  # Verificação real, não wishful thinking: o app precisa das tabelas core.
-  n_tables="$(docker run --rm postgres:17-alpine psql "$(url_do_schema)" -tAc \
-    "select count(*) from information_schema.tables where table_schema='public'" 2>/dev/null | tr -d '[:space:]')"
-  if [ "${n_tables:-0}" -ge 30 ]; then
-    c_grn "✓ verificação: ${n_tables} tabelas no schema public"
-  else
-    c_ylw "⚠ verificação: só ${n_tables:-0} tabelas no schema public — confira $SCHEMA_LOG"
-  fi
-else
-  die "supabase/baseline.sql ausente, vazio ou divergente do commit das imagens. Banco preservado."
-fi
+baseline_do_commit "$ALVO_SHA" || die 'supabase/baseline.sql ausente, vazio ou divergente do commit das imagens. Banco preservado.'
+conferir_compose_do_trio || die 'O Compose mudou durante a instalação. Banco preservado.'
+aplicar_schema instalacao
 
 # ── 7.5 E-mails de acesso (criar conta / recuperar senha) ───────────────────
 # O e-mail de confirmação de conta é o PRIMEIRO artefato que qualquer usuário

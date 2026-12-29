@@ -267,7 +267,7 @@ elif [[ $RC != 0 && $ETAPA != troca ]]; then
   STATUS="failed"
 elif [ $RC -ne 0 ]; then
   STATUS="failed"
-  if { exportar_trio && conferir_trio_local baixado "$CURRENT_SHA" &&
+  if { exportar_trio && conferir_trio_local baixado "$CURRENT_SHA" && conferir_compose_do_trio &&
        dc up -d --no-deps app worker scheduler &&
        wait_app_healthy 20 3 >/dev/null && conferir_trio_local rodando "$CURRENT_SHA" &&
        gravar_imagens .env; } >>"$LOG" 2>&1; then

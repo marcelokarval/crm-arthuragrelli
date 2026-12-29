@@ -70,6 +70,11 @@ cat > "$WORK/bin/docker" <<'STUB'
 printf '%s\n' "$*" >> "$DOCKER_LOG"
 case " $* " in
   *' config --services '*) echo app; if [[ ${WAHA_TESTE:-} == sim ]]; then echo waha; fi ;;
+  *' config --format yaml '*)
+    app="$NS/karval-crm@$APP_DIGEST"; worker="$NS/karval-worker@$WORKER_DIGEST"
+    if [[ ${INVERTER_IMAGENS:-} == sim ]]; then tmp=$app; app=$worker; worker=$tmp; fi
+    printf 'services:\n  app:\n    image: %s\n  worker:\n    image: %s\n  scheduler:\n    image: %s\n' "$app" "$worker" "$NS/karval-scheduler@$SCHEDULER_DIGEST"
+    exit "${CONFIG_RC:-0}" ;;
   *' ps -aq waha '*) echo waha-id ;;
   *' inspect '*waha-id*) echo volume-sessoes ;;
   *' tar czf '*)
@@ -727,6 +732,17 @@ check 'checkout recusado reporta falha simples' grep -Fq '"status":"failed"' "$C
 check 'checkout recusado não reinicia nem aplica SQL' test -z "$(grep -E ' up -d| psql ' "$DOCKER_LOG")"
 check 'checkout recusado preserva pins' cmp -s .env "$WORK/pins-sql"
 rm -f nova.txt
+for falha in troca parcial; do
+  : > "$DOCKER_LOG"
+  if [[ $falha == troca ]]; then INVERTER_IMAGENS=sim run_update --to v1.1.0
+  else CONFIG_RC=1 run_update --to v1.1.0; fi
+  check "Compose ($falha) conferido no checkout de destino" test "$(git rev-parse HEAD)" = "$(git rev-parse v1.1.0)"
+  check "Compose ($falha) recusa antes do SQL" test "$RC" -eq 3
+  check "Compose ($falha) não executa SQL nem reinicia" test -z "$(grep -E ' psql | up -d' "$DOCKER_LOG")"
+  check "Compose ($falha) mantém os pins" cmp -s .env "$WORK/pins-sql"
+  git checkout -q v0.9.0 || exit 1
+  cp "$WORK/pins-sql" .env
+done
 : > "$DOCKER_LOG"
 echo 'select 2;' > supabase/baseline.sql
 run_update --to v1.1.0

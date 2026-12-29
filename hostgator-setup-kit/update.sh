@@ -136,6 +136,7 @@ if ! git checkout --quiet --detach "$ALVO_SHA" 2>&1; then
      Rode 'git status' pra ver, ou peça ajuda. NÃO mexi no banco — está tudo como estava."
 fi
 [ -n "${DESKCOMM_AGENT_REPORT:-}" ] && eval "${DESKCOMM_AGENT_REPORT_CMD}" codigo
+conferir_compose_do_trio || refuse 'O Compose local não confirmou as três imagens da versão. Confira os arquivos e o proxy. Banco preservado.'
 
 # ── 4. Banco: schema + correções de dados (schema ANTES do app) ──────────────
 # O test:db exige que o baseline seja reaplicável com ON_ERROR_STOP=1.
@@ -145,43 +146,10 @@ fi
 # `.env` como recomendamos, este passo passava a falhar em silêncio a cada
 # atualização — e é o update.sh que entrega migration nova ao clone (issue #192).
 step "Atualizando o banco de dados"
-falha_de_schema() {
-  c_red "✖ $1 O código já mudou. As imagens foram mantidas."
-  c_ylw "Suspenda o agente e confira o banco, o backup e a conexão de schema (SUPABASE_DB_ADMIN_URL) antes de retomar."
-  exit "$SCHEMA_FAILED_RC"
-}
-# O log chega à tela. Filtre stderr antes de armazenar qualquer texto: o
-# PostgreSQL pode imprimir dados da linha, a consulta ou o endereço da conexão.
-executar_schema() {
-  local diagnostico rc
-  if diagnostico=$("$@" 2>&1 >/dev/null | LC_ALL=C sed -nE '
-    s/^psql:\/b\.sql:([0-9]+):[[:space:]]*(ERROR|FATAL|PANIC):[[:space:]]+([A-Z0-9]{5}):.*/baseline.sql:\1 SQLSTATE=\3/p
-    s/^(ERROR|FATAL|PANIC):[[:space:]]+([A-Z0-9]{5}):.*/SQLSTATE=\2/p
-  '); then return 0; else rc=$?; fi
-  case "$rc" in
-    2) c_red 'psql: conexão indisponível ou interrompida (2)' ;;
-    125|126|127) c_red "Docker: falha ao executar o cliente ($rc)" ;;
-    *) c_red "psql: saída $rc" ;;
-  esac
-  if [[ -n "$diagnostico" ]]; then c_red "${diagnostico%%$'\n'*}"; fi
-  return 1
-}
-
-# Inclusive com checkout e app na mesma tag, a falha ou interrupção deve
-# sobreviver ao próximo cron. Só a conclusão do SQL remove esta guarda.
 if [[ -s supabase/baseline.sql ]]; then
   baseline_do_commit "$ALVO_SHA" || refuse 'O baseline local diverge do commit das imagens. Banco preservado.'
 fi
-pendencia="$PROJECT_DIR/.karval-schema-pendente"
-mkdir -- "$pendencia" || falha_de_schema 'Não consegui reservar a aplicação do schema.'
-[[ -f supabase/baseline.sql && -s supabase/baseline.sql ]] || falha_de_schema 'supabase/baseline.sql ausente ou vazio.'
-executar_schema docker run --rm postgres:17-alpine psql "$(url_do_schema)" -X -v VERBOSITY=verbose -v ON_ERROR_STOP=1 -c \
-  "create extension if not exists vector with schema public; create extension if not exists citext with schema public; create extension if not exists pg_trgm with schema public;" \
-  || falha_de_schema 'Falha ao preparar as extensões do banco.'
-executar_schema docker run --rm -i -v "$PROJECT_DIR/supabase/baseline.sql:/b.sql:ro" \
-  postgres:17-alpine psql "$(url_do_schema)" -X -v VERBOSITY=verbose -v ON_ERROR_STOP=1 -f /b.sql \
-  || falha_de_schema 'Falha ao aplicar o baseline. O banco pode ter sido atualizado parcialmente.'
-rmdir -- "$pendencia" || falha_de_schema 'Schema aplicado, mas a guarda não pôde ser removida.'
+aplicar_schema
 c_grn "✓ banco atualizado."
 [ -n "${DESKCOMM_AGENT_REPORT:-}" ] && eval "${DESKCOMM_AGENT_REPORT_CMD}" banco
 
