@@ -86,7 +86,7 @@ if [ -z "$FORCE" ] && [ -z "$MESMA_TAG" ]; then
   esac
 fi
 trio_publicado "$VERSAO_ALVO" || refuse "Trio Karval indisponível. Confira a versão e o acesso com docker login $IMG_NS."
-if [ -n "$MESMA_TAG" ] && [ -z "$FORCE" ] && conferir_trio_local rodando; then
+if [ -n "$MESMA_TAG" ] && [ -z "$FORCE" ] && conferir_trio_local rodando "$ALVO_SHA"; then
   c_grn "✓ Você já está na versão mais recente ($TARGET_TAG). Nada a atualizar."
   exit 0
 fi
@@ -118,7 +118,7 @@ baixar_imagens_do_alvo() (
 )
 baixar_imagens_do_alvo || refuse "Download incompleto. Confira as imagens e o acesso aos registros antes de repetir."
 
-conferir_trio_local baixado || refuse "Download incompleto: falta uma imagem pelo digest confirmado."
+conferir_trio_local baixado "$ALVO_SHA" || refuse "Confira digest, versão e revisão OCI do trio para o commit $ALVO_SHA. Banco preservado."
 
 if [ -z "$SKIP_BACKUP" ]; then
   step "Backup de segurança (antes de mexer no banco)"
@@ -132,7 +132,7 @@ fi
 # ── 3. Código novo ───────────────────────────────────────────────────────────
 step "Baixando o código novo"
 if ! git checkout --quiet --detach "$ALVO_SHA" 2>&1; then
-  die "Não consegui trocar para a versão $TARGET_TAG (parece haver mudanças locais que divergem).
+  refuse "Não consegui trocar para a versão $TARGET_TAG (parece haver mudanças locais que divergem).
      Rode 'git status' pra ver, ou peça ajuda. NÃO mexi no banco — está tudo como estava."
 fi
 [ -n "${DESKCOMM_AGENT_REPORT:-}" ] && eval "${DESKCOMM_AGENT_REPORT_CMD}" codigo
@@ -169,6 +169,9 @@ executar_schema() {
 
 # Inclusive com checkout e app na mesma tag, a falha ou interrupção deve
 # sobreviver ao próximo cron. Só a conclusão do SQL remove esta guarda.
+if [[ -s supabase/baseline.sql ]]; then
+  baseline_do_commit "$ALVO_SHA" || refuse 'O baseline local diverge do commit das imagens. Banco preservado.'
+fi
 pendencia="$PROJECT_DIR/.karval-schema-pendente"
 mkdir -- "$pendencia" || falha_de_schema 'Não consegui reservar a aplicação do schema.'
 [[ -f supabase/baseline.sql && -s supabase/baseline.sql ]] || falha_de_schema 'supabase/baseline.sql ausente ou vazio.'
@@ -228,7 +231,6 @@ step "Reiniciando os serviços da versão conferida"
 # isso para o parque já instalado, sem que ninguém precise editar arquivo.
 #
 PIN_FALTANDO_ANTES="$(pin_incompleto .env)"
-gravar_imagens .env
 
 # Os segredos da chamada de voz (spec 18), para quem instalou antes dela existir.
 # LACUNA apenas — chave presente, mesmo vazia, é decisão de quem opera. Isto NÃO
@@ -240,6 +242,10 @@ VOZ_CRIADA="$(completar_segredos_da_voz .env)" || VOZ_CRIADA=""
 [ -n "$VOZ_CRIADA" ] && c_ylw "  (preparei as credenciais da chamada de voz no .env — ela segue DESLIGADA)"
 
 garantir_rede_do_proxy
+gravar_imagens .env
+# Só a partir desta chamada o Compose pode ter substituído algum serviço.
+# O descritor privado do agente separa esse sinal do texto do log.
+if [[ ${DESKCOMM_AGENT_REPORT:-} == 1 ]]; then printf 'troca\n' >&8; fi
 dc up -d
 
 # O Caddyfile entra no container por bind mount de UM ARQUIVO, e bind mount de
@@ -269,7 +275,7 @@ fi
 # ── 6. O app voltou no ar? ───────────────────────────────────────────────────
 step "Conferindo se o app voltou no ar"
 ok=""
-wait_app_healthy 20 3 >/dev/null && conferir_trio_local rodando && ok=1
+wait_app_healthy 20 3 >/dev/null && conferir_trio_local rodando "$ALVO_SHA" && ok=1
 if [ -n "$ok" ]; then
   c_grn "✓ Atualização concluída — app no ar e saudável."
   # Dito no fim, e não no início, porque é aqui que o dono lê. Se a execução

@@ -506,10 +506,21 @@ pins_conferidos() {
      ${SCHEDULER_DIGEST:-} == "${TRIO_DIGESTS[2]}" ]]
 }
 
-# Antes do SQL, exija que o daemon resolva cada manifesto pelo digest. Depois
-# do up, compare também os IDs locais com os contêineres em execução.
+# O checkout pode manter alterações locais quando o arquivo não mudou entre
+# tags. Confira os bytes que o psql vai ler, inclusive se o índice foi alterado.
+baseline_do_commit() {
+  local arquivo=supabase/baseline.sql blob atual
+  [[ -f $arquivo && -s $arquivo && ! -L $arquivo ]] || return 1
+  blob=$(git rev-parse --verify "$1:$arquivo") || return 1
+  atual=$(git hash-object --no-filters "$arquivo") || return 1
+  [[ -n $blob && $blob == "$atual" ]]
+}
+
+# O marcador vincula a versão aos digests. Os labels das imagens por digest
+# vinculam esse conjunto ao commit cujo baseline o kit vai aplicar.
 conferir_trio_local() {
-  local modo="$1" svc ref cid esperado estado
+  local modo="$1" sha="$2" svc ref cid esperado estado imagem
+  [[ $sha =~ ^[0-9a-f]{40}$ ]] || return 1
   pins_conferidos || return 1
   for svc in app worker scheduler; do
     case "$svc" in
@@ -517,8 +528,9 @@ conferir_trio_local() {
       worker) ref="$IMG_WORKER@$WORKER_DIGEST" ;;
       scheduler) ref="$IMG_SCHEDULER@$SCHEDULER_DIGEST" ;;
     esac
-    esperado="$(docker image inspect --format '{{.Id}}' "$ref")" || return 1
-    [[ -n $esperado && $esperado != *$'\n'* ]] || return 1
+    imagem="$(docker image inspect --format '{{.Id}} {{index .Config.Labels "org.opencontainers.image.version"}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$ref")" || return 1
+    esperado="${imagem%% *}"
+    [[ -n $esperado && $esperado != *$'\n'* && $imagem == "$esperado $TRIO_VERSAO $sha" ]] || return 1
     [[ $modo == baixado ]] && continue
     cid="$(dc ps -q "$svc")" || return 1
     [[ -n $cid && $cid != *$'\n'* ]] || return 1

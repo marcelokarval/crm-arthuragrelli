@@ -1306,8 +1306,9 @@ exportar_trio
 ref="refs/tags/v$TAG_ALVO"
 git diff --quiet HEAD -- || die "Há alterações locais no checkout. Preserve-as antes de instalar."
 git fetch --quiet --no-tags "$REPO_URL" "$ref:$ref" || die "Não consegui confirmar a tag Karval v$TAG_ALVO."
-git checkout --quiet --detach "$ref" || die "Não consegui selecionar o código da versão v$TAG_ALVO."
-git diff --quiet "$ref" -- || die "A árvore diverge da tag v$TAG_ALVO."
+ALVO_SHA="$(git rev-parse --verify "${ref}^{commit}")" || die "Não consegui resolver a tag v$TAG_ALVO."
+git checkout --quiet --detach "$ALVO_SHA" || die "Não consegui selecionar o código da versão v$TAG_ALVO."
+git diff --quiet "$ALVO_SHA" -- || die "A árvore diverge da tag v$TAG_ALVO."
 
 step "Gerando segredos"
 gen_hex() { openssl rand -hex 32; }
@@ -1635,7 +1636,7 @@ PULL_POLICY_ALVO="missing"
 } > .env
 chmod 600 .env
 dc pull --policy always || die "Falha no download das imagens. Confira o acesso ao registro privado antes de prosseguir."
-conferir_trio_local baixado || die "Falha na conferência local por digest. Banco preservado."
+conferir_trio_local baixado "$ALVO_SHA" || die "Falha na conferência local por digest, versão ou revisão OCI. Banco preservado."
 # O .env definitivo existe: o rascunho cumpriu o papel e some — deixá-lo no
 # disco seria uma segunda cópia dos segredos, e desatualizada na primeira
 # correção que alguém fizer no .env.
@@ -1691,7 +1692,7 @@ step "Aplicando o schema no Supabase (baseline.sql)"
 # baseline e promover o dono exigem o DONO do banco, e num Supabase próprio a
 # string do app é — por recomendação nossa — uma role menor. Sem
 # `SUPABASE_DB_ADMIN_URL` declarada as duas são a mesma, que é o caso da nuvem.
-if [ -f supabase/baseline.sql ]; then
+if baseline_do_commit "$ALVO_SHA"; then
   # O baseline é um pg_dump: referencia public.vector, public.citext e gin_trgm_ops
   # (pg_trgm) mas NÃO cria as extensões. Supabase não as habilita no schema public por
   # padrão — criamos aqui, senão o schema quebra no meio (ex.: "type public.vector does
@@ -1752,7 +1753,7 @@ if [ -f supabase/baseline.sql ]; then
     c_ylw "⚠ verificação: só ${n_tables:-0} tabelas no schema public — confira $SCHEMA_LOG"
   fi
 else
-  c_ylw "⚠ supabase/baseline.sql não encontrado — pulei (aplique o schema manualmente)."
+  die "supabase/baseline.sql ausente, vazio ou divergente do commit das imagens. Banco preservado."
 fi
 
 # ── 7.5 E-mails de acesso (criar conta / recuperar senha) ───────────────────
@@ -1973,7 +1974,7 @@ step "Aguardando o app ficar saudável"
 # no exato momento em que a pessoa decide se confia no produto. Agora o critério
 # é o mesmo do update.sh: a rota /api/v1/health responder "status":"ok".
 if health_body="$(wait_app_healthy 30 3)"; then
-  conferir_trio_local rodando || die "Há divergência entre os contêineres em execução e os digests confirmados."
+  conferir_trio_local rodando "$ALVO_SHA" || die "Há divergência entre os contêineres em execução e os digests confirmados."
   APP_SAUDAVEL=1
   c_grn "✓ app no ar e saudável"
 else

@@ -1439,6 +1439,8 @@ montar_vps() {
   # aconteceu — o elo mais fácil de quebrar sem ninguém ver.
   cp install.sh update.sh backup.sh _common.sh marca-emails.sh "$raiz/"
   : > "$VPS_PROJ/docker-compose.prod.yml"
+  mkdir -p "$VPS_PROJ/supabase"
+  echo 'select 1;' > "$VPS_PROJ/supabase/baseline.sql"
   cat > "$raiz/bin/docker.real"
   cat > "$raiz/bin/docker" <<'STUBDOCKER'
 #!/usr/bin/env bash
@@ -1454,6 +1456,12 @@ if [[ $1 == buildx && $2 == imagetools && $3 == inspect ]]; then
 fi
 case " $* " in
   *" ps -q app "*|*" ps -q worker "*|*" ps -q scheduler "*) echo "container-${!#}"; exit 0 ;;
+  *" image inspect "*image.revision*)
+    echo "$*" >> "$DOCKER_LOG"
+    if [[ ${SEM_DIGEST_LOCAL:-} == sim && ${!#} == */karval-worker@sha256:* ]]; then exit 1; fi
+    sha=$(git rev-parse HEAD) || exit 1
+    if [[ ${OUTRA_REVISAO:-} == sim && ${!#} == */karval-scheduler@sha256:* ]]; then sha=$(git rev-parse v1.11.0); fi
+    echo "sha256:instalada ${APP_IMAGE##*:} $sha"; exit 0 ;;
   *" image inspect --format {{.Id}} "*)
     echo "$*" >> "$DOCKER_LOG"
     if [[ ${SEM_DIGEST_LOCAL:-} == sim && ${!#} == */karval-worker@sha256:* ]]; then exit 1; fi
@@ -1474,6 +1482,10 @@ fi
 if [[ ! -e .git ]]; then
   case "$1" in
     diff|checkout) exit 0 ;;
+    rev-parse)
+      if [[ ${!#} == *:supabase/baseline.sql ]]; then printf 'select 1;\n' | "$GIT_REAL_KIT" hash-object --stdin
+      else printf '%040d\n' 1; fi
+      exit 0 ;;
     fetch) [[ $* == *github.com* ]] && exit 0 ;;
   esac
 fi
@@ -1859,6 +1871,10 @@ STUB
   git clone --quiet "file://$origem" "$VPS_PROJ-clone"
   VPS_PROJ="$VPS_PROJ-clone"
   export REPO_URL="$origem" VERSAO_INCOMPLETA=1.11.0
+  saida="$(OUTRA_REVISAO=sim rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.9.0")"
+  if [[ $saida != *'digest'* ]] || grep -E ' up -d|psql' "$VPS_LOG" | grep -qv -- '-tAc select 1'; then
+    echo '  ✗ revisão OCI divergente do scheduler não impediu o baseline'; exit 1
+  fi
   saida="$(SEM_DIGEST_LOCAL=sim rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.9.0")"
   if [[ $saida != *'digest'* ]] || grep -E ' up -d|psql' "$VPS_LOG" | grep -qv -- '-tAc select 1'; then
     echo '  ✗ cache com a tag mas sem o digest não impediu o baseline'; exit 1
@@ -2322,7 +2338,6 @@ case "$1" in
 esac
 exit 0
 STUB
-  mkdir -p "$VPS_PROJ/supabase"; : > "$VPS_PROJ/supabase/baseline.sql"
   rodar install.sh --yes >/dev/null
 
   # Vacuidade: sem chamada ao Postgres não há o que medir, e a lista vazia de
@@ -2351,7 +2366,6 @@ case "$1" in
 esac
 exit 0
 STUB
-  mkdir -p "$VPS_PROJ/supabase"; : > "$VPS_PROJ/supabase/baseline.sql"
   # Pelo AMBIENTE, e não por uma linha no `.env`: é o caminho que NÃO deixa a
   # credencial do dono no arquivo que o compose entrega aos contêineres. Se o
   # cenário a declarasse no `.env`, o laço de preservação do install.sh a
@@ -2749,7 +2763,6 @@ case "$1" in
 esac
 exit 0
 STUB
-  mkdir -p "$VPS_PROJ/supabase"; : > "$VPS_PROJ/supabase/baseline.sql"
   # O estado de TODA instalação feita pelo caminho documentado: sem o token.
   unset SUPABASE_ACCESS_TOKEN
   saida="$(rodar install.sh --yes)"

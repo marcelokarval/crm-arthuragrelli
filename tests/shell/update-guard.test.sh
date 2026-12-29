@@ -83,6 +83,12 @@ case " $* " in
     versao=$(git describe --tags --exact-match HEAD 2>/dev/null || echo "$sha")
     echo "${APP_RODANDO:-true ${versao#v} $sha}" ;;
   *' inspect '*'Config.Image'*) if [[ ${COM_LABEL:-} == sim ]]; then echo worker; fi ;;
+  *' image inspect '*'image.revision'*)
+    if [[ ${!#} == */karval-scheduler@sha256:* && ( ${SEM_DIGEST_LOCAL:-} == sim || -e $DOCKER_LOG.sem-cache ) ]]; then exit 1; fi
+    versao=${APP_IMAGE##*:}
+    sha=$(git rev-parse "refs/tags/v$versao^{commit}") || exit 1
+    if [[ ${!#} == */karval-worker@sha256:* && $versao == 1.1.0 && ${OUTRA_REVISAO:-} == sim ]]; then sha=$(git rev-parse v0.9.0); fi
+    echo "sha256:esperada $versao $sha" ;;
   *' image inspect '*'image.version'*) echo 0.9.0 ;;
   *" pg_dump "*) printf '%s\n' "$CONTEUDO_DUMP" ;;
   *" psql "*" -c create extension "*)
@@ -106,6 +112,7 @@ case " $* " in
     echo "digests=$APP_DIGEST $WORKER_DIGEST $SCHEDULER_DIGEST" >> "$DOCKER_LOG"
     exit "${PULL_RC:-0}" ;;
   *" ps -q "*) echo "container-${!#}" ;;
+  *" compose "*" up -d ") exit "${UP_RC:-0}" ;;
   *" image inspect "*)
     if [[ ${!#} == */karval-scheduler@sha256:* && ( ${SEM_DIGEST_LOCAL:-} == sim || -e $DOCKER_LOG.sem-cache ) ]]; then exit 1; fi
     echo "sha256:esperada" ;;
@@ -152,7 +159,7 @@ while [ $# -gt 0 ]; do
 done
 printf '%s\n' "$payload" >> "$CURL_LOG"
 case "$payload" in
-  *heartbeat*) printf '{"data":{"update_requested":%s,"run_id":"11111111-1111-4111-8111-111111111111"}}\n200' "${PEDIDO:-true}" ;;
+  *heartbeat*) printf '{"data":{"update_requested":%s,"run_id":"11111111-1111-4111-8111-111111111111","to_version":"%s"}}\n200' "${PEDIDO:-true}" "${DESTINO-v1.1.0}" ;;
   *)           printf '{"data":{}}\n200' ;;
 esac
 STUB
@@ -304,6 +311,10 @@ check 'pull por digest do trio confirmado' grep -Fxq "digests=$digest $digest $d
 SEM_DIGEST_LOCAL=sim run_update --to v1.1.0
 check 'sem o digest local não troca checkout nem aplica SQL' test "$RC" -eq 3
 check 'sem o digest local não inicia o backup' test ! -e "$BACKUP_MARK"
+OUTRA_REVISAO=sim run_update --to v1.1.0
+check 'worker de outro commit recusa antes do backup e do SQL' test "$RC" -eq 3
+check 'commit divergente preserva checkout' test "$(git rev-parse HEAD)" = "$(git rev-parse v0.9.0)"
+check 'commit divergente não roda backup' test ! -e "$BACKUP_MARK"
 BACKUP_RC=1 run_update --to v1.1.0
 check "backup incompleto recusa antes de tocar no banco" test "$RC" -eq 3
 check "tentou salvar o backup" test -f "$BACKUP_MARK"
@@ -399,20 +410,24 @@ check "nenhuma das chaves novas duplicou" \
   test "$(grep -cE '^(WORKER|SCHEDULER)_(IMAGE|PULL_POLICY)=' .env)" -eq 4
 
 echo '── Reversão pelo conjunto de digests anterior'
+git -c user.name=t -c user.email=t@t.t commit --allow-empty -qm 'próxima versão'
+git tag v1.2.0
+git checkout -q v1.1.0
 cp hostgator-setup-kit/update.sh "$WORK/atualizador"
 cp .env "$WORK/antes-rollback"
 cat > hostgator-setup-kit/update.sh <<'FALHA'
+printf 'troca\n' >&8
 sed -i 's/:1\.1\.0$/:1.2.0/;s/0001$/0002/' .env
 if [[ ${PERDER_CACHE:-} == sim ]]; then touch "$DOCKER_LOG.sem-cache"; fi
 exit 1
 FALHA
 : > "$CURL_LOG"
-PEDIDO=true bash hostgator-setup-kit/agent.sh
+PEDIDO=true DESTINO=v1.2.0 bash hostgator-setup-kit/agent.sh
 check 'reversão restaura a versão e os três digests' cmp -s .env "$WORK/antes-rollback"
 check 'reversão confirmada pelo agente' grep -Fq '"status":"failed_rolled_back"' "$CURL_LOG"
 : > "$CURL_LOG"
 : > "$DOCKER_LOG"
-PEDIDO=true PERDER_CACHE=sim bash hostgator-setup-kit/agent.sh
+PEDIDO=true DESTINO=v1.2.0 PERDER_CACHE=sim bash hostgator-setup-kit/agent.sh
 check 'digest sumiu durante a atualização' test -e "$DOCKER_LOG.sem-cache"
 rm -f "$DOCKER_LOG.sem-cache"
 check 'não reverte um trio anterior incompleto' test -z "$(grep ' up -d' "$DOCKER_LOG")"
@@ -499,7 +514,7 @@ git tag v0.8.0
 fixar_trio 0.8.0
 : > "$DOCKER_LOG"; : > "$CURL_LOG"; rm -f "$BACKUP_MARK"
 bash hostgator-setup-kit/agent.sh > "$WORK/agente.out" 2>&1
-check "o agente chegou a executar o update (o app de mentira pediu)" \
+check "o agente respondeu ao pedido sem oferta válida" \
   grep -q '"kind":"run_progress"\|"kind":"run_result"' "$CURL_LOG"
 check "NÃO reiniciou o container" test -z "$(grep -F 'up -d app' "$DOCKER_LOG" || true)"
 check "NÃO reescreveu a imagem do .env" grep -q "^APP_IMAGE=${NS}/karval-crm:0.8.0$" .env
@@ -507,7 +522,7 @@ check "reportou 'failed', não 'failed_rolled_back'" \
   test -n "$(grep -F '"status":"failed"' "$CURL_LOG" || true)"
 check "não reportou rollback nenhum" test -z "$(grep -F 'failed_rolled_back' "$CURL_LOG" || true)"
 check "o motivo em português chegou no log que a tela mostra" \
-  grep -qi 'anterior' "$CURL_LOG"
+  grep -qi 'versão' "$CURL_LOG"
 
 echo "── 8. CONTIDA=2 (unshallow falhou) SOZINHO já acende compare_failed, mesmo com fetch --tags OK"
 # Isola a linha `[ "$CONTIDA" = 2 ] && COMPARE_FAILED=true`. O modo de falha
@@ -540,8 +555,23 @@ check 'trio reconciliado anuncia a versão confirmada' grep -Fq '"latest_version
 PEDIDO=false ALVO_INDISPONIVEL=sim bash hostgator-setup-kit/agent.sh
 check 'trio atual íntegro não valida o alvo incompleto' grep -Fq '"latest_version":"","compare_failed":true' "$CURL_LOG"
 : > "$CURL_LOG"
-printf 'exit 1\n' > hostgator-setup-kit/update.sh
+cat > hostgator-setup-kit/update.sh <<'FALHA'
+echo "$*" >> "$DOCKER_LOG.filho"
+printf 'troca\n' >&8
+exit 1
+FALHA
+for destino in v1.0.0 '' v1.1.0; do
+  : > "$CURL_LOG"
+  indisponivel=nao
+  [[ $destino == v1.1.0 ]] && indisponivel=sim
+  DESTINO="$destino" ALVO_INDISPONIVEL="$indisponivel" bash hostgator-setup-kit/agent.sh
+  check "pedido sem oferta correspondente ($destino) falha" grep -Fq '"status":"failed"' "$CURL_LOG"
+  check 'não chama o filho com outra tag ou sem alvo' test ! -e "$DOCKER_LOG.filho"
+  rm -f "$DOCKER_LOG.filho"
+done
+: > "$CURL_LOG"
 PEDIDO=true bash hostgator-setup-kit/agent.sh
+check 'passa a versão pedida ao atualizador' grep -Fxq -- '--to v1.1.0' "$DOCKER_LOG.filho"
 check 'conferir a próxima versão preserva a anterior para reversão' grep -Fxq "APP_IMAGE=$NS/karval-crm:0.9.0" .env
 check 'reversão entre versões confirmada' grep -Fq '"status":"failed_rolled_back"' "$CURL_LOG"
 
@@ -687,6 +717,33 @@ fixar_trio 0.9.0
 cp .env "$WORK/sem-metadados"
 printf 'WORKER_IMAGE=%s/karval-worker:0.9.0\nSCHEDULER_IMAGE=%s/karval-scheduler:0.9.0\n' "$NS" "$NS" >> .env
 cp .env "$WORK/pins-sql"
+: > "$DOCKER_LOG"
+: > "$CURL_LOG"
+echo 'colisão local' > nova.txt
+PEDIDO=true bash hostgator-setup-kit/agent.sh
+check 'chegou ao checkout e preservou o arquivo local' grep -q 'colisão local' nova.txt
+check 'checkout interrompido depois do backup' grep -Fq '"step":"backup"' "$CURL_LOG"
+check 'checkout recusado reporta falha simples' grep -Fq '"status":"failed"' "$CURL_LOG"
+check 'checkout recusado não reinicia nem aplica SQL' test -z "$(grep -E ' up -d| psql ' "$DOCKER_LOG")"
+check 'checkout recusado preserva pins' cmp -s .env "$WORK/pins-sql"
+rm -f nova.txt
+: > "$DOCKER_LOG"
+echo 'select 2;' > supabase/baseline.sql
+run_update --to v1.1.0
+check 'baseline local diferente do commit impede SQL' test -z "$(grep -E ' psql | up -d' "$DOCKER_LOG")"
+check 'baseline divergente recusa a atualização' test "$RC" -ne 0
+git checkout -q v0.9.0 -- supabase/baseline.sql
+git checkout -q v0.9.0 || exit 1
+cp "$WORK/pins-sql" .env
+: > "$DOCKER_LOG"
+: > "$CURL_LOG"
+UP_RC=4 PEDIDO=true bash hostgator-setup-kit/agent.sh
+check 'falha do Compose depois do SQL chega ao baseline' grep -q ' -f /b.sql' "$DOCKER_LOG"
+check 'falha do Compose aciona a reversão pelo agente' grep -q ' up -d --no-deps app worker scheduler' "$DOCKER_LOG"
+check 'saída 4 do Compose não é erro do schema' grep -Fq '"status":"failed_rolled_back"' "$CURL_LOG"
+check 'reversão restaura o trio anterior' grep -Fxq "APP_IMAGE=$NS/karval-crm:0.9.0" .env
+git checkout -q v0.9.0 || exit 1
+cp "$WORK/pins-sql" .env
 : > "$DOCKER_LOG"
 EXT_RC=2 run_update --to v1.1.0
 check 'falha nas extensões interrompe antes do baseline' test "$RC" -eq 4

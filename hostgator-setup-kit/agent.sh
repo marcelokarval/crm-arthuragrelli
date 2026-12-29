@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
 # Agente de atualização: roda por cron a cada 5 minutos no HOST.
 #
-# Ele NÃO recebe comandos do app — recebe um booleano. Anuncia a versão
-# instalada, lê na resposta se alguém clicou em "Atualizar agora" na tela e, se
-# sim, roda o update.sh da tag publicada. É o que mantém o CRM em container sem
-# nenhum acesso ao Docker do host.
+# O app informa o pedido, seu ID e a versão escolhida. O host só executa
+# a atualização se essa versão ainda for a oferta confirmada do ciclo.
 source "$(dirname "$0")/_common.sh"
 enter_project
 
@@ -108,7 +106,7 @@ esc() {
 conferir_instalacao() {
   local WORKER_IMAGE="${WORKER_IMAGE-$IMG_WORKER:$TRIO_VERSAO}"
   local SCHEDULER_IMAGE="${SCHEDULER_IMAGE-$IMG_SCHEDULER:$TRIO_VERSAO}"
-  conferir_trio_local rodando
+  conferir_trio_local rodando "$CURRENT_SHA"
 }
 
 # ── 1. Que versão está instalada e qual é a última publicada? ────────────────
@@ -233,6 +231,12 @@ if schema_pendente || [ "$SINCRONIZADO" != true ] || ! conferir_instalacao; then
   exit 0
 fi
 
+DESTINO="$(json_field "$RESP" to_version)" || DESTINO=""
+if [[ ! $DESTINO =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ || v${DESTINO#v} != "$LATEST_TAG" || $COMPARE_FAILED != false ]]; then
+  post "{\"kind\":\"run_result\",\"run_id\":\"${RUN_ID}\",\"status\":\"failed\",\"log_tail\":\"A versão pedida não corresponde à oferta confirmada. Confira a versão disponível e faça um novo pedido.\"}" >/dev/null
+  exit 0
+fi
+
 report() { post "{\"kind\":\"run_progress\",\"run_id\":\"${RUN_ID}\",\"step\":\"$1\"}" >/dev/null; }
 
 # update.sh roda num processo bash SEPARADO (via `bash arquivo`, não `source`).
@@ -244,39 +248,28 @@ report() { post "{\"kind\":\"run_progress\",\"run_id\":\"${RUN_ID}\",\"step\":\"
 # 422 "Invalid UUID" — RUN_ID chegava vazio no filho). `declare -f` também
 # precisa incluir post, não só report.
 export API SECRET ERRLOG RUN_ID
-# Sem tag anunciada (instalação à frente da última publicada, ou sem tags),
-# roda sem --to: o update.sh resolve o alvo sozinho e recusa em português o
-# que não for atualização de verdade — o motivo chega à tela pelo log_tail,
-# em vez de o run sumir sem explicação.
-UPDATE_ARGS=()
-[ -n "$LATEST_TAG" ] && UPDATE_ARGS=(--to "$LATEST_TAG")
-set +e
-DESKCOMM_AGENT_REPORT=1 \
-DESKCOMM_AGENT_REPORT_CMD="$(declare -f post report log_err); report" \
-  bash "$(dirname "$0")/update.sh" "${UPDATE_ARGS[@]+"${UPDATE_ARGS[@]}"}" >"$LOG" 2>&1
-RC=$?
-set -e
+# O filho sinaliza a primeira tentativa de subida pelo fd 8. Uma falha
+# genérica antes da troca (inclusive no checkout) preserva os serviços.
+RC=0
+ETAPA="$(DESKCOMM_AGENT_REPORT=1 \
+  DESKCOMM_AGENT_REPORT_CMD="$(declare -f post report log_err); report" \
+  bash "$(dirname "$0")/update.sh" --to "v${DESTINO#v}" 8>&1 >"$LOG" 2>&1)" || RC=$?
 
 # ── 3. O app voltou? Se não, volta a imagem anterior. ───────────────────────
 STATUS="success"
-if [ $RC -eq "$SCHEMA_FAILED_RC" ] || schema_pendente; then
+if schema_pendente || [[ $RC == "$SCHEMA_FAILED_RC" && $ETAPA != troca ]]; then
   # Reverter imagens não repara o banco. Mantenha os serviços como estão.
   if [ $RC -ne "$SCHEMA_FAILED_RC" ]; then
     echo 'Schema interrompido. Suspenda o agente e confira o banco e o backup.' >>"$LOG"
   fi
   STATUS="failed"
-elif [ $RC -eq "$REFUSED_RC" ]; then
-  # O update.sh recusou ANTES de tocar em qualquer coisa (alvo anterior ao
-  # instalado, ou impossível ter certeza). Não há nada a desfazer: reiniciar o
-  # container e reescrever o .env aqui seria inventar um estrago — e reportar
-  # "voltei para a versão anterior" seria a mentira que esta feature passou uma
-  # onda inteira consertando. O motivo em português já está no log.
+elif [[ $RC != 0 && $ETAPA != troca ]]; then
   STATUS="failed"
 elif [ $RC -ne 0 ]; then
   STATUS="failed"
-  if { exportar_trio && conferir_trio_local baixado &&
+  if { exportar_trio && conferir_trio_local baixado "$CURRENT_SHA" &&
        dc up -d --no-deps app worker scheduler &&
-       wait_app_healthy 20 3 >/dev/null && conferir_trio_local rodando &&
+       wait_app_healthy 20 3 >/dev/null && conferir_trio_local rodando "$CURRENT_SHA" &&
        gravar_imagens .env; } >>"$LOG" 2>&1; then
     STATUS="failed_rolled_back"
   else
