@@ -2,7 +2,8 @@
 # Sobe: caddy (HTTPS) → app (Next standalone) + worker + redis + srh + scheduler.
 # Só o Caddy publica portas (80/443). Todo o resto vive na rede interna.
 #
-#   docker compose -f docker-compose.prod.yml --env-file .env up -d
+# Instale com hostgator-setup-kit/install.sh. O kit grava os três digests
+# confirmados no .env. Sem eles, só o override de build local define imagens.
 
 x-logging: &default-logging
   driver: json-file
@@ -29,8 +30,8 @@ services:
     # <PublicEnvScript/> e o servidor via lib/env.ts. Não precisa buildar no VPS.
     # Build local (avançado): docker compose -f docker-compose.prod.yml -f docker-compose.build.yml build
     # Antes de subir, fixe os três pins confirmados. Os aliases stable mudam separadamente.
-    image: ${APP_IMAGE:-registry.arthuragrelli.com/karval-crm:stable}
-    pull_policy: ${APP_PULL_POLICY:-always}
+    image: ${APP_DIGEST:+registry.arthuragrelli.com/karval-crm@${APP_DIGEST}}
+    pull_policy: ${APP_PULL_POLICY:-missing}
     restart: unless-stopped
     env_file: .env
     environment:
@@ -73,8 +74,8 @@ services:
     # instalação e atravessava todas as atualizações seguintes.
     #
     # Builds locais só no override docker-compose.build.yml.
-    image: ${WORKER_IMAGE:-registry.arthuragrelli.com/karval-worker:stable}
-    pull_policy: ${WORKER_PULL_POLICY:-always}
+    image: ${WORKER_DIGEST:+registry.arthuragrelli.com/karval-worker@${WORKER_DIGEST}}
+    pull_policy: ${WORKER_PULL_POLICY:-missing}
     restart: unless-stopped
     env_file: .env
     environment:
@@ -191,8 +192,8 @@ services:
     # serviço `restart: unless-stopped`, isso significa que o cron do cliente só
     # voltava se a VPS tivesse internet e o mirror do Alpine estivesse de pé,
     # justamente no momento em que a máquina está se recuperando de algo.
-    image: ${SCHEDULER_IMAGE:-registry.arthuragrelli.com/karval-scheduler:stable}
-    pull_policy: ${SCHEDULER_PULL_POLICY:-always}
+    image: ${SCHEDULER_DIGEST:+registry.arthuragrelli.com/karval-scheduler@${SCHEDULER_DIGEST}}
+    pull_policy: ${SCHEDULER_PULL_POLICY:-missing}
     restart: unless-stopped
     depends_on:
       app:

@@ -91,38 +91,21 @@ describe("o namespace das imagens tem uma âncora, e uma só", () => {
   });
 });
 
-describe("o default do compose diz o mesmo que o kit", () => {
-  // Por que isto pega o que a âncora sozinha não pega: `docker-compose.prod.yml`
-  // é a SEGUNDA declaração independente de onde as imagens moram, e a única que
-  // vale quando `APP_IMAGE` não está no `.env`. YAML não deriva de shell, então
-  // as duas só andam juntas se alguém as comparar — é este caso.
-  // Os nomes vêm de `reposDoKit()`, não de literais aqui: assim o compose e o
-  // `.env` de exemplo são conferidos contra IMG_APP/IMG_WORKER/IMG_SCHEDULER, e
-  // renomear uma imagem só no `_common.sh` fica vermelho. Com os nomes fixos
-  // neste arquivo, essa renomeação passaria — o teste concordaria com o compose
-  // sobre um nome que o kit já não usa.
-  //
-  // A leitura acontece DENTRO de cada `it`, não no corpo do describe: lá, um
-  // `_common.sh` fora de forma derrubava a coleta do arquivo inteiro, e o que
-  // chegava ao resumo era "no tests" em vez do caso que reprovou.
-  const CHAVES = ["APP_IMAGE", "WORKER_IMAGE", "SCHEDULER_IMAGE"] as const;
-
-  CHAVES.forEach((chave, i) => {
-    it(`o default de ${chave} usa o namespace de IMG_NS`, () => {
-      const m = COMPOSE.match(new RegExp(`^\\s*image: \\$\\{${chave}:-([^}]+)\\}`, "m"));
-      expect(m, `não achei a linha \`image: \${${chave}:-…}\` em docker-compose.prod.yml`)
-        .not.toBeNull();
-      expect(m![1]).toBe(`${imgNs()}/${reposDoKit()[i]}:stable`);
+describe("produção exige digests do registro Karval", () => {
+  ["APP", "WORKER", "SCHEDULER"].forEach((servico, i) => {
+    it(`${servico} usa apenas o digest do repositório correto`, () => {
+      const chave = `${servico}_DIGEST`;
+      const ref = `${imgNs()}/${reposDoKit()[i]}`;
+      expect(COMPOSE).toContain(`    image: \${${chave}:+${ref}@\${${chave}}}\n`);
     });
 
-    // `.env.hostgator.example` é DADO — um template que o operador copia. Não há
-    // de onde derivar dentro de um arquivo de env, então ele é a última cópia
-    // autorizada do literal, e existe este caso para que ela seja uma cópia
-    // CONFERIDA em vez de uma afirmação solta.
-    it(`o piso de ${chave} no .env de exemplo usa o namespace de IMG_NS`, () => {
-      const m = ENV_EXEMPLO.match(new RegExp(`^${chave}=(\\S+)`, "m"));
-      expect(m, `não achei \`${chave}=\` em .env.hostgator.example`).not.toBeNull();
-      expect(m![1]).toBe(`${imgNs()}/${reposDoKit()[i]}:stable`);
+    it(`o exemplo não fornece pins de produção para ${servico}`, () => {
+      expect(ENV_EXEMPLO).not.toMatch(new RegExp(`^${servico}_DIGEST=.+`, "m"));
+      if (servico === "APP") {
+        expect(ENV_EXEMPLO).toContain(`APP_IMAGE=${imgNs()}/${reposDoKit()[i]}:stable`);
+      } else {
+        expect(ENV_EXEMPLO).not.toMatch(new RegExp(`^${servico}_IMAGE=.+`, "m"));
+      }
     });
   });
 });
@@ -161,6 +144,8 @@ describe("o kit aponta para o que o CI realmente publica", () => {
       hash=$(printf '1.2.3\\nsha256:%064d\\nsha256:%064d\\nsha256:%064d\\n' 1 2 3 | sha256sum)
       marcador="$IMG_NS/karval-crm:trio-\${hash%% *}"
       trio_publicado 1.2.3 || exit 1
+      exportar_trio
+      [[ $APP_DIGEST == $(printf 'sha256:%064d' 1) && $WORKER_DIGEST == $(printf 'sha256:%064d' 2) && $SCHEDULER_DIGEST == $(printf 'sha256:%064d' 3) ]] || exit 6
       if trio_publicado 1.2.4; then exit 2; fi
       if worker=4 trio_publicado 1.2.3; then exit 3; fi
       if crm=4 trio_publicado 1.2.3; then exit 4; fi

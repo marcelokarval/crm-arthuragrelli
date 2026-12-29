@@ -1081,8 +1081,9 @@ conferir_versao_karval() {
   else
     TAG_ALVO="${imagem##*:}"
     [[ "$imagem" == "${IMG_APP}:${TAG_ALVO}" && "$TAG_ALVO" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Selecione uma versão publicada de ${IMG_APP}."
-    trio_publicado "$TAG_ALVO" || die "Versão Karval incompleta ou sem acesso ao registro privado. Confira docker login $IMG_NS."
   fi
+  # A busca automática ocorre em subshell. Capture o trio no processo atual.
+  trio_publicado "$TAG_ALVO" || die "Versão Karval incompleta ou sem acesso ao registro privado. Confira docker login $IMG_NS."
 }
 
 # ── Supabase automático (opcional) ──────────────────────────────────────────
@@ -1299,7 +1300,7 @@ NEXT_PUBLIC_ADMIN_URL="https://${DOMAIN}"
 # ── 4. Geração de segredos (idempotente: só gera o que falta) ────────────────
 # A entrevista pode ter mudado o pin. Confira a escolha final antes do checkout.
 conferir_versao_karval
-APP_IMAGE="${IMG_APP}:${TAG_ALVO}"
+exportar_trio
 
 # Fixar a árvore da versão antes de escrever o .env e aplicar o baseline.
 ref="refs/tags/v$TAG_ALVO"
@@ -1465,6 +1466,9 @@ PULL_POLICY_ALVO="missing"
 {
   printf '# Gerado por install.sh — NÃO comitar. Contém segredos.\n'
   envq APP_IMAGE "$APP_IMAGE"
+  envq APP_DIGEST "$APP_DIGEST"
+  envq WORKER_DIGEST "$WORKER_DIGEST"
+  envq SCHEDULER_DIGEST "$SCHEDULER_DIGEST"
   envq APP_PULL_POLICY "$PULL_POLICY_ALVO"
   # Worker e scheduler acompanham a MESMA versão do app: um em 1.2.1 e outro em
   # `latest` é uma matriz de compatibilidade que ninguém testou. Estas duas
@@ -1630,10 +1634,8 @@ PULL_POLICY_ALVO="missing"
   fi
 } > .env
 chmod 600 .env
-# Os valores já exportados pelo template teriam precedência sobre os novos pins.
-export APP_IMAGE WORKER_IMAGE="${IMG_WORKER}:${TAG_ALVO}" SCHEDULER_IMAGE="${IMG_SCHEDULER}:${TAG_ALVO}"
-export APP_PULL_POLICY=missing WORKER_PULL_POLICY=missing SCHEDULER_PULL_POLICY=missing
-dc pull || die "Falha no download das imagens. Confira o acesso ao registro privado antes de prosseguir."
+dc pull --policy always || die "Falha no download das imagens. Confira o acesso ao registro privado antes de prosseguir."
+conferir_trio_local baixado || die "Falha na conferência local por digest. Banco preservado."
 # O .env definitivo existe: o rascunho cumpriu o papel e some — deixá-lo no
 # disco seria uma segunda cópia dos segredos, e desatualizada na primeira
 # correção que alguém fizer no .env.
@@ -1971,6 +1973,7 @@ step "Aguardando o app ficar saudável"
 # no exato momento em que a pessoa decide se confia no produto. Agora o critério
 # é o mesmo do update.sh: a rota /api/v1/health responder "status":"ok".
 if health_body="$(wait_app_healthy 30 3)"; then
+  conferir_trio_local rodando || die "Há divergência entre os contêineres em execução e os digests confirmados."
   APP_SAUDAVEL=1
   c_grn "✓ app no ar e saudável"
 else

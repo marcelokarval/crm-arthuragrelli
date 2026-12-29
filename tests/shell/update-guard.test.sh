@@ -102,9 +102,12 @@ case " $* " in
       if [[ $arg == */docker-compose.prod.yml ]]; then grep 'image: redis:' "$arg" >> "$DOCKER_LOG"; fi
     done
     echo "trio=$APP_IMAGE $WORKER_IMAGE $SCHEDULER_IMAGE" >> "$DOCKER_LOG"
+    echo "digests=$APP_DIGEST $WORKER_DIGEST $SCHEDULER_DIGEST" >> "$DOCKER_LOG"
     exit "${PULL_RC:-0}" ;;
   *" ps -q "*) echo "container-${!#}" ;;
-  *" image inspect "*) echo "sha256:esperada" ;;
+  *" image inspect "*)
+    if [[ ${SEM_DIGEST_LOCAL:-} == sim && ${!#} == */karval-scheduler@sha256:* ]]; then exit 1; fi
+    echo "sha256:esperada" ;;
   *" inspect "*container-worker*) echo "${WORKER_STATE:-true sha256:esperada}" ;;
   *" inspect "*container-*) echo "true sha256:esperada" ;;
   # Healthcheck do update.sh: "docker compose ... exec -T app node -e ...".
@@ -117,10 +120,7 @@ case " $* " in
   # FORA, desde que qualquer outro check estivesse de pé.
   # São duas linhas porque o probe imprime o status geral e depois o corpo.
   *" exec "*)   printf 'healthy\n{"data":{"status":"healthy","version":"0.1.0","checks":{"supabase":{"status":"ok","latency_ms":268},"redis":{"status":"ok","latency_ms":4},"waha":{"status":"ok","latency_ms":6}}}}\n' ;;
-  # Imagem em execução, que o agent.sh guarda para poder voltar. Precisa
-  # devolver algo: com PREV_IMAGE vazio o rollback nem seria tentado, e o teste
-  # do agente passaria mesmo com o defeito de volta.
-  *" images "*) printf 'sha256:deadbeef\n' ;;
+
 esac
 exit 0
 STUB
@@ -297,6 +297,11 @@ PULL_RC=1 run_update --to v1.1.0
 check "leu as dependências do Compose da tag futura" grep -q 'image: redis:7-alpine' "$DOCKER_LOG"
 check "pull recebe os três pins de destino" grep -Fxq "trio=$NS/karval-crm:1.1.0 $NS/karval-worker:1.1.0 $NS/karval-scheduler:1.1.0" "$DOCKER_LOG"
 check "pull parcial interrompe antes do checkout" test "$RC" -eq 3
+digest=$(printf 'sha256:%064d' 1)
+check 'pull por digest do trio confirmado' grep -Fxq "digests=$digest $digest $digest" "$DOCKER_LOG"
+SEM_DIGEST_LOCAL=sim run_update --to v1.1.0
+check 'sem o digest local não troca checkout nem aplica SQL' test "$RC" -eq 3
+check 'sem o digest local não inicia o backup' test ! -e "$BACKUP_MARK"
 BACKUP_RC=1 run_update --to v1.1.0
 check "backup incompleto recusa antes de tocar no banco" test "$RC" -eq 3
 check "tentou salvar o backup" test -f "$BACKUP_MARK"
@@ -314,6 +319,9 @@ run_update --to v1.1.0
 check "a atualização termina com sucesso" test "$RC" -eq 0
 check ".env aponta para a imagem da versão instalada" grep -q "^APP_IMAGE=${NS}/karval-crm:1.1.0$" .env
 check "a chave APP_IMAGE não duplicou" test "$(grep -c '^APP_IMAGE=' .env)" -eq 1
+for chave in APP_DIGEST WORKER_DIGEST SCHEDULER_DIGEST; do
+  check "$chave gravado uma vez" test "$(grep -Fxc "$chave=$digest" .env)" -eq 1
+done
 WORKER_STATE='true sha256:anterior' run_update --to v1.1.0
 check "worker antigo em execução impede sucesso mesmo com cache atualizado" test "$RC" -ne 0
 check "tenta convergir o worker antigo" test -e "$BACKUP_MARK"
@@ -372,6 +380,25 @@ check "o scheduler herda a política da tag imutável" \
   grep -q '^SCHEDULER_PULL_POLICY=missing$' .env
 check "nenhuma das chaves novas duplicou" \
   test "$(grep -cE '^(WORKER|SCHEDULER)_(IMAGE|PULL_POLICY)=' .env)" -eq 4
+
+echo '── Reversão pelo conjunto de digests anterior'
+cp hostgator-setup-kit/update.sh "$WORK/atualizador"
+cp .env "$WORK/antes-rollback"
+cat > hostgator-setup-kit/update.sh <<'FALHA'
+sed -i 's/:1\.1\.0$/:1.2.0/;s/0001$/0002/' .env
+exit 1
+FALHA
+: > "$CURL_LOG"
+PEDIDO=true bash hostgator-setup-kit/agent.sh
+check 'reversão restaura a versão e os três digests' cmp -s .env "$WORK/antes-rollback"
+check 'reversão confirmada pelo agente' grep -Fq '"status":"failed_rolled_back"' "$CURL_LOG"
+: > "$CURL_LOG"
+: > "$DOCKER_LOG"
+PEDIDO=true SEM_DIGEST_LOCAL=sim bash hostgator-setup-kit/agent.sh
+check 'não reverte um trio anterior incompleto' test -z "$(grep ' up -d' "$DOCKER_LOG")"
+check 'não alega reversão sem os digests' grep -Fq '"status":"failed"' "$CURL_LOG"
+cp "$WORK/atualizador" hostgator-setup-kit/update.sh
+cp "$WORK/antes-rollback" .env
 
 # ── Clone RASO: a topologia que o install.sh realmente entrega ───────────────
 # `install.sh` instala com `git clone --depth 1`. Num repositório raso o

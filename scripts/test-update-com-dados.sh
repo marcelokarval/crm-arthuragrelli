@@ -160,7 +160,11 @@ echo '==> BACKUP: kit real, duas organizações, sem perfis opcionais'
 ip=$(docker inspect -f '{{(index .NetworkSettings.Networks "bridge").IPAddress}}' "$CONTAINER")
 [[ -n "$ip" ]]
 cp "$ROOT/docker-compose.prod.yml" "$LAB/"
+# O backup só consulta os perfis via compose config. Não há pull no laboratório.
 cat > "$LAB/.env" <<'ENV'
+APP_DIGEST=sha256:0000000000000000000000000000000000000000000000000000000000000001
+WORKER_DIGEST=sha256:0000000000000000000000000000000000000000000000000000000000000002
+SCHEDULER_DIGEST=sha256:0000000000000000000000000000000000000000000000000000000000000003
 NEXT_PUBLIC_SUPABASE_URL=https://lab.invalid
 DOMAIN=lab.invalid
 ACME_EMAIL=lab@lab.invalid

@@ -4,11 +4,11 @@ Este procedimento rege o empacotamento do código deste repositório. A base té
 
 ## Imagens e pré-requisitos
 
-| Serviço | Pacote | Override de produção |
+| Serviço | Pacote | Versão / pin de execução |
 | --- | --- | --- |
-| app | `registry.arthuragrelli.com/karval-crm` | `APP_IMAGE` |
-| worker | `registry.arthuragrelli.com/karval-worker` | `WORKER_IMAGE` |
-| scheduler | `registry.arthuragrelli.com/karval-scheduler` | `SCHEDULER_IMAGE` |
+| app | `registry.arthuragrelli.com/karval-crm` | `APP_IMAGE` / `APP_DIGEST` |
+| worker | `registry.arthuragrelli.com/karval-worker` | `WORKER_IMAGE` / `WORKER_DIGEST` |
+| scheduler | `registry.arthuragrelli.com/karval-scheduler` | `SCHEDULER_IMAGE` / `SCHEDULER_DIGEST` |
 
 ## Preparar o registro privado
 
@@ -30,7 +30,7 @@ Este procedimento rege o empacotamento do código deste repositório. A base té
 
 Prepare Docker com Compose v2 e Buildx, `sha256sum` e credencial de leitura exclusiva da VPS. No clone verificado de `https://github.com/marcelokarval/crm-arthuragrelli.git`, use o mesmo usuário do kit e do cron. Faça o login diretamente no terminal. Para instalação nova autorizada, siga o [guia do kit](../../hostgator-setup-kit/README.md).
 
-Para conferir manualmente uma versão, substitua `X.Y.Z` pelo número aprovado e execute em Bash:
+Para a primeira migração, use diretamente o bloco da próxima seção: o helper instalado pode consultar o registro antigo. Para conferir manualmente uma versão em um clone Karval já atualizado, substitua `X.Y.Z` pelo número aprovado e execute em Bash:
 
 ```bash
 (
@@ -39,13 +39,15 @@ Para conferir manualmente uma versão, substitua `X.Y.Z` pelo número aprovado e
   docker login registry.arthuragrelli.com
   versao='X.Y.Z'
   trio_publicado "$versao"
-  for imagem in "$IMG_APP" "$IMG_WORKER" "$IMG_SCHEDULER"; do
-    digest_remoto "$imagem:$versao"
-  done
+  printf '%s\n' "${TRIO_DIGESTS[@]}"
 )
 ```
 
-Pare se o comando falhar ou os três digests não coincidirem com os da publicação aprovada. Não inicie Compose com os aliases `stable` do exemplo: eles podem divergir durante uma promoção interrompida. Use os três pins numéricos conferidos e `missing`.
+Compare o resultado, na ordem app, worker e scheduler, com a publicação aprovada. Pare em caso de erro ou divergência. O kit grava a versão numérica e os digests confirmados. O Compose usa apenas os três digests, com política `missing`. O exemplo contém `:stable` somente como entrada do instalador. Sem um dos digests, o Compose de produção recusa a configuração. Quem altera o `.env` manualmente pode substituir os pins: preserve as permissões do arquivo e use o kit para atualizá-lo.
+
+### CloudPanel
+
+Se o Nginx do CloudPanel já ocupa as portas 80/443, preserve o proxy e o certificado. Antes do instalador, peça à Infra que confirme a rede Docker externa dedicada ao CRM e a ponte do Nginx para `app:3000`, com acesso restrito ao host. Sem essa configuração aprovada, pare. No clone Agrelli, defina `REVERSE_PROXY=traefik` e `TRAEFIK_NETWORK` com o nome da rede confirmada. Esse modo desativa o Caddy. Use os dois arquivos Compose do kit, inclusive para conferir `config --images`. Autentique o Docker e execute apenas o instalador Karval. Para o vhost, consulte somente a [seção de proxy Nginx](cloudpanel.md#passo-5--apontar-o-vhost-para-o-app) como referência; adapte o domínio e o destino da ponte. Valide o TLS, a rota de saúde e o bloqueio da rota global WAHA antes de liberar o domínio.
 
 ## Primeira migração para Karval
 
@@ -55,7 +57,7 @@ Só use a atualização normal se o SHA instalado corresponder a uma release apr
 
 1. Obtenha autorização de migração e uma janela de manutenção. Suspenda o agendamento de atualizações no host durante toda a janela, inclusive se o kit recriar a entrada de cron. Confirme que não existe operação em andamento. Registre o SHA anterior, a origem Git, os perfis, o proxy, o nome do projeto Compose, os volumes e os digests. Guarde uma cópia protegida do `.env` e um backup restaurável do banco e das sessões ativas.
 2. Na **raiz da instalação existente**, preserve o diretório e o projeto Compose. Verifique se os arquivos rastreados estão sem alterações, inclusive no índice. Preserve os arquivos operacionais locais, como `.update.lock` e `.deskcomm-site-url-avisado`. Em caso de colisão no checkout, interrompa a migração sem forçar a troca nem apagar arquivos. Confirme que `origin` aponta para `https://github.com/marcelokarval/crm-arthuragrelli.git`. Se precisar trocar a origem, preserve a anterior e faça a troca no escopo da migração aprovada. Interrompa se houver tags conflitantes ou histórico divergente. Confirme o acesso ao registro privado, os três digests da versão e a compatibilidade do schema. Revise `COMPOSE_PROFILES` e o DSN antes da troca.
-3. Use a tag e o SHA completo aprovados na release Karval. O bloco abaixo seleciona o próprio kit Karval antes de executar qualquer script que altere o banco. Substitua os dois valores e execute em Bash na raiz verificada:
+3. Use a tag e o SHA completo aprovados na release Karval. O bloco abaixo seleciona o próprio kit Karval antes de executar qualquer script que altere o banco. Substitua a tag, o SHA e os três digests pelos valores aprovados. O pré-voo lê somente o helper da tag conferida sem trocar a árvore instalada. Execute em Bash na raiz verificada:
 
 ```bash
 (
@@ -68,6 +70,16 @@ Só use a atualização normal se o SHA instalado corresponder a uma release apr
   git fetch --no-tags origin "refs/tags/$tag:refs/tags/$tag"
   test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$sha"
   git merge-base --is-ancestor HEAD "$sha"
+  helper=$(mktemp)
+  trap 'rm -f -- "$helper"' EXIT
+  git show "$sha:hostgator-setup-kit/_common.sh" > "$helper"
+  source "$helper"
+  test "$IMG_NS" = 'registry.arthuragrelli.com'
+  docker login registry.arthuragrelli.com
+  trio_publicado "${tag#v}"
+  test "${TRIO_DIGESTS[0]}" = 'sha256:DIGEST_CRM'
+  test "${TRIO_DIGESTS[1]}" = 'sha256:DIGEST_WORKER'
+  test "${TRIO_DIGESTS[2]}" = 'sha256:DIGEST_SCHEDULER'
   git checkout --detach --no-overwrite-ignore "$sha"
   grep -Fxq 'IMG_NS="registry.arthuragrelli.com"' hostgator-setup-kit/_common.sh
   grep -Fxq 'SCHEMA_FAILED_RC=4' hostgator-setup-kit/_common.sh
@@ -75,11 +87,11 @@ Só use a atualização normal se o SHA instalado corresponder a uma release apr
 )
 ```
 
-4. Em clone raso, complete a história da origem Karval antes da verificação de ancestralidade. Se uma verificação falhar, pare e reconcilie a origem, a tag e o checkout antes de repetir. Se o checkout já mudou, mantenha o cron suspenso e não execute `compose up` com os pins antigos. Após sucesso, confira no `.env` e no Compose as três referências numéricas Karval, os IDs em execução, os volumes, o domínio e a saúde. Só então retome os agendamentos autorizados.
+4. Em clone raso, complete a história da origem Karval antes da verificação de ancestralidade. Se uma verificação falhar, pare e reconcilie a origem, a tag e o checkout antes de repetir. Se o checkout já mudou, mantenha o cron suspenso e não execute `compose up` com os pins antigos. Após sucesso, confira no `.env` e no Compose as três versões numéricas, os digests Karval, os IDs em execução, os volumes, o domínio e a saúde. Só então retome os agendamentos autorizados.
 
 ## Operação e reversão
 
-Deploy exige autorização separada. O repositório Git é público. Autentique o Docker em `registry.arthuragrelli.com` com leitura dos pacotes privados. Confira a origem do clone e os overrides existentes antes de qualquer atualização: valores explícitos prevalecem sobre os defaults `:stable`. Fixe `X.Y.Z` nos três serviços com política `missing` e valide `docker compose -f docker-compose.prod.yml config --images`. Preserve o projeto Compose, volumes e configuração do proxy. Com Traefik, inclua também `-f docker-compose.traefik.yml` em todas as operações. O override `docker-compose.build.yml` é exclusivo para builds locais `:local`.
+Deploy exige autorização separada. O repositório Git é público. Autentique o Docker em `registry.arthuragrelli.com` com leitura dos pacotes privados. Confira a origem do clone e remova do shell quaisquer overrides de imagem ou digest antes de operar. Após o kit, confira os três `@sha256:…` com `docker compose -f docker-compose.prod.yml config --images`. As variáveis `*_IMAGE` identificam a versão para o kit; mudar essas variáveis isoladamente não troca a imagem em execução. Preserve o projeto Compose, volumes e configuração do proxy. Com Traefik, inclua também `-f docker-compose.traefik.yml` em todas as operações. O override `docker-compose.build.yml` é exclusivo para builds locais `:local`.
 
 Guarde o SHA, os digests anteriores e um backup restaurável antes de alterar a instalação. Confira versão, saúde dos três serviços e domínio após implantação. Em falha, suspenda a atualização e recoloque o conjunto anterior somente se o schema continuar compatível; se necessário, restaure o backup em procedimento autorizado. Nunca remova os volumes para reverter uma versão.
 
@@ -87,9 +99,11 @@ O Sentry fica desligado quando o DSN está ausente, vazio ou em `off`. Confira o
 
 O kit VPS mantém a arquitetura de origem. Para desenvolvimento use [PGlite](../agrelli/plataforma/README.md). WAHA e WaCalls ficam fora dos perfis padrão; ativação de canais, migração e operação dos agentes OpenCode seguem decisões próprias no [SDD](../agrelli/infraestrutura/SDD.md).
 
-O instalador aceita um pin numérico explícito ou resolve `stable` para a maior tag final com as três imagens acessíveis. Em ambos os casos, confere os manifestos e seleciona a tag Git correspondente antes do schema. Use um clone dedicado e limpo. O agente suspende o anúncio enquanto o trio estiver incompleto. A atualização baixa o trio e as dependências ativas pelo Compose da versão de destino antes do checkout do atualizador e só confirma a versão quando os IDs dos três contêineres em execução correspondem às imagens da versão. Se o perfil WAHA estiver ativo, confira no backup o snapshot do volume montado em `/app/.sessions`.
+O instalador aceita um pin numérico explícito ou resolve `stable` para a maior tag final com as três imagens acessíveis. Em ambos os casos, confere o marcador e seleciona a tag Git correspondente. O instalador e o atualizador forçam o download por digest, conferem os três manifestos no daemon antes do schema e verificam os IDs em execução após a subida. Use um clone dedicado e limpo. O agente suspende o anúncio enquanto o trio estiver incompleto. A atualização baixa o trio e as dependências ativas pelo Compose da versão de destino antes do checkout do atualizador e só confirma a versão quando os IDs dos três contêineres em execução correspondem às imagens da versão. Se o perfil WAHA estiver ativo, confira no backup o snapshot do volume montado em `/app/.sessions`.
 
 O atualizador interrompe a operação se o download ou o backup falhar. Corrija a causa e repita com a mesma versão aprovada. Mantenha o backup habilitado durante a migração.
+
+Após falha de inicialização, o agente só tenta reverter as imagens se confirmou o trio anterior em execução antes da atualização e os digests ainda estão disponíveis no host. Exige saúde do app e os três IDs anteriores antes de informar sucesso da reversão. A reversão de imagens não reverte SQL nem checkout. Em caso de divergência, mantenha o agente suspenso até a reconciliação.
 
 O agente lê versão e revisão dos labels OCI do app em execução. Sem confirmação ou com divergência do checkout, suspende o anúncio de versões e a correção de referências ausentes. Confira os três serviços antes de retomar. Se a origem for um SHA sem tag, consulte os registros da implantação e os digests. Nunca use `update.sh --force` sem alvo: ele pode selecionar a versão que falhou.
 

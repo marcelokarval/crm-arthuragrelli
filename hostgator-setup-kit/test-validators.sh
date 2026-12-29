@@ -751,6 +751,36 @@ if ! docker compose version >/dev/null 2>&1; then
   printf '     NÃO foi medido: se o .env gerado pelo envq é legível pelo `env_file:` do compose\n'
   printf '     (é o consumidor pelo qual o defeito do apóstrofo passou; os outros dois acima rodaram)\n'
 else
+  # Exercita a interpolação real antes e depois do merge dos overrides.
+  compose_por_digest() (
+    local dir="$SUITE_TMP/compose-karval" imagens svc
+    mkdir "$dir" || return 1
+    cp ../docker-compose.{prod,build,traefik}.yml "$dir/" || return 1
+    cp ../.env.hostgator.example "$dir/.env" || return 1
+    cd "$dir" || return 1
+    config() { env -i PATH="$PATH" HOME="$dir" "$@"; }
+    local -a dc_prod=(docker compose -f docker-compose.prod.yml)
+    if config "${dc_prod[@]}" config --images >/dev/null 2>&1; then return 1; fi
+    imagens=$(config "${dc_prod[@]}" -f docker-compose.build.yml config --images) || return 1
+    for svc in karval-crm karval-worker karval-scheduler; do
+      grep -Fxq "$svc:local" <<< "$imagens" || return 1
+    done
+    printf 'APP_DIGEST=sha256:%064d\nWORKER_DIGEST=sha256:%064d\nSCHEDULER_IMAGE=%s:stable\n' 1 2 "$IMG_SCHEDULER" >> .env
+    if config "${dc_prod[@]}" config --images >/dev/null 2>&1; then return 1; fi
+    printf 'SCHEDULER_DIGEST=sha256:%064d\n' 3 >> .env
+    for svc in caddy traefik; do
+      if [[ $svc == traefik ]]; then dc_prod+=(-f docker-compose.traefik.yml); fi
+      imagens=$(config "${dc_prod[@]}" config --images) || return 1
+      grep -Fxq "$IMG_APP@$(printf 'sha256:%064d' 1)" <<< "$imagens" || return 1
+      grep -Fxq "$IMG_WORKER@$(printf 'sha256:%064d' 2)" <<< "$imagens" || return 1
+      grep -Fxq "$IMG_SCHEDULER@$(printf 'sha256:%064d' 3)" <<< "$imagens" || return 1
+    done
+  )
+  if compose_por_digest; then
+    echo '  ✓ Compose exige três digests com Caddy ou Traefik e preserva o build local'
+  else
+    echo '  ✗ Compose não respeitou o contrato dos digests'; fail=1
+  fi
   DC_DIR="$(mktemp -d)"
   cat > "$DC_DIR/docker-compose.yml" <<'YML'
 services:
@@ -1424,7 +1454,11 @@ if [[ $1 == buildx && $2 == imagetools && $3 == inspect ]]; then
 fi
 case " $* " in
   *" ps -q app "*|*" ps -q worker "*|*" ps -q scheduler "*) echo "container-${!#}"; exit 0 ;;
-  *" image inspect --format {{.Id}} "*) echo 'sha256:instalada'; exit 0 ;;
+  *" image inspect --format {{.Id}} "*)
+    echo "$*" >> "$DOCKER_LOG"
+    if [[ ${SEM_DIGEST_LOCAL:-} == sim && ${!#} == */karval-worker@sha256:* ]]; then exit 1; fi
+    echo 'sha256:instalada'; exit 0 ;;
+  *" inspect "*container-worker*) echo "${ESTADO_WORKER:-true sha256:instalada}"; exit 0 ;;
   *" inspect "*container-*) echo 'true sha256:instalada'; exit 0 ;;
 esac
 exec bash "${0}.real" "$@"
@@ -1813,8 +1847,9 @@ TMP_PIN="$(mktemp -d)"
   montar_vps "$TMP_PIN/vps" "crmpin" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$DOCKER_LOG"
-if [[ $* == *' pull' ]]; then
+if [[ $* == *' pull --policy always' ]]; then
   echo "pins=$APP_IMAGE $WORKER_IMAGE $SCHEDULER_IMAGE" >> "$DOCKER_LOG"
+  echo "digests=$APP_DIGEST $WORKER_DIGEST $SCHEDULER_DIGEST" >> "$DOCKER_LOG"
 fi
 case "$1" in
   compose) case "$*" in *" exec "*) printf 'healthy\n{"data":{"status":"healthy"}}\n' ;; esac; exit 0 ;;
@@ -1824,7 +1859,18 @@ STUB
   git clone --quiet "file://$origem" "$VPS_PROJ-clone"
   VPS_PROJ="$VPS_PROJ-clone"
   export REPO_URL="$origem" VERSAO_INCOMPLETA=1.11.0
+  saida="$(SEM_DIGEST_LOCAL=sim rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.9.0")"
+  if [[ $saida != *'digest'* ]] || grep -E ' up -d|psql' "$VPS_LOG" | grep -qv -- '-tAc select 1'; then
+    echo '  ✗ cache com a tag mas sem o digest não impediu o baseline'; exit 1
+  fi
+  saida="$(ESTADO_WORKER='true sha256:antiga' rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.9.0")"
+  [[ $saida == *'divergência'* ]] || { echo '  ✗ instalação aceitou worker divergente'; exit 1; }
   rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.9.0" >/dev/null
+  digest=$(printf 'sha256:%064d' 1)
+  grep -Fxq "digests=$digest $digest $digest" "$VPS_LOG" || { echo '  ✗ pull sem os digests conferidos'; exit 1; }
+  for chave in APP_DIGEST WORKER_DIGEST SCHEDULER_DIGEST; do
+    [[ $(valor_no_env "$VPS_PROJ/.env" "$chave") == "$digest" ]] || { echo "  ✗ $chave não persistido"; exit 1; }
+  done
   grep -Fxq "pins=${IMG_APP}:1.9.0 ${IMG_WORKER}:1.9.0 ${IMG_SCHEDULER}:1.9.0" "$VPS_LOG" || { echo '  ✗ pin explícito bloqueado pela tag incompleta'; exit 1; }
   if grep -q 'imagetools inspect .*:1.11.0' "$VPS_LOG"; then echo '  ✗ pin explícito consultou outra versão'; exit 1; fi
   # A entrevista testa a conexão com SELECT 1 antes de resolver a versão.

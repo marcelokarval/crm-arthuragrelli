@@ -110,9 +110,7 @@ acontece se pular cada opcional: `references/o-que-a-instalacao-pede.md`.
 
 Se precisar do modo sem perguntas (`--yes` com `.env` pronto), duas armadilhas medidas:
 
-- **não copie** as linhas `APP_IMAGE`, `WORKER_IMAGE`, `SCHEDULER_IMAGE` e `*_PULL_POLICY` do
-  `.env.hostgator.example` — elas apontam para o canal móvel `stable`, e a instalação deve ficar
-  presa a uma versão numerada. Deixe ausentes; o instalador fixa a maior versão final com confirmação do trio pelo CI.
+- Deixe o instalador resolver `APP_IMAGE` ou indique uma versão numérica aprovada. O kit grava os três digests confirmados pelo CI. Não copie pins de outra instalação.
 - escreva `SENTRY_DSN=off` se a pessoa **não** quer enviar relatórios de erro. Com o `.env` copiado
   do exemplo, a pergunta de telemetria não aparece e a instalação sai enviando (issue #668).
 

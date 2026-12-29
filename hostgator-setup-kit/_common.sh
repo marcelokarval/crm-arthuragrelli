@@ -475,6 +475,8 @@ digest_remoto() {
 trio_publicado() {
   local tag="$1" i digest soma confirmado
   local -a digests=()
+  TRIO_VERSAO=""
+  TRIO_DIGESTS=()
   [[ $tag =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || return 1
   for i in karval-crm karval-worker karval-scheduler; do
     digest=$(digest_remoto "$IMG_NS/$i:$tag") || return 1
@@ -483,7 +485,46 @@ trio_publicado() {
   done
   soma=$(printf '%s\n' "$tag" "${digests[@]}" | sha256sum) || return 1
   confirmado=$(digest_remoto "$IMG_NS/karval-crm:trio-${soma%% *}") || return 1
-  [[ $confirmado == "${digests[0]}" ]]
+  [[ $confirmado == "${digests[0]}" ]] || return 1
+  TRIO_VERSAO="$tag"
+  TRIO_DIGESTS=("${digests[@]}")
+}
+
+# Conserve exatamente os três manifestos usados no cálculo do marcador. Os
+# nomes com versão são metadados do kit; o Compose só recebe referências @digest.
+exportar_trio() {
+  [[ -n ${TRIO_VERSAO:-} && ${#TRIO_DIGESTS[@]} == 3 ]] || return 1
+  export APP_DIGEST="${TRIO_DIGESTS[0]}" WORKER_DIGEST="${TRIO_DIGESTS[1]}" SCHEDULER_DIGEST="${TRIO_DIGESTS[2]}"
+  export APP_IMAGE="$IMG_APP:$TRIO_VERSAO" WORKER_IMAGE="$IMG_WORKER:$TRIO_VERSAO" SCHEDULER_IMAGE="$IMG_SCHEDULER:$TRIO_VERSAO"
+  export APP_PULL_POLICY=missing WORKER_PULL_POLICY=missing SCHEDULER_PULL_POLICY=missing
+}
+
+pins_conferidos() {
+  [[ -n ${TRIO_VERSAO:-} && ${APP_IMAGE:-} == "$IMG_APP:$TRIO_VERSAO" &&
+     ${WORKER_IMAGE:-} == "$IMG_WORKER:$TRIO_VERSAO" && ${SCHEDULER_IMAGE:-} == "$IMG_SCHEDULER:$TRIO_VERSAO" &&
+     ${APP_DIGEST:-} == "${TRIO_DIGESTS[0]}" && ${WORKER_DIGEST:-} == "${TRIO_DIGESTS[1]}" &&
+     ${SCHEDULER_DIGEST:-} == "${TRIO_DIGESTS[2]}" ]]
+}
+
+# Antes do SQL, exija que o daemon resolva cada manifesto pelo digest. Depois
+# do up, compare também os IDs locais com os contêineres em execução.
+conferir_trio_local() {
+  local modo="$1" svc ref cid esperado estado
+  pins_conferidos || return 1
+  for svc in app worker scheduler; do
+    case "$svc" in
+      app) ref="$IMG_APP@$APP_DIGEST" ;;
+      worker) ref="$IMG_WORKER@$WORKER_DIGEST" ;;
+      scheduler) ref="$IMG_SCHEDULER@$SCHEDULER_DIGEST" ;;
+    esac
+    esperado="$(docker image inspect --format '{{.Id}}' "$ref")" || return 1
+    [[ -n $esperado && $esperado != *$'\n'* ]] || return 1
+    [[ $modo == baixado ]] && continue
+    cid="$(dc ps -q "$svc")" || return 1
+    [[ -n $cid && $cid != *$'\n'* ]] || return 1
+    estado="$(docker inspect --format '{{.State.Running}} {{.Image}}' "$cid")" || return 1
+    [[ $estado == "true $esperado" ]] || return 1
+  done
 }
 
 # O .env está com pin PELA METADE? (app fixado numa versão, worker/scheduler não)
@@ -581,31 +622,19 @@ completar_pin_ausente() {  # completar_pin_ausente [envfile]
   printf '%s' "${corrigidos# }"
 }
 
-# Escreve no .env as três imagens da MESMA versão + o pull_policy que combina
-# com a mutabilidade da tag.
-#
-# As três juntas porque elas sobem juntas: app numa versão e worker em `latest`
-# é a matriz de compatibilidade que ninguém testou. E o pull_policy não é
-# detalhe — foi medido que, com `always` e o registry sem responder para aquela
-# referência, o `up -d` FALHA e o contêiner não sobe, mesmo com a imagem já no
-# disco. Numa tag imutável isso não protege de nada e só amarra a subida do CRM
-# do cliente à disponibilidade do registro privado.
-#
-#   gravar_imagens .env 1.2.1   → pinado,  pull_policy=missing
-#   gravar_imagens .env latest  → canal,   pull_policy=always
-gravar_imagens() {
-  local envfile="$1" versao="$2" politica
-  case "$versao" in
-    latest|main|stable) politica="always" ;;
-    *)                  politica="missing" ;;
-  esac
-  set_env_var "$envfile" APP_IMAGE             "${IMG_APP}:${versao}"
-  set_env_var "$envfile" APP_PULL_POLICY       "$politica"
-  set_env_var "$envfile" WORKER_IMAGE          "${IMG_WORKER}:${versao}"
-  set_env_var "$envfile" WORKER_PULL_POLICY    "$politica"
-  set_env_var "$envfile" SCHEDULER_IMAGE       "${IMG_SCHEDULER}:${versao}"
-  set_env_var "$envfile" SCHEDULER_PULL_POLICY "$politica"
-}
+# Troque os três pins em um único rename, inclusive na reversão do agente.
+gravar_imagens() (
+  local envfile="$1" tmp
+  pins_conferidos || return 1
+  umask 077
+  tmp=$(mktemp "${envfile}.trio.XXXXXX") || return 1
+  trap 'rm -f -- "$tmp"' EXIT
+  awk '!/^(APP|WORKER|SCHEDULER)_(IMAGE|DIGEST|PULL_POLICY)=/' "$envfile" > "$tmp" || return 1
+  printf '%s\n' "APP_IMAGE=$APP_IMAGE" "WORKER_IMAGE=$WORKER_IMAGE" "SCHEDULER_IMAGE=$SCHEDULER_IMAGE" \
+    "APP_DIGEST=$APP_DIGEST" "WORKER_DIGEST=$WORKER_DIGEST" "SCHEDULER_DIGEST=$SCHEDULER_DIGEST" \
+    APP_PULL_POLICY=missing WORKER_PULL_POLICY=missing SCHEDULER_PULL_POLICY=missing >> "$tmp" || return 1
+  mv -- "$tmp" "$envfile"
+)
 
 # ── Os segredos da chamada de voz, no .env de quem já tinha instalado ────────
 #

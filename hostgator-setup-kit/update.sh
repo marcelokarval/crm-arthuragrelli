@@ -55,34 +55,9 @@ ALVO_SHA="$(git rev-parse --verify --quiet "refs/tags/${TARGET_TAG}^{commit}")" 
   || refuse "Não conheço a versão $TARGET_TAG aqui. Confira o nome (ex.: v1.1.0) ou tente de novo quando o servidor conseguir falar com o GitHub."
 CURRENT_TAG="$(git describe --tags --exact-match HEAD 2>/dev/null || true)"
 
-# Uma tag em cache pode ter sido baixada antes de uma interrupção. Verificar
-# o ID efetivo de cada contêiner, inclusive na retomada após um pull parcial.
-trio_em_execucao() {
-  local versao="$1" svc ref cid esperado estado
-  for svc in app worker scheduler; do
-    case "$svc" in
-      app) ref="$IMG_APP:$versao" ;;
-      worker) ref="$IMG_WORKER:$versao" ;;
-      scheduler) ref="$IMG_SCHEDULER:$versao" ;;
-    esac
-    cid="$(dc ps -q "$svc")" || return 1
-    [[ -n "$cid" && "$cid" != *$'\n'* ]] || return 1
-    esperado="$(docker image inspect --format '{{.Id}}' "$ref")" || return 1
-    estado="$(docker inspect --format '{{.State.Running}} {{.Image}}' "$cid")" || return 1
-    [[ -n "$esperado" && "$estado" == "true $esperado" ]] || return 1
-  done
-}
-
 VERSAO_ALVO="${TARGET_TAG#v}"
 MESMA_TAG=""
 [ "$CURRENT_TAG" = "$TARGET_TAG" ] && MESMA_TAG=1
-
-if [ -n "$MESMA_TAG" ] && [ -z "$FORCE" ] &&
-   [[ ${APP_IMAGE:-} == "$IMG_APP:$VERSAO_ALVO" && ${WORKER_IMAGE:-} == "$IMG_WORKER:$VERSAO_ALVO" &&
-      ${SCHEDULER_IMAGE:-} == "$IMG_SCHEDULER:$VERSAO_ALVO" ]] && trio_em_execucao "$VERSAO_ALVO"; then
-  c_grn "✓ Você já está na versão mais recente ($TARGET_TAG). Nada a atualizar."
-  exit 0
-fi
 
 # Alvo que JÁ está contido no que roda aqui = andar pra trás, não pra frente.
 # Numa instalação que segue a `main`, `git describe --exact-match` é vazio: a
@@ -110,14 +85,21 @@ if [ -z "$FORCE" ] && [ -z "$MESMA_TAG" ]; then
        bash hostgator-setup-kit/update.sh --to $TARGET_TAG --force" ;;
   esac
 fi
+trio_publicado "$VERSAO_ALVO" || refuse "Trio Karval indisponível. Confira a versão e o acesso com docker login $IMG_NS."
+if [ -n "$MESMA_TAG" ] && [ -z "$FORCE" ] && conferir_trio_local rodando; then
+  c_grn "✓ Você já está na versão mais recente ($TARGET_TAG). Nada a atualizar."
+  exit 0
+fi
+
 if [ -n "$MESMA_TAG" ]; then
   c_ylw "O código já está na $TARGET_TAG, mas o app está rodando uma imagem antiga. Vou atualizar a imagem."
 else
   c_ylw "Vou atualizar para a versão $TARGET_TAG com segurança."
 fi
 
-# ── 2. Conferir a distribuição antes de trocar checkout, schema ou pins ───────
-trio_publicado "$VERSAO_ALVO" || refuse "Trio Karval indisponível. Confira a versão e o acesso com docker login $IMG_NS."
+# Os digests também permitem ao backup consultar os perfis do Compose na
+# primeira migração, quando o .env antigo ainda não possui essas chaves.
+exportar_trio || refuse "Não foi possível fixar os digests do trio."
 
 # Ler só os manifestos Compose do commit selecionado. A raiz de resolução do
 # .env e dos caminhos relativos continua sendo a instalação. Sem serviços
@@ -132,10 +114,11 @@ baixar_imagens_do_alvo() (
     git show "$ALVO_SHA:$arquivo" > "$dir/$arquivo" || return 1
     args+=(-f "$dir/$arquivo")
   done
-  export APP_IMAGE="$IMG_APP:$VERSAO_ALVO" WORKER_IMAGE="$IMG_WORKER:$VERSAO_ALVO" SCHEDULER_IMAGE="$IMG_SCHEDULER:$VERSAO_ALVO"
   docker compose "${args[@]}" pull --policy always
 )
 baixar_imagens_do_alvo || refuse "Download incompleto. Confira as imagens e o acesso aos registros antes de repetir."
+
+conferir_trio_local baixado || refuse "Download incompleto: falta uma imagem pelo digest confirmado."
 
 if [ -z "$SKIP_BACKUP" ]; then
   step "Backup de segurança (antes de mexer no banco)"
@@ -244,20 +227,8 @@ step "Reiniciando os serviços da versão conferida"
 # instalação e atravessava todas as atualizações. Esta é a linha que conserta
 # isso para o parque já instalado, sem que ninguém precise editar arquivo.
 #
-# `gravar_imagens` também resolve o pull_policy pela mutabilidade da tag: como
-# aqui o alvo é sempre uma tag de versão (imutável), sai `missing`. Isso além de
-# tudo desfaz o "missing" que um rollback anterior deixava para trás — antes ele
-# ficava no .env para sempre, e o `up -d` manual do dono nunca mais puxava nada.
-# Lido ANTES de `gravar_imagens` corrigir — senão a informação some. Este é o
-# estado que a execução ANTERIOR deixou, e o dono nunca soube: o `update.sh`
-# antigo grava só `APP_IMAGE`, e o worker fica seguindo um canal móvel.
 PIN_FALTANDO_ANTES="$(pin_incompleto .env)"
-
-export APP_IMAGE="${IMG_APP}:${VERSAO_ALVO}"
-export WORKER_IMAGE="${IMG_WORKER}:${VERSAO_ALVO}"
-export SCHEDULER_IMAGE="${IMG_SCHEDULER}:${VERSAO_ALVO}"
-export APP_PULL_POLICY=missing WORKER_PULL_POLICY=missing SCHEDULER_PULL_POLICY=missing
-gravar_imagens .env "$VERSAO_ALVO"
+gravar_imagens .env
 
 # Os segredos da chamada de voz (spec 18), para quem instalou antes dela existir.
 # LACUNA apenas — chave presente, mesmo vazia, é decisão de quem opera. Isto NÃO
@@ -298,7 +269,7 @@ fi
 # ── 6. O app voltou no ar? ───────────────────────────────────────────────────
 step "Conferindo se o app voltou no ar"
 ok=""
-wait_app_healthy 20 3 >/dev/null && trio_em_execucao "$VERSAO_ALVO" && ok=1
+wait_app_healthy 20 3 >/dev/null && conferir_trio_local rodando && ok=1
 if [ -n "$ok" ]; then
   c_grn "✓ Atualização concluída — app no ar e saudável."
   # Dito no fim, e não no início, porque é aqui que o dono lê. Se a execução

@@ -69,6 +69,7 @@ describe("roteiro do kit × guia de instalação", () => {
     const registro = ler("hostgator-setup-kit/_common.sh").match(/^IMG_NS="[^"]+"$/m)?.[0];
     expect(registro).toBeTruthy();
     expect(migracao).toContain("GHCR");
+    expect(migracao?.split("git checkout")[0]).toMatch(/git show "\$sha:hostgator-setup-kit\/_common\.sh"[\s\S]*source "\$helper"[\s\S]*docker login [^\n]+[\s\S]*trio_publicado "\$\{tag#v\}"/);
     expect(migracao?.split("git checkout")[1]?.split("bash hostgator-setup-kit/update.sh")[0]).toContain(`grep -Fxq '${registro}'`);
     expect(migracao).toMatch(/git checkout[\s\S]*SCHEMA_FAILED_RC=4[\s\S]*bash hostgator-setup-kit\/update.sh/);
   });
@@ -99,6 +100,11 @@ describe("roteiro do kit × guia de instalação", () => {
   it.each([".agents", ".claude"])("%s instala o clone Karval com login prévio", pasta => {
     const guia = ler(`${pasta}/skills/deskcomm-instalar/SKILL.md`);
     const registro = ler("hostgator-setup-kit/_common.sh").match(/^IMG_NS="([^"]+)"$/m)![1];
+    for (const nome of ["dominio-e-dns", "problemas-e-armadilhas"]) {
+      const texto = ler(`${pasta}/skills/deskcomm-instalar/references/${nome}.md`);
+      expect(texto).toContain("distribuicao-karval.md#cloudpanel");
+      expect(texto).not.toContain("docs/runbooks/cloudpanel.md");
+    }
     expect(guia).not.toContain("melgarafael/DeskcommCRM.git");
     const clone = guia.indexOf("git clone https://github.com/marcelokarval/crm-arthuragrelli.git karval-crm");
     const login = guia.indexOf(`docker login ${registro}`);

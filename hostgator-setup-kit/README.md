@@ -2,7 +2,7 @@
 
 # CRM Arthur Agrelli — Kit de Instalação (HostGator)
 
-Para uma instalação nova, prepare Docker com Compose e Buildx. Use `docker login registry.arthuragrelli.com` no terminal com a credencial de leitura da VPS, sob o mesmo usuário que executará o kit e o cron. O instalador só aceita versões com confirmação dos três digests.
+Para uma instalação nova, prepare Docker com Compose v2 e Buildx. Use `docker login registry.arthuragrelli.com` no terminal com a credencial de leitura da VPS, sob o mesmo usuário que executará o kit e o cron. O instalador só aceita versões com confirmação dos três digests. O Compose exige os três valores `*_DIGEST` gravados pelo kit. O arquivo de exemplo sozinho não permite iniciar a produção.
 
 > **Ainda nem tem servidor?** Comece por `comecar.sh` — ele roda **no seu computador**, antes
 > de existir VPS, e responde a pergunta que trava todo mundo no início: *o que eu preciso

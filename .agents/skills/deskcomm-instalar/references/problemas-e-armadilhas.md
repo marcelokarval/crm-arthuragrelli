@@ -25,7 +25,7 @@ do **painel** da hospedagem — ele barra antes do `ufw`.
 
 **Cloudflare com a nuvem laranja.** O domínio resolve para IPs da Cloudflare, o instalador diz que
 "não aponta pra cá" e o certificado não sai. Deixe a nuvem **cinza** ("DNS only") ao menos até o
-cadeado aparecer (`docs/runbooks/waha-hostgator.md` e `docs/runbooks/cloudpanel.md` registram o mesmo).
+cadeado aparecer.
 
 **`404 page not found` com todos os contêineres "healthy"** (VPS com Traefik/Nginx próprio): o app
 subiu sem as etiquetas de roteamento porque um `up -d` foi rodado só com o `docker-compose.prod.yml`.
@@ -134,6 +134,6 @@ e clone de novo.
 
 O instalador detecta um **Traefik** que publica as portas 80/443 e grava `REVERSE_PROXY=traefik`.
 Em modo host (Hostinger) ele **pergunta** — responda `s`, ou ponha a variável no `.env` para o
-`--yes`. Nginx/Apache do host (CloudPanel, cPanel) **não é detectado**: prepare o `.env` com
-`REVERSE_PROXY=traefik` e a rede/entrypoints certos antes, seguindo `docs/runbooks/cloudpanel.md`.
+`--yes`. Nginx/Apache do host (CloudPanel, cPanel) exige preparação prévia. Siga o
+[guia Karval para CloudPanel](../../../../docs/runbooks/distribuicao-karval.md#cloudpanel).
 Nunca desligue o proxy da hospedagem para "liberar as portas" — isso quebra as automações do painel.
