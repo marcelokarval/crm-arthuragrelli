@@ -35,7 +35,7 @@ Para uma instalação nova, prepare Docker com Compose e Buildx. Use `docker log
 Na raiz do clone Karval na VPS, após confirmar a origem:
 
 ```bash
-docker login registry.arthuragrelli.com
+docker login registry.arthuragrelli.com &&
 bash hostgator-setup-kit/install.sh
 ```
 
@@ -55,6 +55,7 @@ não conecta de um VPS IPv4, é a armadilha mais comum). Dá para pular tudo iss
 
 ```bash
 export SUPABASE_ACCESS_TOKEN=sbp_...        # supabase.com/dashboard/account/tokens
+docker login registry.arthuragrelli.com &&
 bash hostgator-setup-kit/install.sh          # cria o projeto e segue a instalação
 ```
 

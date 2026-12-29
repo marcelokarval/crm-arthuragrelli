@@ -385,9 +385,19 @@ TMP3="$(mktemp -d)"
   mkdir -p "$TMP3/bin" "$TMP3/proj"
   cp install.sh _common.sh "$TMP3/"
   : > "$TMP3/proj/docker-compose.prod.yml"
-  printf '#!/usr/bin/env bash\nexit 0\n' > "$TMP3/bin/docker"; chmod +x "$TMP3/bin/docker"
+  cat > "$TMP3/bin/docker" <<'DOCKER'
+#!/usr/bin/env bash
+if [[ $1 == buildx && $2 == imagetools ]]; then
+  [[ ${REGISTRO_NEGADO:-} != sim ]] || exit 1
+  printf 'sha256:%064d\n' 1
+fi
+DOCKER
+  chmod +x "$TMP3/bin/docker"
+  printf '#!/usr/bin/env bash\nif [[ $1 == ls-remote ]]; then echo "fake refs/tags/v1.0.0"; fi\n' > "$TMP3/bin/git"
+  chmod +x "$TMP3/bin/git"
   cat > "$TMP3/supabase-provision.sh" <<'PROV'
 #!/usr/bin/env bash
+touch "$MARCA.provisionou"
 # O que o provisionamento emite quando SUPABASE_REGION (que vem do ambiente)
 # traz uma aspa simples: ela fecha o literal do printf e o resto vira código.
 VENENO="postgresql://u:p@aws-0-x'\$(touch $MARCA)'.pooler.supabase.com:5432/postgres"
@@ -396,6 +406,14 @@ printf "NEXT_PUBLIC_SUPABASE_ANON_KEY='a'\n"
 printf "SUPABASE_SERVICE_ROLE_KEY='s'\n"
 printf "SUPABASE_DB_URL='%s'\n" "$VENENO"
 PROV
+
+  saida="$(cd "$TMP3/proj" && env PATH="$TMP3/bin:$PATH" MARCA="$MARCA" REGISTRO_NEGADO=sim \
+    SUPABASE_ACCESS_TOKEN=fake NEXT_PUBLIC_SUPABASE_URL= APP_IMAGE= \
+    bash "$TMP3/install.sh" --yes 2>&1 || true)"
+  if [[ -e "$MARCA.provisionou" || $saida != *"docker login $IMG_NS"* ]]; then
+    printf '  ✗ acesso negado deve impedir o provisionamento do Supabase\n'; exit 1
+  fi
+  printf '  ✓ acesso negado interrompe antes de criar o projeto Supabase\n'
 
   saida="$(cd "$TMP3/proj" && env PATH="$TMP3/bin:$PATH" MARCA="$MARCA" \
     SUPABASE_ACCESS_TOKEN=fake NEXT_PUBLIC_SUPABASE_URL= \

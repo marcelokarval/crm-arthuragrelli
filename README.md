@@ -75,17 +75,16 @@ travamento: é o terminal escondendo a senha. Digite (ou cole) e dê Enter.
 
 ### 2. Rode o instalador
 
-Já dentro da VPS:
+Na VPS, prepare Git, Docker com Compose v2 e Buildx e `sha256sum`. Use a credencial de leitura da VPS no terminal do usuário que executará o kit e o cron. O instalador só começa se o login passar.
 
 ```bash
-git clone https://github.com/marcelokarval/crm-arthuragrelli.git karval-crm
-cd karval-crm
-docker login registry.arthuragrelli.com
+git clone https://github.com/marcelokarval/crm-arthuragrelli.git karval-crm &&
+cd karval-crm &&
+docker login registry.arthuragrelli.com &&
 bash hostgator-setup-kit/install.sh
 ```
 
 É isso. **Você não instala Node, nem pnpm, nem compila nada** — a imagem do app já vem pronta.
-Se faltar Docker, o instalador pergunta e instala sozinho.
 
 ### O que você precisa ter em mãos
 
@@ -116,7 +115,7 @@ de seguir** — chave errada ele recusa na hora, não três passos depois — e 
 **Rodar de novo não quebra nada** — o `install.sh` é idempotente: não duplica cron, não recria
 usuário, retoma de onde parou.
 
-> **Modo não-interativo:** copie `.env.hostgator.example` para `.env`, preencha e rode
+> **Modo não-interativo:** com o Docker já autenticado no registro privado, copie `.env.hostgator.example` para `.env`, preencha e rode
 > `bash hostgator-setup-kit/install.sh --yes`.
 
 ### Outra hospedagem? (Hostinger, Coolify, Dokploy, CapRover…)

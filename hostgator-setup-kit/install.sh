@@ -1073,6 +1073,18 @@ if [ "${REVERSE_PROXY:-}" = "traefik" ] && [ -z "$traefik_container" ]; then
   fi
 fi
 
+IMAGEM_APP_DEFAULT="${IMG_APP}:stable"
+conferir_versao_karval() {
+  local imagem="${APP_IMAGE:-$IMAGEM_APP_DEFAULT}"
+  if [[ "$imagem" == "$IMAGEM_APP_DEFAULT" ]]; then
+    TAG_ALVO="$(ultima_versao_publicada "$REPO_URL")" || die "Nenhum trio Karval disponível. Confira a origem Git e o acesso com docker login $IMG_NS."
+  else
+    TAG_ALVO="${imagem##*:}"
+    [[ "$imagem" == "${IMG_APP}:${TAG_ALVO}" && "$TAG_ALVO" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Selecione uma versão publicada de ${IMG_APP}."
+    trio_publicado "$TAG_ALVO" || die "Versão Karval incompleta ou sem acesso ao registro privado. Confira docker login $IMG_NS."
+  fi
+}
+
 # ── Supabase automático (opcional) ──────────────────────────────────────────
 # Criar o projeto no navegador e copiar 4 campos era o passo mais LENTO da
 # instalação (medido: ~59min de preparação contra ~3min de script) e o mais
@@ -1083,6 +1095,8 @@ fi
 # projeto é criado aqui e as 4 variáveis entram direto no fluxo, sem copiar e
 # colar. Sem o token, nada muda: seguem as perguntas de sempre.
 if [ -z "${NEXT_PUBLIC_SUPABASE_URL:-}" ] && [ -n "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+  # Antes de criar recursos na conta do operador, confirme o acesso às imagens.
+  conferir_versao_karval
   step "Criando o projeto Supabase automaticamente"
   _sb_out="$(bash "$KIT_DIR/supabase-provision.sh" "${APP_NAME:-Karval CRM}" "${SUPABASE_REGION:-sa-east-1}")" \
     || die "Não consegui criar o projeto Supabase. Crie no painel e rode de novo sem SUPABASE_ACCESS_TOKEN."
@@ -1180,10 +1194,6 @@ if [ "$AI_PROVIDER" = "openai" ]; then
 else
   CAMPO_OPENAI_EXTRA="OPENAI_API_KEY|Chave da OpenAI — só para ouvir áudios e usar a base de conhecimento (Enter pula: dá para cadastrar depois pela tela, em IA › Credenciais)||v_openai|secret|opcional"
 fi
-
-# ── A versão que esta instalação vai rodar ───────────────────────────────────
-# Resolver o canal somente depois da entrevista, quando já se conhece o pin.
-IMAGEM_APP_DEFAULT="${IMG_APP}:stable"
 
 FIELDS=(
   "DOMAIN|Domínio do CRM (ex: crm.suaempresa.com.br)||v_domain||"
@@ -1287,14 +1297,9 @@ NEXT_PUBLIC_APP_URL="https://${DOMAIN}"
 NEXT_PUBLIC_ADMIN_URL="https://${DOMAIN}"
 
 # ── 4. Geração de segredos (idempotente: só gera o que falta) ────────────────
-if [[ "$APP_IMAGE" == "$IMAGEM_APP_DEFAULT" ]]; then
-  TAG_ALVO="$(ultima_versao_publicada "$REPO_URL")" || die "Nenhum trio Karval disponível. Confira a origem Git e o acesso com docker login $IMG_NS."
-  APP_IMAGE="${IMG_APP}:${TAG_ALVO}"
-else
-  TAG_ALVO="${APP_IMAGE##*:}"
-  [[ "$APP_IMAGE" == "${IMG_APP}:${TAG_ALVO}" && "$TAG_ALVO" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Selecione uma versão publicada de ${IMG_APP}."
-  trio_publicado "$TAG_ALVO" || die "Versão Karval incompleta ou sem acesso ao registro privado."
-fi
+# A entrevista pode ter mudado o pin. Confira a escolha final antes do checkout.
+conferir_versao_karval
+APP_IMAGE="${IMG_APP}:${TAG_ALVO}"
 
 # Fixar a árvore da versão antes de escrever o .env e aplicar o baseline.
 ref="refs/tags/v$TAG_ALVO"

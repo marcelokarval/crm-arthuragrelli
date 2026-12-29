@@ -143,12 +143,12 @@ REQ
 comando_de_instalacao() {
   cat <<CMD
 
-  Prepare Docker com Compose e Buildx na VPS. Use a conta de leitura da VPS
+  Prepare Docker com Compose v2 e Buildx na VPS. Use a conta de leitura da VPS
   no terminal do usuário do kit e do cron. Pare se o login falhar.
 
-       git clone ${REPO_URL} karval-crm
-       cd karval-crm
-       (source hostgator-setup-kit/_common.sh && docker login "\$IMG_NS")
+       git clone ${REPO_URL} karval-crm &&
+       cd karval-crm &&
+       (source hostgator-setup-kit/_common.sh && docker login "\$IMG_NS") &&
        bash hostgator-setup-kit/install.sh
 
   O instalador cuida do resto: cria o banco,

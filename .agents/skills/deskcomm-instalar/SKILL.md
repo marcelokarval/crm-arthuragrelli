@@ -97,9 +97,9 @@ cá. Registradores, passo a passo: `references/dominio-e-dns.md`.
 Confira a [distribuição privada Karval](../../../docs/runbooks/distribuicao-karval.md) e a autorização para instalar. Em clone existente, confira a origem e pule o clone e o `cd`. O operador faz o login diretamente no terminal com a credencial de leitura da VPS e o mesmo usuário do kit e do cron. Se o login falhar, pare. Nunca peça a senha pelo chat.
 
 ```bash
-git clone https://github.com/marcelokarval/crm-arthuragrelli.git karval-crm
-cd karval-crm
-docker login registry.arthuragrelli.com
+git clone https://github.com/marcelokarval/crm-arthuragrelli.git karval-crm &&
+cd karval-crm &&
+docker login registry.arthuragrelli.com &&
 bash hostgator-setup-kit/install.sh
 ```
 

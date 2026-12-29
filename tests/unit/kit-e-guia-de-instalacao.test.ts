@@ -73,11 +73,27 @@ describe("roteiro do kit × guia de instalação", () => {
     expect(migracao).toMatch(/git checkout[\s\S]*SCHEMA_FAILED_RC=4[\s\S]*bash hostgator-setup-kit\/update.sh/);
   });
 
-  it("separa o guia upstream da distribuição Agrelli", () => {
-    const guia = ler("docs/deploy-selfhost/README.md");
-    expect(guia).toContain("../runbooks/distribuicao-karval.md");
+  it.each(["deploy-selfhost/README.md", "deploy-hostgator/README.md", "runbooks/cloudpanel.md"])("%s separa a receita histórica da distribuição Agrelli", arquivo => {
+    const guia = ler(`docs/${arquivo}`);
+    const inicio = guia.split("melgarafael/DeskcommCRM")[0]!;
+    expect(inicio).toMatch(/histórica.*distribuicao-karval\.md/i);
     expect(guia).not.toContain(ler("hostgator-setup-kit/_common.sh").match(/^IMG_NS="([^"]+)"$/m)![1]);
     expect(ler("docs/index.md")).not.toMatch(/ativar-packaging\.md.*pacote público/);
+  });
+
+  it.each(["README.md", "README.en.md", "README.es.md", "hostgator-setup-kit/README.md", "hostgator-setup-kit/CLAUDE.md",
+    ".agents/skills/deskcomm-instalar/SKILL.md", ".claude/skills/deskcomm-instalar/SKILL.md"])("%s interrompe a instalação se o login falhar", arquivo => {
+    const guia = ler(arquivo);
+    const registro = ler("hostgator-setup-kit/_common.sh").match(/^IMG_NS="([^"]+)"$/m)![1];
+    const blocos = [...guia.matchAll(/```bash\n([\s\S]*?)```/g)].map(m => m[1]!)
+      .filter(t => t.includes("bash hostgator-setup-kit/install.sh"));
+    expect(guia).toMatch(/Compose v2.*Buildx/);
+    expect(blocos.length).toBeGreaterThan(0);
+    for (const bloco of blocos) {
+      const linhas = bloco.trim().split("\n").map(l => l.trim());
+      const instalar = linhas.findIndex(l => l.startsWith("bash hostgator-setup-kit/install.sh"));
+      expect(linhas[instalar - 1]).toBe(`docker login ${registro} &&`);
+    }
   });
 
   it.each([".agents", ".claude"])("%s instala o clone Karval com login prévio", pasta => {
