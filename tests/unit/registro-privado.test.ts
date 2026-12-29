@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
@@ -22,13 +23,19 @@ function run(scenario: string) {
       case "$1" in
         load|tag) return 0 ;;
         push) echo "push $2"; if [[ $CASE == partial && $2 == *worker:* ]]; then return 1; fi
-          printf '2.0.0: digest: sha256:%064d size: 123\\n' 1 ;;
+          printf '2.0.0: digest: sha256:%064d size: 123\\n' "$(id_imagem "$2")" ;;
         buildx)
-          if [[ $3 == create ]]; then echo "promote $*"; return; fi
+          if [[ $3 == create ]]; then
+            if [[ $* == *:trio-* ]]; then echo "confirm $*"; else echo "promote $*"; fi
+            return
+          fi
           if [[ $CASE == drift && $4 == *:stable || $CASE == changed && $4 == *scheduler:2.0.0 ]]; then printf 'sha256:%064d\\n' 2
-          else printf 'sha256:%064d\\n' 1; fi ;;
+          else printf 'sha256:%064d\\n' "$(id_imagem "$4")"; fi ;;
         *) return 1 ;;
       esac
+    }
+    function id_imagem() {
+      case "$1" in *worker:*) echo 2 ;; *scheduler:*) echo 3 ;; *) echo 1 ;; esac
     }
     function curl() {
       local url=\${!#} out= auth=no
@@ -51,7 +58,8 @@ function run(scenario: string) {
           timeout) return 28 ;;
           *) echo '{"errors":[{"code":"NAME_UNKNOWN"}]}' > "$out"; echo 404 ;;
         esac
-      elif [[ $url == */manifests/2.0.0 ]]; then
+      elif [[ $url == */manifests/trio-* && $CASE == occupied ]]; then echo 200
+      elif [[ $url == */manifests/2.0.0 || $url == */manifests/trio-* ]]; then
         echo '{"errors":[{"code":"MANIFEST_UNKNOWN"}]}' > "$out"; echo 404
       else return 1; fi
     }
@@ -99,17 +107,28 @@ it("publica somente versões livres e promove depois dos três envios", () => {
     ["crm", "worker", "scheduler"].map(n => `push registry.example/karval-${n}:2.0.0`));
   expect(result.log.match(/promote /g)).toHaveLength(3);
   expect(result.log.indexOf("promote ")).toBeGreaterThan(result.log.lastIndexOf("push "));
+  const digests = [1, 2, 3].map(i => `sha256:${String(i).padStart(64, "0")}`);
+  const hash = createHash("sha256").update(["2.0.0", ...digests, ""].join("\n")).digest("hex");
+  expect(result.log.indexOf("confirm ")).toBeGreaterThan(result.log.lastIndexOf("promote "));
+  expect(result.log).toContain(`registry.example/karval-crm:trio-${hash} registry.example/karval-crm@${digests[0]}`);
+});
+
+it("recusa marcador existente antes de mover stable", () => {
+  const result = run("occupied");
+  expect(result.status).not.toBe(0);
+  expect(result.log).not.toMatch(/promote |confirm /);
 });
 
 it.each(["partial", "changed"])("falha de envio ou digest da versão divergente impede a promoção: %s", scenario => {
   const result = run(scenario);
   expect(result.status).not.toBe(0);
   expect(result.log).toContain("push registry.example/karval-worker:2.0.0");
-  expect(result.log).not.toContain("promote ");
+  expect(result.log).not.toMatch(/promote |confirm /);
 });
 
 it("interrompe no primeiro digest divergente", () => {
   const result = run("drift");
   expect(result.status).not.toBe(0);
   expect(result.log.match(/promote /g)).toHaveLength(1);
+  expect(result.log).not.toContain("confirm ");
 });

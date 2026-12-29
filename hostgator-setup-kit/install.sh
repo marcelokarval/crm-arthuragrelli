@@ -812,6 +812,8 @@ for bin in docker git openssl curl; do
   command -v "$bin" >/dev/null 2>&1 || die "'$bin' não encontrado. Instale antes de continuar."
 done
 docker compose version >/dev/null 2>&1 || die "'docker compose' (v2) não encontrado."
+docker buildx version >/dev/null 2>&1 || die "Instale Docker Buildx para conferir os digests da publicação."
+command -v sha256sum >/dev/null || die "Instale sha256sum para conferir a versão Karval."
 docker info >/dev/null 2>&1 || die "O daemon do Docker não está rodando (ou seu usuário não tem permissão)."
 c_grn "✓ docker, git, openssl, curl ok"
 
@@ -1297,7 +1299,7 @@ fi
 # Fixar a árvore da versão antes de escrever o .env e aplicar o baseline.
 ref="refs/tags/v$TAG_ALVO"
 git diff --quiet HEAD -- || die "Há alterações locais no checkout. Preserve-as antes de instalar."
-git fetch --quiet --no-tags "$REPO_URL" "$ref:$ref" || die "Não consegui confirmar a tag privada v$TAG_ALVO."
+git fetch --quiet --no-tags "$REPO_URL" "$ref:$ref" || die "Não consegui confirmar a tag Karval v$TAG_ALVO."
 git checkout --quiet --detach "$ref" || die "Não consegui selecionar o código da versão v$TAG_ALVO."
 git diff --quiet "$ref" -- || die "A árvore diverge da tag v$TAG_ALVO."
 

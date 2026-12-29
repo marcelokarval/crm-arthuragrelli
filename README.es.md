@@ -81,6 +81,7 @@ Ya dentro del VPS:
 ```bash
 git clone https://github.com/marcelokarval/crm-arthuragrelli.git karval-crm
 cd karval-crm
+docker login registry.arthuragrelli.com
 bash hostgator-setup-kit/install.sh
 ```
 

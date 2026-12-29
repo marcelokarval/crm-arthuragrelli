@@ -142,23 +142,31 @@ describe("o kit aponta para o que o CI realmente publica", () => {
     }
   });
 
-  it("consulta os três manifestos com o login do Docker e recusa falha parcial", () => {
+  it("exige a confirmação da versão e dos três digests na ordem publicada", () => {
     expect(reposDoKit()).toEqual(["karval-crm", "karval-worker", "karval-scheduler"]);
     const result = execFileSync("bash", ["-c", `
       source hostgator-setup-kit/_common.sh
       IMG_NS=registry.example/equipe
-      docker() { echo "$*" >> "$log"; [[ $* != *"$fail"* ]]; }
-      log=$(mktemp)
-      trap 'rm -f "$log"' EXIT
-      fail=nenhum
+      docker() {
+        [[ $1 == buildx && $2 == imagetools && $3 == inspect ]] || return 1
+        case "$4" in
+          */karval-crm:trio-*) [[ $4 == "$marcador" ]] || return 1; printf 'sha256:%064d\\n' "$crm" ;;
+          */karval-crm:*) printf 'sha256:%064d\\n' 1 ;;
+          */karval-worker:*) printf 'sha256:%064d\\n' "$worker" ;;
+          */karval-scheduler:*) printf 'sha256:%064d\\n' 3 ;;
+          *) return 1 ;;
+        esac
+      }
+      crm=1 worker=2
+      hash=$(printf '1.2.3\\nsha256:%064d\\nsha256:%064d\\nsha256:%064d\\n' 1 2 3 | sha256sum)
+      marcador="$IMG_NS/karval-crm:trio-\${hash%% *}"
       trio_publicado 1.2.3 || exit 1
-      cat "$log"
-      fail=karval-worker
-      if trio_publicado 1.2.3; then exit 1; fi
+      if trio_publicado 1.2.4; then exit 2; fi
+      if worker=4 trio_publicado 1.2.3; then exit 3; fi
+      if crm=4 trio_publicado 1.2.3; then exit 4; fi
+      if marcador=ausente trio_publicado 1.2.3; then exit 5; fi
     `], {encoding:"utf8"});
-    expect(result.trim().split("\n")).toEqual(reposDoKit().map(
-      repo => `manifest inspect registry.example/equipe/${repo}:1.2.3`,
-    ));
+    expect(result).toBe("");
   });
 
   it("o registry do kit é o mesmo do workflow de publicação", () => {

@@ -28,7 +28,7 @@ services:
     # Os NEXT_PUBLIC_* reais vêm em RUNTIME (env_file abaixo) — o browser lê via
     # <PublicEnvScript/> e o servidor via lib/env.ts. Não precisa buildar no VPS.
     # Build local (avançado): docker compose -f docker-compose.prod.yml -f docker-compose.build.yml build
-    # A instalação fixa X.Y.Z; stable acompanha a última promoção manual.
+    # Antes de subir, fixe os três pins confirmados. Os aliases stable mudam separadamente.
     image: ${APP_IMAGE:-registry.arthuragrelli.com/karval-crm:stable}
     pull_policy: ${APP_PULL_POLICY:-always}
     restart: unless-stopped

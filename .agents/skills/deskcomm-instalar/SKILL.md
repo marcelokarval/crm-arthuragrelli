@@ -1,6 +1,6 @@
 ---
 name: deskcomm-instalar
-description: Guia de instalação e operação do DeskcommCRM numa VPS (HostGator ou qualquer servidor com Docker), para quem não é técnico ou instala para um cliente. Use SEMPRE que alguém quiser instalar, subir, configurar, atualizar, fazer backup ou restaurar o CRM, trocar domínio, cor ou e-mails, conectar o WhatsApp, ou quando aparecer erro de instalação — SSL/cadeado, DNS, Supabase (connection string, pooler, IPv6), chave de IA, Resend, proxy (Traefik, CloudPanel, Hostinger), "app reiniciando", "esqueci a senha", "perdi o autenticador" — mesmo que a pessoa não diga a palavra "instalar". Conduz passo a passo, roda os scripts do kit e explica em português simples.
+description: Guia de instalação e operação do CRM Arthur Agrelli numa VPS (HostGator ou qualquer servidor com Docker), para quem não é técnico ou instala para um cliente. Use SEMPRE que alguém quiser instalar, subir, configurar, atualizar, fazer backup ou restaurar o CRM, trocar domínio, cor ou e-mails, conectar o WhatsApp, ou quando aparecer erro de instalação — SSL/cadeado, DNS, Supabase (connection string, pooler, IPv6), chave de IA, Resend, proxy (Traefik, CloudPanel, Hostinger), "app reiniciando", "esqueci a senha", "perdi o autenticador" — mesmo que a pessoa não diga a palavra "instalar". Conduz passo a passo, roda os scripts do kit e explica em português simples.
 metadata:
   publico: leigo, agência, operador de VPS
   fonte-de-verdade: hostgator-setup-kit/install.sh
@@ -52,7 +52,7 @@ ss -tlnp | grep sshd     # a porta do SSH: alguns VPS usam uma que não é a 22
 ```
 
 - Menos de ~3,3 GB de RAM livre? Sobe, mas opera no limite — crie swap de 2 GB antes.
-- Sem Docker? O instalador pergunta e instala sozinho (pelo instalador oficial da Docker).
+- Prepare Docker com Compose v2 e Buildx, além de `sha256sum`, antes de autenticar a VPS.
 - Firewall: o instalador **não** configura. Se for ligar o `ufw`, libere **a porta do SSH que você
   está usando**, 80 e 443 — antes de `ufw enable`. Liberar só a 22 numa VPS com SSH em outra porta
   tranca a pessoa fora. Lembre também do firewall do **painel** da hospedagem.
@@ -94,9 +94,12 @@ cá. Registradores, passo a passo: `references/dominio-e-dns.md`.
 
 ### 5. Rodar o instalador — no modo interativo
 
+Confira a [distribuição privada Karval](../../../docs/runbooks/distribuicao-karval.md) e a autorização para instalar. Em clone existente, confira a origem e pule o clone e o `cd`. O operador faz o login diretamente no terminal com a credencial de leitura da VPS e o mesmo usuário do kit e do cron. Se o login falhar, pare. Nunca peça a senha pelo chat.
+
 ```bash
-git clone https://github.com/melgarafael/DeskcommCRM.git deskcommcrm   # se ainda não clonou
-cd deskcommcrm
+git clone https://github.com/marcelokarval/crm-arthuragrelli.git karval-crm
+cd karval-crm
+docker login registry.arthuragrelli.com
 bash hostgator-setup-kit/install.sh
 ```
 
@@ -109,7 +112,7 @@ Se precisar do modo sem perguntas (`--yes` com `.env` pronto), duas armadilhas m
 
 - **não copie** as linhas `APP_IMAGE`, `WORKER_IMAGE`, `SCHEDULER_IMAGE` e `*_PULL_POLICY` do
   `.env.hostgator.example` — elas apontam para o canal móvel `stable`, e a instalação deve ficar
-  presa a uma versão numerada. Deixe ausentes; o instalador põe a última versão publicada.
+  presa a uma versão numerada. Deixe ausentes; o instalador fixa a maior versão final com confirmação do trio pelo CI.
 - escreva `SENTRY_DSN=off` se a pessoa **não** quer enviar relatórios de erro. Com o `.env` copiado
   do exemplo, a pergunta de telemetria não aparece e a instalação sai enviando (issue #668).
 
@@ -157,8 +160,7 @@ vez de reimplementar: eles carregam correções de instalações reais.
   mão — você edita.
 - Não roda `docker compose down -v` (apaga certificados **e a sessão do WhatsApp**) nem `rm .env`
   para "recomeçar": rode `install.sh` de novo — ele retoma e corrige pelo número da conferência.
-- Não troca `APP_IMAGE` para `latest` (aqui `latest` é o topo do desenvolvimento, não a última
-  versão) nem edita constante de marca no código: nome, cor e logo vivem na tela Configurações ›
+- Não troca `APP_IMAGE` para `latest` (esse canal não existe na distribuição Karval) nem edita constante de marca no código: nome, cor e logo vivem na tela Configurações ›
   Marca, e o `.env` é só a semente.
 - Não desliga o Traefik/Nginx da hospedagem para "liberar as portas": o instalador publica o CRM
   através dele.

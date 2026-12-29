@@ -23,7 +23,29 @@ Este procedimento rege o empacotamento do código deste repositório. A base té
 2. Após aceite, execute `release` em `main`, opção `abrir-pr`. Confira os fragmentos, as notas e a versão calculada. Após aprovação, integre o PR de release com merge commit, preservando o autor da segunda ponta.
 3. Com o merge ainda no topo da `main` e CI verde, execute `release` novamente, opção `cortar-tag`. Confira a tag `vX.Y.Z` e a release. Se só a tag tiver sido criada, repita `cortar-tag` para o mesmo SHA. O fluxo confere o commit e retoma a criação da release sem mover a tag. A tag pode existir antes das imagens. Mantenha a `main` estável até a conferência final.
 4. Com aprovação de publicação e promoção para esse SHA, o titular deve executar **Imagens Karval (registro privado Agrelli)** na `main`, informar `vX.Y.Z` e marcar a confirmação. Use um novo despacho autorizado; repetições via **Re-run** são bloqueadas. O workflow confere tag, release e SHA; constrói o trio, testa o boot e publica `X.Y.Z` uma única vez. Compara os três digests remotos com os de envio antes de promover `stable` por digest e conferir cada alias. Não há `latest`.
-5. O registro atualiza cada pacote separadamente. Se algum envio ou promoção falhar, interrompa o rollout. Compare os três digests, mantenha os consumidores na versão anterior e reconcilie os pacotes sob autorização. A execução recusa sobrescrever uma versão existente.
+5. Após reler as três tags numéricas e os três aliases `stable`, o CI confirma a versão com uma última escrita: um alias imutável `karval-crm:trio-<sha256>` para o manifesto do CRM. A soma cobre quatro linhas terminadas em LF: versão sem `v` e digests `sha256:…` do CRM, worker e scheduler, nessa ordem. Proteja também esses aliases contra alteração e exclusão. Sem o marcador correspondente, o instalador, o atualizador e o agente recusam o conjunto, mesmo que as três tags numéricas existam. A instalação automática considera a maior versão final confirmada.
+6. O registro atualiza cada pacote separadamente. Se algum envio ou promoção falhar, interrompa o rollout. Compare os três digests, mantenha os consumidores na versão anterior e reconcilie os pacotes sob autorização. A execução recusa sobrescrever uma versão existente. Se a resposta da última escrita se perder, confira o marcador antes de concluir que a versão ficou indisponível: assim que ele existe e corresponde ao trio, o kit pode selecioná-la.
+
+## Instalação nova e conferência manual
+
+Prepare Docker com Compose v2 e Buildx, `sha256sum` e credencial de leitura exclusiva da VPS. No clone verificado de `https://github.com/marcelokarval/crm-arthuragrelli.git`, use o mesmo usuário do kit e do cron. Faça o login diretamente no terminal. Para instalação nova autorizada, siga o [guia do kit](../../hostgator-setup-kit/README.md).
+
+Para conferir manualmente uma versão, substitua `X.Y.Z` pelo número aprovado e execute em Bash:
+
+```bash
+(
+  set -eu
+  source hostgator-setup-kit/_common.sh
+  docker login registry.arthuragrelli.com
+  versao='X.Y.Z'
+  trio_publicado "$versao"
+  for imagem in "$IMG_APP" "$IMG_WORKER" "$IMG_SCHEDULER"; do
+    digest_remoto "$imagem:$versao"
+  done
+)
+```
+
+Pare se o comando falhar ou os três digests não coincidirem com os da publicação aprovada. Não inicie Compose com os aliases `stable` do exemplo: eles podem divergir durante uma promoção interrompida. Use os três pins numéricos conferidos e `missing`.
 
 ## Primeira migração para Karval
 

@@ -80,6 +80,17 @@ describe("roteiro do kit × guia de instalação", () => {
     expect(ler("docs/index.md")).not.toMatch(/ativar-packaging\.md.*pacote público/);
   });
 
+  it.each([".agents", ".claude"])("%s instala o clone Karval com login prévio", pasta => {
+    const guia = ler(`${pasta}/skills/deskcomm-instalar/SKILL.md`);
+    const registro = ler("hostgator-setup-kit/_common.sh").match(/^IMG_NS="([^"]+)"$/m)![1];
+    expect(guia).not.toContain("melgarafael/DeskcommCRM.git");
+    const clone = guia.indexOf("git clone https://github.com/marcelokarval/crm-arthuragrelli.git karval-crm");
+    const login = guia.indexOf(`docker login ${registro}`);
+    expect(clone).toBeGreaterThan(0);
+    expect(login).toBeGreaterThan(clone);
+    expect(guia.indexOf("bash hostgator-setup-kit/install.sh", clone)).toBeGreaterThan(login);
+  });
+
   it("a retomada na mesma tag exige reaplicação explícita e verificação do banco", () => {
     const retomada = ler("docs/runbooks/distribuicao-karval.md")
       .split("**Retomada após falha ou interrupção:")[1]?.split("## Restaurar o banco")[0];

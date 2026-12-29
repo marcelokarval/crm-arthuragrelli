@@ -232,11 +232,11 @@ jobs:
             [[ $status == 401 ]] || { echo "::error::Acesso anônimo inesperado em $1: HTTP $status"; exit 1; }
           }
           livre() {
-            local status
-            privado "$1/manifests/$version"
-            status=$(consultar "$1/manifests/$version")
+            local status alvo=${2:-$version}
+            privado "$1/manifests/$alvo"
+            status=$(consultar "$1/manifests/$alvo")
             if [[ $status != 404 ]] || ! jq -se 'length == 1 and (.[0].errors | type == "array" and length == 1 and (.[0].code == "NAME_UNKNOWN" or .[0].code == "MANIFEST_UNKNOWN"))' "$tmp/resposta" >/dev/null; then
-              echo "::error::Não foi possível confirmar que $1:$version está livre: HTTP $status"; exit 1
+              echo "::error::Não foi possível confirmar que $1:$alvo está livre: HTTP $status"; exit 1
             fi
           }
           conferir_origem() {
@@ -269,6 +269,10 @@ jobs:
           for img in "${trio[@]}"; do
             [[ $(digest "$REGISTRY/$img:$version") == "${enviados[$img]}" ]]
           done
+          # Mesmo formato de trio_publicado: versão, CRM, worker e scheduler, um por linha.
+          soma=$(printf '%s\n' "$version" "${enviados[karval-crm]}" "${enviados[karval-worker]}" "${enviados[karval-scheduler]}" | sha256sum)
+          marcador="trio-${soma%% *}"
+          livre karval-crm "$marcador"
           conferir_origem
           for img in "${trio[@]}"; do
             ref="$REGISTRY/$img"
@@ -278,6 +282,14 @@ jobs:
             privado "$img/manifests/stable"
             [[ $(digest "$ref:stable") == "$expected" ]] || { echo "::error::stable divergiu em $img"; exit 1; }
           done
+          # A confirmação é a última escrita. Nenhum consumidor do kit depende de stable.
+          for img in "${trio[@]}"; do
+            [[ $(digest "$REGISTRY/$img:$version") == "${enviados[$img]}" ]]
+            [[ $(digest "$REGISTRY/$img:stable") == "${enviados[$img]}" ]]
+          done
+          conferir_origem
+          livre karval-crm "$marcador"
+          docker buildx imagetools create --prefer-index=false --tag "$REGISTRY/karval-crm:$marcador" "$REGISTRY/karval-crm@${enviados[karval-crm]}"
 
   imagens-ok:
     if: always()

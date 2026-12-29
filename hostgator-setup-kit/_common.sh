@@ -466,12 +466,24 @@ ultima_versao_publicada() {
   return 1
 }
 
-# Usa a sessão do Docker do operador, inclusive para pacotes privados.
+# O CI só cria o alias imutável do CRM após validar a promoção inteira.
+# A ordem e a quebra de linha final fazem parte do contrato de publish-image.yml.
+digest_remoto() {
+  docker buildx imagetools inspect "$1" --format '{{.Manifest.Digest}}' 2>/dev/null
+}
+
 trio_publicado() {
-  local tag="$1" i
+  local tag="$1" i digest soma confirmado
+  local -a digests=()
+  [[ $tag =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || return 1
   for i in karval-crm karval-worker karval-scheduler; do
-    docker manifest inspect "${IMG_NS}/${i}:${tag}" >/dev/null 2>&1 || return 1
+    digest=$(digest_remoto "$IMG_NS/$i:$tag") || return 1
+    [[ $digest =~ ^sha256:[a-f0-9]{64}$ ]] || return 1
+    digests+=("$digest")
   done
+  soma=$(printf '%s\n' "$tag" "${digests[@]}" | sha256sum) || return 1
+  confirmado=$(digest_remoto "$IMG_NS/karval-crm:trio-${soma%% *}") || return 1
+  [[ $confirmado == "${digests[0]}" ]]
 }
 
 # O .env está com pin PELA METADE? (app fixado numa versão, worker/scheduler não)

@@ -1394,10 +1394,15 @@ montar_vps() {
   cat > "$raiz/bin/docker.real"
   cat > "$raiz/bin/docker" <<'STUBDOCKER'
 #!/usr/bin/env bash
-if [[ $1 == manifest && $2 == inspect ]]; then
+if [[ $1 == buildx && $2 == imagetools && $3 == inspect ]]; then
   echo "$*" >> "$DOCKER_LOG"
-  [[ ${DUBLE_REGISTRO:-200} == 200 && $3 != *"karval-scheduler:${VERSAO_INCOMPLETA:-nenhuma}" ]]
-  exit $?
+  [[ ${DUBLE_REGISTRO:-200} == 200 && $4 != *"karval-scheduler:${VERSAO_INCOMPLETA:-nenhuma}" ]] || exit 1
+  if [[ $4 == *:trio-* && -n ${SEM_CONFIRMACAO:-} ]]; then
+    soma=$(printf '%s\nsha256:%064d\nsha256:%064d\nsha256:%064d\n' "$SEM_CONFIRMACAO" 1 1 1 | sha256sum)
+    [[ $4 != *:trio-${soma%% *} ]] || exit 1
+  fi
+  printf 'sha256:%064d\n' 1
+  exit 0
 fi
 case " $* " in
   *" ps -q app "*|*" ps -q worker "*|*" ps -q scheduler "*) echo "container-${!#}"; exit 0 ;;
@@ -1803,12 +1808,17 @@ STUB
   export REPO_URL="$origem" VERSAO_INCOMPLETA=1.11.0
   rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.9.0" >/dev/null
   grep -Fxq "pins=${IMG_APP}:1.9.0 ${IMG_WORKER}:1.9.0 ${IMG_SCHEDULER}:1.9.0" "$VPS_LOG" || { echo '  ✗ pin explícito bloqueado pela tag incompleta'; exit 1; }
-  if grep -q 'manifest inspect .*:1.11.0' "$VPS_LOG"; then echo '  ✗ pin explícito consultou outra versão'; exit 1; fi
+  if grep -q 'imagetools inspect .*:1.11.0' "$VPS_LOG"; then echo '  ✗ pin explícito consultou outra versão'; exit 1; fi
   # A entrevista testa a conexão com SELECT 1 antes de resolver a versão.
   # Uma recusa deve preservar o schema e não iniciar nenhum serviço.
   saida="$(rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.11.0")"
   grep -q 'Versão Karval incompleta' <<< "$saida" || { echo '  ✗ pin inválido não foi recusado'; exit 1; }
-  grep -q 'manifest inspect .*karval-scheduler:1.11.0' "$VPS_LOG" || { echo '  ✗ não verificou scheduler'; exit 1; }
+  grep -q 'imagetools inspect .*karval-scheduler:1.11.0' "$VPS_LOG" || { echo '  ✗ não verificou scheduler'; exit 1; }
+  unset VERSAO_INCOMPLETA
+  export SEM_CONFIRMACAO=1.11.0
+  saida="$(rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.11.0")"
+  grep -q 'Versão Karval incompleta' <<< "$saida" || { echo '  ✗ pin sem confirmação foi aceito'; exit 1; }
+  grep -q 'imagetools inspect .*karval-crm:trio-' "$VPS_LOG" || { echo '  ✗ não verificou a confirmação'; exit 1; }
   if grep -E ' pull| up -d|psql' "$VPS_LOG" | grep -qv -- "-tAc select 1"; then echo '  ✗ operação após recusa'; exit 1; fi
   # Instalação nova, sem o rascunho da entrevista rejeitada.
   git clone --quiet "file://$origem" "$VPS_PROJ-stable"
@@ -1820,7 +1830,7 @@ SCHEDULER_IMAGE=${IMG_SCHEDULER}:stable" >/dev/null
   if ! grep -qx 'select 110;' "$VPS_PROJ/supabase/baseline.sql" || ! git -C "$VPS_PROJ" diff --quiet v1.10.0 -- docker-compose.prod.yml supabase/baseline.sql; then
     printf '  ✗ instalação não usou os arquivos da tag publicada\n'; exit 1
   fi
-  unset REPO_URL VERSAO_INCOMPLETA
+  unset REPO_URL SEM_CONFIRMACAO
 
   for par in "APP_IMAGE:karval-crm" "WORKER_IMAGE:karval-worker" "SCHEDULER_IMAGE:karval-scheduler"; do
     chave="${par%%:*}"; repo="${par##*:}"

@@ -56,11 +56,13 @@ discordarem, vale o guia; quando o guia e `install.sh` discordarem, vale o insta
 
 1. **Confirme onde está rodando.** O instalador roda **dentro da VPS**, por SSH: `uname -a`,
    `docker --version`, `ss -tlnp | grep sshd` (a porta do SSH pode não ser 22 — nunca ative firewall
-   liberando só a 22). Sem Docker, o instalador instala.
+   liberando só a 22). Prepare Docker com Compose e Buildx. O operador deve autenticar a
+   conta de leitura da VPS no terminal, com o mesmo usuário do kit e do cron.
 2. **Prepare o banco e o domínio** com a pessoa (acima). O instalador confere o DNS e espera junto.
 3. **Rode o instalador no modo interativo**, respondendo os prompts com o que ela te deu:
 
    ```bash
+   docker login registry.arthuragrelli.com
    bash hostgator-setup-kit/install.sh
    ```
 

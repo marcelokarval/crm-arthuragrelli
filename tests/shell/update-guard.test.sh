@@ -93,7 +93,10 @@ case " $* " in
     echo 'psql:/b.sql:123: ERROR:  42501: DADO_PRIVADO' >&2
     echo 'DETAIL: DADO_PRIVADO' >&2
     exit "${SQL_RC:-0}" ;;
-  *" manifest inspect "*) exit "${MANIFEST_RC:-0}" ;;
+  *" buildx imagetools inspect "*)
+    if [[ $4 == *:trio-* && ${SEM_CONFIRMACAO:-} == sim ]]; then exit 1; fi
+    printf 'sha256:%064d\n' 1
+    exit "${MANIFEST_RC:-0}" ;;
   *" compose "*" pull --policy always "*)
     for arg in "$@"; do
       if [[ $arg == */docker-compose.prod.yml ]]; then grep 'image: redis:' "$arg" >> "$DOCKER_LOG"; fi
@@ -237,7 +240,7 @@ migrar_registro() (
   git checkout -q --detach v1.0.0 || return 1
   MANIFEST_RC=1 run_update --to v2.0.0
   [[ $RC == 3 && ! -f $BACKUP_MARK ]] || return 1
-  grep -Fxq "manifest inspect $antigo/karval-crm:2.0.0" "$DOCKER_LOG" || return 1
+  grep -Fq "imagetools inspect $antigo/karval-crm:2.0.0 " "$DOCKER_LOG" || return 1
   : > "$DOCKER_LOG"
   git checkout -q --detach --no-overwrite-ignore v2.0.0 || return 1
   run_update --to v2.0.0
@@ -287,6 +290,9 @@ cp .env "$WORK/pins-antes"
 : > "$DOCKER_LOG"
 MANIFEST_RC=1 run_update --to v1.1.0
 check "tag sem trio é recusa anterior a qualquer rollback" test "$RC" -eq 3
+SEM_CONFIRMACAO=sim run_update --to v1.1.0
+check "três imagens sem confirmação são recusadas" test "$RC" -eq 3
+check "não baixa nem faz backup sem confirmação" test -z "$(grep ' pull ' "$DOCKER_LOG")$(test ! -f "$BACKUP_MARK" || echo backup)"
 PULL_RC=1 run_update --to v1.1.0
 check "leu as dependências do Compose da tag futura" grep -q 'image: redis:7-alpine' "$DOCKER_LOG"
 check "pull recebe os três pins de destino" grep -Fxq "trio=$NS/karval-crm:1.1.0 $NS/karval-worker:1.1.0 $NS/karval-scheduler:1.1.0" "$DOCKER_LOG"
@@ -300,6 +306,9 @@ check "sem schema ou reinício" test -z "$(grep -E 'psql| up -d' "$DOCKER_LOG")"
 : > "$CURL_LOG"
 MANIFEST_RC=1 bash hostgator-setup-kit/agent.sh > "$WORK/pendente.out" 2>&1
 check "não oferece versão incompleta" grep -Fq '"latest_version":"","compare_failed":true' "$CURL_LOG"
+: > "$CURL_LOG"
+SEM_CONFIRMACAO=sim bash hostgator-setup-kit/agent.sh > "$WORK/sem-confirmacao.out" 2>&1
+check "não oferece trio sem confirmação" grep -Fq '"latest_version":"","compare_failed":true' "$CURL_LOG"
 check "sem falso rollback" test -z "$(grep 'failed_rolled_back' "$CURL_LOG")"
 run_update --to v1.1.0
 check "a atualização termina com sucesso" test "$RC" -eq 0
