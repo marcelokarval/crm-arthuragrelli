@@ -73,8 +73,8 @@ discordarem, vale o guia; quando o guia e `install.sh` discordarem, vale o insta
    onboarding, o WhatsApp é conectado por QR (deixe o app do celular já aberto em Aparelhos
    conectados; o QR vale poucos minutos).
 5. **Deixe pronto para durar:** backup diário no cron (`bash hostgator-setup-kit/backup.sh`; o
-   Supabase grátis não faz sozinho) e explique que atualizar é pela tela (menu → rodapé → "Nova
-   versão"); `bash hostgator-setup-kit/update.sh` é o caminho manual, com backup antes.
+   Supabase grátis não faz sozinho). Em kit antigo ou incerto, inclusive Karval sem proteção de schema,
+   suspenda o agente e siga a [primeira migração](../docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval).
 
 ## Quando der problema (você resolve)
 

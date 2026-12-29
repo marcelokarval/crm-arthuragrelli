@@ -29,14 +29,12 @@ recente**, é porque não havia nada novo pra baixar; está tudo certo.
 5. Baixa a versão nova do aplicativo e reinicia.
 6. Confere se o CRM voltou no ar.
 
-## Coisas normais que você pode ver (não se assuste)
+## Se a atualização do banco falhar
 
-- **Um monte de linhas com "already exists" / "multiple primary keys"** durante a parte
-  do banco: **é esperado e inofensivo** — são coisas que já existiam. O comando filtra
-  esse ruído e, se estiver tudo certo, mostra **`✓ banco atualizado`**.
-- Se aparecer **`⚠ avisos que não são os esperados`**, aí sim vale prestar atenção: o app
-  provavelmente ainda funciona, mas guarde a mensagem. Em último caso, dá pra voltar ao
-  estado anterior com o backup: `bash hostgator-setup-kit/restore.sh`.
+No kit Karval, o código 4 indica que o código da aplicação já mudou e o banco pode estar
+parcialmente atualizado. Suspenda o agente e confira o banco e o backup antes de continuar.
+Se precisar recuperar dados, use um banco vazio e isolado e siga o
+[procedimento de restauração](runbooks/distribuicao-karval.md#restaurar-o-banco).
 
 ## Dicas
 

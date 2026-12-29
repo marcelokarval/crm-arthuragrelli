@@ -97,7 +97,7 @@ jobs:
   # Gate de isolamento multi-tenant + invariantes de governança.
   # Job separado de propósito: roda em paralelo aos testes (não atrasa o feedback
   # rápido) e vira um check nomeado, que é o que a doutrina de RLS exige provar.
-  # scripts/test-db.sh sobe pgvector/pgvector:pg17, aplica supabase/baseline.sql
+  # scripts/test-db.sh sobe pgvector/pgvector:pg15, aplica supabase/baseline.sql
   # em modo install (ON_ERROR_STOP=1) e update (idempotência), e roda
   # tests/invariants/** contra ele. Invocar via `pnpm test:db` é o que põe
   # node_modules/.bin no PATH que o script herda para chamar `vitest`.
@@ -114,3 +114,8 @@ jobs:
 
       - name: RLS isolation + governance invariants
         run: pnpm test:db
+
+      - name: Atualização com dados e recuperação pelo kit (PostgreSQL 15 e 17)
+        run: |
+          PG_MAJOR=15 bash scripts/test-update-com-dados.sh
+          PG_MAJOR=17 bash scripts/test-update-com-dados.sh

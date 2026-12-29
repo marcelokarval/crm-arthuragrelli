@@ -7,17 +7,26 @@ source "$(dirname "$0")/_common.sh"
 enter_project
 
 BACKUP_DIR="${BACKUP_DIR:-$PROJECT_DIR/backups}"
+umask 077
 mkdir -p "$BACKUP_DIR"
-# Timestamp vem do host (não do script) pra manter determinismo do kit.
-ts="$(date +%Y%m%d-%H%M%S)"
+# O cron e o pré-update podem começar no mesmo segundo. O sufixo também
+# identifica o snapshot WAHA correspondente. O link nunca substitui um dump.
+parcial=$(mktemp "$BACKUP_DIR/.db-$(date +%Y%m%d-%H%M%S)-XXXXXX")
+trap 'rm -f -- "$parcial"' EXIT
+ts="${parcial##*/.db-}"
 
 step "Dump do banco → $BACKUP_DIR/db-$ts.sql.gz"
 # Pela conexão de SCHEMA (url_do_schema), não pela do app: `pg_dump` só despeja
 # o que a role enxerga, e com uma role menor — a que recomendamos no `.env` de
 # quem usa Supabase próprio — o backup sai PARCIAL e sai verde. Falha silenciosa
 # de backup é a pior das falhas: só aparece na hora de restaurar.
+# A retenção e o operador só devem encontrar o arquivo após o sucesso das
+# duas etapas. O temporário fica no mesmo volume para a troca ser atômica.
 docker run --rm postgres:17-alpine pg_dump "$(url_do_schema)" --no-owner --no-privileges \
-  | gzip > "$BACKUP_DIR/db-$ts.sql.gz"
+  | gzip > "$parcial"
+ln -- "$parcial" "$BACKUP_DIR/db-$ts.sql.gz" || die 'Não foi possível disponibilizar o backup sem sobrescrever arquivos.'
+rm -f -- "$parcial"
+trap - EXIT
 c_grn "✓ banco: $(du -h "$BACKUP_DIR/db-$ts.sql.gz" | awk '{print $1}')"
 
 servicos="$(dc config --services)" || die "Não consegui verificar os serviços do Compose."
@@ -27,8 +36,12 @@ if grep -Fxq waha <<< "$servicos"; then
   [[ -n "$cid" && "$cid" != *$'\n'* ]] || die "Contêiner WAHA ausente ou ambíguo."
   vol="$(docker inspect --format '{{range .Mounts}}{{if and (eq .Destination "/app/.sessions") (eq .Type "volume")}}{{.Name}}{{end}}{{end}}' "$cid")"
   [ -n "$vol" ] && docker volume inspect "$vol" >/dev/null || die "Volume de sessões WAHA indisponível."
-  docker run --rm -v "$vol:/data:ro" -v "$BACKUP_DIR:/out" alpine:3.20 \
-    tar czf "/out/waha-$ts.tgz" -C /data .
+  parcial=$(mktemp "$BACKUP_DIR/.waha-$ts-XXXXXX")
+  trap 'rm -f -- "$parcial"' EXIT
+  docker run --rm -v "$vol:/data:ro" alpine:3.20 tar czf - -C /data . > "$parcial"
+  ln -- "$parcial" "$BACKUP_DIR/waha-$ts.tgz" || die 'Não consegui publicar o snapshot WAHA sem sobrescrever arquivos.'
+  rm -f -- "$parcial"
+  trap - EXIT
   c_grn "✓ sessões WhatsApp salvas"
 fi
 

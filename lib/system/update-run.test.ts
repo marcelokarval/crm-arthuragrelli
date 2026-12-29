@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { canTransition, isRunStale, rollbackFoiSuperado, RUN_STALE_AFTER_MS } from "./update-run";
+import { canTransition, comandoDeVolta, isRunStale, rollbackFoiSuperado, RUN_STALE_AFTER_MS } from "./update-run";
+
+describe("comandoDeVolta", () => {
+  it.each([undefined, "", "a4bce19", "stable", "1.2.3-rc.1", "1.2.3 extra", "v1.2.3\n", "01.2.3"])(
+    "não sugere reinstalar a última versão quando a origem é %s", (origem) => {
+      expect(comandoDeVolta(origem)).toBeNull();
+    },
+  );
+  it.each(["v1.2.3", "1.2.3"])("fixa a versão de origem %s", (origem) => {
+    expect(comandoDeVolta(origem)).toBe("bash hostgator-setup-kit/update.sh --to v1.2.3 --force");
+  });
+});
 
 describe("canTransition", () => {
   it("aceita o desfecho reportado pelo agente", () => {

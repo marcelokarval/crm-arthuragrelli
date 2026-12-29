@@ -288,6 +288,19 @@ wait_app_healthy() {
 # atualização que nunca começou: reiniciar o container e reescrever o .env
 # "voltando" de uma mudança que não houve é estrago inventado do nada.
 REFUSED_RC=3
+# O checkout pode ter mudado e o SQL pode ter sido aplicado em parte.
+# As imagens continuam em execução: não reiniciar nem regravar os pins.
+SCHEMA_FAILED_RC=4
+schema_pendente() { [[ -e "$PROJECT_DIR/.karval-schema-pendente" || -L "$PROJECT_DIR/.karval-schema-pendente" ]]; }
+# O filho do agente herda o descritor já bloqueado. Reabrir o mesmo arquivo
+# criaria outra descrição de arquivo e o flock recusaria a própria atualização.
+reservar_atualizacao() {
+  local lock="$PROJECT_DIR/.update.lock"
+  if [[ ! /dev/fd/9 -ef "$lock" ]]; then
+    exec 9>>"$lock" || return 1
+  fi
+  flock -n 9
+}
 refuse() { c_red "✖ $*"; exit "$REFUSED_RC"; }
 
 # Instalar <ref> seria voltar no tempo? 0 = sim (já está contido no HEAD),

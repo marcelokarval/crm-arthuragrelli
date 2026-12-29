@@ -69,6 +69,30 @@ cat > "$WORK/bin/docker" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$DOCKER_LOG"
 case " $* " in
+  *' config --services '*) echo app; if [[ ${WAHA_TESTE:-} == sim ]]; then echo waha; fi ;;
+  *' ps -aq waha '*) echo waha-id ;;
+  *' inspect '*waha-id*) echo volume-sessoes ;;
+  *' tar czf '*)
+    # Simula inclusive um tar interrompido depois da primeira escrita.
+    destino="$*"; destino=${destino##*tar czf }; destino=${destino%% *}
+    if [[ $destino == - ]]; then printf '%s' "$CONTEUDO_DUMP"
+    else printf '%s' "$CONTEUDO_DUMP" > "$BACKUP_DIR/${destino##*/}"; fi
+    exit "${TAR_RC:-0}" ;;
+  *' inspect '*container-app*'image.version'*|*' inspect '*'image.version'*container-app*)
+    sha=$(git rev-parse HEAD)
+    versao=$(git describe --tags --exact-match HEAD 2>/dev/null || echo "$sha")
+    echo "${APP_RODANDO:-true ${versao#v} $sha}" ;;
+  *' inspect '*'Config.Image'*) if [[ ${COM_LABEL:-} == sim ]]; then echo worker; fi ;;
+  *' image inspect '*'image.version'*) echo 0.9.0 ;;
+  *" pg_dump "*) printf '%s\n' "$CONTEUDO_DUMP" ;;
+  *" psql "*" -c create extension "*)
+    echo 'psql: error: connection to server at DADO_PRIVADO failed' >&2
+    exit "${EXT_RC:-0}" ;;
+  *" psql "*" -f /b.sql "*)
+    echo 'psql:/b.sql:10: NOTICE:  00000: DADO_PRIVADO' >&2
+    echo 'psql:/b.sql:123: ERROR:  42501: DADO_PRIVADO' >&2
+    echo 'DETAIL: DADO_PRIVADO' >&2
+    exit "${SQL_RC:-0}" ;;
   *" manifest inspect "*) exit "${MANIFEST_RC:-0}" ;;
   *" compose "*" pull --policy always "*)
     for arg in "$@"; do
@@ -103,12 +127,14 @@ cat > "$WORK/bin/crontab" <<'STUB'
 [ "${1:-}" = "-" ] && { cat > "$FAKE_CRONTAB"; exit 0; }
 exit 0
 STUB
-# flock não existe no macOS e o agent.sh depende dele; aqui a exclusão mútua
-# não está sob prova, então o dublê só deixa passar.
-cat > "$WORK/bin/flock" <<'STUB'
-#!/usr/bin/env bash
-exit 0
-STUB
+# Na VPS Linux exercitamos a mesma exclusão mútua do cron e do terminal.
+if command -v flock >/dev/null; then
+  FLOCK_REAL=1
+else
+  FLOCK_REAL=0
+  printf '#!/usr/bin/env bash\nexit 0\n' > "$WORK/bin/flock"
+  chmod +x "$WORK/bin/flock"
+fi
 # O "app": responde ao heartbeat que ALGUÉM PEDIU uma atualização (é o que faz
 # o agente sair do heartbeat e ir executar) e guarda cada corpo enviado, que é
 # como a prova lê o desfecho reportado.
@@ -121,7 +147,7 @@ while [ $# -gt 0 ]; do
 done
 printf '%s\n' "$payload" >> "$CURL_LOG"
 case "$payload" in
-  *heartbeat*) printf '{"data":{"update_requested":true,"run_id":"11111111-1111-4111-8111-111111111111"}}\n200' ;;
+  *heartbeat*) printf '{"data":{"update_requested":%s,"run_id":"11111111-1111-4111-8111-111111111111"}}\n200' "${PEDIDO:-true}" ;;
   *)           printf '{"data":{}}\n200' ;;
 esac
 STUB
@@ -143,7 +169,7 @@ if [ "\${FORCE_UNSHALLOW_FAIL:-0}" = "1" ]; then
 fi
 exec "$REAL_GIT" "\$@"
 STUB
-chmod +x "$WORK/bin/docker" "$WORK/bin/crontab" "$WORK/bin/flock" "$WORK/bin/curl" "$WORK/bin/git"
+chmod +x "$WORK/bin/docker" "$WORK/bin/crontab" "$WORK/bin/curl" "$WORK/bin/git"
 export DOCKER_LOG="$WORK/docker.log" CURL_LOG="$WORK/curl.log"
 export FAKE_CRONTAB="$WORK/crontab.txt"
 export PATH="$WORK/bin:$PATH"
@@ -186,8 +212,8 @@ echo topo > topo.txt; git add -A; git commit --quiet -m "topo da main"
 OUTFILE="$WORK/saida.txt"
 run_update() {  # run_update <args...> → saída em $OUTFILE, status em $RC
   rm -f "$BACKUP_MARK"
-  bash hostgator-setup-kit/update.sh "$@" > "$OUTFILE" 2>&1
-  RC=$?
+  RC=0
+  bash hostgator-setup-kit/update.sh "$@" > "$OUTFILE" 2>&1 || RC=$?
 }
 
 echo "── 1. Alvo anterior ao instalado é recusado antes do backup"
@@ -215,7 +241,13 @@ set_env_missing() { grep -v '^APP_PULL_POLICY=' .env > .env.t; echo 'APP_PULL_PO
 set_env_missing
 git checkout --quiet main 2>/dev/null || git checkout --quiet master
 printf '  redis:\n    image: redis:7-alpine\n' >> docker-compose.prod.yml
-echo nova > nova.txt; git add -A; git commit --quiet -m "v1.1.0"; git tag v1.1.0
+# A tag de destino não leva arquivos operacionais criados no ensaio anterior,
+# como .update.lock, que impediria o checkout na instalação de origem.
+echo nova > nova.txt
+git add -u
+git add nova.txt
+git commit --quiet -m "v1.1.0"
+git tag v1.1.0
 git checkout --quiet v0.9.0
 cp .env "$WORK/pins-antes"
 : > "$DOCKER_LOG"
@@ -245,7 +277,22 @@ check "tenta convergir o worker antigo" test -e "$BACKUP_MARK"
 run_update --to v1.1.0
 check "trio instalado permite repetição sem backup" test ! -e "$BACKUP_MARK"
 check "repetição confirma a versão" grep -q 'Nada a atualizar' "$OUTFILE"
+SQL_RC=3 run_update --to v1.1.0 --force
+check 'falha de reaplicação com trio e pins atuais' test "$RC" -eq 4
+: > "$DOCKER_LOG"
 run_update --to v1.1.0 --force
+check 'a força não dispensa revisão do banco' test "$RC" -eq 4
+check 'reconciliação simulada com a mesma versão em execução' rmdir .karval-schema-pendente
+run_update --to v1.1.0
+check 'mesma versão pode retornar zero sem reaplicar' test "$RC" -eq 0
+check 'o atalho não prova a recuperação do banco' grep -q 'Nada a atualizar' "$OUTFILE"
+check 'sem execução de SQL até autorizar a reaplicação' test -z "$(grep ' psql ' "$DOCKER_LOG")"
+run_update --to v1.1.0 --force
+check 'retomada explícita na mesma tag termina com sucesso' test "$RC" -eq 0
+check 'retomada faz novo backup' test -f "$BACKUP_MARK"
+check 'retomada executa o baseline uma vez' test "$(grep -c ' -f /b.sql' "$DOCKER_LOG")" -eq 1
+check 'operador vê a confirmação do banco' grep -q 'banco atualizado' "$OUTFILE"
+check 'reaplicação bem-sucedida libera a guarda' test ! -e .karval-schema-pendente
 check "segunda execução também não duplica" test "$(grep -c '^APP_IMAGE=' .env)" -eq 1
 check "as outras chaves do .env sobreviveram" grep -q '^INTERNAL_SECRET=segredo$' .env
 check "a política de pull vira 'missing' — a tag é imutável, e 'always' derrubaria o CRM se o GHCR caísse" \
@@ -518,6 +565,129 @@ R="$( printf "APP_IMAGE=${NS}/karval-crm:1.3.0\n" > "$PIN_DIR/.env"
       cd "$PIN_DIR" && PATH="$PIN_DIR/bin:$PATH" DUBLE_VERSION="<no value>" bash -c \
         ". '$KIT_DIR_TESTE/_common.sh'; completar_pin_ausente .env" 2>/dev/null || true )"
 check "imagem sem label de versão → não inventa pin" test -z "$R"
+
+echo '── Falhas do banco preservam os pins e os serviços em execução'
+SQL_PROJ="$WORK/falha-sql"
+git -c advice.detachedHead=false clone -q --branch v0.9.0 --no-local "$SRC" "$SQL_PROJ" || exit 1
+cd "$SQL_PROJ" || exit 1
+sha_anterior=$(git rev-parse HEAD)
+export APP_RODANDO="true 0.9.0 $sha_anterior"
+cp "$RASO/.env" .env
+printf 'WORKER_IMAGE=%s/karval-worker:0.9.0\nSCHEDULER_IMAGE=%s/karval-scheduler:0.9.0\n' "$NS" "$NS" >> .env
+cp .env "$WORK/pins-sql"
+: > "$DOCKER_LOG"
+EXT_RC=2 run_update --to v1.1.0
+check 'falha nas extensões interrompe antes do baseline' test "$RC" -eq 4
+check 'tentou criar extensões' grep -q 'create extension' "$DOCKER_LOG"
+check 'não aplicou o baseline nem iniciou serviços' test -z "$(grep -E ' -f /b.sql| up -d' "$DOCKER_LOG")"
+check 'preservou as referências após erro nas extensões' cmp -s .env "$WORK/pins-sql"
+check 'identifica erro de conexão sem expor a mensagem' grep -q 'psql: conexão' "$OUTFILE"
+check 'mantém o endereço fora do terminal' test -z "$(grep DADO_PRIVADO "$OUTFILE")"
+check 'falha de extensão exige revisão' rmdir .karval-schema-pendente
+git checkout -q v0.9.0 || exit 1
+: > "$DOCKER_LOG"
+: > "$CURL_LOG"
+SQL_RC=3 bash hostgator-setup-kit/agent.sh > "$WORK/agente-sql.out" 2>&1
+check 'psql para no primeiro erro do baseline' grep -Eq 'psql .*ON_ERROR_STOP=1 .*-f /b\.sql' "$DOCKER_LOG"
+check 'agente informou falha do banco sem alegar reversão' grep -Fq '"status":"failed"' "$CURL_LOG"
+check 'motivo distingue aplicação parcial' grep -qi 'parcial' "$CURL_LOG"
+check 'pede o código do erro ao cliente PostgreSQL' grep -q 'VERBOSITY=verbose' "$DOCKER_LOG"
+check 'informa a linha e SQLSTATE na tela' grep -q 'baseline.sql:123 SQLSTATE=42501' "$CURL_LOG"
+check 'mantém detalhes privados fora dos logs' test -z "$(grep DADO_PRIVADO "$CURL_LOG" .update.log)"
+check 'agente não reiniciou serviços' test -z "$(grep ' up -d' "$DOCKER_LOG")"
+check 'agente preservou os pins' cmp -s .env "$WORK/pins-sql"
+check 'controle: o checkout já mudou' test "$(git describe --tags --exact-match)" = v1.1.0
+: > "$CURL_LOG"
+PEDIDO=false bash hostgator-setup-kit/agent.sh
+check 'batida após falha informa a imagem em execução' grep -Fq "\"current_version\":\"v0.9.0\",\"current_sha\":\"$sha_anterior\"" "$CURL_LOG"
+check 'checkout divergente suspende o anúncio' grep -Fq '"latest_version":"","compare_failed":true' "$CURL_LOG"
+: > "$CURL_LOG"
+PEDIDO=false APP_RODANDO="false 1.1.0 $(git rev-parse HEAD)" bash hostgator-setup-kit/agent.sh
+check 'contêiner parado não confirma a tag do checkout' grep -q '"current_version":""' "$CURL_LOG"
+: > "$CURL_LOG"
+PEDIDO=false APP_RODANDO='true <no value> <no value>' bash hostgator-setup-kit/agent.sh
+check 'sem labels não inventa versão nem anuncia atualização' grep -q '"current_version":"","current_sha":"".*"latest_version":"","compare_failed":true' "$CURL_LOG"
+check 'reconciliação manual libera a instalação de teste' rmdir .karval-schema-pendente
+git checkout -q v0.9.0
+cp "$RASO/.env" .env
+COM_LABEL=sim SQL_RC=3 bash hostgator-setup-kit/agent.sh
+check 'com pins ausentes também chegou à falha de schema' grep -qi parcial "$CURL_LOG"
+check 'erro SQL com pins ausentes não preenche o .env' cmp -s .env "$RASO/.env"
+PEDIDO=false COM_LABEL=sim bash hostgator-setup-kit/agent.sh
+check 'batida com checkout divergente também preserva as lacunas' cmp -s .env "$RASO/.env"
+check 'reconciliação antes do próximo ensaio' rmdir .karval-schema-pendente
+git checkout -q v0.9.0
+: > "$CURL_LOG"
+SQL_RC=3 run_update --to v0.9.0
+check 'erro de schema na mesma tag' test "$RC" -eq 4
+: > "$DOCKER_LOG"
+PEDIDO=false COM_LABEL=sim bash hostgator-setup-kit/agent.sh
+check 'não completa pins após falha na mesma tag' cmp -s .env "$RASO/.env"
+check 'mesma tag: agente suspende ofertas' grep -Fq '"latest_version":"","compare_failed":true' "$CURL_LOG"
+PEDIDO=true COM_LABEL=sim bash hostgator-setup-kit/agent.sh
+check 'pedido pendente falha sem repetir SQL' grep -Fq '"status":"failed"' "$CURL_LOG"
+run_update --to v1.1.0 --force
+check 'até uma nova tentativa manual aguarda revisão' test "$RC" -eq 4
+check 'sem novo SQL ou reinício' test -z "$(grep -E ' psql | up -d' "$DOCKER_LOG")"
+check 'retomada explícita após conferir banco e imagens' rmdir .karval-schema-pendente
+if [[ $FLOCK_REAL == 1 ]]; then
+  exec 8>>.update.lock
+  flock -n 8 || exit 1
+  PULL_RC=1 run_update --to v1.1.0
+  check 'recusa por concorrência usa o código 3' test "$RC" -eq 3
+  check 'atualizador manual respeita a exclusão do agente antes do download' test -z "$(grep ' pull --policy' "$DOCKER_LOG")"
+  check 'atualização concorrente identifica o impedimento' grep -qi 'em andamento' "$OUTFILE"
+  exec 8>&-
+fi
+# Simula a interrupção do processo filho depois de iniciar o SQL, sem código 4.
+cp hostgator-setup-kit/update.sh "$WORK/update-original"
+printf 'mkdir .karval-schema-pendente\nexit 143\n' > hostgator-setup-kit/update.sh
+: > "$CURL_LOG"
+: > "$DOCKER_LOG"
+PEDIDO=true bash hostgator-setup-kit/agent.sh
+cp "$WORK/update-original" hostgator-setup-kit/update.sh
+check 'interrupção durante SQL também é falha sem reversão' grep -Fq '"status":"failed"' "$CURL_LOG"
+check 'interrupção preserva pins e serviços' cmp -s .env "$RASO/.env"
+check 'nenhum reinício durante pendência' test -z "$(grep ' up -d' "$DOCKER_LOG")"
+check 'reconciliação da interrupção' rmdir .karval-schema-pendente
+PEDIDO=false COM_LABEL=sim bash hostgator-setup-kit/agent.sh
+check 'sem pedido e com versão confirmada ainda completa lacunas' grep -q '^WORKER_IMAGE=.*:0.9.0$' .env
+cp "$WORK/pins-sql" .env
+git -C "$SRC" rm -q supabase/baseline.sql
+git -C "$SRC" commit -qm 'versão sem baseline'
+git -C "$SRC" tag v1.2.0
+: > "$DOCKER_LOG"
+run_update --to v1.2.0
+check 'versão sem baseline interrompe a atualização' test "$RC" -eq 4
+check 'identifica arquivo ausente' grep -q 'baseline.sql' "$OUTFILE"
+check 'sem baseline não executa SQL nem reinicia' test -z "$(grep -E ' psql | up -d' "$DOCKER_LOG")"
+check 'sem baseline preserva os pins' cmp -s .env "$WORK/pins-sql"
+
+echo '── Backups iniciados no mesmo segundo preservam os dois dumps'
+printf '#!/usr/bin/env bash\necho 20261228-030000\n' > "$WORK/bin/date"
+chmod +x "$WORK/bin/date"
+export BACKUP_DIR="$WORK/backups"
+export WAHA_TESTE=sim
+: > "$DOCKER_LOG"
+if TAR_RC=1 CONTEUDO_DUMP=parcial bash "$KIT_DIR_TESTE/backup.sh" > "$WORK/tar.log" 2>&1; then
+  check 'deveria falhar quando tar falha' false
+fi
+check 'tentou exportar o volume ativo' grep -q 'tar czf' "$DOCKER_LOG"
+check 'tar interrompido não publica snapshot' test -z "$(find "$BACKUP_DIR" -name 'waha-*.tgz')"
+export BACKUP_DIR="$WORK/simultaneos"
+CONTEUDO_DUMP=antes bash "$KIT_DIR_TESTE/backup.sh" > "$WORK/antes.log" 2>&1 &
+primeiro=$!
+CONTEUDO_DUMP=depois bash "$KIT_DIR_TESTE/backup.sh" > "$WORK/depois.log" 2>&1 &
+segundo=$!
+check 'primeira exportação terminou' wait "$primeiro"
+check 'segunda exportação terminou' wait "$segundo"
+arquivos=("$BACKUP_DIR"/db-*.sql.gz)
+check 'dois arquivos publicados' test "${#arquivos[@]}" -eq 2
+check 'ambos os snapshots ficaram disponíveis' test "$(gzip -dc "$BACKUP_DIR"/db-*.sql.gz | LC_ALL=C sort)" = $'antes\ndepois'
+for arquivo in "${arquivos[@]}"; do
+  id=${arquivo##*/db-}
+  check 'snapshot do WAHA acompanha o dump correspondente' cmp -s <(gzip -dc "$arquivo" | tr -d '\n') "$BACKUP_DIR/waha-${id%.sql.gz}.tgz"
+done
 
 if [ "$FAILS" -eq 0 ]; then echo "OK — todas as provas passaram."; else echo "FALHOU — $FAILS prova(s)."; fi
 exit $((FAILS > 0))

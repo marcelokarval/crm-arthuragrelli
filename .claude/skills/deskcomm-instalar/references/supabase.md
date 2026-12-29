@@ -57,6 +57,8 @@ GoTrue da sua pilha (SMTP configurado lá); `marca-emails.sh` usa a Management A
 
 ## Trocar de projeto ou restaurar
 
-Restaurar um backup em outro projeto: crie o projeto, rode o instalador de novo com as credenciais
-novas (ele aplica o schema), depois `bash hostgator-setup-kit/restore.sh backups/db-<data>.sql.gz`.
+Use uma cópia do kit apontada para um banco vazio e isolado. Não rode o instalador antes:
+o dump já contém o schema. Confira a conexão administrativa e passe o caminho do dump confiável
+ao `restore.sh`. Valide dados, donos e permissões antes de trocar a conexão da aplicação.
+Siga o [procedimento de restauração](../../../../docs/runbooks/distribuicao-karval.md#restaurar-o-banco).
 O WhatsApp é pareado de novo por QR se o volume do WAHA não foi restaurado.

@@ -157,6 +157,7 @@ interface JobLido {
   arquivo: string;
   nome: string;
   linha: number;
+  minutos: number | null;
   /** A expressão do `if:` na altura do job, normalizada — ou `null` se não há. */
   condicao: string | null;
 }
@@ -210,7 +211,9 @@ function lerJobs(): JobLido[] {
         condicao = partes.join(" ").trim().replace(/\s+/g, " ");
       }
 
-      achados.push({ arquivo, nome: m[1]!, linha: i + 1, condicao });
+      // Um timeout no passo de instalação deixa o restante do job sem teto.
+      const teto = corpo.join("\n").match(/^ {4}timeout-minutes: *(\d+) *(?:#.*)?$/m);
+      achados.push({ arquivo, nome: m[1]!, linha: i + 1, condicao, minutos: teto ? Number(teto[1]) : null });
     }
   }
 
@@ -220,6 +223,11 @@ function lerJobs(): JobLido[] {
 const jobs = lerJobs();
 const chave = (j: JobLido) => `${j.arquivo}::${j.nome}`;
 const legivel = (c: string | null) => (c === null ? "SEM `if:` de job" : `if: ${c}`);
+
+it("todo job tem teto explícito de no máximo 30 minutos", () => {
+  const fora = jobs.filter(({ minutos }) => minutos === null || minutos < 1 || minutos > 30);
+  expect(fora.map(chave)).toEqual([]);
+});
 
 describe("nenhum job pode ser desligado por uma condição — `skipped` conta como verde", () => {
   it("verify exige qualidade e todas as partes da suíte unitária", () => {

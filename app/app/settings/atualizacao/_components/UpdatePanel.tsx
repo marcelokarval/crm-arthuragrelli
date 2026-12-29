@@ -7,6 +7,7 @@ import { ApiError } from "@/lib/api/types";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useSystemVersion } from "@/hooks/system/useSystemVersion";
 import { markdownParaTextoSimples } from "@/lib/system/changelog";
+import { comandoDeVolta } from "@/lib/system/update-run";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useT } from "@/hooks/i18n/useT";
@@ -19,26 +20,6 @@ const COMANDO_MANUAL = "bash hostgator-setup-kit/update.sh";
 /** Tira o "v" das versões: a tela fala "1.1.0", não "v1.1.0". */
 function semV(versao: string | undefined): string {
   return (versao ?? "").replace(/^v/i, "");
-}
-
-/**
- * O comando que RESOLVE depois de uma tentativa fracassada — e resolver aqui é
- * voltar para a versão que funcionava, não reinstalar a que acabou de quebrar.
- *
- * O código do servidor já está na versão nova (a troca acontece antes de o app
- * subir): sem `--force` o script responde "você já está na versão mais recente"
- * e não faz nada, e sem `--to` ele reinstalaria exatamente a release ruim —
- * caminho sem volta se o problema for a release, e não um azar de rede.
- *
- * Só aponta para trás quando sabe para onde: `from_version` pode ser uma marca
- * de desenvolvimento (instalação fora de release), e aí não existe imagem
- * publicada com esse nome para puxar — nesse caso, só `--force`.
- */
-function comandoDeVolta(fromVersion: string | undefined): string {
-  const anterior = semV(fromVersion);
-  return /^\d+\.\d+\.\d+/.test(anterior)
-    ? `bash hostgator-setup-kit/update.sh --to v${anterior} --force`
-    : "bash hostgator-setup-kit/update.sh --force";
 }
 
 const PASSOS = [
@@ -111,10 +92,7 @@ export function UpdatePanel() {
     );
   }
 
-  // As versões de uma falha vêm do RUN, nunca de `current_version`: essa
-  // última é o `git describe` do host, e a troca de código já tinha
-  // acontecido quando o app quebrou — ela nomeia a versão que FALHOU. O run
-  // sabe de onde saiu e para onde tentou ir.
+  // A origem e o destino da tentativa ficam registrados no run.
   const alvo = semV(data.run?.to_version);
   const anterior = semV(data.run?.from_version);
 
@@ -122,23 +100,11 @@ export function UpdatePanel() {
     return (
       <Layout titulo={`${t("A atualização para a versão")} ${alvo} ${t("não deu certo")}`}>
         <p className="text-sm">
-          {t("Voltei o sistema para a versão")} {anterior},{" "}
-          {t(
-            "que é a que está no ar agora, e os seus dados estão intactos. O banco de dados já tinha sido atualizado e permanece assim — isso é seguro, a versão",
-          )}{" "}
-          {anterior}{" "}
-          {t("funciona com ele. Se quiser desfazer também o banco, use a cópia de segurança feita antes da tentativa (")}
-          <code>bash hostgator-setup-kit/restore.sh</code>).
+          {t("Voltei o sistema para a versão")} {anterior}. {t("O banco não foi revertido.")}
         </p>
+        <OrientacaoDeRecuperacao />
         <DetalhesTecnicos texto={data.run.log_tail} />
-        <Saida
-          botao={false}
-          mutate={() => atualizar.mutate()}
-          isPending={atualizar.isPending}
-          erro={erro}
-          texto={`${t("Para deixar o servidor inteiro de volta na versão")} ${anterior} ${t("— inclusive o código, que já foi trocado —, quem tem acesso pode rodar:")}`}
-          comando={comandoDeVolta(data.run.from_version)}
-        />
+        <VoltarVersao origem={data.run.from_version} />
       </Layout>
     );
   }
@@ -155,25 +121,11 @@ export function UpdatePanel() {
     return (
       <Layout titulo={`${t("A atualização para a versão")} ${alvo} ${t("não deu certo")}`}>
         <p className="text-sm">
-          {t("E eu")} <strong>{t("não consegui")}</strong>{" "}
-          {t("voltar sozinho para a versão")} {anterior}:{" "}
-          {t(
-            "o sistema pode estar rodando a versão",
-          )}{" "}
-          {alvo}{" "}
-          {t(
-            "com defeito, ou fora do ar. Seus dados estão intactos e a cópia de segurança feita antes da tentativa continua guardada no servidor.",
-          )}
+          {t("Não consegui confirmar qual versão está no ar. Consulte os detalhes técnicos.")}
         </p>
+        <OrientacaoDeRecuperacao />
         <DetalhesTecnicos texto={data.run.log_tail} />
-        <Saida
-          botao={false}
-          mutate={() => atualizar.mutate()}
-          isPending={atualizar.isPending}
-          erro={erro}
-          texto={`${t("Para colocar o sistema de volta no ar na versão")} ${anterior}${t(", quem tem acesso ao servidor precisa rodar:")}`}
-          comando={comandoDeVolta(data.run.from_version)}
-        />
+        <VoltarVersao origem={data.run.from_version} />
       </Layout>
     );
   }
@@ -183,19 +135,10 @@ export function UpdatePanel() {
       <Layout titulo={t("Não sei dizer como terminou")}>
         <p className="text-sm">
           {t("Comecei a atualização para a versão")} {alvo}{" "}
-          {t(
-            "mas perdi contato com o servidor antes do fim. Confira se o sistema está funcionando normalmente — se estiver, provavelmente deu certo.",
-          )}
+          {t("mas perdi contato com o servidor antes do fim. Confira a versão em execução antes de retomar.")}
         </p>
         <DetalhesTecnicos texto={data.run.log_tail} />
-        <Saida
-          botao={Boolean(data.update_available)}
-          mutate={() => atualizar.mutate()}
-          isPending={atualizar.isPending}
-          erro={erro}
-          texto={t("Para conferir pelo servidor, quem tem acesso pode rodar:")}
-          comando={COMANDO_MANUAL}
-        />
+        <OrientacaoDeRecuperacao />
       </Layout>
     );
   }
@@ -204,11 +147,11 @@ export function UpdatePanel() {
     return (
       <Layout titulo={t("Atualização automática indisponível")}>
         <p className="text-sm">
-          {t(
-            "Não estou conseguindo falar com o servidor onde o sistema está instalado, então não posso atualizar sozinho. Quem tem acesso ao servidor pode entrar na pasta onde o sistema foi instalado e rodar este comando — se for a primeira vez, rode duas vezes: a primeira baixa o programa novo e a segunda liga o botão desta tela.",
-          )}
+          {t("Confirme o kit instalado antes de atualizar. Se for antigo ou desconhecido, suspenda o agente e siga o procedimento de migração.")}{" "}
+          <a className="underline" href="https://github.com/marcelokarval/crm-arthuragrelli/blob/main/docs/runbooks/distribuicao-karval.md#primeira-migração-para-karval">
+            {t("Como migrar o kit")}
+          </a>
         </p>
-        <Comando comando={COMANDO_MANUAL} />
         <p className="mt-3 text-sm text-muted-foreground">
           {t("Versão instalada:")} {versao}.
         </p>
@@ -223,22 +166,13 @@ export function UpdatePanel() {
     return (
       <Layout titulo={t("Não consegui checar se há versão nova")}>
         <p className="text-sm">
-          {t("O servidor não conseguiu comparar a sua versão (")}
-          <strong>{versao}</strong>
-          {t(
-            ") com a última publicada — normalmente é internet instável ou falta de espaço em disco na hora da checagem.",
-          )}{" "}
+          {t("Confira a conexão e se as imagens em execução correspondem ao código instalado.")}{" "}
           <strong>
             {t("Não quer dizer que esteja desatualizado, nem que esteja em dia")}
           </strong>
           : {t("quer dizer que eu não sei.")}
         </p>
-        <p className="mt-3 text-sm">
-          {t(
-            "Vou tentar de novo sozinho a cada poucos minutos. Se continuar assim, quem tem acesso ao servidor pode conferir na hora com:",
-          )}
-        </p>
-        <Comando comando={COMANDO_MANUAL} />
+        <OrientacaoDeRecuperacao />
       </Layout>
     );
   }
@@ -399,50 +333,46 @@ function BotaoAtualizar({
   );
 }
 
-/**
- * A saída de um estado ruim — e ela nunca é só o botão.
- *
- * Depois de uma tentativa que falhou, o código do servidor já está na versão
- * nova (o `git checkout` deu certo; quem não subiu foi o container). Um novo
- * pedido pelo botão faria o agente rodar `update.sh --to <mesma tag>`, que
- * responde "você já está na versão mais recente", sai com sucesso e reportaria
- * um desfecho BOM sem ter trocado imagem nenhuma. Por isso o botão fica
- * desligado nos estados de falha: o que resolve ali é `--force`, e é o comando
- * — sempre presente — que leva a pessoa a ele.
- */
-function Saida({
-  botao,
-  mutate,
-  isPending,
-  erro,
-  texto,
-  comando,
-}: {
-  botao: boolean;
-  mutate: () => void;
-  isPending: boolean;
-  erro: string | null;
-  texto: string;
-  comando: string;
-}) {
+function VoltarVersao({ origem }: { origem: string | undefined }) {
+  const t = useT();
+  const comando = comandoDeVolta(origem);
+  if (!comando) {
+    return (
+      <p className="mt-4 text-sm">
+        {t("A versão anterior não tem uma tag confirmada. Consulte o registro da implantação e confirme os três digests antes de reverter.")}
+      </p>
+    );
+  }
   return (
     <div className="mt-6 border-t pt-4">
-      {botao && (
-        <div className="mb-4">
-          <BotaoAtualizar mutate={mutate} isPending={isPending} erro={erro} />
-        </div>
-      )}
-      <p className="text-sm text-muted-foreground">{texto}</p>
+      <p className="text-sm text-muted-foreground">
+        {t("Após confirmar a compatibilidade do banco, use este comando para voltar o código e as imagens à versão")} {semV(origem)}:
+      </p>
       <Comando comando={comando} />
     </div>
   );
 }
 
-/**
- * O log do update.sh, recolhido. Sem isto o dono de uma instalação que falhou
- * precisa de `psql`/SSH para saber o que houve — o terminal que esta tela
- * existe para eliminar.
- */
+function OrientacaoDeRecuperacao() {
+  const t = useT();
+  return (
+    <p className="mt-2 text-sm">
+      {t(
+        "O banco pode ter sido atualizado parcialmente. Suspenda o agente e confira o banco e o backup antes de continuar. Se precisar restaurar, use um banco vazio e isolado.",
+      )}{" "}
+      <a
+        className="underline"
+        href="https://github.com/marcelokarval/crm-arthuragrelli/blob/main/docs/runbooks/distribuicao-karval.md#restaurar-o-banco"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {t("Como restaurar o banco")}
+      </a>
+    </p>
+  );
+}
+
+/** O log do update.sh permite conferir a etapa que falhou sem abrir o terminal. */
 function DetalhesTecnicos({ texto }: { texto: string | undefined }) {
   const t = useT();
   if (!texto?.trim()) return null;

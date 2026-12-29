@@ -31,6 +31,12 @@ done
 # parque com o .env DELA. Foi o que deixou o WhatsApp de uma VPS real três dias
 # em 401. Ver `recusar_projeto_de_outra_arvore` em _common.sh.
 recusar_projeto_de_outra_arvore || die "Atualização interrompida para não quebrar a instalação que está no ar."
+reservar_atualizacao || refuse 'Atualização em andamento ou bloqueio indisponível. Confira o flock e as permissões da instalação.'
+
+if schema_pendente; then
+  c_red '✖ Schema em andamento ou pendente de revisão. Suspenda o agente e siga docs/runbooks/distribuicao-karval.md antes de retomar.'
+  exit "$SCHEMA_FAILED_RC"
+fi
 
 # ── 0. Liga o agente da tela ANTES de qualquer decisão de versão ─────────────
 # Instalar o cron aqui, e não no fim, é o que faz o bootstrap ter fim: os
@@ -149,43 +155,48 @@ fi
 [ -n "${DESKCOMM_AGENT_REPORT:-}" ] && eval "${DESKCOMM_AGENT_REPORT_CMD}" codigo
 
 # ── 4. Banco: schema + correções de dados (schema ANTES do app) ──────────────
-# O baseline é idempotente e auto-curativo. Re-aplicar numa base que JÁ existe
-# gera erros do tipo "já existe" / "multiple primary keys" — isso é ESPERADO e
-# inofensivo (são objetos que já estavam lá). Filtramos esse ruído e só
-# mostramos problemas de verdade.
+# O test:db exige que o baseline seja reaplicável com ON_ERROR_STOP=1.
+# O status do cliente também cobre falhas de conexão e do próprio Docker.
 # Re-aplicar o baseline é DDL, então vai por `url_do_schema` (_common.sh) e não
 # pela string do app: numa instalação em Supabase próprio, com a role menor no
 # `.env` como recomendamos, este passo passava a falhar em silêncio a cada
 # atualização — e é o update.sh que entrega migration nova ao clone (issue #192).
 step "Atualizando o banco de dados"
-if [ -f supabase/baseline.sql ]; then
-  # Extensões que o schema exige (idempotente; iguais ao install.sh).
-  docker run --rm postgres:17-alpine psql "$(url_do_schema)" -c \
-    "create extension if not exists vector with schema public; create extension if not exists citext with schema public; create extension if not exists pg_trgm with schema public;" \
-    >/dev/null 2>&1 || true
+falha_de_schema() {
+  c_red "✖ $1 O código já mudou. As imagens foram mantidas."
+  c_ylw "Suspenda o agente e confira o banco, o backup e a conexão de schema (SUPABASE_DB_ADMIN_URL) antes de retomar."
+  exit "$SCHEMA_FAILED_RC"
+}
+# O log chega à tela. Filtre stderr antes de armazenar qualquer texto: o
+# PostgreSQL pode imprimir dados da linha, a consulta ou o endereço da conexão.
+executar_schema() {
+  local diagnostico rc
+  if diagnostico=$("$@" 2>&1 >/dev/null | LC_ALL=C sed -nE '
+    s/^psql:\/b\.sql:([0-9]+):[[:space:]]*(ERROR|FATAL|PANIC):[[:space:]]+([A-Z0-9]{5}):.*/baseline.sql:\1 SQLSTATE=\3/p
+    s/^(ERROR|FATAL|PANIC):[[:space:]]+([A-Z0-9]{5}):.*/SQLSTATE=\2/p
+  '); then return 0; else rc=$?; fi
+  case "$rc" in
+    2) c_red 'psql: conexão indisponível ou interrompida (2)' ;;
+    125|126|127) c_red "Docker: falha ao executar o cliente ($rc)" ;;
+    *) c_red "psql: saída $rc" ;;
+  esac
+  if [[ -n "$diagnostico" ]]; then c_red "${diagnostico%%$'\n'*}"; fi
+  return 1
+}
 
-  raw="$(docker run --rm -i -v "$PROJECT_DIR/supabase/baseline.sql:/b.sql:ro" \
-        postgres:17-alpine psql "$(url_do_schema)" -f /b.sql 2>&1 || true)"
-
-  # Erros benignos ao re-aplicar sobre uma base existente:
-  benign='already exists|multiple primary keys|multiple default values|is already a member|already a partition'
-  unexpected="$(printf '%s\n' "$raw" | grep -iE 'ERROR|FATAL' | grep -viE "$benign" || true)"
-
-  if [ -n "$unexpected" ]; then
-    c_ylw "⚠ Apareceram avisos no banco que NÃO são os esperados:"
-    printf '%s\n' "$unexpected" | head -20
-    c_ylw "  O app pode ainda funcionar. Se algo estiver errado, restaure o backup (restore.sh)."
-    case "$unexpected" in
-      *permission\ denied*|*must\ be\ owner*|*permissão\ negada*)
-        c_ylw "  Os erros são de PERMISSÃO: a conexão do .env não é o dono do banco. Num Supabase"
-        c_ylw "  próprio, declare SUPABASE_DB_ADMIN_URL no .env — é ela que roda o schema." ;;
-    esac
-  else
-    c_grn "✓ banco atualizado (e conversas reorganizadas, se havia bagunça)."
-  fi
-else
-  c_ylw "⚠ supabase/baseline.sql não encontrado — pulei a parte do banco."
-fi
+# Inclusive com checkout e app na mesma tag, a falha ou interrupção deve
+# sobreviver ao próximo cron. Só a conclusão do SQL remove esta guarda.
+pendencia="$PROJECT_DIR/.karval-schema-pendente"
+mkdir -- "$pendencia" || falha_de_schema 'Não consegui reservar a aplicação do schema.'
+[[ -f supabase/baseline.sql && -s supabase/baseline.sql ]] || falha_de_schema 'supabase/baseline.sql ausente ou vazio.'
+executar_schema docker run --rm postgres:17-alpine psql "$(url_do_schema)" -X -v VERBOSITY=verbose -v ON_ERROR_STOP=1 -c \
+  "create extension if not exists vector with schema public; create extension if not exists citext with schema public; create extension if not exists pg_trgm with schema public;" \
+  || falha_de_schema 'Falha ao preparar as extensões do banco.'
+executar_schema docker run --rm -i -v "$PROJECT_DIR/supabase/baseline.sql:/b.sql:ro" \
+  postgres:17-alpine psql "$(url_do_schema)" -X -v VERBOSITY=verbose -v ON_ERROR_STOP=1 -f /b.sql \
+  || falha_de_schema 'Falha ao aplicar o baseline. O banco pode ter sido atualizado parcialmente.'
+rmdir -- "$pendencia" || falha_de_schema 'Schema aplicado, mas a guarda não pôde ser removida.'
+c_grn "✓ banco atualizado."
 [ -n "${DESKCOMM_AGENT_REPORT:-}" ] && eval "${DESKCOMM_AGENT_REPORT_CMD}" banco
 
 # ── 4.5 E-mails de acesso, para quem já estava instalado ────────────────────

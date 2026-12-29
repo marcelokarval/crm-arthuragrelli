@@ -13,7 +13,6 @@ SECRET="${INTERNAL_CRON_SECRET:-${INTERNAL_SECRET:-}}"
 [ -n "${NEXT_PUBLIC_APP_URL:-}" ] || exit 0
 
 API="${NEXT_PUBLIC_APP_URL}/api/v1/system/agent"
-LOCK="${PROJECT_DIR}/.update.lock"
 LOG="${PROJECT_DIR}/.update.log"
 # Log PERSISTENTE (append) de falha de comunicação/execução — distinto do
 # .update.log acima, que é sobrescrito a cada corrida do update.sh. Um POST que
@@ -43,6 +42,7 @@ log_err() {  # log_err <mensagem> — grava com timestamp, corta pra ~200 linhas
 # anunciaria a versão da árvore dela, e o app ofereceria "Atualizar agora" com
 # base num número que não descreve o que está no ar.
 recusar_projeto_de_outra_arvore log_err || exit 0
+reservar_atualizacao || exit 0
 
 post() {  # post <json> → corpo da resposta em 2xx; VAZIO em qualquer falha
   # (quem chama, ex. o laço de retry do run_result, usa "saiu vazio" como sinal
@@ -106,8 +106,26 @@ esc() {
 FETCH_OK=1
 git fetch --tags --quiet origin 2>/dev/null || FETCH_OK=0
 
-CURRENT_TAG="$(git describe --tags --exact-match HEAD 2>/dev/null || true)"
-CURRENT_SHA="$(git rev-parse --short HEAD 2>/dev/null || echo '?')"
+# O checkout pode avançar antes de uma falha no banco. A versão exibida
+# vem dos labels OCI do único app em execução, inclusive após um rollback.
+CHECKOUT_TAG="$(git describe --tags --exact-match HEAD 2>/dev/null || true)"
+CHECKOUT_SHA="$(git rev-parse HEAD 2>/dev/null || true)"
+CURRENT=""; CURRENT_SHA=""; OFF_RELEASE=true; SINCRONIZADO=false
+cid="$(dc ps -q app 2>/dev/null)" || cid=""
+if [[ -n "$cid" && "$cid" != *$'\n'* ]]; then
+  estado="$(docker inspect --format '{{.State.Running}} {{index .Config.Labels "org.opencontainers.image.version"}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$cid" 2>/dev/null)" || estado=""
+  if [[ "$estado" =~ ^true[[:blank:]]([0-9]+[.][0-9]+[.][0-9]+|[0-9a-f]{40})[[:blank:]]([0-9a-f]{40})$ ]]; then
+    versao="${BASH_REMATCH[1]}"; CURRENT_SHA="${BASH_REMATCH[2]}"
+    if [[ "$versao" == *.* ]]; then
+      CURRENT="v$versao"; OFF_RELEASE=false
+    elif [[ "$versao" == "$CURRENT_SHA" ]]; then
+      CURRENT="$CURRENT_SHA"
+    fi
+    if [[ "$CHECKOUT_SHA" == "$CURRENT_SHA" && ( "$CURRENT" == "$CHECKOUT_TAG" || "$CURRENT" == "$CURRENT_SHA" ) && -n "$CURRENT" ]]; then
+      SINCRONIZADO=true
+    fi
+  fi
+fi
 LATEST_TAG="$(git tag -l 'v*' --sort=-v:refname | awk '/^v[0-9]+\.[0-9]+\.[0-9]+$/ && !found++')" || true
 
 # Guardado ANTES de qualquer zeragem abaixo: "vi uma tag" e "não anunciei"
@@ -116,12 +134,6 @@ LATEST_TAG="$(git tag -l 'v*' --sort=-v:refname | awk '/^v[0-9]+\.[0-9]+\.[0-9]+
 # (LATEST_TAG zerado, compare_failed=false) — e a tela não tem como saber se
 # está à frente de uma release real ou se nunca houve release nenhuma.
 if [ -n "$LATEST_TAG" ]; then HAS_KNOWN_RELEASE=true; else HAS_KNOWN_RELEASE=false; fi
-
-if [ -n "$CURRENT_TAG" ]; then
-  CURRENT="$CURRENT_TAG"; OFF_RELEASE=false
-else
-  CURRENT="$CURRENT_SHA";  OFF_RELEASE=true
-fi
 
 # Tag que já está CONTIDA no que roda aqui não é atualização — é retrocesso, e
 # o update.sh recusa instalar (sem --force). Anunciá-la mesmo assim acenderia
@@ -146,6 +158,12 @@ fi
 # Sem nenhuma tag conhecida E sem ter conseguido buscar: também não dá para
 # afirmar que não há versão nova — nem sabemos se existe alguma publicada.
 [ -z "$LATEST_TAG" ] && [ "$FETCH_OK" = 0 ] && COMPARE_FAILED=true
+
+if schema_pendente || [ "$SINCRONIZADO" != true ]; then
+  LATEST_TAG=""
+  COMPARE_FAILED=true
+  log_err 'Schema pendente ou versão não confirmada. Confira as imagens e o banco antes de atualizar.'
+fi
 
 # O corte cria a tag antes da publicação manual do trio privado.
 if [ -n "$LATEST_TAG" ] && ! trio_publicado "${LATEST_TAG#v}"; then
@@ -185,47 +203,25 @@ if [ -n "$LATEST_TAG" ] && [ "$LATEST_TAG" != "$CURRENT" ]; then
   fi
 fi
 
-# Cinto e suspensório: o "LC_ALL=C" acima já torna esc() incapaz de abortar
-# por sequência inválida, mas a morte do agente é grave o bastante (run
-# travado pra sempre) pra justificar a redundância explícita do "|| true".
-# Pin pela metade: o app fixado numa versão e o worker/scheduler seguindo canal
-# móvel. É o estado que a PRIMEIRA atualização de uma instalação legada deixa —
-# medido em ensaio e na produção —, e o `update.sh` que o produz é o antigo, que
-# não sabe avisar. Este agente é o único que roda DEPOIS dele já com o kit novo
-# em disco (cron de 5 min, lido a cada execução), então é por aqui que a
-# informação alcança quem parou na primeira e não voltou.
-#
-# Ele AVISA, não corrige. Gravar no `.env` de uma instalação alheia é mudança de
-# comportamento e precisa de decisão de quem opera — não de um cron.
-# Preenche a lacuna sozinho, e só a lacuna. O estado dura no máximo um ciclo de
-# cron (5 min) em vez de durar até alguém rodar o update de novo — que era o que
-# acontecia, porque a tela dizia "concluída" e ninguém volta.
-PIN_CORRIGIDO="$(completar_pin_ausente .env)" || PIN_CORRIGIDO=""
-[ -n "$PIN_CORRIGIDO" ] && log_err "fixei a versão de $PIN_CORRIGIDO no .env (estava sem versão fixa; usei a que já estava rodando)"
-
-# O que sobra depois de corrigir: valor explícito em canal móvel, que é decisão
-# do operador e não se toca. Aqui só se avisa.
-PIN_FALTANDO="$(pin_incompleto .env)" || PIN_FALTANDO=""
-
 BODY="{\"kind\":\"heartbeat\",\"current_version\":\"${CURRENT}\",\"current_sha\":\"${CURRENT_SHA}\",\"off_release\":${OFF_RELEASE},\"latest_version\":\"${LATEST_TAG}\",\"compare_failed\":${COMPARE_FAILED},\"has_known_release\":${HAS_KNOWN_RELEASE},\"changelog\":\"$(esc "$CHANGELOG")\"}" || true
 
-# Só no log do host, de propósito. Mandar isto no heartbeat seria inútil: o
-# schema da rota é `z.object` sem `.strict()`, então o Zod DESCARTA chave
-# desconhecida em silêncio — o campo viajaria e não chegaria a lugar nenhum,
-# que é a definição de controle decorativo. Quando o app aprender o campo, aí
-# ele entra no BODY junto.
-if [ -n "$PIN_FALTANDO" ]; then
-  log_err "a versão de $PIN_FALTANDO está solta (seguindo um canal, não uma versão fixa) — rode 'bash hostgator-setup-kit/update.sh' mais uma vez para fixar"
-fi
 RESP="$(post "$BODY")"
 
-[ "$(json_field "$RESP" update_requested)" = "true" ] || exit 0
+# ── 2. Completar pins legados ou atender ao pedido da tela. ────────────────
+PEDIDO_RECEBIDO="$(json_field "$RESP" update_requested)" || exit 0
+if [ "$PEDIDO_RECEBIDO" = false ] && [ "$SINCRONIZADO" = true ] && [ "$OFF_RELEASE" = false ] && ! schema_pendente; then
+  PIN_CORRIGIDO="$(completar_pin_ausente .env)" || PIN_CORRIGIDO=""
+  [ -z "$PIN_CORRIGIDO" ] || log_err "fixei a versão de $PIN_CORRIGIDO no .env usando a imagem em execução"
+  PIN_FALTANDO="$(pin_incompleto .env)" || PIN_FALTANDO=""
+  [ -z "$PIN_FALTANDO" ] || log_err "confira o canal móvel de $PIN_FALTANDO antes de atualizar"
+fi
+[ "$PEDIDO_RECEBIDO" = true ] || exit 0
 RUN_ID="$(json_field "$RESP" run_id)" || true
 [ -n "$RUN_ID" ] || exit 0
-
-# ── 2. Alguém pediu. Uma atualização por vez. ────────────────────────────────
-exec 9>"$LOCK"
-flock -n 9 || exit 0
+if schema_pendente || [ "$SINCRONIZADO" != true ]; then
+  post "{\"kind\":\"run_result\",\"run_id\":\"${RUN_ID}\",\"status\":\"failed\",\"log_tail\":\"Schema pendente ou versão não confirmada. Confira o checkout e o banco antes de atualizar.\"}" >/dev/null
+  exit 0
+fi
 
 report() { post "{\"kind\":\"run_progress\",\"run_id\":\"${RUN_ID}\",\"step\":\"$1\"}" >/dev/null; }
 
@@ -291,7 +287,13 @@ set -e
 
 # ── 3. O app voltou? Se não, volta a imagem anterior. ───────────────────────
 STATUS="success"
-if [ $RC -eq "$REFUSED_RC" ]; then
+if [ $RC -eq "$SCHEMA_FAILED_RC" ] || schema_pendente; then
+  # Reverter imagens não repara o banco. Mantenha os serviços como estão.
+  if [ $RC -ne "$SCHEMA_FAILED_RC" ]; then
+    echo 'Schema interrompido. Suspenda o agente e confira o banco e o backup.' >>"$LOG"
+  fi
+  STATUS="failed"
+elif [ $RC -eq "$REFUSED_RC" ]; then
   # O update.sh recusou ANTES de tocar em qualquer coisa (alvo anterior ao
   # instalado, ou impossível ter certeza). Não há nada a desfazer: reiniciar o
   # container e reescrever o .env aqui seria inventar um estrago — e reportar

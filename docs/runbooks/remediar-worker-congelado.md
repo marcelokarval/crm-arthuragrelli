@@ -282,8 +282,8 @@ cp /root/.env.antes-remediacao .env
 docker compose -f docker-compose.prod.yml up -d
 ```
 
-O banco **não** volta com isso. Para voltá-lo, `bash hostgator-setup-kit/restore.sh` com o
-dump que o A3 gerou — e ele pede confirmação digitada, de propósito.
+O banco **não** volta com isso. Para restaurar o dump do A3, use um banco vazio e isolado
+e siga o [procedimento de restauração](distribuicao-karval.md#restaurar-o-banco).
 
 ### A4. Verificar que o worker mudou de verdade `[ENSAIADO]`
 

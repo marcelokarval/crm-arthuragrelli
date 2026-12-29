@@ -924,7 +924,8 @@ jobs:
     if: always()
     needs: [e2e-parte]
     runs-on: ubuntu-latest
-    # O resumo compara as listas do workflow com os arquivos do repositório privado.
+    timeout-minutes: 5
+    # O resumo compara as listas do workflow com os arquivos do repositório.
     permissions:
       contents: read
     steps:

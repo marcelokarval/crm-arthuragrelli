@@ -10,6 +10,13 @@
 export type RunStatus = "dispatched" | "success" | "failed" | "failed_rolled_back";
 export type RunStep = "backup" | "codigo" | "banco";
 
+/** Sem alvo numérico explícito, o atualizador escolheria a última release. */
+export function comandoDeVolta(origem: string | undefined): string | null {
+  const tag = origem?.replace(/^v/, "");
+  if (!tag || !/^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}$/.test(tag)) return null;
+  return `bash hostgator-setup-kit/update.sh --to v${tag} --force`;
+}
+
 /**
  * Depois disso sem notícia, a UI trata o run como desfecho desconhecido.
  * 15 min é folgado: uma atualização real leva ~2 min, e o agente ainda tenta
@@ -44,7 +51,7 @@ export function isRunStale(dispatchedAt: string, now: Date): boolean {
  *
  * ## As duas situações, que o tempo sozinho NÃO separa
  *
- * **(a) Logo depois do rollback.** O agente do host roda `git describe` DEPOIS
+ * **(a) Logo depois do rollback.** O agente antigo roda `git describe` DEPOIS
  * do checkout, então ele reporta a versão NOVA — a que acabou de quebrar. Essa
  * batida chega segundos depois de o run terminar, e é a mentira que o run
  * existe para desfazer. Aqui o run tem de vencer.

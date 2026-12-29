@@ -330,6 +330,10 @@ test("quando a atualização falha, a tela nomeia a versão certa, mostra o log 
     page.getByRole("heading", { name: /a atualização para a versão 1\.1\.0 não deu certo/i }),
   ).toBeVisible();
   await expect(page.getByText(/Voltei o sistema para a versão 1\.0\.0/)).toBeVisible();
+  await expect(page.getByText(/banco vazio e isolado/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Como restaurar o banco" })).toHaveAttribute(
+    "href", /distribuicao-karval\.md#restaurar-o-banco$/,
+  );
 
   // O log só existe se der pra ler: recolhido, mas presente e abrível.
   const detalhes = page.getByText(/Detalhes técnicos/);
@@ -373,6 +377,8 @@ test("quando a atualização falha, a tela nomeia a versão certa, mostra o log 
     page.getByRole("heading", { name: /a atualização para a versão 1\.2\.0 não deu certo/i }),
   ).toBeVisible();
   await expect(page.getByText(/não consegui/i)).toBeVisible();
+  await expect(page.getByText(/banco vazio e isolado/)).toBeVisible();
+  await expect(page.getByText(/dados estão intactos/)).toHaveCount(0);
   await expect(page.getByText(/Voltei o sistema para a versão/)).toHaveCount(0);
   await expect(
     page.getByText("bash hostgator-setup-kit/update.sh --to v1.1.0 --force"),
@@ -410,6 +416,22 @@ test("quando a atualização falha, a tela nomeia a versão certa, mostra o log 
   await page.getByText(/Detalhes técnicos/).click();
   await expect(page.getByText(/é ANTERIOR à que já está instalada/)).toBeVisible();
   await page.screenshot({ path: ".superpowers/evidence/final-4-sem-passo-reportado.png" });
+
+  // Um SHA de desenvolvimento não identifica uma tag que possa ser reinstalada.
+  resetEstado();
+  const dev = { current_version: "a4bce19", latest_version: "1.2.0", off_release: true };
+  await heartbeat(request, dev);
+  await page.reload();
+  await page.getByRole("button", { name: /atualizar agora/i }).click();
+  await expect(page.getByRole("heading", { name: /atualizando para a versão 1\.2\.0/i })).toBeVisible();
+  const quarto = await heartbeat(request, dev);
+  expect(quarto.data.update_requested).toBe(true);
+  await runResult(request, quarto.data.run_id!, "failed", "Erro de schema");
+  await page.reload();
+  await expect(page.getByText(/versão anterior não tem uma tag confirmada/i)).toBeVisible();
+  await expect(page.getByText(/bash hostgator-setup-kit\/update\.sh/)).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Como restaurar o banco" })).toBeVisible();
+  await page.screenshot({ path: ".superpowers/evidence/final-5-sem-tag.png" });
 });
 
 test("quando o host não conseguiu comparar, a tela não diz que está em dia", async ({
@@ -433,7 +455,10 @@ test("quando o host não conseguiu comparar, a tela não diz que está em dia", 
   await expect(page.getByRole("heading", { name: /não consegui checar/i })).toBeVisible();
   await expect(page.getByText(/é a mais recente/i)).toHaveCount(0);
   await expect(page.getByText(/quer dizer que eu não sei/i)).toBeVisible();
-  await expect(page.getByText("bash hostgator-setup-kit/update.sh")).toBeVisible();
+  await expect(page.getByText(/bash hostgator-setup-kit\/update\.sh/)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /atualizar agora/i })).toHaveCount(0);
+  await expect(page.getByText(/confira o banco e o backup/i)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Como restaurar o banco" })).toBeVisible();
   await page.screenshot({ path: ".superpowers/evidence/final-5-nao-consegui-checar.png" });
 });
 

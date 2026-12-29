@@ -20,10 +20,9 @@
 # Este script fecha essa lacuna: aplica o baseline (install), SEMEIA dados que
 # exercitam as constraints, e re-aplica (update) com ON_ERROR_STOP=1.
 #
-# ⚠️ A flag na segunda passada é o ponto inteiro. O `update.sh` real roda SEM
-# ela e filtra erro por texto — então lá um erro fora da lista passa despercebido.
-# Aqui a flag transforma "re-aplicar terminou" em "re-aplicar não errou", que é
-# a diferença que a issue #184 mediu (301 erros dentro de um verde).
+# O kit Karval e este ensaio param no primeiro erro SQL. Aqui o baseline é
+# aplicado diretamente; tests/shell/update-guard.test.sh exercita o fluxo dos
+# scripts de atualização e do agente com Docker e cron simulados.
 #
 # ## Como esta lacuna foi descoberta
 #
@@ -33,7 +32,7 @@
 #
 # ## O que ele NÃO prova
 #
-# Não sobe um Supabase completo: usa `pgvector/pgvector:pg17` com o mesmo
+# Não sobe um Supabase completo: usa pgvector em PostgreSQL 15 ou 17 com o mesmo
 # prelude de stubs do `scripts/test-db.sh`. O que faltava ao `test:db` eram os
 # DADOS, não o `storage` — e trocar o container por um stack inteiro custaria
 # minutos e brigaria por porta com quem estiver trabalhando.
@@ -45,23 +44,31 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BASELINE="$ROOT/supabase/baseline.sql"
-CONTAINER="deskcomm-update-dados-$$"
-IMAGE="pgvector/pgvector:pg17"
+case "${PG_MAJOR:-17}" in
+  15|17) IMAGE="pgvector/pgvector:pg${PG_MAJOR:-17}" ;;
+  *) echo 'PG_MAJOR deve ser 15 ou 17' >&2; exit 1 ;;
+esac
 
 [ -f "$BASELINE" ] || { echo "FATAL: $BASELINE não encontrado" >&2; exit 1; }
 
-cleanup() { docker rm -fv "$CONTAINER" >/dev/null 2>&1 || true; }
+LAB=$(mktemp -d)
+CONTAINER=''
+cleanup() {
+  if [ -n "$CONTAINER" ]; then docker rm -fv "$CONTAINER" >/dev/null; fi
+  rm -rf "$LAB"
+}
 trap cleanup EXIT
 
-echo "==> subindo $IMAGE como $CONTAINER (porta escolhida pelo daemon)"
-docker run -d --rm --name "$CONTAINER" -p "127.0.0.1::5432" \
+echo "==> subindo $IMAGE sem publicar portas"
+senha=$(openssl rand -hex 24)
+CONTAINER=$(POSTGRES_PASSWORD="$senha" docker run -d --rm \
   --label "deskcomm.harness=update-com-dados" \
-  -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=postgres "$IMAGE" >/dev/null
+  -e POSTGRES_PASSWORD -e POSTGRES_DB=postgres "$IMAGE" -c wal_level=logical)
 
 # `pg_isready` mente aqui: o initdb sobe um servidor temporário só em socket.
 pronto=0
 for _ in $(seq 1 90); do
-  if docker exec "$CONTAINER" psql -U postgres -d postgres -tAc 'select 1' >/dev/null 2>&1; then
+  if docker exec "$CONTAINER" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1; then
     pronto=1; break
   fi
   sleep 1
@@ -149,6 +156,45 @@ echo "    ✓ $linhas linhas semeadas (event_types vêm do trigger da 0185)"
   exit 1
 }
 
+echo '==> BACKUP: kit real, duas organizações, sem perfis opcionais'
+ip=$(docker inspect -f '{{(index .NetworkSettings.Networks "bridge").IPAddress}}' "$CONTAINER")
+[[ -n "$ip" ]]
+cp "$ROOT/docker-compose.prod.yml" "$LAB/"
+cat > "$LAB/.env" <<'ENV'
+NEXT_PUBLIC_SUPABASE_URL=https://lab.invalid
+DOMAIN=lab.invalid
+ACME_EMAIL=lab@lab.invalid
+INTERNAL_SECRET=fixture
+SRH_TOKEN=fixture
+WAHA_API_KEY_SHA512=fixture
+WAHA_HMAC_SECRET=fixture
+WAHA_WEBHOOK_BASE_URL=https://lab.invalid
+ENV
+kit() (
+  cd "$LAB"
+  local db=$1 script=$2
+  shift 2
+  env -i PATH="$PATH" HOME="$HOME" SUPABASE_DB_ADMIN_URL="postgresql://postgres:$senha@$ip:5432/$db" \
+    bash "$ROOT/hostgator-setup-kit/$script" "$@"
+)
+snapshot() {
+  for tabela in organizations contacts calendar_appointments calendar_event_types calendar_connections \
+      calendar_availability_exceptions user_organizations auth.users; do
+    docker exec "$CONTAINER" psql -XAt -v ON_ERROR_STOP=1 -U postgres -d "$1" \
+      -c "select '$tabela', row_to_json(t) from $tabela t order by row_to_json(t)::text"
+  done
+}
+snapshot postgres > "$LAB/antes"
+if kit inexistente backup.sh > "$LAB/falha.log" 2>&1; then
+  echo 'FATAL: backup de banco inexistente aceito' >&2; exit 1
+fi
+if compgen -G "$LAB/backups/db-*.sql.gz" >/dev/null; then
+  echo 'FATAL: falha do pg_dump deixou um backup aparente' >&2; exit 1
+fi
+kit postgres backup.sh
+dump=("$LAB"/backups/db-*.sql.gz)
+[[ ${#dump[@]} == 1 && -s ${dump[0]} ]]
+
 echo "==> UPDATE: re-aplicando baseline.sql SOBRE OS DADOS, com ON_ERROR_STOP=1"
 psql_stop < "$BASELINE" >/dev/null
 echo "    ✓ update ok — nenhuma constraint quebrou sobre dado existente"
@@ -166,4 +212,33 @@ if [ "$depois" != "$linhas" ]; then
 fi
 echo "    ✓ $depois linhas, iguais antes e depois"
 
+echo '==> RESTORE: erro SQL depois de uma escrita deve cancelar a restauração inteira'
+psql_stop <<< 'create database retorno;'
+gzip -dc "${dump[0]}" | sed '/^-- PostgreSQL database dump complete$/i SELECT 1/0;' | gzip > "$LAB/erro.sql.gz"
+if kit retorno restore.sh "$LAB/erro.sql.gz" <<< RESTAURAR > "$LAB/erro.log" 2>&1; then
+  echo 'FATAL: restore.sh indicou sucesso com SQL inválido' >&2; exit 1
+fi
+grep -q 'division by zero' "$LAB/erro.log"
+[[ $(docker exec "$CONTAINER" psql -U postgres -d retorno -Atc "select to_regclass('public.contacts') is null") == t ]]
+
+echo '==> RESTORE: recusar gzip truncado antes de enviar SQL'
+head -c -8 "${dump[0]}" > "$LAB/truncado.sql.gz"
+if kit retorno restore.sh "$LAB/truncado.sql.gz" <<< RESTAURAR > "$LAB/truncado.log" 2>&1; then
+  echo 'FATAL: gzip truncado aceito' >&2; exit 1
+fi
+[[ $(docker exec "$CONTAINER" psql -U postgres -d retorno -Atc "select to_regclass('public.contacts') is null") == t ]]
+
+echo '==> RESTORE: recuperar o estado anterior à atualização em banco vazio'
+psql_stop <<< "update public.organizations set display_name = 'depois';"
+snapshot postgres > "$LAB/depois"
+if cmp -s "$LAB/antes" "$LAB/depois"; then exit 1; fi
+kit retorno restore.sh "${dump[0]}" <<< RESTAURAR > "$LAB/retorno.log"
+snapshot retorno > "$LAB/recuperado"
+cmp "$LAB/antes" "$LAB/recuperado"
+if kit retorno restore.sh "${dump[0]}" <<< RESTAURAR > "$LAB/duplicado.log" 2>&1; then
+  echo 'FATAL: conflito com objetos existentes passou como sucesso' >&2; exit 1
+fi
+snapshot retorno > "$LAB/repetido"
+cmp "$LAB/antes" "$LAB/repetido"
+echo "    ✓ $(wc -l < "$LAB/recuperado") linhas idênticas em oito tabelas"
 echo "==> update-com-dados verde"

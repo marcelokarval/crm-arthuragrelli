@@ -4422,58 +4422,39 @@ export const DICIONARIO: Traducoes = {
   "A atualização para a versão": { es: "La actualización a la versión" },
   "não deu certo": { es: "no funcionó" },
   "Voltei o sistema para a versão": { es: "Volví el sistema a la versión" },
-  "que é a que está no ar agora, e os seus dados estão intactos. O banco de dados já tinha sido atualizado e permanece assim — isso é seguro, a versão": {
-    es: "que es la que está activa ahora, y tus datos están intactos. La base de datos ya había sido actualizada y sigue así — eso es seguro, la versión",
+  "O banco não foi revertido.": { es: "La base de datos no se revirtió." },
+  "Não consegui confirmar qual versão está no ar. Consulte os detalhes técnicos.": {
+    es: "No pude confirmar qué versión está activa. Consulta los detalles técnicos.",
   },
-  "funciona com ele. Se quiser desfazer também o banco, use a cópia de segurança feita antes da tentativa (": {
-    es: "funciona con ella. Si quieres deshacer también la base de datos, usa la copia de seguridad hecha antes del intento (",
+  "O banco pode ter sido atualizado parcialmente. Suspenda o agente e confira o banco e o backup antes de continuar. Se precisar restaurar, use um banco vazio e isolado.": {
+    es: "La base de datos puede haberse actualizado parcialmente. Suspende el agente y revisa la base y la copia de seguridad antes de continuar. Si necesitas restaurarla, usa una base de datos vacía y aislada.",
   },
-  "Para deixar o servidor inteiro de volta na versão": {
-    es: "Para dejar el servidor entero de vuelta en la versión",
-  },
-  "— inclusive o código, que já foi trocado —, quem tem acesso pode rodar:": {
-    es: "— incluyendo el código, que ya fue cambiado —, quien tenga acceso puede ejecutar:",
-  },
-  "E eu": { es: "Y yo" },
-  "não consegui": { es: "no pude" },
-  "voltar sozinho para a versão": { es: "volver solo a la versión" },
-  "o sistema pode estar rodando a versão": { es: "el sistema puede estar corriendo la versión" },
-  "com defeito, ou fora do ar. Seus dados estão intactos e a cópia de segurança feita antes da tentativa continua guardada no servidor.": {
-    es: "con defecto, o caído. Tus datos están intactos y la copia de seguridad hecha antes del intento sigue guardada en el servidor.",
-  },
-  "Para colocar o sistema de volta no ar na versão": {
-    es: "Para poner el sistema de vuelta en marcha en la versión",
-  },
-  ", quem tem acesso ao servidor precisa rodar:": {
-    es: ", quien tenga acceso al servidor necesita ejecutar:",
+  "Como restaurar o banco": { es: "Cómo restaurar la base de datos" },
+  "Após confirmar a compatibilidade do banco, use este comando para voltar o código e as imagens à versão": {
+    es: "Tras confirmar la compatibilidad de la base de datos, usa este comando para volver el código y las imágenes a la versión",
   },
   "Não sei dizer como terminou": { es: "No sé decir cómo terminó" },
   "Comecei a atualização para a versão": { es: "Empecé la actualización a la versión" },
-  "mas perdi contato com o servidor antes do fim. Confira se o sistema está funcionando normalmente — se estiver, provavelmente deu certo.": {
-    es: "pero perdí contacto con el servidor antes del final. Revisa si el sistema está funcionando normalmente — si es así, probablemente funcionó.",
-  },
-  "Para conferir pelo servidor, quem tem acesso pode rodar:": {
-    es: "Para confirmarlo por el servidor, quien tenga acceso puede ejecutar:",
+  "mas perdi contato com o servidor antes do fim. Confira a versão em execução antes de retomar.": {
+    es: "pero perdí contacto con el servidor antes del final. Comprueba la versión en ejecución antes de continuar.",
   },
   "Atualização automática indisponível": { es: "Actualización automática no disponible" },
-  "Não estou conseguindo falar com o servidor onde o sistema está instalado, então não posso atualizar sozinho. Quem tem acesso ao servidor pode entrar na pasta onde o sistema foi instalado e rodar este comando — se for a primeira vez, rode duas vezes: a primeira baixa o programa novo e a segunda liga o botão desta tela.": {
-    es: "No estoy pudiendo hablar con el servidor donde el sistema está instalado, así que no puedo actualizar solo. Quien tenga acceso al servidor puede entrar en la carpeta donde el sistema fue instalado y ejecutar este comando — si es la primera vez, ejecútalo dos veces: la primera baja el programa nuevo y la segunda activa el botón de esta pantalla.",
+  "Confirme o kit instalado antes de atualizar. Se for antigo ou desconhecido, suspenda o agente e siga o procedimento de migração.": {
+    es: "Confirma el kit instalado antes de actualizar. Si es antiguo o desconocido, suspende el agente y sigue el procedimiento de migración.",
+  },
+  "Como migrar o kit": { es: "Cómo migrar el kit" },
+  "A versão anterior não tem uma tag confirmada. Consulte o registro da implantação e confirme os três digests antes de reverter.": {
+    es: "La versión anterior no tiene una etiqueta confirmada. Consulta el registro del despliegue y confirma los tres digests antes de revertir.",
   },
   "Versão instalada:": { es: "Versión instalada:" },
   "Não consegui checar se há versão nova": { es: "No pude comprobar si hay una versión nueva" },
-  "O servidor não conseguiu comparar a sua versão (": {
-    es: "El servidor no pudo comparar tu versión (",
-  },
-  ") com a última publicada — normalmente é internet instável ou falta de espaço em disco na hora da checagem.": {
-    es: ") con la última publicada — normalmente es internet inestable o falta de espacio en disco al momento de la comprobación.",
+  "Confira a conexão e se as imagens em execução correspondem ao código instalado.": {
+    es: "Comprueba la conexión y si las imágenes en ejecución corresponden al código instalado.",
   },
   "Não quer dizer que esteja desatualizado, nem que esteja em dia": {
     es: "No quiere decir que esté desactualizado, ni que esté al día",
   },
   "quer dizer que eu não sei.": { es: "quiere decir que yo no sé." },
-  "Vou tentar de novo sozinho a cada poucos minutos. Se continuar assim, quem tem acesso ao servidor pode conferir na hora com:": {
-    es: "Voy a intentarlo de nuevo solo cada pocos minutos. Si sigue así, quien tenga acceso al servidor puede confirmarlo al instante con:",
-  },
   "Você está na versão": { es: "Estás en la versión" },
   "É a mais recente. Não há nada a fazer.": { es: "Es la más reciente. No hay nada que hacer." },
   "Ainda não há nenhuma versão publicada": { es: "Todavía no hay ninguna versión publicada" },

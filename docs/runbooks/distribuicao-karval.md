@@ -22,11 +22,11 @@ Antes da primeira release, o administrador deve confirmar a instalação do GitH
 
 ## Primeira migração para Karval
 
-Se a VPS usa o kit DeskcommCRM, **não execute o atualizador instalado nem peça a atualização pela tela**. O kit antigo carrega os nomes de imagem antes do checkout e pode gravá-los depois de aplicar o schema Karval.
+Para DeskcommCRM, **Karval anterior à proteção de schema** ou versão incerta, **não execute o atualizador instalado nem peça a atualização pela tela**. O processo antigo continua rodando após o checkout. Ele pode gravar referências do upstream ou prosseguir após falha no banco. Confirme a procedência do kit instalado pelo SHA de uma release aprovada com a proteção de schema (código 4). Na dúvida, siga esta migração.
 
 1. Obtenha autorização de migração e uma janela de manutenção. Suspenda o agendamento de atualizações no host durante toda a janela, inclusive se o kit recriar a entrada de cron. Confirme que não existe operação em andamento. Registre o SHA anterior, a origem Git, os perfis, o proxy, o nome do projeto Compose, os volumes e os digests. Guarde uma cópia protegida do `.env` e um backup restaurável do banco e das sessões ativas.
 2. Na **raiz da instalação existente**, preserve o diretório e o projeto Compose. Verifique se os arquivos rastreados estão sem alterações, inclusive no índice. Preserve os arquivos operacionais locais, como `.update.lock` e `.deskcomm-site-url-avisado`. Em caso de colisão no checkout, interrompa a migração sem forçar a troca nem apagar arquivos. Confirme que `origin` aponta para `https://github.com/marcelokarval/crm-arthuragrelli.git`. Se precisar trocar a origem, preserve a anterior e faça a troca no escopo da migração aprovada. Interrompa se houver tags conflitantes ou histórico divergente. Confirme o acesso ao GHCR, os três digests da versão e a compatibilidade do schema. Revise `COMPOSE_PROFILES` e o DSN antes da troca.
-3. Use a tag e o SHA completo aprovados na release privada. O bloco abaixo seleciona o próprio kit Karval antes de executar qualquer script que altere o banco. Substitua os dois valores e execute em Bash na raiz verificada:
+3. Use a tag e o SHA completo aprovados na release Karval. O bloco abaixo seleciona o próprio kit Karval antes de executar qualquer script que altere o banco. Substitua os dois valores e execute em Bash na raiz verificada:
 
 ```bash
 (
@@ -41,15 +41,16 @@ Se a VPS usa o kit DeskcommCRM, **não execute o atualizador instalado nem peça
   git merge-base --is-ancestor HEAD "$sha"
   git checkout --detach --no-overwrite-ignore "$sha"
   grep -Fxq 'IMG_NS="ghcr.io/marcelokarval"' hostgator-setup-kit/_common.sh
+  grep -Fxq 'SCHEMA_FAILED_RC=4' hostgator-setup-kit/_common.sh
   bash hostgator-setup-kit/update.sh --to "$tag"
 )
 ```
 
-4. Em clone raso, complete a história da origem privada antes da verificação de ancestralidade. Se uma verificação falhar, pare e reconcilie a origem, a tag e o checkout antes de repetir. Se o checkout já mudou, mantenha o cron suspenso e não execute `compose up` com os pins antigos. Após sucesso, confira no `.env` e no Compose as três referências numéricas Karval, os IDs em execução, os volumes, o domínio e a saúde. Só então retome os agendamentos autorizados.
+4. Em clone raso, complete a história da origem Karval antes da verificação de ancestralidade. Se uma verificação falhar, pare e reconcilie a origem, a tag e o checkout antes de repetir. Se o checkout já mudou, mantenha o cron suspenso e não execute `compose up` com os pins antigos. Após sucesso, confira no `.env` e no Compose as três referências numéricas Karval, os IDs em execução, os volumes, o domínio e a saúde. Só então retome os agendamentos autorizados.
 
 ## Operação e reversão
 
-Deploy exige autorização separada. Acesse o Git privado e autentique o Docker em `ghcr.io` com leitura de pacotes. Confira a origem do clone e os overrides existentes antes de qualquer atualização: valores explícitos prevalecem sobre os defaults `:stable`. Fixe `X.Y.Z` nos três serviços com política `missing` e valide `docker compose -f docker-compose.prod.yml config --images`. Preserve o projeto Compose, volumes e configuração do proxy. Com Traefik, inclua também `-f docker-compose.traefik.yml` em todas as operações. O override `docker-compose.build.yml` é exclusivo para builds locais `:local`.
+Deploy exige autorização separada. O repositório Git é público. Autentique o Docker em `ghcr.io` com leitura dos pacotes privados. Confira a origem do clone e os overrides existentes antes de qualquer atualização: valores explícitos prevalecem sobre os defaults `:stable`. Fixe `X.Y.Z` nos três serviços com política `missing` e valide `docker compose -f docker-compose.prod.yml config --images`. Preserve o projeto Compose, volumes e configuração do proxy. Com Traefik, inclua também `-f docker-compose.traefik.yml` em todas as operações. O override `docker-compose.build.yml` é exclusivo para builds locais `:local`.
 
 Guarde o SHA, os digests anteriores e um backup restaurável antes de alterar a instalação. Confira versão, saúde dos três serviços e domínio após implantação. Em falha, suspenda a atualização e recoloque o conjunto anterior somente se o schema continuar compatível; se necessário, restaure o backup em procedimento autorizado. Nunca remova os volumes para reverter uma versão.
 
@@ -61,4 +62,27 @@ O instalador aceita um pin numérico explícito ou resolve `stable` para a maior
 
 O atualizador interrompe a operação se o download ou o backup falhar. Corrija a causa e repita com a mesma versão aprovada. Mantenha o backup habilitado durante a migração.
 
+O agente lê versão e revisão dos labels OCI do app em execução. Sem confirmação ou com divergência do checkout, suspende o anúncio de versões e a correção de referências ausentes. Confira os três serviços antes de retomar. Se a origem for um SHA sem tag, consulte os registros da implantação e os digests. Nunca use `update.sh --force` sem alvo: ele pode selecionar a versão que falhou.
+
+Com WAHA ativo, confira o par `db-<id>.sql.gz` e `waha-<id>.tgz`. Cada arquivo fica disponível somente após a respectiva exportação. Se o snapshot falhar, o dump SQL pode existir sozinho e a atualização para. Preserve o último par completo.
+
+**Atualização concorrente:** o agente e o terminal usam `flock` sobre `.update.lock` na raiz da instalação. O agente aguarda o próximo ciclo se o arquivo estiver bloqueado. Uma tentativa manual concorrente é recusada com código 3. Preserve o arquivo, inclusive quando estiver vazio. Se a recusa persistir, confira os processos, as permissões e a disponibilidade de `flock` no host.
+
+**Erro de schema (código 4):** o código pode já ter sido trocado. Se `supabase/baseline.sql` estiver ausente ou vazio, se as extensões falharem ou se o PostgreSQL interromper a aplicação do SQL, o atualizador mantém as referências das imagens e o agente não reinicia os serviços. Suspenda o agente e as atualizações agendadas. Confira o SHA, o arquivo de schema, a conexão administrativa e o backup anterior. Comandos SQL anteriores ao erro podem ter sido aplicados. Verifique os dados e a compatibilidade antes de retomar ou voltar a versão. Não use `--force` para corrigir o banco.
+
+**Retomada após falha ou interrupção:** antes do SQL, o kit cria o diretório vazio `.karval-schema-pendente` na raiz da instalação. Enquanto ele existir, o agente suspende ofertas e preenchimento de pins, e o atualizador bloqueia novas tentativas, inclusive na mesma tag. O código 4 também pode indicar uma operação em curso, antes de qualquer mudança na nova tentativa. Confira o terminal ou os detalhes técnicos da tentativa original: o kit informa a etapa, o código de saída e, quando o PostgreSQL fornece, a linha do baseline e o SQLSTATE. O conteúdo das consultas e os dados da conexão ficam fora do diagnóstico.
+
+1. Mantenha o agente suspenso e a janela de manutenção aberta. Confirme que nenhum atualizador, cliente ou comando SQL da tentativa anterior continua em execução. Preserve o backup anterior à falha, mesmo que uma nova tentativa gere outro dump. Identifique o que foi aplicado e corrija a causa. Se a reaplicação não for segura, mantenha a guarda e avalie a [restauração isolada](#restaurar-o-banco) ou uma correção específica do banco.
+2. Depois de reconciliar o banco, o backup e as imagens e obter autorização de retomada, execute `rmdir -- .karval-schema-pendente` na raiz verificada se a guarda persistir. Pare se o diretório não estiver vazio ou a remoção falhar.
+3. **Se for necessário reaplicar o SQL na mesma tag**, confirme a segurança da reaplicação, o SHA aprovado e os três digests. Substitua `vX.Y.Z` pela tag exata e execute `bash hostgator-setup-kit/update.sh --to vX.Y.Z --force`. Aqui `--force` permite executar de novo os passos da mesma versão. A opção não corrige a causa da falha. Sem ela, quando checkout, pins e contêineres já coincidem, a mensagem “Nada a atualizar” e o código 0 indicam que o script pulou o SQL. Para uma reversão, confira também a compatibilidade do kit anterior antes da troca.
+4. Se houve reaplicação, exija a confirmação “banco atualizado”, o sucesso do comando completo e a ausência da guarda. Confira no banco as alterações esperadas e a integridade dos dados. Valide os três serviços e o domínio antes de reativar o agente. Em caso de dúvida ou nova falha, mantenha as atualizações suspensas.
+
 A fonte Inter vem de `@fontsource-variable/inter` fixada no lockfile, com a licença original em `public/inter-OFL.txt`. Ao trocar a versão, confira a licença e os intervalos Unicode do CSS. Outras famílias ainda usam `next/font/google` no build.
+
+## Restaurar o banco
+
+1. Preserve a instalação e o banco de origem. Use uma cópia isolada do kit e um destino vazio, com papéis e extensões compatíveis. Confira a conexão de schema efetiva (`SUPABASE_DB_ADMIN_URL`, ou `SUPABASE_DB_URL` na ausência dela) sem expor a senha. O endereço público da aplicação pode apontar para outro destino.
+2. Use somente o dump confiável gerado pelo `backup.sh`. O diretório de backups precisa aceitar links físicos. Cada dump novo tem um sufixo próprio, inclusive quando dois backups começam no mesmo segundo. Reserve em `TMPDIR` espaço privado para o SQL descompactado. Substitua o exemplo pelo nome exato do arquivo: `bash hostgator-setup-kit/restore.sh backups/db-20261228-030000-aB3xY7.sql.gz`. Confirme com `RESTAURAR`. O kit verifica o gzip e os marcadores do dump e executa o SQL em uma transação. Em caso de erro, mantenha a conexão original e investigue antes de repetir em destino limpo.
+3. Compare os dados por organização e valide a aplicação sob as permissões esperadas. O dump usa `--no-owner --no-privileges`: reconcilie donos, concessões e políticas de acesso antes de liberar o destino. Sessões WAHA e arquivos externos têm recuperação separada. A troca de conexão requer autorização e validação de compatibilidade do trio anterior.
+
+Na CI, `PG_MAJOR=15 bash scripts/test-update-com-dados.sh` e a variante com `17` exercitam o kit com PostgreSQL descartável, extensões e dados sintéticos. A prova cobre a recuperação lógica de oito tabelas e falhas de exportação, gzip e SQL. A restauração em Supabase gerenciado, o retorno das imagens e a retomada dos canais exigem ensaios próprios.
