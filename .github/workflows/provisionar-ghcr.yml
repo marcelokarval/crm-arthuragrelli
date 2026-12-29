@@ -25,6 +25,8 @@ jobs:
           AUSENTES: ${{ inputs.ausentes }}
         run: |
           set -euo pipefail
+          # O if do Actions ignora maiúsculas. A referência Git é literal.
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo '::error::Selecione a branch main'; exit 1; }
           # Reconstrói a seleção na ordem canônica antes de consultar o registro.
           selecionados=()
           for nome in karval-crm karval-worker karval-scheduler; do

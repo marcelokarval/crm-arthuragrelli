@@ -9,7 +9,7 @@ const file = ".github/workflows/provisionar-ghcr.yml";
 const trio = "karval-crm,karval-worker,karval-scheduler";
 
 // Exercita o Bash do prÃ³prio job com respostas locais. Nenhuma credencial ou rede.
-function run(scenario: string, missing = trio) {
+function run(scenario: string, missing = trio, ref = "refs/heads/main") {
   const workflow = readFileSync(file, "utf8");
   const jobs = workflow.split("        run: |\n").slice(1).map(step =>
     step.split("\n  inicializar:")[0]!.replace(/^          /gm, ""));
@@ -60,7 +60,7 @@ function run(scenario: string, missing = trio) {
         NODE_ENV: "test", PATH: "/usr/bin:/bin", RUNNER_TEMP: temp, CASE: scenario, AUSENTES: missing,
         GH_TOKEN: "fixture", GITHUB_ACTOR: "marcelokarval", GITHUB_REPOSITORY_OWNER: "marcelokarval",
         GITHUB_REPOSITORY: "marcelokarval/crm-arthuragrelli", GITHUB_SHA: "1".repeat(40),
-        GITHUB_RUN_ID: "25", GITHUB_RUN_ATTEMPT: "1",
+        GITHUB_RUN_ID: "25", GITHUB_RUN_ATTEMPT: "1", GITHUB_REF: ref,
       },
     });
     expect(result.error).toBeUndefined();
@@ -96,6 +96,10 @@ it("consulta o registro com leitura antes de liberar a escrita e impede reexecuÃ
 it("inicializa o trio uma vez, apenas com tags de provisionamento", () => {
   expect(run("new")).toEqual({ status: 0, escrita: true, consultas: trio.split(","), pushes: trio.split(",").map(name =>
     ["ghcr.io", "marcelokarval", `${name}:bootstrap-25-1`].join("/")) });
+});
+
+it.each(["refs/heads/Main", "refs/heads/MAIN", "refs/tags/main"])("recusa %s antes da consulta mesmo com o mesmo SHA", ref => {
+  expect(run("new", trio, ref)).toEqual({ status: 1, escrita: false, consultas: [], pushes: [] });
 });
 
 it.each(["", "outro", "karval-crm,outro", "karval-worker,karval-crm", "karval-crm,karval-crm",
