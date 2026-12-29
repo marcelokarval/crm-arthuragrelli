@@ -9,12 +9,20 @@
 #                  à que já está aqui (é o jeito explícito de voltar no tempo)
 #   --skip-backup  pula o backup automático (não recomendado)
 #   --to <tag>     instala essa tag em vez da mais recente publicada
-# Absoluto e resolvido ANTES do `enter_project`, que faz `cd`: depois dele um
+# Absoluto e resolvido ANTES do `localizar_projeto`, que faz `cd`: depois dele um
 # `dirname "$0"` relativo apontaria para o lugar errado, e o único sintoma seria
 # um script do kit "não encontrado" no meio da atualização.
 KIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 source "$KIT_DIR/_common.sh"
-enter_project
+localizar_projeto
+reservar_atualizacao || refuse 'Atualização em andamento ou bloqueio indisponível. Confira o flock e as permissões da instalação.'
+env_inicial=$(sha256sum < .env) || refuse 'Não consegui ler o .env.'
+readonly env_inicial
+carregar_projeto
+conferir_configuracao() {
+  [[ -n $env_inicial && $(sha256sum < .env) == "$env_inicial" ]] ||
+    refuse 'O .env mudou durante a atualização. Confira a configuração e o banco antes de repetir.'
+}
 
 FORCE=""; SKIP_BACKUP=""; TARGET_TAG=""
 while [ $# -gt 0 ]; do
@@ -31,7 +39,6 @@ done
 # parque com o .env DELA. Foi o que deixou o WhatsApp de uma VPS real três dias
 # em 401. Ver `recusar_projeto_de_outra_arvore` em _common.sh.
 recusar_projeto_de_outra_arvore || die "Atualização interrompida para não quebrar a instalação que está no ar."
-reservar_atualizacao || refuse 'Atualização em andamento ou bloqueio indisponível. Confira o flock e as permissões da instalação.'
 
 if schema_pendente; then
   c_red '✖ Schema em andamento ou pendente de revisão. Suspenda o agente e siga docs/runbooks/distribuicao-karval.md antes de retomar.'
@@ -86,7 +93,8 @@ if [ -z "$FORCE" ] && [ -z "$MESMA_TAG" ]; then
   esac
 fi
 trio_publicado "$VERSAO_ALVO" || refuse "Trio Karval indisponível. Confira a versão e o acesso com docker login $IMG_NS."
-if [ -n "$MESMA_TAG" ] && [ -z "$FORCE" ] && conferir_trio_local rodando "$ALVO_SHA"; then
+if [ -n "$MESMA_TAG" ] && [ -z "$FORCE" ] && conferir_trio_local identidade "$ALVO_SHA"; then
+  conferir_trio_local rodando "$ALVO_SHA" || refuse 'Confira a saúde do worker e do agendador antes de atualizar.'
   c_grn "✓ Você já está na versão mais recente ($TARGET_TAG). Nada a atualizar."
   exit 0
 fi
@@ -122,7 +130,8 @@ conferir_trio_local baixado "$ALVO_SHA" || refuse "Confira digest, versão e rev
 
 if [ -z "$SKIP_BACKUP" ]; then
   step "Backup de segurança (antes de mexer no banco)"
-  bash "$KIT_DIR/backup.sh" || refuse "Backup incompleto. Verifique o banco e os volumes antes de repetir a atualização."
+  conferir_configuracao
+  bash "$KIT_DIR/backup.sh" --pre-update || refuse "Backup incompleto. Verifique o banco e os volumes antes de repetir a atualização."
   c_grn "✓ backup concluído"
 fi
 # Avisa o agente do host (se for ele quem está dirigindo) — é o que faz a tela
@@ -148,6 +157,10 @@ conferir_compose_do_trio || refuse 'O Compose local não confirmou as três imag
 step "Atualizando o banco de dados"
 if [[ -s supabase/baseline.sql ]]; then
   baseline_do_commit "$ALVO_SHA" || refuse 'O baseline local diverge do commit das imagens. Banco preservado.'
+fi
+conferir_configuracao
+if [[ ${DESKCOMM_AGENT_REPORT:-} != 1 ]]; then
+  trap 'rc=$?; if schema_pendente; then c_ylw "Mantenha .karval-schema-pendente, suspenda o agente e siga a retomada em docs/runbooks/distribuicao-karval.md."; fi; exit "$rc"' EXIT
 fi
 aplicar_schema
 c_grn "✓ banco atualizado."
@@ -243,8 +256,11 @@ fi
 # ── 6. O app voltou no ar? ───────────────────────────────────────────────────
 step "Conferindo se o app voltou no ar"
 ok=""
-wait_app_healthy 20 3 >/dev/null && conferir_trio_local rodando "$ALVO_SHA" && ok=1
+wait_app_healthy 20 3 >/dev/null && conferir_trio_local rodando "$ALVO_SHA" 10 && ok=1
 if [ -n "$ok" ]; then
+  # Uma falha administrativa posterior não deve desfazer a subida saudável.
+  if [[ ${DESKCOMM_AGENT_REPORT:-} == 1 ]]; then printf 'confirmada\n' >&8; fi
+  liberar_guarda || exit "$SCHEMA_FAILED_RC"
   c_grn "✓ Atualização concluída — app no ar e saudável."
   # Dito no fim, e não no início, porque é aqui que o dono lê. Se a execução
   # anterior deixou o pin pela metade, ele nunca soube — a tela dizia "concluída"
@@ -278,7 +294,7 @@ AVISO
   fi
 else
   c_ylw "⚠ Falha de saúde ou divergência entre os três contêineres e a versão selecionada. Veja os logs:"
-  c_ylw "  docker compose $(dc_files) logs --tail=50 app"
+  c_ylw "  docker compose $(dc_files) logs --tail=50 app worker scheduler"
   # O agente avalia a reversão do trio somente com baseline idêntico.
   exit 1
 fi

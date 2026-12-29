@@ -110,6 +110,7 @@ case " $* " in
     printf 'sha256:%064d\n' 1
     exit "${MANIFEST_RC:-0}" ;;
   *" compose "*" pull --policy always "*)
+    if [[ ${ALTERAR_ENV:-} == sim ]]; then echo 'SUPABASE_DB_ADMIN_URL=postgresql://outro/banco' >> .env; fi
     for arg in "$@"; do
       if [[ $arg == */docker-compose.prod.yml ]]; then grep 'image: redis:' "$arg" >> "$DOCKER_LOG"; fi
     done
@@ -124,6 +125,12 @@ case " $* " in
   *" inspect "*container-worker*) echo "${WORKER_STATE:-true sha256:esperada}" ;;
   *" inspect "*container-scheduler*) echo "${SCHEDULER_STATE:-true sha256:esperada}" ;;
   *" inspect "*container-*) echo "true sha256:esperada" ;;
+  *' exec container-worker node '*'/healthz'*)
+    if [[ ${FALHA_APOS_SUBIR:-} == worker ]] && grep -q ' up -d' "$DOCKER_LOG"; then exit 1; fi
+    exit 0 ;;
+  *' exec container-scheduler pgrep crond '*)
+    if [[ ${FALHA_APOS_SUBIR:-} == scheduler ]] && grep -q ' up -d' "$DOCKER_LOG"; then exit 1; fi
+    exit 0 ;;
   # Healthcheck do update.sh: "docker compose ... exec -T app node -e ...".
   # O dublê responde o que o app RESPONDE DE VERDADE — capturado da instalação
   # em produção. Antes aqui vinha {"status":"ok"}, um formato que /api/v1/health
@@ -159,6 +166,7 @@ cat > "$WORK/bin/curl" <<'STUB'
 #!/usr/bin/env bash
 payload=""
 while [ $# -gt 0 ]; do
+  if [[ $1 == https://*/api/v1/system/agent ]]; then echo "$1" >> "$CURL_LOG.url"; fi
   [ "$1" = "-d" ] && { shift; payload="$1"; }
   shift
 done
@@ -220,6 +228,8 @@ chmod 600 "$PROJ/.env"
 cd "$PROJ" || exit 1
 git init --quiet
 git config user.email t@t.t; git config user.name t
+# Igual ao clone de produção: mudar de tag não pode trocar a conexão local.
+printf '.env\n' > .gitignore
 git add -A
 git commit --quiet -m "v0.9.0"
 git tag v0.9.0
@@ -242,7 +252,7 @@ migrar_registro() (
   cd "$WORK/migracao" || return 1
   git config user.email t@t.t
   git config user.name t
-  git rm --cached -q .env || return 1
+  cp "$PROJ/.env" .env || return 1
   sed -i "s|^IMG_NS=.*|IMG_NS=\"$antigo\"|" "$kit" || return 1
   sed -i "s|^APP_IMAGE=.*|APP_IMAGE=$antigo/karval-crm:1.0.0|" .env
   printf 'WORKER_IMAGE=%s/karval-worker:1.0.0\nSCHEDULER_IMAGE=%s/karval-scheduler:1.0.0\n' "$antigo" "$antigo" >> .env
@@ -343,6 +353,7 @@ done
 WORKER_STATE='true sha256:anterior' run_update --to v1.1.0
 check "worker antigo em execução impede sucesso mesmo com cache atualizado" test "$RC" -ne 0
 check "tenta convergir o worker antigo" test -e "$BACKUP_MARK"
+check 'divergência depois do SQL preserva a guarda até a reconciliação' rmdir .karval-schema-pendente
 # A troca do checkout e do app pode ter concluído sem o worker. O próximo
 # processo do cron precisa detectar a divergência mesmo sem uma tag mais nova.
 git remote add origin "$PROJ" # fetch bem-sucedido, sem mascarar a prova com erro de rede
@@ -422,6 +433,7 @@ cp hostgator-setup-kit/update.sh "$WORK/atualizador"
 cp .env "$WORK/antes-rollback"
 cat > hostgator-setup-kit/update.sh <<'FALHA'
 git checkout -q --detach "$2" || exit 1
+mkdir .karval-schema-pendente || exit 1
 printf 'troca\n' >&8
 sed -i 's/:1\.1\.0$/:1.2.0/;s/0001$/0002/' .env
 if [[ ${PERDER_CACHE:-} == sim ]]; then touch "$DOCKER_LOG.sem-cache"; fi
@@ -431,6 +443,8 @@ FALHA
 PEDIDO=true DESTINO=v1.2.0 bash hostgator-setup-kit/agent.sh
 check 'reversão restaura a versão e os três digests' cmp -s .env "$WORK/antes-rollback"
 check 'reversão confirmada pelo agente' grep -Fq '"status":"failed_rolled_back"' "$CURL_LOG"
+check 'reversão verificada libera a guarda' test ! -e .karval-schema-pendente
+rmdir .karval-schema-pendente 2>/dev/null || true
 git checkout -q v1.1.0 || exit 1
 : > "$CURL_LOG"
 : > "$DOCKER_LOG"
@@ -439,6 +453,7 @@ check 'digest sumiu durante a atualização' test -e "$DOCKER_LOG.sem-cache"
 rm -f "$DOCKER_LOG.sem-cache"
 check 'não reverte um trio anterior incompleto' test -z "$(grep ' up -d' "$DOCKER_LOG")"
 check 'não alega reversão sem os digests' grep -Fq '"status":"failed"' "$CURL_LOG"
+check 'reversão incompleta deixa a guarda' rmdir .karval-schema-pendente
 cp "$WORK/atualizador" hostgator-setup-kit/update.sh
 cp "$WORK/antes-rollback" .env
 
@@ -565,6 +580,7 @@ check 'trio atual íntegro não valida o alvo incompleto' grep -Fq '"latest_vers
 cat > hostgator-setup-kit/update.sh <<'FALHA'
 echo "$*" >> "$DOCKER_LOG.filho"
 git checkout -q --detach "$2" || exit 1
+mkdir .karval-schema-pendente || exit 1
 printf 'troca\n' >&8
 exit 1
 FALHA
@@ -725,6 +741,47 @@ fixar_trio 0.9.0
 cp .env "$WORK/sem-metadados"
 printf 'WORKER_IMAGE=%s/karval-worker:0.9.0\nSCHEDULER_IMAGE=%s/karval-scheduler:0.9.0\n' "$NS" "$NS" >> .env
 cp .env "$WORK/pins-sql"
+echo '── Backup e SQL usam a configuração confirmada dentro do lock'
+cp hostgator-setup-kit/backup.sh "$WORK/backup-stub"
+cp "$KIT_DIR_TESTE/backup.sh" hostgator-setup-kit/backup.sh
+if [[ $FLOCK_REAL == 1 ]]; then
+  export FLOCK_BIN="$(command -v flock)"
+  cat > "$WORK/bin/flock" <<'FLOCK'
+#!/usr/bin/env bash
+# O instalador finalizou a troca enquanto este processo chegava ao lock.
+if [[ -f .aguarda-env ]]; then mv .aguarda-env .env; fi
+exec "$FLOCK_BIN" "$@"
+FLOCK
+  chmod +x "$WORK/bin/flock"
+  cp .env .aguarda-env
+  printf 'SUPABASE_DB_ADMIN_URL=postgresql://novo/banco\nNEXT_PUBLIC_APP_URL=https://novo.invalid\n' >> .aguarda-env
+  : > "$DOCKER_LOG"
+  CONTEUDO_DUMP=ok run_update --to v1.1.0
+  check 'backup usa a conexão após obter o lock' grep -q 'pg_dump postgresql://novo/banco ' "$DOCKER_LOG"
+  check 'migração usa a mesma conexão do backup' grep -q 'psql postgresql://novo/banco .* -f /b.sql' "$DOCKER_LOG"
+  check 'nenhum SQL no banco antigo' test -z "$(grep 'psql postgresql://x/y' "$DOCKER_LOG")"
+  git checkout -q v0.9.0 || exit 1
+  cp "$WORK/pins-sql" .env
+  cp .env .aguarda-env
+  echo 'NEXT_PUBLIC_APP_URL=https://novo.invalid' >> .aguarda-env
+  : > "$CURL_LOG.url"
+  PEDIDO=false bash hostgator-setup-kit/agent.sh
+  check 'agente lê a URL após adquirir o lock' grep -Fxq https://novo.invalid/api/v1/system/agent "$CURL_LOG.url"
+  rm -f "$WORK/bin/flock"
+  cp "$WORK/pins-sql" .env
+fi
+: > "$DOCKER_LOG"
+ALTERAR_ENV=sim CONTEUDO_DUMP=ok run_update --to v1.1.0
+check 'edição externa antes do backup interrompe a atualização' test "$RC" -ne 0
+check 'sem dump ou SQL em destinos divergentes' test -z "$(grep -E ' pg_dump | psql ' "$DOCKER_LOG")"
+if SUPABASE_DB_ADMIN_URL=postgresql://novo/banco bash hostgator-setup-kit/backup.sh --pre-update > "$OUTFILE" 2>&1; then
+  check 'backup deve recusar conexão diferente da herdada' false
+fi
+check 'o próprio backup confere a conexão sem expor os destinos' grep -q 'conexão de schema mudou' "$OUTFILE"
+check 'nenhum endereço impresso ou dump iniciado' test -z "$(grep -E 'postgresql://| pg_dump ' "$OUTFILE" "$DOCKER_LOG")"
+cp "$WORK/backup-stub" hostgator-setup-kit/backup.sh
+git checkout -q v0.9.0 || exit 1
+cp "$WORK/pins-sql" .env
 : > "$DOCKER_LOG"
 : > "$CURL_LOG"
 echo 'colisão local' > nova.txt
@@ -761,6 +818,31 @@ check 'falha do Compose depois do SQL chega ao baseline' grep -q ' -f /b.sql' "$
 check 'falha do Compose aciona a reversão pelo agente' grep -q ' up -d --no-deps app worker scheduler' "$DOCKER_LOG"
 check 'saída 4 do Compose não é erro do schema' grep -Fq '"status":"failed_rolled_back"' "$CURL_LOG"
 check 'reversão restaura o trio anterior' grep -Fxq "APP_IMAGE=$NS/karval-crm:0.9.0" .env
+check 'subida anterior comprovada libera a guarda' test ! -e .karval-schema-pendente
+git checkout -q v0.9.0 || exit 1
+cp "$WORK/pins-sql" .env
+: > "$DOCKER_LOG"
+: > "$CURL_LOG"
+printf '#!/usr/bin/env bash\nexit 1\n' > "$WORK/bin/rmdir"
+chmod +x "$WORK/bin/rmdir"
+PEDIDO=true bash hostgator-setup-kit/agent.sh
+rm -f "$WORK/bin/rmdir"
+check 'guarda retida após saúde confirmada exige revisão' rmdir .karval-schema-pendente
+check 'falha ao liberar a guarda não reverte serviços saudáveis' test -z "$(grep ' up -d --no-deps app worker scheduler' "$DOCKER_LOG")"
+check 'falha ao liberar a guarda chega à tela' grep -Fq '"status":"failed"' "$CURL_LOG"
+printf '#!/usr/bin/env bash\nexit 0\n' > "$WORK/bin/sleep"
+chmod +x "$WORK/bin/sleep"
+for servico in worker scheduler; do
+  git checkout -q v0.9.0 || exit 1
+  cp "$WORK/pins-sql" .env
+  : > "$DOCKER_LOG"
+  : > "$CURL_LOG"
+  FALHA_APOS_SUBIR=$servico PEDIDO=true bash hostgator-setup-kit/agent.sh
+  check "$servico indisponível com ID correto impede sucesso" grep -Fq '"status":"failed"' "$CURL_LOG"
+  check "$servico também verificado na reversão" grep -q ' up -d --no-deps app worker scheduler' "$DOCKER_LOG"
+  check "$servico sem saúde mantém a guarda" rmdir .karval-schema-pendente
+done
+rm -f "$WORK/bin/sleep"
 git checkout -q v0.9.0 || exit 1
 cp "$WORK/pins-sql" .env
 : > "$DOCKER_LOG"
@@ -846,6 +928,26 @@ echo '── Falha de subida após uma mudança do SQL exige decisão do operado
 printf 'create table nova (id int);\n' > "$SRC/supabase/baseline.sql"
 git -C "$SRC" commit -qam 'schema novo' || exit 1
 git -C "$SRC" tag v1.1.1
+echo '── Falha de gravação dos pins entre SQL e subida'
+export MV_BIN="$(command -v mv)"
+cat > "$WORK/bin/mv" <<'MV'
+#!/usr/bin/env bash
+[[ $* != *'.env.trio.'* ]] || exit 1
+exec "$MV_BIN" "$@"
+MV
+chmod +x "$WORK/bin/mv"
+: > "$DOCKER_LOG"
+: > "$CURL_LOG"
+DESTINO=v1.1.1 PEDIDO=true bash hostgator-setup-kit/agent.sh
+rm -f "$WORK/bin/mv"
+check 'falha de pins após o baseline' grep -q ' -f /b.sql' "$DOCKER_LOG"
+check 'sem tentativa de subida ou reversão' test -z "$(grep ' up -d' "$DOCKER_LOG")"
+check 'agente registra falha antes da troca' grep -Fq '"status":"failed"' "$CURL_LOG"
+run_update --to v1.1.1 --force
+check 'nova tentativa manual bloqueada após falha dos pins' test "$RC" -eq 4
+check 'mantém a guarda entre SQL e subida' rmdir .karval-schema-pendente
+git checkout -q v0.9.0 || exit 1
+cp "$WORK/pins-sql" .env
 : > "$DOCKER_LOG"
 : > "$CURL_LOG"
 DESTINO=v1.1.1 UP_RC=1 PEDIDO=true bash hostgator-setup-kit/agent.sh

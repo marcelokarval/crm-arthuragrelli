@@ -1481,6 +1481,8 @@ case " $* " in
     echo 'sha256:instalada'; exit 0 ;;
   *" inspect "*container-worker*) echo "${ESTADO_WORKER:-true sha256:instalada}"; exit 0 ;;
   *" inspect "*container-*) echo 'true sha256:instalada'; exit 0 ;;
+  *' exec container-worker node '*'/healthz'*) exit "${WORKER_RC:-0}" ;;
+  *' exec container-scheduler pgrep crond '*) exit 0 ;;
 esac
 exec bash "${0}.real" "$@"
 STUBDOCKER
@@ -1931,6 +1933,14 @@ STUB
   fi
   saida="$(ESTADO_WORKER='true sha256:antiga' rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.9.0")"
   [[ $saida == *'divergência'* ]] || { echo '  ✗ instalação aceitou worker divergente'; exit 1; }
+  rmdir "$VPS_PROJ/.karval-schema-pendente" || { echo '  ✗ instalação liberou a guarda com worker divergente'; exit 1; }
+  printf '#!/usr/bin/env bash\nexit 0\n' > "$VPS_RAIZ/bin/sleep"
+  chmod +x "$VPS_RAIZ/bin/sleep"
+  saida="$(WORKER_RC=1 rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.9.0")"
+  rm -f "$VPS_RAIZ/bin/sleep"
+  if [[ $saida == *'Instalação concluída!'* || $saida != *'worker'* ]] || ! rmdir "$VPS_PROJ/.karval-schema-pendente"; then
+    echo '  ✗ worker indisponível deve interromper a instalação e preservar a guarda'; exit 1
+  fi
   rodar install.sh --yes "APP_IMAGE=${IMG_APP}:1.9.0" >/dev/null
   digest=$(printf 'sha256:%064d' 1)
   grep -Fxq "digests=$digest $digest $digest" "$VPS_LOG" || { echo '  ✗ pull sem os digests conferidos'; exit 1; }

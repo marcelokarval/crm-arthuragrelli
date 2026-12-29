@@ -237,7 +237,7 @@ grep -Fq 'baseline.sql:2 SQLSTATE=22012' "$LAB/retomada.log"
 rmdir "$LAB/.karval-schema-pendente"
 cp "$BASELINE" "$LAB/supabase/baseline.sql"
 retomar
-[[ ! -e $LAB/.karval-schema-pendente ]]
+[[ -d $LAB/.karval-schema-pendente ]] # Ensaio só do SQL, sem confirmar serviços.
 snapshot postgres > "$LAB/retomado"
 cmp "$LAB/atualizado" "$LAB/retomado"
 echo '    ✓ erro interrompeu o SQL; reaplicação preservou os dados'

@@ -1917,18 +1917,11 @@ step "Aguardando o app ficar saudável"
 # que o Node sobe, então o "✓" saía com o app ainda sem banco — e o bloco
 # "Instalação concluída!" saía logo atrás, incondicionalmente. Um falso verde
 # no exato momento em que a pessoa decide se confia no produto. Agora o critério
-# é o mesmo do update.sh: a rota /api/v1/health responder "status":"ok".
-if health_body="$(wait_app_healthy 30 3)"; then
-  conferir_trio_local rodando "$ALVO_SHA" || die "Há divergência entre os contêineres em execução e os digests confirmados."
-  APP_SAUDAVEL=1
-  c_grn "✓ app no ar e saudável"
-else
-  APP_SAUDAVEL=0
-  c_ylw "⚠ os contêineres subiram, mas o app não respondeu que está saudável."
-  # "|| true": mesma família do pipe que matava o supabase-provision.sh — o
-  # corpo passa de 200 bytes, o head fecha o pipe e o printf leva SIGPIPE.
-  [ -n "$health_body" ] && c_dim "  última resposta: $(printf '%s' "$health_body" | head -c 200 || true)"
-fi
+# é o mesmo do update.sh: saúde do app, do worker e do agendador.
+wait_app_healthy 30 3 >/dev/null || die "O app não confirmou saúde. Confira os logs locais antes de retomar."
+conferir_trio_local rodando "$ALVO_SHA" 10 || die "Há divergência de imagem ou falha de saúde. Confira app, worker e agendador."
+liberar_guarda || exit "$SCHEMA_FAILED_RC"
+c_grn "✓ app no ar e saudável"
 
 # ── 11. Automações (cron do drain de eventos) ───────────────────────────────
 step "Ativando as automações"
@@ -1937,42 +1930,6 @@ setup_event_log_drain_cron
 setup_update_agent_cron
 
 # ── Final ───────────────────────────────────────────────────────────────────
-# O app não confirmou que está de pé: dizer "Instalação concluída!" aqui seria
-# mentir na única tela que a pessoa vai ler inteira. Ela recebe o estado real e
-# o caminho de diagnóstico. A configuração está salva; falta o app responder.
-if [ "${APP_SAUDAVEL:-0}" != 1 ]; then
-  cat <<INCOMPLETO
-
-$(c_ylw "═══════════════════════════════════════════════════════")
-$(c_ylw " Quase lá — falta o app responder")
-$(c_ylw "═══════════════════════════════════════════════════════")
-
-  A configuração está salva e os contêineres estão no ar. Você NÃO precisa
-  refazer nada — falta o app dizer que está saudável.
-
-  O motivo mais comum é uma chave faltando ou errada no .env. O log diz qual:
-
-       docker compose $(dc_files) logs --tail=50 app
-
-     procure por: [env] Falha de validação
-
-  Diagnóstico completo dos serviços:
-
-       bash ${KIT_DIR}/healthcheck.sh
-
-  Depois de corrigir o .env, é só subir de novo (nada é perdido):
-
-       docker compose $(dc_files) up -d
-
-  Travou? Leve o log para a comunidade — tem gente que já passou por isso:
-
-       ${COMUNIDADE_URL}
-
-INCOMPLETO
-  # O painel acima já explica o que fazer se o app não responder.
-  trap - EXIT
-  exit 1
-fi
 
 telemetria_no_banner() {
   if [ "${SENTRY_DSN:-}" = "off" ] || [ "$SENTRY_DSN" = false ] || [ "$SENTRY_DSN" = 0 ]; then

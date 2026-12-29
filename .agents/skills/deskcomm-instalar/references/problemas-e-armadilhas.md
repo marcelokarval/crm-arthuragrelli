@@ -33,6 +33,8 @@ Suba de novo com os **dois** arquivos (ver `scripts-do-kit.md`). Runbook: `docs/
 
 ## O app
 
+**Falha durante a instalação ou atualização:** se existir `.karval-schema-pendente`, suspenda o agente e siga a [retomada do kit](../../../../docs/runbooks/distribuicao-karval.md#operação-e-reversão) antes de qualquer reinício. Confira os três IDs, a saúde do app, o `/healthz` do worker e o processo `crond` do agendador.
+
 **App reiniciando em loop.** Quase sempre falta uma chave no `.env`:
 
 ```bash
@@ -41,9 +43,6 @@ docker compose -f docker-compose.prod.yml logs --tail=100 app | grep -A3 '\[env\
 
 A linha diz **qual** variável falta. Corrija o `.env` e `docker compose -f docker-compose.prod.yml up -d app`
 — não recomece a instalação.
-
-**"Quase lá — falta o app responder"** no fim da instalação: mesma coisa, corrija e suba; não rode
-`down -v`.
 
 **Automações e follow-ups nunca disparam.** O cron que puxa a fila não está instalado (instalação
 muito antiga ou `crontab` removido). `crontab -l | grep event-log-drain` deve mostrar uma linha; se

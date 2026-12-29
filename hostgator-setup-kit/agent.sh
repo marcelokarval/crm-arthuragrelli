@@ -4,7 +4,9 @@
 # O app informa o pedido, seu ID e a versão escolhida. O host só executa
 # a atualização se essa versão ainda for a oferta confirmada do ciclo.
 source "$(dirname "$0")/_common.sh"
-enter_project
+localizar_projeto
+reservar_atualizacao || exit 0
+carregar_projeto
 
 SECRET="${INTERNAL_CRON_SECRET:-${INTERNAL_SECRET:-}}"
 [ -n "$SECRET" ] || exit 0
@@ -40,7 +42,6 @@ log_err() {  # log_err <mensagem> — grava com timestamp, corta pra ~200 linhas
 # anunciaria a versão da árvore dela, e o app ofereceria "Atualizar agora" com
 # base num número que não descreve o que está no ar.
 recusar_projeto_de_outra_arvore log_err || exit 0
-reservar_atualizacao || exit 0
 
 post() {  # post <json> → corpo da resposta em 2xx; VAZIO em qualquer falha
   # (quem chama, ex. o laço de retry do run_result, usa "saiu vazio" como sinal
@@ -267,28 +268,34 @@ mesmo_baseline() {
 
 # ── 3. Só tente voltar ao trio anterior com o mesmo contrato de banco. ──────
 STATUS="success"
-if schema_pendente || [[ $RC == "$SCHEMA_FAILED_RC" && $ETAPA != troca ]]; then
+if [[ $ETAPA == $'troca\nconfirmada' ]]; then
+  if [[ $RC != 0 ]] || schema_pendente; then
+    STATUS="failed"
+    echo 'Serviços confirmados, mas a finalização falhou. Confira a guarda e as automações.' >>"$LOG"
+  fi
+elif [[ $ETAPA != troca ]] && { schema_pendente || [[ $RC == "$SCHEMA_FAILED_RC" ]]; }; then
   # Reverter imagens não repara o banco. Mantenha os serviços como estão.
   if [ $RC -ne "$SCHEMA_FAILED_RC" ]; then
-    echo 'Schema interrompido. Suspenda o agente e confira o banco e o backup.' >>"$LOG"
+    echo 'Operação interrompida antes da subida. Suspenda o agente e confira o banco, o backup e os pins.' >>"$LOG"
   fi
   STATUS="failed"
 elif [[ $RC != 0 && $ETAPA != troca ]]; then
   STATUS="failed"
-elif [ $RC -ne 0 ]; then
+elif [[ $RC != 0 ]] && schema_pendente; then
   STATUS="failed"
   if ! mesmo_baseline 2>/dev/null; then
-    mkdir -- "$PROJECT_DIR/.karval-schema-pendente" 2>/dev/null ||
-      log_err 'Não foi possível bloquear novas tentativas. Suspenda o agente imediatamente.'
     echo 'Reversão automática bloqueada: baseline diferente ou não confirmado. Suspenda o agente e confira a compatibilidade do banco com a versão anterior, os serviços e o backup antes de retomar.' >>"$LOG"
   elif { exportar_trio && conferir_trio_local baixado "$CURRENT_SHA" && conferir_compose_do_trio &&
        dc up -d --no-deps app worker scheduler &&
-       wait_app_healthy 20 3 >/dev/null && conferir_trio_local rodando "$CURRENT_SHA" &&
-       gravar_imagens .env; } >>"$LOG" 2>&1; then
+       wait_app_healthy 20 3 >/dev/null && conferir_trio_local rodando "$CURRENT_SHA" 10 &&
+       gravar_imagens .env && liberar_guarda; } >>"$LOG" 2>&1; then
     STATUS="failed_rolled_back"
   else
     echo 'Reversão incompleta. Confira os três serviços e o .env antes de retomar.' >>"$LOG"
   fi
+elif [[ $RC != 0 ]] || schema_pendente; then
+  STATUS="failed"
+  echo 'Confira o resultado da subida e a guarda antes de retomar.' >>"$LOG"
 fi
 
 TAIL="$(esc "$(tail -40 "$LOG" || true)")" || true

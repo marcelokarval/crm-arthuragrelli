@@ -387,14 +387,23 @@ load_env() {
   done < "$file"
 }
 
-# Vai pro diretório do projeto (onde está o compose) e carrega o .env.
-enter_project() {
+# Agente e atualizador precisam reservar a instalação antes de ler o .env.
+localizar_projeto() {
   if [ -f "$COMPOSE" ]; then :;
   elif [ -f "karval-crm/$COMPOSE" ]; then cd karval-crm;
   else die "Não achei $COMPOSE. Rode a partir da pasta do projeto."; fi
+  PROJECT_DIR="$(pwd)"
+}
+
+carregar_projeto() {
   [ -f .env ] || die "Falta o .env (rode install.sh primeiro)."
   load_env .env
   PROJECT_DIR="$(pwd)"
+}
+
+enter_project() {
+  localizar_projeto
+  carregar_projeto
 }
 
 # ── As DUAS conexões: a do app e a do schema ─────────────────────────────────
@@ -557,7 +566,14 @@ aplicar_schema() {
     [[ $n_tables =~ ^[0-9]+$ && $n_tables -ge 30 ]] || falha_de_schema 'Schema incompleto.'
     c_grn "✓ verificação: ${n_tables} tabelas no schema public"
   fi
-  rmdir -- "$pendencia" || falha_de_schema 'Schema aplicado, mas a guarda não pôde ser removida.'
+  # A guarda continua ativa até a confirmação da subida ou da reversão.
+}
+
+liberar_guarda() {
+  rmdir -- "$PROJECT_DIR/.karval-schema-pendente" || {
+    c_red 'Não consegui liberar a guarda. Suspenda o agente e confira banco, pins e serviços.'
+    return 1
+  }
 }
 
 # `config --images` inclui dependências e perde o vínculo com o serviço.
@@ -579,10 +595,26 @@ conferir_compose_do_trio() {
   '
 }
 
+# Teste os processos no mesmo contêiner cujo ID foi conferido. A resposta do
+# worker inclui métricas internas: só o código de saída deve chegar ao kit.
+servico_pronto() {
+  case "$1" in
+    worker) docker exec "$2" node -e '
+      const port = process.env.HEALTH_PORT || 8787;
+      fetch(`http://127.0.0.1:${port}/healthz`, {signal: AbortSignal.timeout(4000), redirect: "error"})
+        .then(async r => {
+          const body = await r.json();
+          if (r.status !== 200 || body.status !== "ok" || body.db !== "ok") process.exit(1);
+        }).catch(() => process.exit(1))' ;;
+    scheduler) docker exec "$2" pgrep crond ;;
+    *) return 1 ;;
+  esac >/dev/null 2>&1
+}
+
 # O marcador vincula a versão aos digests. Os labels das imagens por digest
 # vinculam esse conjunto ao commit cujo baseline o kit vai aplicar.
 conferir_trio_local() {
-  local modo="$1" sha="$2" svc ref cid esperado estado imagem
+  local modo="$1" sha="$2" svc ref cid esperado estado imagem restantes
   [[ $sha =~ ^[0-9a-f]{40}$ ]] || return 1
   pins_conferidos || return 1
   for svc in app worker scheduler; do
@@ -599,6 +631,13 @@ conferir_trio_local() {
     [[ -n $cid && $cid != *$'\n'* ]] || return 1
     estado="$(docker inspect --format '{{.State.Running}} {{.Image}}' "$cid")" || return 1
     [[ $estado == "true $esperado" ]] || return 1
+    if [[ $modo == rodando && $svc != app ]]; then
+      restantes=${3:-1}
+      until servico_pronto "$svc" "$cid"; do
+        (( --restantes > 0 )) || return 1
+        sleep 2
+      done
+    fi
   done
 }
 

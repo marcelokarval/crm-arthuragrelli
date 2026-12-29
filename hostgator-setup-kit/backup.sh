@@ -4,7 +4,15 @@
 #
 #   crontab -e →  0 3 * * *  cd /caminho/karval-crm && bash hostgator-setup-kit/backup.sh
 source "$(dirname "$0")/_common.sh"
+if [[ ${1:-} == --pre-update ]]; then
+  # O atualizador exporta as conexões sob flock. Compare antes de abrir o dump.
+  readonly destino_atualizacao="$(url_do_schema)"
+fi
 enter_project
+if [[ ${1:-} == --pre-update ]]; then
+  [[ -n $destino_atualizacao && $(url_do_schema) == "$destino_atualizacao" ]] ||
+    refuse 'A conexão de schema mudou antes do backup. Confira o .env.'
+fi
 
 BACKUP_DIR="${BACKUP_DIR:-$PROJECT_DIR/backups}"
 umask 077
