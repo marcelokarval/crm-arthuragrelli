@@ -2391,13 +2391,35 @@ case " $* " in
 esac
 exit 0
 STUB
-  saida=$(SQL_RC=3 rodar install.sh --yes)
+  # Aqui precisamos do código original do EXIT trap e do texto das DUAS
+  # tentativas, sem recriar o .env entre a falha e a recusa posterior.
+  instalar_com_guarda() {
+    local rc=0
+    : > "$VPS_LOG"
+    saida=$(cd "$VPS_PROJ" && env PATH="$VPS_RAIZ/bin:$PATH" DOCKER_LOG="$VPS_LOG" \
+      CRONTAB_SANDBOX="$CRONTAB_SANDBOX" SUPABASE_ACCESS_TOKEN= NO_COLOR=1 SQL_RC="$1" \
+      bash "$VPS_RAIZ/install.sh" --yes 2>&1) || rc=$?
+    [[ $rc == 4 ]] || { echo "  ✗ instalação interrompida saiu com $rc em vez de 4"; return 1; }
+  }
+  orienta_preservacao() {
+    [[ $1 == *'.karval-schema-pendente'* && $1 == *'docs/runbooks/distribuicao-karval.md'* &&
+       $1 == *'Preserve'* && $1 == *'.env'* && $1 == *'volumes'* && $1 == *'backup'* ]] &&
+      ! grep -Ei 'down -v|rm .*\.env|drop schema|recomeçar do zero|rmdir |bash .*install\.sh' <<< "$1" >/dev/null
+  }
+  printf '%s\n' "$BASE_ENV" > "$VPS_PROJ/.env"
+  instalar_com_guarda 3 || exit 1
+  falha=$saida
   if ! grep -Eq 'psql .*ON_ERROR_STOP=1 -f /.*sql' "$VPS_LOG" ||
      grep -q ' up -d' "$VPS_LOG" || [[ $saida == *DADO_PRIVADO* || $saida != *SQLSTATE=42501* || ! -d $VPS_PROJ/.karval-schema-pendente ]]; then
     echo '  ✗ retomada após erro do baseline precisa parar antes de subir e preservar a guarda'; exit 1
   fi
-  rodar install.sh --yes >/dev/null
+  cp "$VPS_PROJ/.env" "$VPS_RAIZ/apos-falha"
+  instalar_com_guarda 0 || exit 1
   if grep -Eq 'psql| up -d' "$VPS_LOG"; then echo '  ✗ instalação ignorou a guarda de schema'; exit 1; fi
+  cmp -s "$VPS_PROJ/.env" "$VPS_RAIZ/apos-falha" || { echo '  ✗ recusa alterou a configuração'; exit 1; }
+  falhou=0
+  orienta_preservacao "$falha" || { echo '  ✗ erro do baseline sem orientação segura de recuperação'; falhou=1; }
+  orienta_preservacao "$saida" || { echo '  ✗ guarda pendente sem orientação segura de recuperação'; falhou=1; }
   rmdir "$VPS_PROJ/.karval-schema-pendente" || exit 1
   EXT_RC=2 rodar install.sh --yes >/dev/null
   if ! grep -q 'create extension' "$VPS_LOG" || grep -Eq ' -f /.*sql| up -d' "$VPS_LOG"; then echo '  ✗ falha de extensão ignorada na instalação'; exit 1; fi
@@ -2407,8 +2429,13 @@ STUB
     echo '  ✗ schema incompleto deve manter a guarda e impedir a subida'; exit 1
   fi
   rmdir "$VPS_PROJ/.karval-schema-pendente" || exit 1
-  rodar install.sh --yes >/dev/null
+  saida=$(rodar install.sh --yes)
   grep -q ' up -d' "$VPS_LOG" && [[ ! -e $VPS_PROJ/.karval-schema-pendente ]] || { echo '  ✗ retomada reconciliada não subiu'; exit 1; }
+  if [[ $saida != *'Instalação concluída!'* ]] || grep -Eiq 'down -v|rm .*\.env|drop schema' <<< "$saida"; then
+    echo '  ✗ painel final ausente ou recomenda apagar dados'; falhou=1
+  fi
+  [[ $falhou == 0 ]] || exit 1
+  echo '  ✓ falha e recusa preservam a configuração e orientam recuperação sem apagar dados'
   echo '  ✓ retomada interrompe em falhas de extensão e baseline até a reconciliação'
 ) || fail=1
 
@@ -2627,8 +2654,7 @@ fi
 echo "integração: update.sh quando a rede do proxy sumiu"
 # O guard da rede nasceu só no install.sh, e o `dc up -d` do update.sh corre o
 # mesmo risco: a bridge é um artefato como outro qualquer e some num
-# `docker network prune` — ou no `down -v` que o próprio kit ensina como caminho
-# de recomeço. Sem o guard, a atualização morre no opaco "network X declared as
+# `docker network prune`. Sem o guard, a atualização morre no opaco "network X declared as
 # external, but could not be found", e pior: quem roda o update.sh é o agent.sh,
 # a cada 5 minutos, sem ninguém lendo a tela.
 #

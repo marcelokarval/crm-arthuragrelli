@@ -164,8 +164,7 @@ veredito_rede_do_proxy() {  # veredito_rede_do_proxy <driver encontrado> <rede> 
 # Aplica o veredito acima: confere no Docker, cria a nossa quando falta, morre
 # explicando quando é de outro. Mora aqui — e não no install.sh — porque o
 # `dc up -d` do update.sh corre exatamente o mesmo risco: a bridge é um artefato
-# como qualquer outro e some num `docker network prune`, ou no `down -v` que o
-# próprio kit ensina como caminho de recomeço. Sem esta checagem a atualização
+# como qualquer outro e pode sumir num `docker network prune`. Sem esta checagem a atualização
 # morre com a mesma mensagem opaca do compose, e pior: o agent.sh roda o
 # update.sh sozinho a cada 5 minutos, então ninguém está olhando a tela.
 # Define TRAEFIK_NETWORK quando ela vem vazia — de propósito, é o mesmo default

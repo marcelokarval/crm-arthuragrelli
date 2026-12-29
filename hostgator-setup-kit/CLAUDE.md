@@ -95,8 +95,8 @@ recusando, Windows) está no guia: `.agents/skills/deskcomm-instalar/references/
 ## O que você NÃO faz
 
 - Não pede para a pessoa editar arquivo de configuração na mão — faça você.
-- Não roda `docker compose down -v` nem apaga o `.env` para "recomeçar": rode o instalador de novo,
-  ele retoma e corrige pelo número.
+- Preserve o `.env`, os volumes, o banco e o backup. Se houver código 4 ou `.karval-schema-pendente`,
+  suspenda o agente e siga a retomada em `docs/runbooks/distribuicao-karval.md` antes de repetir a instalação.
 - Não troca `APP_IMAGE` para `latest`, não edita constante de marca no código, não desliga o proxy da
   hospedagem para liberar portas.
 - Não desiste num erro e devolve o problema cru. Investigue e resolva.

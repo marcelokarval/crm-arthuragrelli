@@ -136,21 +136,17 @@ LOGO
 # Instalação é o primeiro contato com o produto: morrer mudo aqui é perder o
 # usuário. Este trap garante que TODA saída != 0 explique o que fazer.
 show_recovery() {
-  local dir="${PROJECT_DIR:-$(pwd)}"
-  c_red ""
-  c_red "═══════════════════════════════════════════════════════"
-  c_red " A instalação parou. Nada ficou pela metade sem conserto."
-  c_red "═══════════════════════════════════════════════════════"
-  printf '\n%s\n\n' "Como voltar atrás e recomeçar do zero:"
-  printf '  %s\n' "cd ${dir}"
-  printf '  %s\n' "rm -f .env                                    # apaga a configuração digitada"
-  printf '  %s\n' "docker compose $(dc_files) down -v          # derruba o que subiu"
-  printf '  %s\n' "bash ${KIT_DIR:-hostgator-setup-kit}/install.sh   # começa de novo"
-  printf '\n%s\n' "Se o schema chegou a ser aplicado e você quer o banco limpo de novo,"
-  printf '%s\n'   "abra o Supabase > SQL Editor e rode (ATENÇÃO: apaga todos os dados):"
-  printf '  %s\n\n' "drop schema public cascade; create schema public;"
+  c_red "A instalação parou (código $1)."
+  printf '%s\n' 'Preserve o .env, os volumes, o banco e o backup anterior.'
+  # O trap também roda antes de carregar _common.sh e em interrupções do SQL.
+  if [[ $1 == "${SCHEMA_FAILED_RC:-4}" ]] || { [[ -n ${PROJECT_DIR:-} ]] && declare -F schema_pendente >/dev/null && schema_pendente; }; then
+    printf '%s\n' 'O SQL pode ter sido aplicado em parte. Suspenda o agente e as atualizações agendadas.' \
+      'Mantenha .karval-schema-pendente e não inicie serviços manualmente.' \
+      'Confira o banco, o backup e as imagens antes de autorizar a retomada.'
+  fi
+  printf '%s\n' 'Confira o erro acima e siga a seção de retomada em docs/runbooks/distribuicao-karval.md.'
 }
-trap 'rc=$?; [ "$rc" -ne 0 ] && show_recovery; exit $rc' EXIT
+trap 'rc=$?; [ "$rc" -ne 0 ] && show_recovery "$rc"; exit "$rc"' EXIT
 
 # ── Validadores ─────────────────────────────────────────────────────────────
 # Cada validador recebe o valor, imprime a explicação do problema em português
@@ -1940,9 +1936,7 @@ setup_update_agent_cron
 # ── Final ───────────────────────────────────────────────────────────────────
 # O app não confirmou que está de pé: dizer "Instalação concluída!" aqui seria
 # mentir na única tela que a pessoa vai ler inteira. Ela recebe o estado real e
-# o caminho de diagnóstico — e não a receita de apagar tudo do show_recovery,
-# que existe para quem parou no MEIO. Aqui nada ficou pela metade: a config
-# está salva e a stack está de pé; falta o app responder.
+# o caminho de diagnóstico. A configuração está salva; falta o app responder.
 if [ "${APP_SAUDAVEL:-0}" != 1 ]; then
   cat <<INCOMPLETO
 
@@ -1972,8 +1966,7 @@ $(c_ylw "═══════════════════════�
        ${COMUNIDADE_URL}
 
 INCOMPLETO
-  # Sai != 0 para que automação (e o --yes) saiba que não terminou saudável,
-  # mas sem o trap: a receita de "apague tudo e recomece" não cabe aqui.
+  # O painel acima já explica o que fazer se o app não responder.
   trap - EXIT
   exit 1
 fi
@@ -2025,7 +2018,6 @@ $(telemetria_no_banner)
     backup:        bash hostgator-setup-kit/backup.sh
     trocar config: bash hostgator-setup-kit/install.sh
                    (mostra tudo o que você respondeu e deixa corrigir por número)
-    recomeçar:     docker compose $(dc_files) down -v && rm -f .env
-                   (derruba tudo; depois rode o install.sh de novo)
+    diagnóstico:   bash hostgator-setup-kit/healthcheck.sh
 
 DONE

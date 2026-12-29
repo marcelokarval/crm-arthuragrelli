@@ -156,8 +156,9 @@ vez de reimplementar: eles carregam correções de instalações reais.
 
 - Não mostra chave, senha ou token no chat; não pede para a pessoa editar arquivo de configuração na
   mão — você edita.
-- Não roda `docker compose down -v` (apaga certificados **e a sessão do WhatsApp**) nem `rm .env`
-  para "recomeçar": rode `install.sh` de novo — ele retoma e corrige pelo número da conferência.
+- Preserve o `.env`, os volumes, os certificados, a sessão do WhatsApp, o banco e o backup.
+  Com código 4 ou `.karval-schema-pendente`, suspenda o agente e siga a retomada em
+  `docs/runbooks/distribuicao-karval.md` antes de repetir a instalação.
 - Não troca `APP_IMAGE` para `latest` (esse canal não existe na distribuição Karval) nem edita constante de marca no código: nome, cor e logo vivem na tela Configurações ›
   Marca, e o `.env` é só a semente.
 - Não desliga o Traefik/Nginx da hospedagem para "liberar as portas": o instalador publica o CRM
