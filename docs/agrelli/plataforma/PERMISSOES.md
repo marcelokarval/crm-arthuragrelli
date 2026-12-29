@@ -17,7 +17,7 @@ No [recorte interno de oferta e execução](INTEGRACOES.md#oferta-e-execução-p
 | Pergunta pública geral | Própria | — | Em escopo | Em escopo | Em escopo | Rota permitida |
 | Ler ficha | — | Projeção concedida | Carteira autorizada | Equipe autorizada | Escopo autorizado | Só projeção da missão |
 | Perguntar à Yasmim em privado | — | — | Pedido explícito, posse humana, acesso e concessão | Idem | Idem | Resultado privado |
-| Pedir ajuda privada de especialista [D5](../../../openspec/changes/consolidar-plataforma-agrelli/design.md#d5--especialistas-de-atendimento-no-opencode) | — | — | Pedido explícito, posse humana, concessão e rota qualificada | Idem | Idem | Uma sessão autorizada por vínculo; sem envio |
+| Pedir ajuda privada de especialista [D5](../../../openspec/changes/consolidar-plataforma-agrelli/design.md#d5--especialistas-de-atendimento-no-opencode) | — | — | Adesão explícita vigente da organização, pedido explícito, posse humana, concessão e rota qualificada | Idem | Idem | O CRM confere a adesão antes da triagem por Jev, da geração e do uso do retorno. Uma sessão autorizada por vínculo; sem envio |
 | Gerir especialistas em D5 | — | — | — | — | Concessão por ação, organização e revisão | Responsável pelo executor aplica e confirma o perfil; sem autoaprovação |
 | Diagnóstico de integrações | — | — | Estado da rota se concedido | Estado da equipe | Capacidade expressa | Leitura sanitizada |
 | Inventário técnico da agente | — | — | — | — | Concessão administrativa específica | Serviço de diagnóstico da rota; no Hermes, leitura delegada por Thor |
