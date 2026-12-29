@@ -270,7 +270,7 @@ modelos para conferir aparência ou abertura de diálogo.
 | J3.5 | Bot NÃO responde quando humano assumiu (claim) | guard `assignee_kind='user'` |
 | J3.6 | Handoff G1 ("quero falar com humano") | conversa vai pra fila humana, aviso visível |
 | J3.7 | AI Gateway key ausente | feedback visível (hoje: skip silencioso — candidato a bug de UX) |
-| J3.8 | Central de avisos do agente (sino) | eventos aparecem com copy leiga |
+| J3.8 | Central de avisos do agente (sino) | eventos aparecem com copy leiga; a aba é preservada na hidratação mesmo se o sino já recebeu a lista (`central-avisos-hidratacao.test.tsx`) |
 | J3.9 | Propostas do flywheel: aplicar bullet | nova versão publicada, badge atualiza |
 | J3.10 | Escolher o que o agente pode fazer, por jornada de trabalho | 6 pacotes em português, com explicação e contagem — não uma lista de `crm_*` monoespaçado · **PASS** (`tests/e2e/capacidades-do-agente.spec.ts`) |
 | J3.11 | Ligar "Atender e responder" NÃO dá direito de mandar WhatsApp | a capacidade de risco crítico fica destacada, exigindo marcação individual; desligar a jornada leva ela junto · **PASS** |

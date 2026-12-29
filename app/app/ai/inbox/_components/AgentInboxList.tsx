@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { formatDistanceToNowStrict } from "date-fns";
 
@@ -26,12 +26,20 @@ const SEVERITY_VARIANT: Record<AgentInboxSeverity, "info" | "warning" | "error">
   critical: "error",
 };
 
+const semEventos = () => () => {};
+
 export function AgentInboxList({ canResolve }: { canResolve: boolean }) {
   const t = useT();
   const [tab, setTab] = useState<"open" | "resolved">("open");
-  const { data: cachedData, error, isLoading, isError, refetch, isFetching } = useAgentInbox(tab);
+  // O sino pode preencher a consulta compartilhada antes de a página hidratar.
+  // Preserve o HTML inicial até o React assumir a lista, inclusive em caso de erro.
+  const hidratado = useSyncExternalStore(semEventos, () => true, () => false);
+  const consulta = useAgentInbox(tab);
+  const { error, refetch, isFetching } = consulta;
+  const isLoading = !hidratado || consulta.isLoading;
+  const isError = hidratado && consulta.isError;
   const acessoNegado = error instanceof ApiError && (error.status === 401 || error.status === 403);
-  const data = acessoNegado ? undefined : cachedData;
+  const data = hidratado && !acessoNegado ? consulta.data : undefined;
   const update = useUpdateInboxItem();
   const resolveAll = useResolveAllInboxItems();
 
