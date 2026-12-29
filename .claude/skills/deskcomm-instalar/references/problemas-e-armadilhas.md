@@ -62,9 +62,10 @@ seu pooler; o instalador testa a conexão de verdade, então o erro aparece na h
 **"type public.vector / citext does not exist".** Faltam extensões — o instalador já as cria
 (`vector`, `citext`, `pg_trgm` no schema `public`). Rodando o schema à mão, crie antes.
 
-**Muitos "already exists" / "multiple primary keys" ao atualizar.** Esperado e inofensivo: o
-`baseline.sql` é re-aplicado inteiro e é idempotente; o `update.sh` filtra esse ruído e só alerta
-erro de verdade.
+**Falha no banco ao atualizar (código 4).** Suspenda o agente. O `update.sh` mantém as imagens
+em execução, mas já trocou o código e pode ter aplicado parte do SQL. Confira a conexão de
+schema, o banco e o backup antes de retomar. Se precisar recuperar dados, siga o
+[procedimento de restauração](../../../../docs/runbooks/distribuicao-karval.md#restaurar-o-banco).
 
 **Seletor de modelo vazio ao criar agente de IA.** O seed de modelos não entrou (instalação antiga).
 `bash hostgator-setup-kit/update.sh` re-aplica o baseline, que traz o insert.

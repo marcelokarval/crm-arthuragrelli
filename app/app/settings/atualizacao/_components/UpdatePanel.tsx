@@ -122,21 +122,16 @@ export function UpdatePanel() {
     return (
       <Layout titulo={`${t("A atualização para a versão")} ${alvo} ${t("não deu certo")}`}>
         <p className="text-sm">
-          {t("Voltei o sistema para a versão")} {anterior},{" "}
-          {t(
-            "que é a que está no ar agora, e os seus dados estão intactos. O banco de dados já tinha sido atualizado e permanece assim — isso é seguro, a versão",
-          )}{" "}
-          {anterior}{" "}
-          {t("funciona com ele. Se quiser desfazer também o banco, use a cópia de segurança feita antes da tentativa (")}
-          <code>bash hostgator-setup-kit/restore.sh</code>).
+          {t("Voltei o sistema para a versão")} {anterior}. {t("O banco não foi revertido.")}
         </p>
+        <OrientacaoDeRecuperacao />
         <DetalhesTecnicos texto={data.run.log_tail} />
         <Saida
           botao={false}
           mutate={() => atualizar.mutate()}
           isPending={atualizar.isPending}
           erro={erro}
-          texto={`${t("Para deixar o servidor inteiro de volta na versão")} ${anterior} ${t("— inclusive o código, que já foi trocado —, quem tem acesso pode rodar:")}`}
+          texto={`${t("Após confirmar a compatibilidade do banco, use este comando para voltar o código e as imagens à versão")} ${anterior}:`}
           comando={comandoDeVolta(data.run.from_version)}
         />
       </Layout>
@@ -155,23 +150,16 @@ export function UpdatePanel() {
     return (
       <Layout titulo={`${t("A atualização para a versão")} ${alvo} ${t("não deu certo")}`}>
         <p className="text-sm">
-          {t("E eu")} <strong>{t("não consegui")}</strong>{" "}
-          {t("voltar sozinho para a versão")} {anterior}:{" "}
-          {t(
-            "o sistema pode estar rodando a versão",
-          )}{" "}
-          {alvo}{" "}
-          {t(
-            "com defeito, ou fora do ar. Seus dados estão intactos e a cópia de segurança feita antes da tentativa continua guardada no servidor.",
-          )}
+          {t("Não consegui confirmar qual versão está no ar. Consulte os detalhes técnicos.")}
         </p>
+        <OrientacaoDeRecuperacao />
         <DetalhesTecnicos texto={data.run.log_tail} />
         <Saida
           botao={false}
           mutate={() => atualizar.mutate()}
           isPending={atualizar.isPending}
           erro={erro}
-          texto={`${t("Para colocar o sistema de volta no ar na versão")} ${anterior}${t(", quem tem acesso ao servidor precisa rodar:")}`}
+          texto={`${t("Após confirmar a compatibilidade do banco, use este comando para voltar o código e as imagens à versão")} ${anterior}:`}
           comando={comandoDeVolta(data.run.from_version)}
         />
       </Layout>
@@ -438,11 +426,26 @@ function Saida({
   );
 }
 
-/**
- * O log do update.sh, recolhido. Sem isto o dono de uma instalação que falhou
- * precisa de `psql`/SSH para saber o que houve — o terminal que esta tela
- * existe para eliminar.
- */
+function OrientacaoDeRecuperacao() {
+  const t = useT();
+  return (
+    <p className="mt-2 text-sm">
+      {t(
+        "O banco pode ter sido atualizado parcialmente. Suspenda o agente e confira o banco e o backup antes de continuar. Se precisar restaurar, use um banco vazio e isolado.",
+      )}{" "}
+      <a
+        className="underline"
+        href="https://github.com/marcelokarval/crm-arthuragrelli/blob/main/docs/runbooks/distribuicao-karval.md#restaurar-o-banco"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {t("Como restaurar o banco")}
+      </a>
+    </p>
+  );
+}
+
+/** O log do update.sh permite conferir a etapa que falhou sem abrir o terminal. */
 function DetalhesTecnicos({ texto }: { texto: string | undefined }) {
   const t = useT();
   if (!texto?.trim()) return null;

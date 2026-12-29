@@ -288,6 +288,9 @@ wait_app_healthy() {
 # atualização que nunca começou: reiniciar o container e reescrever o .env
 # "voltando" de uma mudança que não houve é estrago inventado do nada.
 REFUSED_RC=3
+# O checkout pode ter mudado e o SQL pode ter sido aplicado em parte.
+# As imagens continuam em execução: não reiniciar nem regravar os pins.
+SCHEMA_FAILED_RC=4
 refuse() { c_red "✖ $*"; exit "$REFUSED_RC"; }
 
 # Instalar <ref> seria voltar no tempo? 0 = sim (já está contido no HEAD),

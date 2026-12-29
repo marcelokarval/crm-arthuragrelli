@@ -51,6 +51,13 @@ const FRASES_VENCIDAS = [
 ];
 
 describe("roteiro do kit × guia de instalação", () => {
+  it.each(["supabase", "scripts-do-kit"])("%s orienta restauração isolada nos dois guias", (nome) => {
+    const guia = (dir: string) => ler(`${dir}/skills/deskcomm-instalar/references/${nome}.md`);
+    expect(guia(".agents")).toBe(guia(".claude"));
+    expect(guia(".agents")).toContain("banco vazio e isolado");
+    expect(guia(".agents")).toContain("distribuicao-karval.md#restaurar-o-banco");
+  });
+
   it("o roteiro aponta para o guia embutido", () => {
     expect(ROTEIRO).toContain(".agents/skills/deskcomm-instalar/SKILL.md");
   });

@@ -180,12 +180,9 @@ siempre lleva a una versión etiquetada y descrita en [`CHANGELOG.md`](CHANGELOG
 commit sin probar. **Se niega** a volver a una versión anterior a la instalada (eso apagaría
 cosas que ya tienes); para eso existe `--force`, a propósito.
 
-**Cosas normales que vas a ver:** un montón de `already exists` / `multiple primary keys` en la
-parte de la base — **es esperado e inofensivo**, son cosas que ya existían. El script filtra ese
-ruido y muestra `✓ banco atualizado`. Si aparece `⚠ avisos que não são os esperados`, ahí sí
-guarda el mensaje.
-
-**¿Salió mal?** `bash hostgator-setup-kit/restore.sh` vuelve al backup.
+**Si falla el esquema (código 4):** suspende el agente y revisa la base de datos y la copia de
+seguridad. Parte del SQL puede haberse aplicado. Para recuperar los datos, utiliza una base
+vacía y aislada y sigue el [procedimiento de restauración](docs/runbooks/distribuicao-karval.md#restaurar-o-banco).
 **¿Solo quieres diagnosticar?** `bash hostgator-setup-kit/healthcheck.sh`.
 
 > ⚠️ **En una instalación vieja que todavía no tiene el agente de la pantalla**, ejecuta
@@ -199,7 +196,7 @@ guarda el mensaje.
 | `install.sh` | Instala todo (idempotente — puedes volver a ejecutarlo) |
 | `update.sh` | Actualiza a la versión nueva, con backup automático |
 | `backup.sh` | Backup de la base + sesiones de WhatsApp |
-| `restore.sh` | Restaura un backup |
+| `restore.sh <archivo>` | Restaura una copia de confianza en una base de datos vacía y aislada |
 | `reset-password.sh` | Redefine la contraseña de un usuario |
 | `reset-mfa.sh` | Quita el MFA de quien perdió el celular |
 | `healthcheck.sh` | Diagnóstico de todos los servicios de una vez |

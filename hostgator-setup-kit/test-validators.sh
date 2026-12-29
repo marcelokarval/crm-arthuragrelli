@@ -2349,7 +2349,7 @@ case "$1" in
 esac
 exit 0
 STUB
-  mkdir -p "$VPS_PROJ/supabase"; : > "$VPS_PROJ/supabase/baseline.sql"
+  mkdir -p "$VPS_PROJ/supabase"; echo 'select 1;' > "$VPS_PROJ/supabase/baseline.sql"
   # O update.sh decide o que instalar por TAG: sem versão publicada ele para
   # antes do banco, e o teste passaria vazio.
   (cd "$VPS_PROJ" && git init -q -b main . \
@@ -2419,7 +2419,7 @@ case "$1" in
 esac
 exit 0
 STUB
-  mkdir -p "$VPS_PROJ/supabase"; : > "$VPS_PROJ/supabase/baseline.sql"
+  mkdir -p "$VPS_PROJ/supabase"; echo 'select 1;' > "$VPS_PROJ/supabase/baseline.sql"
   (cd "$VPS_PROJ" && git init -q -b main . \
     && git -c user.email=t@exemplo -c user.name=teste add -A \
     && git -c user.email=t@exemplo -c user.name=teste commit -qm base \
@@ -2499,6 +2499,7 @@ esac
 exit 0
 STUB
   : > "$VPS_PROJ/docker-compose.traefik.yml"
+  mkdir -p "$VPS_PROJ/supabase"; echo 'select 1;' > "$VPS_PROJ/supabase/baseline.sql"
   # O update.sh decide o que instalar por TAG: sem repositório com versão
   # publicada ele para antes de chegar ao `up -d`, e o teste passaria vazio.
   (cd "$VPS_PROJ" && git init -q -b main . \

@@ -149,43 +149,26 @@ fi
 [ -n "${DESKCOMM_AGENT_REPORT:-}" ] && eval "${DESKCOMM_AGENT_REPORT_CMD}" codigo
 
 # ── 4. Banco: schema + correções de dados (schema ANTES do app) ──────────────
-# O baseline é idempotente e auto-curativo. Re-aplicar numa base que JÁ existe
-# gera erros do tipo "já existe" / "multiple primary keys" — isso é ESPERADO e
-# inofensivo (são objetos que já estavam lá). Filtramos esse ruído e só
-# mostramos problemas de verdade.
+# O test:db exige que o baseline seja reaplicável com ON_ERROR_STOP=1.
+# O status do cliente também cobre falhas de conexão e do próprio Docker.
 # Re-aplicar o baseline é DDL, então vai por `url_do_schema` (_common.sh) e não
 # pela string do app: numa instalação em Supabase próprio, com a role menor no
 # `.env` como recomendamos, este passo passava a falhar em silêncio a cada
 # atualização — e é o update.sh que entrega migration nova ao clone (issue #192).
 step "Atualizando o banco de dados"
-if [ -f supabase/baseline.sql ]; then
-  # Extensões que o schema exige (idempotente; iguais ao install.sh).
-  docker run --rm postgres:17-alpine psql "$(url_do_schema)" -c \
-    "create extension if not exists vector with schema public; create extension if not exists citext with schema public; create extension if not exists pg_trgm with schema public;" \
-    >/dev/null 2>&1 || true
-
-  raw="$(docker run --rm -i -v "$PROJECT_DIR/supabase/baseline.sql:/b.sql:ro" \
-        postgres:17-alpine psql "$(url_do_schema)" -f /b.sql 2>&1 || true)"
-
-  # Erros benignos ao re-aplicar sobre uma base existente:
-  benign='already exists|multiple primary keys|multiple default values|is already a member|already a partition'
-  unexpected="$(printf '%s\n' "$raw" | grep -iE 'ERROR|FATAL' | grep -viE "$benign" || true)"
-
-  if [ -n "$unexpected" ]; then
-    c_ylw "⚠ Apareceram avisos no banco que NÃO são os esperados:"
-    printf '%s\n' "$unexpected" | head -20
-    c_ylw "  Suspenda a atualização. Se necessário, restaure o backup em banco vazio e isolado (restore.sh)."
-    case "$unexpected" in
-      *permission\ denied*|*must\ be\ owner*|*permissão\ negada*)
-        c_ylw "  Os erros são de PERMISSÃO: a conexão do .env não é o dono do banco. Num Supabase"
-        c_ylw "  próprio, declare SUPABASE_DB_ADMIN_URL no .env — é ela que roda o schema." ;;
-    esac
-  else
-    c_grn "✓ banco atualizado (e conversas reorganizadas, se havia bagunça)."
-  fi
-else
-  c_ylw "⚠ supabase/baseline.sql não encontrado — pulei a parte do banco."
-fi
+falha_de_schema() {
+  c_red "✖ $1 O código já mudou. As imagens foram mantidas."
+  c_ylw "Suspenda o agente e confira o banco, o backup e a conexão de schema (SUPABASE_DB_ADMIN_URL) antes de retomar."
+  exit "$SCHEMA_FAILED_RC"
+}
+[[ -f supabase/baseline.sql && -s supabase/baseline.sql ]] || falha_de_schema 'supabase/baseline.sql ausente ou vazio.'
+docker run --rm postgres:17-alpine psql "$(url_do_schema)" -X -v ON_ERROR_STOP=1 -c \
+  "create extension if not exists vector with schema public; create extension if not exists citext with schema public; create extension if not exists pg_trgm with schema public;" \
+  >/dev/null 2>&1 || falha_de_schema 'Falha ao preparar as extensões do banco.'
+docker run --rm -i -v "$PROJECT_DIR/supabase/baseline.sql:/b.sql:ro" \
+  postgres:17-alpine psql "$(url_do_schema)" -X -v ON_ERROR_STOP=1 -f /b.sql \
+  >/dev/null 2>&1 || falha_de_schema 'Falha ao aplicar o baseline. O banco pode ter sido atualizado parcialmente.'
+c_grn "✓ banco atualizado."
 [ -n "${DESKCOMM_AGENT_REPORT:-}" ] && eval "${DESKCOMM_AGENT_REPORT_CMD}" banco
 
 # ── 4.5 E-mails de acesso, para quem já estava instalado ────────────────────

@@ -291,7 +291,10 @@ set -e
 
 # ── 3. O app voltou? Se não, volta a imagem anterior. ───────────────────────
 STATUS="success"
-if [ $RC -eq "$REFUSED_RC" ]; then
+if [ $RC -eq "$SCHEMA_FAILED_RC" ]; then
+  # Reverter imagens não repara o banco. Mantenha os serviços como estão.
+  STATUS="failed"
+elif [ $RC -eq "$REFUSED_RC" ]; then
   # O update.sh recusou ANTES de tocar em qualquer coisa (alvo anterior ao
   # instalado, ou impossível ter certeza). Não há nada a desfazer: reiniciar o
   # container e reescrever o .env aqui seria inventar um estrago — e reportar

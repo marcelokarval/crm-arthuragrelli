@@ -330,6 +330,10 @@ test("quando a atualização falha, a tela nomeia a versão certa, mostra o log 
     page.getByRole("heading", { name: /a atualização para a versão 1\.1\.0 não deu certo/i }),
   ).toBeVisible();
   await expect(page.getByText(/Voltei o sistema para a versão 1\.0\.0/)).toBeVisible();
+  await expect(page.getByText(/banco vazio e isolado/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Como restaurar o banco" })).toHaveAttribute(
+    "href", /distribuicao-karval\.md#restaurar-o-banco$/,
+  );
 
   // O log só existe se der pra ler: recolhido, mas presente e abrível.
   const detalhes = page.getByText(/Detalhes técnicos/);
@@ -373,6 +377,8 @@ test("quando a atualização falha, a tela nomeia a versão certa, mostra o log 
     page.getByRole("heading", { name: /a atualização para a versão 1\.2\.0 não deu certo/i }),
   ).toBeVisible();
   await expect(page.getByText(/não consegui/i)).toBeVisible();
+  await expect(page.getByText(/banco vazio e isolado/)).toBeVisible();
+  await expect(page.getByText(/dados estão intactos/)).toHaveCount(0);
   await expect(page.getByText(/Voltei o sistema para a versão/)).toHaveCount(0);
   await expect(
     page.getByText("bash hostgator-setup-kit/update.sh --to v1.1.0 --force"),

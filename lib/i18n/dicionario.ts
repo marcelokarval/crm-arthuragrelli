@@ -4422,30 +4422,16 @@ export const DICIONARIO: Traducoes = {
   "A atualização para a versão": { es: "La actualización a la versión" },
   "não deu certo": { es: "no funcionó" },
   "Voltei o sistema para a versão": { es: "Volví el sistema a la versión" },
-  "que é a que está no ar agora, e os seus dados estão intactos. O banco de dados já tinha sido atualizado e permanece assim — isso é seguro, a versão": {
-    es: "que es la que está activa ahora, y tus datos están intactos. La base de datos ya había sido actualizada y sigue así — eso es seguro, la versión",
+  "O banco não foi revertido.": { es: "La base de datos no se revirtió." },
+  "Não consegui confirmar qual versão está no ar. Consulte os detalhes técnicos.": {
+    es: "No pude confirmar qué versión está activa. Consulta los detalles técnicos.",
   },
-  "funciona com ele. Se quiser desfazer também o banco, use a cópia de segurança feita antes da tentativa (": {
-    es: "funciona con ella. Si quieres deshacer también la base de datos, usa la copia de seguridad hecha antes del intento (",
+  "O banco pode ter sido atualizado parcialmente. Suspenda o agente e confira o banco e o backup antes de continuar. Se precisar restaurar, use um banco vazio e isolado.": {
+    es: "La base de datos puede haberse actualizado parcialmente. Suspende el agente y revisa la base y la copia de seguridad antes de continuar. Si necesitas restaurarla, usa una base de datos vacía y aislada.",
   },
-  "Para deixar o servidor inteiro de volta na versão": {
-    es: "Para dejar el servidor entero de vuelta en la versión",
-  },
-  "— inclusive o código, que já foi trocado —, quem tem acesso pode rodar:": {
-    es: "— incluyendo el código, que ya fue cambiado —, quien tenga acceso puede ejecutar:",
-  },
-  "E eu": { es: "Y yo" },
-  "não consegui": { es: "no pude" },
-  "voltar sozinho para a versão": { es: "volver solo a la versión" },
-  "o sistema pode estar rodando a versão": { es: "el sistema puede estar corriendo la versión" },
-  "com defeito, ou fora do ar. Seus dados estão intactos e a cópia de segurança feita antes da tentativa continua guardada no servidor.": {
-    es: "con defecto, o caído. Tus datos están intactos y la copia de seguridad hecha antes del intento sigue guardada en el servidor.",
-  },
-  "Para colocar o sistema de volta no ar na versão": {
-    es: "Para poner el sistema de vuelta en marcha en la versión",
-  },
-  ", quem tem acesso ao servidor precisa rodar:": {
-    es: ", quien tenga acceso al servidor necesita ejecutar:",
+  "Como restaurar o banco": { es: "Cómo restaurar la base de datos" },
+  "Após confirmar a compatibilidade do banco, use este comando para voltar o código e as imagens à versão": {
+    es: "Tras confirmar la compatibilidad de la base de datos, usa este comando para volver el código y las imágenes a la versión",
   },
   "Não sei dizer como terminou": { es: "No sé decir cómo terminó" },
   "Comecei a atualização para a versão": { es: "Empecé la actualización a la versión" },

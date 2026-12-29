@@ -9,8 +9,11 @@ enter_project
 BACKUP_DIR="${BACKUP_DIR:-$PROJECT_DIR/backups}"
 umask 077
 mkdir -p "$BACKUP_DIR"
-# Timestamp vem do host (não do script) pra manter determinismo do kit.
-ts="$(date +%Y%m%d-%H%M%S)"
+# O cron e o pré-update podem começar no mesmo segundo. O sufixo também
+# identifica o snapshot WAHA correspondente. O link nunca substitui um dump.
+parcial=$(mktemp "$BACKUP_DIR/.db-$(date +%Y%m%d-%H%M%S)-XXXXXX")
+trap 'rm -f -- "$parcial"' EXIT
+ts="${parcial##*/.db-}"
 
 step "Dump do banco → $BACKUP_DIR/db-$ts.sql.gz"
 # Pela conexão de SCHEMA (url_do_schema), não pela do app: `pg_dump` só despeja
@@ -19,11 +22,10 @@ step "Dump do banco → $BACKUP_DIR/db-$ts.sql.gz"
 # de backup é a pior das falhas: só aparece na hora de restaurar.
 # A retenção e o operador só devem encontrar o arquivo após o sucesso das
 # duas etapas. O temporário fica no mesmo volume para a troca ser atômica.
-parcial=$(mktemp "$BACKUP_DIR/.db-$ts.XXXXXX")
-trap 'rm -f -- "$parcial"' EXIT
 docker run --rm postgres:17-alpine pg_dump "$(url_do_schema)" --no-owner --no-privileges \
   | gzip > "$parcial"
-mv -- "$parcial" "$BACKUP_DIR/db-$ts.sql.gz"
+ln -- "$parcial" "$BACKUP_DIR/db-$ts.sql.gz" || die 'Não foi possível disponibilizar o backup sem sobrescrever arquivos.'
+rm -f -- "$parcial"
 trap - EXIT
 c_grn "✓ banco: $(du -h "$BACKUP_DIR/db-$ts.sql.gz" | awk '{print $1}')"
 

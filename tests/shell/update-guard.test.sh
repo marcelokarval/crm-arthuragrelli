@@ -69,6 +69,9 @@ cat > "$WORK/bin/docker" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$DOCKER_LOG"
 case " $* " in
+  *" pg_dump "*) printf '%s\n' "$CONTEUDO_DUMP" ;;
+  *" psql "*" -c create extension "*) exit "${EXT_RC:-0}" ;;
+  *" psql "*" -f /b.sql "*) exit "${SQL_RC:-0}" ;;
   *" manifest inspect "*) exit "${MANIFEST_RC:-0}" ;;
   *" compose "*" pull --policy always "*)
     for arg in "$@"; do
@@ -186,8 +189,8 @@ echo topo > topo.txt; git add -A; git commit --quiet -m "topo da main"
 OUTFILE="$WORK/saida.txt"
 run_update() {  # run_update <args...> → saída em $OUTFILE, status em $RC
   rm -f "$BACKUP_MARK"
-  bash hostgator-setup-kit/update.sh "$@" > "$OUTFILE" 2>&1
-  RC=$?
+  RC=0
+  bash hostgator-setup-kit/update.sh "$@" > "$OUTFILE" 2>&1 || RC=$?
 }
 
 echo "── 1. Alvo anterior ao instalado é recusado antes do backup"
@@ -518,6 +521,52 @@ R="$( printf "APP_IMAGE=${NS}/karval-crm:1.3.0\n" > "$PIN_DIR/.env"
       cd "$PIN_DIR" && PATH="$PIN_DIR/bin:$PATH" DUBLE_VERSION="<no value>" bash -c \
         ". '$KIT_DIR_TESTE/_common.sh'; completar_pin_ausente .env" 2>/dev/null || true )"
 check "imagem sem label de versão → não inventa pin" test -z "$R"
+
+echo '── Falhas do banco preservam os pins e os serviços em execução'
+SQL_PROJ="$WORK/falha-sql"
+git -c advice.detachedHead=false clone -q --branch v0.9.0 --no-local "$SRC" "$SQL_PROJ" || exit 1
+cd "$SQL_PROJ" || exit 1
+cp "$RASO/.env" .env
+printf 'WORKER_IMAGE=%s/karval-worker:0.9.0\nSCHEDULER_IMAGE=%s/karval-scheduler:0.9.0\n' "$NS" "$NS" >> .env
+cp .env "$WORK/pins-sql"
+: > "$DOCKER_LOG"
+EXT_RC=2 run_update --to v1.1.0
+check 'falha nas extensões interrompe antes do baseline' test "$RC" -eq 4
+check 'tentou criar extensões' grep -q 'create extension' "$DOCKER_LOG"
+check 'não aplicou o baseline nem iniciou serviços' test -z "$(grep -E ' -f /b.sql| up -d' "$DOCKER_LOG")"
+check 'preservou as referências após erro nas extensões' cmp -s .env "$WORK/pins-sql"
+git checkout -q v0.9.0 || exit 1
+: > "$DOCKER_LOG"
+: > "$CURL_LOG"
+SQL_RC=3 bash hostgator-setup-kit/agent.sh > "$WORK/agente-sql.out" 2>&1
+check 'psql para no primeiro erro do baseline' grep -Eq 'psql .*ON_ERROR_STOP=1 .*-f /b\.sql' "$DOCKER_LOG"
+check 'agente informou falha do banco sem alegar reversão' grep -Fq '"status":"failed"' "$CURL_LOG"
+check 'motivo distingue aplicação parcial' grep -qi 'parcial' "$CURL_LOG"
+check 'agente não reiniciou serviços' test -z "$(grep ' up -d' "$DOCKER_LOG")"
+check 'agente preservou os pins' cmp -s .env "$WORK/pins-sql"
+git -C "$SRC" rm -q supabase/baseline.sql
+git -C "$SRC" commit -qm 'versão sem baseline'
+git -C "$SRC" tag v1.2.0
+: > "$DOCKER_LOG"
+run_update --to v1.2.0
+check 'versão sem baseline interrompe a atualização' test "$RC" -eq 4
+check 'identifica arquivo ausente' grep -q 'baseline.sql' "$OUTFILE"
+check 'sem baseline não executa SQL nem reinicia' test -z "$(grep -E ' psql | up -d' "$DOCKER_LOG")"
+check 'sem baseline preserva os pins' cmp -s .env "$WORK/pins-sql"
+
+echo '── Backups iniciados no mesmo segundo preservam os dois dumps'
+printf '#!/usr/bin/env bash\necho 20261228-030000\n' > "$WORK/bin/date"
+chmod +x "$WORK/bin/date"
+export BACKUP_DIR="$WORK/backups"
+CONTEUDO_DUMP=antes bash "$KIT_DIR_TESTE/backup.sh" > "$WORK/antes.log" 2>&1 &
+primeiro=$!
+CONTEUDO_DUMP=depois bash "$KIT_DIR_TESTE/backup.sh" > "$WORK/depois.log" 2>&1 &
+segundo=$!
+check 'primeira exportação terminou' wait "$primeiro"
+check 'segunda exportação terminou' wait "$segundo"
+arquivos=("$BACKUP_DIR"/db-*.sql.gz)
+check 'dois arquivos publicados' test "${#arquivos[@]}" -eq 2
+check 'ambos os snapshots ficaram disponíveis' test "$(gzip -dc "$BACKUP_DIR"/db-*.sql.gz | LC_ALL=C sort)" = $'antes\ndepois'
 
 if [ "$FAILS" -eq 0 ]; then echo "OK — todas as provas passaram."; else echo "FALHOU — $FAILS prova(s)."; fi
 exit $((FAILS > 0))

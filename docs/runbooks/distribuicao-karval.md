@@ -61,12 +61,14 @@ O instalador aceita um pin numérico explícito ou resolve `stable` para a maior
 
 O atualizador interrompe a operação se o download ou o backup falhar. Corrija a causa e repita com a mesma versão aprovada. Mantenha o backup habilitado durante a migração.
 
+**Erro de schema (código 4):** o código já foi trocado. Se `supabase/baseline.sql` estiver ausente ou vazio, se as extensões falharem ou se o PostgreSQL interromper a aplicação do SQL, o atualizador mantém as referências das imagens e o agente não reinicia os serviços. Suspenda o agente e as atualizações agendadas. Confira o SHA, o arquivo de schema, a conexão administrativa e o backup anterior. Comandos SQL anteriores ao erro podem ter sido aplicados. Verifique os dados e a compatibilidade antes de retomar ou voltar a versão. Não use `--force` para corrigir o banco.
+
 A fonte Inter vem de `@fontsource-variable/inter` fixada no lockfile, com a licença original em `public/inter-OFL.txt`. Ao trocar a versão, confira a licença e os intervalos Unicode do CSS. Outras famílias ainda usam `next/font/google` no build.
 
 ## Restaurar o banco
 
 1. Preserve a instalação e o banco de origem. Use uma cópia isolada do kit e um destino vazio, com papéis e extensões compatíveis. Confira a conexão de schema efetiva (`SUPABASE_DB_ADMIN_URL`, ou `SUPABASE_DB_URL` na ausência dela) sem expor a senha. O endereço público da aplicação pode apontar para outro destino.
-2. Use somente o dump confiável gerado pelo `backup.sh`. Reserve em `TMPDIR` espaço privado para o SQL descompactado. Execute `bash hostgator-setup-kit/restore.sh backups/db-AAAAMMDD-HHMMSS.sql.gz` e confirme com `RESTAURAR`. O kit verifica o gzip e os marcadores do dump e executa o SQL em uma transação. Em caso de erro, mantenha a conexão original e investigue antes de repetir em destino limpo.
+2. Use somente o dump confiável gerado pelo `backup.sh`. O diretório de backups precisa aceitar links físicos. Cada dump novo tem um sufixo próprio, inclusive quando dois backups começam no mesmo segundo. Reserve em `TMPDIR` espaço privado para o SQL descompactado. Substitua o exemplo pelo nome exato do arquivo: `bash hostgator-setup-kit/restore.sh backups/db-20261228-030000-aB3xY7.sql.gz`. Confirme com `RESTAURAR`. O kit verifica o gzip e os marcadores do dump e executa o SQL em uma transação. Em caso de erro, mantenha a conexão original e investigue antes de repetir em destino limpo.
 3. Compare os dados por organização e valide a aplicação sob as permissões esperadas. O dump usa `--no-owner --no-privileges`: reconcilie donos, concessões e políticas de acesso antes de liberar o destino. Sessões WAHA e arquivos externos têm recuperação separada. A troca de conexão requer autorização e validação de compatibilidade do trio anterior.
 
 Na CI, `PG_MAJOR=15 bash scripts/test-update-com-dados.sh` e a variante com `17` exercitam o kit com PostgreSQL descartável, extensões e dados sintéticos. A prova cobre a recuperação lógica de oito tabelas e falhas de exportação, gzip e SQL. A restauração em Supabase gerenciado, o retorno das imagens e a retomada dos canais exigem ensaios próprios.
