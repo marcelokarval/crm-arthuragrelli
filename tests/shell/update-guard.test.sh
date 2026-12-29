@@ -119,6 +119,10 @@ case " $* " in
     exit "${PULL_RC:-0}" ;;
   *" ps -q "*) echo "container-${!#}" ;;
   *" compose "*" up -d ") exit "${UP_RC:-0}" ;;
+  *' up -d --force-recreate --no-deps caddy '*) exit "${CADDY_RC:-0}" ;;
+  *' exec -T caddy pgrep -x caddy '*)
+    if [[ ${CADDY_TARDIO:-} == 1 ]] && awk '/force-recreate --no-deps caddy/{recriado=1} recriado && /exec container-scheduler pgrep crond/{pronto=1} END{exit !pronto}' "$DOCKER_LOG"; then exit 1; fi
+    exit "${CADDY_PROCESS_RC:-0}" ;;
   *" image inspect "*)
     if [[ ${!#} == */karval-scheduler@sha256:* && ( ${SEM_DIGEST_LOCAL:-} == sim || -e $DOCKER_LOG.sem-cache ) ]]; then exit 1; fi
     echo "sha256:esperada" ;;
@@ -148,7 +152,11 @@ STUB
 cat > "$WORK/bin/crontab" <<'STUB'
 #!/usr/bin/env bash
 [ "${1:-}" = "-l" ] && { [ -f "$FAKE_CRONTAB" ] && cat "$FAKE_CRONTAB"; exit 0; }
-[ "${1:-}" = "-" ] && { cat > "$FAKE_CRONTAB"; exit 0; }
+if [[ ${1:-} == - ]]; then
+  cat > "$FAKE_CRONTAB.tmp"
+  if [[ ${DRAIN_RC:-0} != 0 ]] && tail -1 "$FAKE_CRONTAB.tmp" | grep -q 'event-log-drain'; then exit "$DRAIN_RC"; fi
+  mv "$FAKE_CRONTAB.tmp" "$FAKE_CRONTAB"
+fi
 exit 0
 STUB
 # Na VPS Linux exercitamos a mesma exclusão mútua do cron e do terminal.
@@ -372,6 +380,23 @@ git remote remove origin
 run_update --to v1.1.0
 check "trio instalado permite repetição sem backup" test ! -e "$BACKUP_MARK"
 check "repetição confirma a versão" grep -q 'Nada a atualizar' "$OUTFILE"
+echo '── Retomada do cron após subida saudável'
+rm -f "$FAKE_CRONTAB"
+: > "$DOCKER_LOG"
+DRAIN_RC=1 run_update --to v1.1.0 --force
+check 'cron falhou depois da subida' grep -q ' up -d' "$DOCKER_LOG"
+check 'falha de gravação do cron retorna erro' test "$RC" -ne 0
+check 'nenhuma conclusão antes do cron' test -z "$(grep 'Atualização concluída' "$OUTFILE")"
+check 'cron pendente sem bloquear o banco reconciliado' test ! -e .karval-schema-pendente
+: > "$DOCKER_LOG"
+DRAIN_RC=1 run_update --to v1.1.0
+check 'mesma versão não oculta falha persistente no cron' test "$RC" -ne 0
+check 'sem falso sucesso na repetição' test -z "$(grep 'Nada a atualizar' "$OUTFILE")"
+run_update --to v1.1.0
+check 'recupera o cron com a mesma versão' test "$RC" -eq 0
+check 'drain realmente gravado' test "$(grep -c 'event-log-drain' "$FAKE_CRONTAB")" -eq 1
+check 'preserva o cron do agente' test "$(grep -c 'agent.sh' "$FAKE_CRONTAB")" -eq 1
+check 'retomada do cron não executa baseline, pull, backup ou reinício' test -z "$(grep -E ' -f /b.sql| pull | up -d' "$DOCKER_LOG")$(test ! -e "$BACKUP_MARK" || echo backup)"
 SQL_RC=3 run_update --to v1.1.0 --force
 check 'falha de reaplicação com trio e pins atuais' test "$RC" -eq 4
 : > "$DOCKER_LOG"
@@ -830,6 +855,18 @@ rm -f "$WORK/bin/rmdir"
 check 'guarda retida após saúde confirmada exige revisão' rmdir .karval-schema-pendente
 check 'falha ao liberar a guarda não reverte serviços saudáveis' test -z "$(grep ' up -d --no-deps app worker scheduler' "$DOCKER_LOG")"
 check 'falha ao liberar a guarda chega à tela' grep -Fq '"status":"failed"' "$CURL_LOG"
+for falha in CADDY_RC CADDY_PROCESS_RC CADDY_TARDIO; do
+  git checkout -q v0.9.0 || exit 1
+  cp "$WORK/pins-sql" .env
+  : > "$DOCKER_LOG"
+  : > "$CURL_LOG"
+  env "$falha=1" PEDIDO=true bash hostgator-setup-kit/agent.sh
+  check "$falha: tentou recriar o proxy" grep -q ' up -d --force-recreate --no-deps caddy' "$DOCKER_LOG"
+  check "$falha: falha do proxy chega à tela" grep -Fq '"status":"failed"' "$CURL_LOG"
+  check "$falha: aponta o Caddy sem concluir a atualização" grep -q 'Caddy' .update.log
+  check "$falha: sem sucesso ou reversão do trio por falha do proxy" test -z "$(grep -E 'Atualização concluída| up -d --no-deps app worker scheduler' .update.log "$DOCKER_LOG")"
+  check "$falha: mantém guarda após falha do proxy" rmdir .karval-schema-pendente
+done
 printf '#!/usr/bin/env bash\nexit 0\n' > "$WORK/bin/sleep"
 chmod +x "$WORK/bin/sleep"
 for servico in worker scheduler; do

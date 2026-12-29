@@ -39,10 +39,12 @@ mkdir -p "$WORK/bin"
 cat > "$WORK/bin/crontab" <<'STUB'
 #!/usr/bin/env bash
 if [ "${1:-}" = "-l" ]; then
-  echo "no crontab for root" >&2
+  if [[ ${LEITURA_FALHA:-} == 1 ]]; then echo 'erro de leitura' >&2; exit 1; fi
+  if [[ -f ${CRONTAB_ESCRITO:-} ]]; then cat "$CRONTAB_ESCRITO"; exit 0; fi
+  echo "no crontab for $(id -un)" >&2
   exit 1
 fi
-cat > "${CRONTAB_ESCRITO:-/dev/null}"
+if [[ ${ESCRITA_PERDIDA:-} == 1 ]]; then cat >/dev/null; else cat > "$CRONTAB_ESCRITO"; fi
 exit 0
 STUB
 chmod +x "$WORK/bin/crontab"
@@ -54,15 +56,13 @@ executar_bloco() {  # executar_bloco <nome-da-funcao>
 set -euo pipefail
 export PATH="$WORK/bin:\$PATH"
 export CRONTAB_ESCRITO="$WORK/gravado.txt"
-# ⚠️ SEM ESTAS DUAS, as funções RETORNAM CEDO com um aviso amarelo e o teste
-# mediria o nada — "sobreviveu" seria verdade por nunca ter chegado ao bloco.
-# Foi o que o controle positivo pegou na primeira escrita deste arquivo.
+# As duas variáveis são pré-requisitos para chegar ao bloco que grava o cron.
 export INTERNAL_SECRET="segredo-de-teste"
 export NEXT_PUBLIC_APP_URL="https://exemplo.invalido"
 export PROJECT_DIR="$WORK"
+source "$RAIZ/hostgator-setup-kit/_common.sh" >/dev/null 2>&1
 psql_run() { return 0; }
 step() { :; }
-source "$RAIZ/hostgator-setup-kit/_common.sh" >/dev/null 2>&1
 $fn >/dev/null 2>&1
 echo "CHEGOU-AO-FIM"
 ROTEIRO
@@ -79,6 +79,7 @@ dubles_sai_1() { PATH="$WORK/bin:$PATH" "$WORK/bin/crontab" -l >/dev/null 2>&1; 
 check "o dublê de crontab reproduz o estado da VPS nova (\`-l\` sai 1)" dubles_sai_1
 
 check "o instalador sobrevive ao bloco do drain de eventos" chegou setup_event_log_drain_cron
+rm -f "$WORK/gravado.txt"
 check "o instalador sobrevive ao bloco do agente de atualização" chegou setup_update_agent_cron
 
 # ── O outro lado: a linha do cron continua sendo gravada ─────────────────────
@@ -87,6 +88,16 @@ rm -f "$WORK/gravado.txt"
 executar_bloco setup_event_log_drain_cron >/dev/null
 gravou() { grep -q "event-log-drain" "$WORK/gravado.txt" 2>/dev/null; }
 check "a linha do drain foi mesmo gravada no crontab" gravou
+
+for fn in setup_event_log_drain_cron setup_update_agent_cron; do
+  echo '# outra instalação' > "$WORK/gravado.txt"
+  saida=$(LEITURA_FALHA=1 executar_bloco "$fn")
+  check "$fn: erro de leitura impede sucesso" test -z "$saida"
+  check "$fn: erro de leitura preserva a outra instalação" test "$(cat "$WORK/gravado.txt")" = '# outra instalação'
+  echo '# outra instalação' > "$WORK/gravado.txt"
+  saida=$(ESCRITA_PERDIDA=1 executar_bloco "$fn")
+  check "$fn: exige confirmação da linha gravada" test -z "$saida"
+done
 
 if [ "$FAILS" -gt 0 ]; then printf '\n%d falha(s)\n' "$FAILS"; exit 1; fi
 printf '\ntudo verde\n'

@@ -23,6 +23,10 @@ dc() {
   fi
 }
 
+conferir_proxy_local() {
+  [[ ${REVERSE_PROXY:-caddy} == traefik ]] || dc exec -T caddy pgrep -x caddy >/dev/null 2>&1
+}
+
 # A mesma lista de -f, como texto, para as mensagens que ensinam o comando ao
 # dono. Se a mensagem omitisse o override numa instalação com proxy externo, o
 # próprio dono derrubaria o site seguindo a instrução do kit.
@@ -890,18 +894,44 @@ cron_tag() { printf '# deskcomm:%s:%s' "${PROJECT_DIR:-$PWD}" "${1:?papel da lin
 # pela `assinatura` para as linhas legadas, escritas antes de o marcador
 # existir, que sem isso ficariam duplicadas a cada re-execução.
 cron_merge() {  # cron_merge <marcador> <assinatura_legada> <linha_nova>
-  local marcador="$1" legado="$2" nova="$3"
-  { grep -vF -e "$marcador" | grep -vF -e "$legado"; } || true
+  local marcador="$1" legado="$2" nova="$3" linha
+  while IFS= read -r linha || [[ -n $linha ]]; do
+    [[ $linha == *"$marcador"* || $linha == *"$legado"* ]] && continue
+    printf '%s\n' "$linha" || return 1
+  done
   printf '%s\n' "$nova"
 }
 
+# Uma VPS nova pode não ter crontab. Qualquer outro erro de leitura impede
+# substituir a tabela: poderíamos apagar tarefas de outras instalações.
+ler_crontab() {
+  local erro tabela rc=0 usuario
+  usuario=$(id -un) || return 1
+  erro=$(mktemp) || return 1
+  tabela=$(LC_ALL=C crontab -l 2>"$erro") || rc=$?
+  if [[ $rc == 1 && -z $tabela && $(<"$erro") == "no crontab for $usuario" ]]; then rc=0; fi
+  rm -f "$erro" || return 1
+  [[ $rc == 0 ]] || return 1
+  printf '%s' "$tabela"
+}
+
+gravar_cron() {
+  local anterior="$1" marcador="$2" legado="$3" linha="$4" papel="$5" nova atual
+  nova=$(printf '%s' "$anterior" | cron_merge "$marcador" "$legado" "$linha") || die 'Falha ao preparar o crontab.'
+  if [[ $anterior != "$nova" ]]; then
+    printf '%s\n' "$nova" | crontab - 2>/dev/null || die "Falha ao gravar o cron do $papel. Confira o crontab e retome na mesma versão."
+  fi
+  atual=$(ler_crontab) && [[ $atual == "$nova" ]] ||
+    die "Não consegui confirmar o cron do $papel. Confira o crontab e retome na mesma versão."
+}
+
 setup_event_log_drain_cron() {
-  command -v crontab >/dev/null 2>&1 || { c_ylw "⚠ 'crontab' não encontrado — instale o pacote 'cron' e rode de novo pra ativar as automações."; return 0; }
+  command -v crontab >/dev/null 2>&1 || die "Falta o crontab. Instale o pacote cron para ativar as automações."
 
   local secret="${INTERNAL_CRON_SECRET:-}"
   [ -n "$secret" ] || secret="${INTERNAL_SECRET:-}"
-  [ -n "$secret" ] || { c_ylw "⚠ falta INTERNAL_SECRET/INTERNAL_CRON_SECRET — não ativei o cron das automações."; return 0; }
-  [ -n "${NEXT_PUBLIC_APP_URL:-}" ] || { c_ylw "⚠ falta NEXT_PUBLIC_APP_URL — não ativei o cron das automações."; return 0; }
+  [ -n "$secret" ] || die 'Falta INTERNAL_SECRET/INTERNAL_CRON_SECRET para ativar as automações.'
+  [ -n "${NEXT_PUBLIC_APP_URL:-}" ] || die 'Falta NEXT_PUBLIC_APP_URL para ativar as automações.'
 
   local url_drain="${NEXT_PUBLIC_APP_URL}/api/v1/cron/event-log-drain"
   local marcador; marcador="$(cron_tag drain)"
@@ -909,27 +939,12 @@ setup_event_log_drain_cron() {
   # "primeira vez" é sobre ESTA instalação, não sobre o host: com o teste antigo
   # ('existe alguma linha de event-log-drain?'), uma instalação nova numa VPS
   # que já roda outra se achava veterana e pulava a higienização de eventos.
-  local first_time=1
-  if crontab -l 2>/dev/null | grep -qF -e "$url_drain"; then first_time=0; fi
+  local anterior first_time=1
+  anterior=$(ler_crontab) || die 'Falha ao ler o crontab. Não alterei o cron do event-log-drain.'
+  if [[ $anterior == *"$url_drain"* ]]; then first_time=0; fi
 
   local cron_line="* * * * * curl -fsS -H \"Authorization: Bearer ${secret}\" \"${url_drain}\" >/dev/null 2>&1 ${marcador}"
-  # ⚠️ `|| true` OBRIGATÓRIO, e não é defensividade: `crontab -l` sai com status
-  # 1 (sem stdout, só um aviso no stderr) quando o usuário NUNCA teve crontab —
-  # o caso NORMAL de uma VPS recém-provisionada, que é o caso normal de quem
-  # instala este produto. Sob `set -o pipefail` (linha 3 deste arquivo, e
-  # `install.sh:12`) esse 1 vaza pelo pipe mesmo com os estágios seguintes
-  # bem-sucedidos — `false | true` também sai 1 —, e o `set -e` mata o
-  # instalador AQUI, no bloco 11, DEPOIS de a linha do cron já ter sido gravada.
-  # O dono vê o script morrer sem mensagem, numa instalação que na verdade
-  # funcionou.
-  #
-  # Reproduzido com um dublê de `crontab` que sai 1 no `-l`: sem o `|| true`, a
-  # linha seguinte a este bloco nunca é alcançada. Vigiado por
-  # `tests/shell/cron-sem-crontab-previo.test.sh`.
-  #
-  # Stdin vazio para o `cron_merge` é exatamente o que "sem crontab prévio" deve
-  # produzir — o comportamento não muda, só o status.
-  ( { crontab -l 2>/dev/null || true; } | cron_merge "$marcador" "$url_drain" "$cron_line" ) | crontab -
+  gravar_cron "$anterior" "$marcador" "$url_drain" "$cron_line" event-log-drain
   c_grn "✓ automações ativas (cron do event-log-drain, a cada minuto)"
 
   if [ "$first_time" = 1 ]; then
@@ -968,9 +983,9 @@ setup_update_agent_cron() {
   local legado="cd ${PROJECT_DIR} && bash hostgator-setup-kit/agent.sh"
   local marcador; marcador="$(cron_tag agent)"
   local cron_line="*/5 * * * * ${legado} >/dev/null 2>&1 ${marcador}"
-  # Mesmo motivo do drain acima, e é por isso que o conserto é nos DOIS: a
-  # primeira instalação passa pelos dois blocos na mesma rodada.
-  ( { crontab -l 2>/dev/null || true; } | cron_merge "$marcador" "$legado" "$cron_line" ) | crontab -
+  local anterior
+  anterior=$(ler_crontab) || die 'Falha ao ler o crontab. Não alterei o cron do agente.'
+  gravar_cron "$anterior" "$marcador" "$legado" "$cron_line" agente
   c_grn "✓ atualização pela tela ativa (agente a cada 5 minutos)"
 }
 

@@ -2,6 +2,8 @@
 
 # CRM Arthur Agrelli — Kit de Instalação (HostGator)
 
+Confira se `flock`, `sha256sum` e `crontab` estão disponíveis e se o cron está ativo. Se a atualização falhar no Caddy ou na ativação das automações, siga a [retomada do kit](../docs/runbooks/distribuicao-karval.md#operação-e-reversão). A falha no Caddy mantém a guarda. Uma falha isolada do cron após a liberação da guarda permite retomar na mesma tag sem `--force`.
+
 Para uma instalação nova, prepare Docker com Compose v2 e Buildx. Use `docker login registry.arthuragrelli.com` no terminal com a credencial de leitura da VPS, sob o mesmo usuário que executará o kit e o cron. O instalador só aceita versões com confirmação dos três digests. O Compose exige os três valores `*_DIGEST` gravados pelo kit. O arquivo de exemplo sozinho não permite iniciar a produção.
 
 > **Ainda nem tem servidor?** Comece por `comecar.sh` — ele roda **no seu computador**, antes

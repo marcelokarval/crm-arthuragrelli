@@ -2743,6 +2743,9 @@ NEXT_PUBLIC_APP_URL='https://crm.exemplo.com.br'")"
     printf '  ✗ a rede foi criada DEPOIS do "up -d" (linha %s vs %s) — tarde demais\n' "$n_create" "$n_up"; exit 1
   fi
   printf '  ✓ o update.sh recria a bridge do proxy antes de subir a stack\n'
+  if grep -Eq 'force-recreate .*caddy|exec -T caddy' "$VPS_LOG" || [[ $saida != *'Atualização concluída'* ]]; then
+    echo '  ✗ Traefik deve concluir a atualização sem ativar ou consultar o Caddy'; exit 1
+  fi
 ) || fail=1
 rm -rf "$TMP6"
 

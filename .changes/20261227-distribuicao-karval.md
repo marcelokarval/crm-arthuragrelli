@@ -8,7 +8,7 @@ O CRM, o worker e o agendador usam o registro privado da Karval. O kit confere a
 
 Se houver .env e .env.partial, confira a configuração e guarde o rascunho em local privado antes de retomar. Se a subida falhar após mudança do baseline, o agente bloqueia a reversão automática até a revisão do banco.
 
-O kit confere a conexão do backup e mantém a guarda até verificar o app, a resposta do worker e o processo do agendador. Se a guarda persistir, suspenda o agente e siga a retomada do kit.
+O kit confere a conexão do backup, os três serviços e o Caddy quando ativo. Se a guarda persistir, suspenda o agente e siga a retomada do kit. Se apenas o cron falhar após a liberação da guarda, repita a atualização na mesma tag sem --force.
 
 ## Requer atenção
 

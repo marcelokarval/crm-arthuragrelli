@@ -1920,6 +1920,7 @@ step "Aguardando o app ficar saudável"
 # é o mesmo do update.sh: saúde do app, do worker e do agendador.
 wait_app_healthy 30 3 >/dev/null || die "O app não confirmou saúde. Confira os logs locais antes de retomar."
 conferir_trio_local rodando "$ALVO_SHA" 10 || die "Há divergência de imagem ou falha de saúde. Confira app, worker e agendador."
+conferir_proxy_local || die 'O Caddy não está em execução. Confira o proxy e o domínio antes de retomar.'
 liberar_guarda || exit "$SCHEMA_FAILED_RC"
 c_grn "✓ app no ar e saudável"
 

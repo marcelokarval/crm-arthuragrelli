@@ -95,6 +95,10 @@ fi
 trio_publicado "$VERSAO_ALVO" || refuse "Trio Karval indisponível. Confira a versão e o acesso com docker login $IMG_NS."
 if [ -n "$MESMA_TAG" ] && [ -z "$FORCE" ] && conferir_trio_local identidade "$ALVO_SHA"; then
   conferir_trio_local rodando "$ALVO_SHA" || refuse 'Confira a saúde do worker e do agendador antes de atualizar.'
+  conferir_proxy_local || refuse 'O Caddy não está em execução. Confira o proxy e o domínio.'
+  # O cron pode ter falhado depois de confirmar a subida na última tentativa.
+  # Reconcilie a automação sem repetir checkout, backup ou aplicação do baseline.
+  setup_event_log_drain_cron
   c_grn "✓ Você já está na versão mais recente ($TARGET_TAG). Nada a atualizar."
   exit 0
 fi
@@ -245,23 +249,26 @@ dc up -d
 # com o Traefik nas portas 80/443. O resultado era um "⚠ não consegui recriar o
 # proxy" em TODA atualização de quem usa proxy externo: alarme falso, num
 # momento em que o dono precisa confiar no que está lendo.
+falha_do_proxy() {
+  # Voltar as imagens não recupera um proxy que falhou na recriação.
+  if [[ ${DESKCOMM_AGENT_REPORT:-} == 1 ]]; then printf 'proxy-falhou\n' >&8; fi
+  die 'Não consegui recriar ou confirmar o Caddy. Mantenha a guarda e confira os logs do proxy e o domínio antes de retomar.'
+}
 if [ "${REVERSE_PROXY:-caddy}" = "traefik" ]; then
   c_grn "✓ proxy externo (Traefik): o Caddy não é usado aqui — nada a recarregar"
 else
-  dc up -d --force-recreate --no-deps caddy >/dev/null 2>&1 \
-    && c_grn "✓ proxy recarregado com a configuração desta versão" \
-    || c_ylw "⚠ não consegui recriar o proxy — rode: docker compose $(dc_files) up -d --force-recreate caddy"
+  dc up -d --force-recreate --no-deps caddy >/dev/null 2>&1 || falha_do_proxy
 fi
 
 # ── 6. O app voltou no ar? ───────────────────────────────────────────────────
 step "Conferindo se o app voltou no ar"
 ok=""
 wait_app_healthy 20 3 >/dev/null && conferir_trio_local rodando "$ALVO_SHA" 10 && ok=1
+conferir_proxy_local || falha_do_proxy
 if [ -n "$ok" ]; then
   # Uma falha administrativa posterior não deve desfazer a subida saudável.
   if [[ ${DESKCOMM_AGENT_REPORT:-} == 1 ]]; then printf 'confirmada\n' >&8; fi
   liberar_guarda || exit "$SCHEMA_FAILED_RC"
-  c_grn "✓ Atualização concluída — app no ar e saudável."
   # Dito no fim, e não no início, porque é aqui que o dono lê. Se a execução
   # anterior deixou o pin pela metade, ele nunca soube — a tela dizia "concluída"
   # e o worker seguia um canal móvel. Agora ele sabe que existiu e que acabou.
@@ -303,3 +310,4 @@ fi
 step "Conferindo as automações"
 ensure_encryption_key .env
 setup_event_log_drain_cron
+c_grn "✓ Atualização concluída — app no ar e saudável."

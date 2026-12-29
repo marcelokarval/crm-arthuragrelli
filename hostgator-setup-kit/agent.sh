@@ -273,6 +273,8 @@ if [[ $ETAPA == $'troca\nconfirmada' ]]; then
     STATUS="failed"
     echo 'Serviços confirmados, mas a finalização falhou. Confira a guarda e as automações.' >>"$LOG"
   fi
+elif [[ $ETAPA == $'troca\nproxy-falhou' ]]; then
+  STATUS="failed"
 elif [[ $ETAPA != troca ]] && { schema_pendente || [[ $RC == "$SCHEMA_FAILED_RC" ]]; }; then
   # Reverter imagens não repara o banco. Mantenha os serviços como estão.
   if [ $RC -ne "$SCHEMA_FAILED_RC" ]; then
@@ -288,7 +290,7 @@ elif [[ $RC != 0 ]] && schema_pendente; then
   elif { exportar_trio && conferir_trio_local baixado "$CURRENT_SHA" && conferir_compose_do_trio &&
        dc up -d --no-deps app worker scheduler &&
        wait_app_healthy 20 3 >/dev/null && conferir_trio_local rodando "$CURRENT_SHA" 10 &&
-       gravar_imagens .env && liberar_guarda; } >>"$LOG" 2>&1; then
+       conferir_proxy_local && gravar_imagens .env && liberar_guarda; } >>"$LOG" 2>&1; then
     STATUS="failed_rolled_back"
   else
     echo 'Reversão incompleta. Confira os três serviços e o .env antes de retomar.' >>"$LOG"
