@@ -598,6 +598,15 @@ jobs:
         inbox-tempo-real.spec.ts
         cadastro-sem-confirmacao-de-email.spec.ts
     steps:
+      # 54322 (Postgres) e 54324 (Inbucket) já falharam no bind do Docker.
+      # Impede que conexões de saída escolham essas portas enquanto o runner
+      # descartável baixa dependências. Binds explícitos continuam permitidos.
+      - name: Reservar as portas locais do Supabase no runner
+        run: |
+          set -euo pipefail
+          reservadas=$(sysctl -n net.ipv4.ip_local_reserved_ports)
+          sudo sysctl -w "net.ipv4.ip_local_reserved_ports=${reservadas:+$reservadas,}54320-54329"
+
       - uses: actions/checkout@v7
 
       - uses: ./.github/actions/preparar-node
